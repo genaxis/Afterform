@@ -1,4 +1,5 @@
-# Saves the whole of D:\Gamedev: makes a snapshot in Git and sends it to every backup copy.
+# Backup copy of the whole of D:\Gamedev. Daily work goes through Perforce; this script only refreshes the copies
+# on disk E (and on GitHub once it is connected). You do not need to know Git to use it.
 # Usage: powershell -ExecutionPolicy Bypass -File Tools\SaveProject.ps1 "What changed"
 
 param(
