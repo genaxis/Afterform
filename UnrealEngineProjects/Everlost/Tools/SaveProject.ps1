@@ -1,0 +1,42 @@
+# Saves the whole of D:\Gamedev: makes a snapshot in Git and sends it to every backup copy.
+# Usage: powershell -ExecutionPolicy Bypass -File Tools\SaveProject.ps1 "What changed"
+
+param(
+    # Short description of what changed; shown in the history.
+    [string]$Message = "Snapshot"
+)
+
+$ErrorActionPreference = "Stop"
+
+# Git that comes with Visual Studio; a normal Git from PATH is used when one is installed.
+$Git = "D:\Programs\Visual_Studio_2022\Files\Common7\IDE\CommonExtensions\Microsoft\TeamFoundation\Team Explorer\Git\cmd\git.exe"
+if (Get-Command git -ErrorAction SilentlyContinue) { $Git = "git" }
+
+# D:\Gamedev belongs to the account of an older Windows install, so Git asks to confirm it trusts this folder.
+# The confirmation is valid only while this script runs, and only for these two paths.
+$env:GIT_CONFIG_COUNT = "2"
+$env:GIT_CONFIG_KEY_0 = "safe.directory"
+$env:GIT_CONFIG_VALUE_0 = "D:/Gamedev"
+$env:GIT_CONFIG_KEY_1 = "safe.directory"
+$env:GIT_CONFIG_VALUE_1 = "E:/GamedevBackups/Gamedev.git"
+
+Set-Location "D:\Gamedev"
+
+& $Git add -A
+if ($LASTEXITCODE -ne 0) { throw "Git could not add the files." }
+
+# Commit only when something changed.
+& $Git diff --cached --quiet
+if ($LASTEXITCODE -ne 0) {
+    & $Git commit -m $Message
+    if ($LASTEXITCODE -ne 0) { throw "Git could not make the snapshot." }
+} else {
+    Write-Output "No changes since the last snapshot."
+}
+
+# Send the snapshot to every copy: the E drive, and GitHub once it is connected.
+foreach ($Remote in (& $Git remote)) {
+    & $Git push $Remote main
+    if ($LASTEXITCODE -ne 0) { throw "Could not send the snapshot to $Remote." }
+}
+Write-Output "Saved."

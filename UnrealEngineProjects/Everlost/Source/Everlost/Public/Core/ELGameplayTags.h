@@ -1,0 +1,179 @@
+#pragma once
+
+#include "NativeGameplayTags.h"
+
+/**
+ * All native gameplay tags of Everlost.
+ * Tags are the shared "language" between input, abilities, effects, AI and UI:
+ * an ability says "I own State.Blocking", the damage code asks "is the target blocking?".
+ * Declaring them in C++ guarantees they exist without any editor setup.
+ */
+namespace ELGameplayTags
+{
+	// ---------- Input: one tag per logical player action (GDD 21.15 / 21.16) ----------
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(InputTagMove);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(InputTagLook);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(InputTagJump);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(InputTagDodge);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(InputTagAttackPrimary);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(InputTagAttackHeavy);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(InputTagAttackSecondary);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(InputTagAttackMelee);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(InputTagAbilityOne);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(InputTagAbilityTwo);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(InputTagAbilityThree);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(InputTagSpecial);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(InputTagUltimate);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(InputTagInteract);
+
+	// ---------- Ability identity: what kind of action an ability is ----------
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(AbilityAttackLight);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(AbilityAttackHeavy);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(AbilityDodge);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(AbilityBlock);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(AbilityAim);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(AbilityJump);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(AbilityRevive);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(AbilityEnemyAttack);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(AbilitySkill);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(AbilityAwakening);
+
+	// ---------- Actor states ----------
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StateDead);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StateSoul);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StateAttacking);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StateDodging);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StateBlocking);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StatePerfectBlockWindow);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StateInvulnerable);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StateOpen);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StateStunned);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StateTelegraphing);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StateReturnProtection);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StateReturnWeakness);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StateAiming);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StateDrawing);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StateMarked);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StateMantling);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StateSprinting);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StateChainWeight);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StateFortified);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StateJolted);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StateShockImmune);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StateShockDrain);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StateSignaled);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StateCarapaceCrack);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StateChainBound);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StateSlowed);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StateRooted);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StateAllRoundGuard);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StateSheltered);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StateAwakeningChain);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StateAwakeningConstellation);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StateAwakeningLastSentence);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StateAwakeningSkyPierce);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StateSentenced);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StateVexMode);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StateProtocolSurge);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StateUnseen);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StateComputed);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StateAwakeningShellOverload);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StateOverheated);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StateColdRelease);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StateHovering);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StateAwakeningAmberRain);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StateQuickened);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StateTargetError);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StateAwakeningFinalJoke);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StatePositioned);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StateAwakeningOneLine);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StateCommandTarget);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StateCommandWindow);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StateOrderAssault);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StateOrderShield);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StateOrderEmpowered);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StateShieldPivot);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StateUnderBanner);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StateAwakeningArchiveOfWar);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StateStabilized);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StateErrorStep);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StateSafePassage);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StateSealed);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StateClosedProtocol);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StateAwakeningClosedProtocol);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StateGreenWave);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StateAmberDomain);
+
+	// ---------- Gameplay events sent between systems ----------
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(EventHitConfirmed);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(EventPerfectBlock);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(EventDecoyFooled);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(EventBlockedHit);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(EventDodgeEvaded);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(EventPostureBroken);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(EventDeath);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(EventDamageTaken);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(EventWeakPointHit);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(EventTargetMarked);
+
+	// ---------- SetByCaller data keys (values passed into generic effects) ----------
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(DataDamage);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(DataPosture);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(DataResource);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(DataUltimate);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(DataHealing);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(DataDuration);
+
+	// ---------- Damage categories (GDD 14.7) ----------
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(DamageTypeWeapon);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(DamageTypeHeavy);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(DamageTypeProjectile);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(DamageTypeUnblockable);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(DamageTypeFire);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(DamageTypeStatus);
+
+	// ---------- Negative effects (GDD 14.12): one tag per effect and tier; the parent tag matches any tier ----------
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StatusBurning);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StatusBurningTier1);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StatusBurningTier2);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StatusBurningTier3);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StatusPoison);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StatusPoisonTier1);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StatusPoisonTier2);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StatusPoisonTier3);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StatusWeakening);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StatusWeakeningTier1);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StatusWeakeningTier2);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StatusWeakeningTier3);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StatusBleeding);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StatusBleedingTier1);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StatusBleedingTier2);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StatusBleedingTier3);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StatusShock);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StatusShockTier1);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StatusShockTier2);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StatusShockTier3);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StatusDistortion);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StatusDistortionTier1);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StatusDistortionTier2);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StatusDistortionTier3);
+
+	// ---------- Damage modifiers: extra facts about one hit ----------
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(DamageWeakPoint);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(DamageLinked);
+
+	// ---------- Cooldowns ----------
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Cooldown);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(CooldownDodge);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(CooldownHeavy);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(CooldownBlock);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(CooldownMelee);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(CooldownEnemyAttack);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(CooldownSkillQ);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(CooldownSkillX);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(CooldownSkillC);
+
+	// ---------- Return Tree nodes (GDD 18). An owned tag means "this node is unlocked" ----------
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(ReturnTreeHansA01);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(ReturnTreeGwilA01);
+}

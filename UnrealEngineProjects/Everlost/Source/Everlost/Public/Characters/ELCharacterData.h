@@ -1,0 +1,453 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Engine/DataAsset.h"
+#include "Core/ELTypes.h"
+#include "AbilitySystem/ELAbilitySet.h"
+#include "Characters/ELVoxelAnimator.h"
+#include "ELCharacterData.generated.h"
+
+class UAnimSequence;
+class UELEnemyData;
+class USkeletalMesh;
+class UStaticMesh;
+
+/**
+ * One phase of a mini-boss or boss (GDD 14.14: phases change behavior, not only damage).
+ * A phase starts when health falls below StartsBelowHealth and replaces the attacks the boss uses.
+ * It can raise Phase Anchors (GDD 7.7): objects that keep the boss invulnerable until they are destroyed,
+ * and turn the middle of the boss arena into a hazardous zone.
+ */
+USTRUCT(BlueprintType)
+struct EVERLOST_API FELBossPhase
+{
+	GENERATED_BODY()
+
+	/** Name shown on the boss bar and announced when the phase starts. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Everlost|Boss")
+	FText Name;
+
+	/** The phase starts when health (0..1) falls below this. The first phase uses 1. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Everlost|Boss", meta = (ClampMin = "0", ClampMax = "1"))
+	float StartsBelowHealth = 1.0f;
+
+	/** Attacks of this phase (the first one is the one the boss "walks" toward; bosses that stand still only turn). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Everlost|Boss")
+	TArray<FELEnemyAttack> Attacks;
+
+	/** Anchors raised when the phase starts; the boss cannot be hurt while any of them stands. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Everlost|Boss", meta = (ClampMin = "0", ClampMax = "8"))
+	int32 AnchorCount = 0;
+
+	/** Enemy data of the anchors (stationary enemies with health, so every hero can break them). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Everlost|Boss")
+	TObjectPtr<UELEnemyData> AnchorData;
+
+	/** Distance of the anchors from the boss, in cm. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Everlost|Boss", meta = (ClampMin = "0"))
+	float AnchorDistance = 2200.0f;
+
+	/** Radius of the hazardous zone around the boss from this phase on (0 = none), in cm. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Everlost|Boss", meta = (ClampMin = "0"))
+	float HazardRadius = 0.0f;
+
+	/** Effect and buildup per second of that zone. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Everlost|Boss")
+	EELStatusEffect HazardEffect = EELStatusEffect::Burning;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Everlost|Boss", meta = (ClampMin = "0"))
+	float HazardBuildupPerSecond = 40.0f;
+
+	/**
+	 * Overheating armor (Talos Varlo, GDD 15): the boss takes reduced damage and its weak point is closed; every attack it
+	 * releases heats its furnaces, at 100 heat they overheat - armor off, weak point open and shown to all for a while.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Everlost|Boss")
+	bool bOverheatingArmor = false;
+
+	/** Share of damage the armor stops while not overheated (0..0.9). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Everlost|Boss", meta = (EditCondition = "bOverheatingArmor", ClampMin = "0", ClampMax = "0.9"))
+	float ArmorDamageReduction = 0.65f;
+
+	/** Heat added by every attack the boss releases (100 = overheat). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Everlost|Boss", meta = (EditCondition = "bOverheatingArmor", ClampMin = "1"))
+	float HeatPerAttack = 34.0f;
+
+	/** Seconds the boss stays overheated (exposed). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Everlost|Boss", meta = (EditCondition = "bOverheatingArmor", ClampMin = "0.5"))
+	float OverheatWindow = 5.0f;
+
+	/**
+	 * The chain re-forges itself (Aspect of Tarvel): when the exposure window after breaking the anchors ends and the
+	 * phase is still going, the anchors rise again and the boss is invulnerable again.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Everlost|Boss")
+	bool bReforgeAnchors = false;
+
+	/**
+	 * Signal lanes (Conductor of the Thirteenth Line, GDD 15.9: controls the electrical routes and changes which sections
+	 * are safe): a field of parallel lanes (AELSignalLanes) near the boss. Every LaneInterval seconds some lanes light up
+	 * amber (warning) and then go live - standing in a live lane hurts and builds Shock.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Everlost|Signals")
+	bool bSignalLanes = false;
+
+	/** Number of lanes (they run along X and are stacked along Y). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Everlost|Signals", meta = (EditCondition = "bSignalLanes", ClampMin = "2", ClampMax = "12"))
+	int32 LaneCount = 6;
+
+	/** How many lanes go live at once. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Everlost|Signals", meta = (EditCondition = "bSignalLanes", ClampMin = "1"))
+	int32 LiveLanes = 2;
+
+	/** Line Fault: how many lanes show a false warning (they flicker dimly and never go live). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Everlost|Signals", meta = (EditCondition = "bSignalLanes", ClampMin = "0"))
+	int32 FalseLanes = 0;
+
+	/** Schedule Change: the next schedule is the opposite of the last (safe lanes go live, live lanes become safe). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Everlost|Signals", meta = (EditCondition = "bSignalLanes"))
+	bool bSwapLanes = false;
+
+	/** Seconds of one schedule (warning + live), and of its warning. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Everlost|Signals", meta = (EditCondition = "bSignalLanes", ClampMin = "1"))
+	float LaneInterval = 6.0f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Everlost|Signals", meta = (EditCondition = "bSignalLanes", ClampMin = "0.5"))
+	float LaneWarning = 2.0f;
+
+	/** Center of the lane field relative to the boss's feet (world axes), and its size along X and Y, in cm. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Everlost|Signals", meta = (EditCondition = "bSignalLanes"))
+	FVector LaneFieldOffset = FVector::ZeroVector;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Everlost|Signals", meta = (EditCondition = "bSignalLanes"))
+	FVector2D LaneFieldSize = FVector2D(10000.0f, 7200.0f);
+
+	/** Damage and Shock buildup per second for a hero standing in a live lane. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Everlost|Signals", meta = (EditCondition = "bSignalLanes", ClampMin = "0"))
+	float LaneDamagePerSecond = 10.0f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Everlost|Signals", meta = (EditCondition = "bSignalLanes", ClampMin = "0"))
+	float LaneShockPerSecond = 70.0f;
+
+	/**
+	 * Traffic signals (Mother Traffic Core): how many signals are lit at once (0 = none). With 1 they come in order red,
+	 * yellow, green; with 2 in pairs. Red punishes running, yellow brings targeting lines, green speeds the heroes up and
+	 * brings dash enemies (the boss's attacks pick their signal through FELEnemyAttack::RequiredSignal).
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Everlost|Signals", meta = (ClampMin = "0", ClampMax = "2"))
+	int32 SignalsAtOnce = 0;
+
+	/** Seconds a signal (or a pair) stays lit. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Everlost|Signals", meta = (ClampMin = "2"))
+	float SignalDuration = 9.0f;
+
+	/**
+	 * Network Overload: the boss cannot be hurt, signals come one at a time in a random order, and a signal completed
+	 * cleanly (nobody ran under red, nobody was hit by yellow, every green dash enemy destroyed) exposes it.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Everlost|Signals")
+	bool bSignalExposes = false;
+
+	/** Seconds the boss stays exposed after a clean signal. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Everlost|Signals", meta = (EditCondition = "bSignalExposes", ClampMin = "1"))
+	float ExposeWindow = 6.0f;
+
+	/** Amber Domain (Aspect of Lumar): how fast the heroes' actions overload in this phase (1 = normal). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Everlost|Amber", meta = (ClampMin = "0"))
+	float OverloadScale = 1.0f;
+
+	/** Amber Domain: personal resource drained from every hero in the domain per second (use it or lose it). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Everlost|Amber", meta = (ClampMin = "0"))
+	float ResourceDrainPerSecond = 0.0f;
+
+	/**
+	 * Amber Cascade: seconds for the boss to charge a cascade that strikes every hero in the domain (0 = none). Damage to
+	 * the boss slows the charge down; an Awakening used in the domain breaks it at once and exposes the boss.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Everlost|Amber", meta = (ClampMin = "0"))
+	float CascadeChargeTime = 0.0f;
+
+	/** Damage of the cascade (unblockable: only a dodge at the right moment avoids it). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Everlost|Amber", meta = (ClampMin = "0"))
+	float CascadeDamage = 30.0f;
+
+	/**
+	 * Terrace field (Architect of False Steps): a grid of platforms (AELTerraceField) laid near the boss; the mode says what
+	 * it does in this phase. True Path also seals the boss and uses ExposeWindow.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Everlost|Terraces")
+	EELTerraceMode TerraceMode = EELTerraceMode::None;
+
+	/** Center of the terrace field relative to the boss's feet (world axes), in cm (the field lies on the ground there). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Everlost|Terraces")
+	FVector TerraceFieldOffset = FVector::ZeroVector;
+
+	/** Seconds of one cycle of the field, and of its warning (marks shown -> strike / move). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Everlost|Terraces", meta = (ClampMin = "1"))
+	float TerraceInterval = 7.0f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Everlost|Terraces", meta = (ClampMin = "0.5"))
+	float TerraceWarning = 2.0f;
+
+	/** False steps (False Staircase, Fracture) or false paths (True Path) marked every cycle. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Everlost|Terraces", meta = (ClampMin = "0"))
+	int32 TerraceFalseMarks = 3;
+
+	/** Fracture: platforms that rise or sink a level every cycle. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Everlost|Terraces", meta = (ClampMin = "0"))
+	int32 TerraceShifts = 0;
+
+	/** Damage and Distortion buildup of a false step's (or a false path's) strike. A dodge at that moment avoids it. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Everlost|Terraces", meta = (ClampMin = "0"))
+	float TerraceDamage = 14.0f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Everlost|Terraces", meta = (ClampMin = "0"))
+	float TerraceDistortion = 40.0f;
+
+	/**
+	 * Projections (Saint Parallax, GDD 15.9: real attacks hidden among false projections): displaced silhouettes of the
+	 * boss standing on a ring around its arena. Every attack the boss starts, each projection starts too, from its own
+	 * place. A projection has 1 health and casts no shadow; broken ones come back at the next shuffle.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Everlost|Parallax", meta = (ClampMin = "0", ClampMax = "6"))
+	int32 Projections = 0;
+
+	/** Share of the real damage a projection's strike deals (0 = only a warning). Projections never build up effects. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Everlost|Parallax", meta = (ClampMin = "0", ClampMax = "1"))
+	float ProjectionDamageScale = 0.0f;
+
+	/**
+	 * Perspective Decomposition: projections look real (no violet tint, no flicker, real-looking warnings). Only the
+	 * shadow and the lit central lens tell the real boss.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Everlost|Parallax")
+	bool bProjectionsLookReal = false;
+
+	/** Seconds between shuffles: the boss and its projections trade places on the ring (0 = never). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Everlost|Parallax", meta = (ClampMin = "0"))
+	float ProjectionShuffleInterval = 0.0f;
+
+	/** Radius of the ring the boss and its projections stand on, around the boss's starting point, in cm. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Everlost|Parallax", meta = (ClampMin = "0"))
+	float ProjectionRingRadius = 2700.0f;
+};
+
+/**
+ * Data of one playable hero (GDD 12): name, role, resource, attributes and ability sets.
+ * One asset per hero, for example DA_ELHero_Hans.
+ */
+UCLASS(BlueprintType, Const)
+class EVERLOST_API UELHeroData : public UPrimaryDataAsset
+{
+	GENERATED_BODY()
+
+public:
+	/** Stable code of the hero used by saves and tables (HERO_001...). */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Everlost|Hero")
+	FName HeroCode;
+
+	/** Name shown to the player. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Everlost|Hero")
+	FText DisplayName;
+
+	/** Short role description (heavy swordsman, scout archer...). */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Everlost|Hero")
+	FText Role;
+
+	/** Name of the personal resource shown in the HUD (Resolve, Focus, Order...). */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Everlost|Hero")
+	FText ResourceName;
+
+	/** Color of the resource bar. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Everlost|Hero")
+	FLinearColor ResourceColor = FLinearColor(1.0f, 0.55f, 0.15f);
+
+	/** Placeholder body color until the voxel model is imported. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Everlost|Hero")
+	FLinearColor BodyColor = FLinearColor(0.2f, 0.55f, 0.6f);
+
+	/** Starting attributes. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Everlost|Hero")
+	FELAttributeDefaults Attributes;
+
+	/** Ability sets granted when the hero spawns (shared movement, personal kit, unlocked Return Tree nodes). */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Everlost|Hero")
+	TArray<TObjectPtr<UELAbilitySet>> AbilitySets;
+
+	/** Voxel model of the hero (rigid skeletal mesh made by Tools/VoxToGltf.py). Empty = placeholder cylinder. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Everlost|Model")
+	TObjectPtr<USkeletalMesh> BodyModel;
+
+	/** How the model holds its weapons (decides attack, guard and aiming poses). */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Everlost|Model")
+	EELVoxelPoseStyle PoseStyle = EELVoxelPoseStyle::Unarmed;
+
+	/** Weapons and items attached to the model's bones. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Everlost|Model")
+	TArray<FELWeaponModel> Weapons;
+
+	/** Model of the hero's projectile (Gwil's Kasken arrow). Empty = a glowing streak. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Everlost|Model")
+	TObjectPtr<UStaticMesh> ProjectileModel;
+
+	/**
+	 * Animation clips by name (Idle, Walk, Jog, Run, AttackLight1, Aim...: see ELVoxelClips).
+	 * Filled by the console command Everlost.BakeAnimations; any clip can be replaced by a hand-made one.
+	 * Missing clips are posed live from code.
+	 */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Everlost|Model")
+	TMap<FName, TObjectPtr<UAnimSequence>> Animations;
+};
+
+/**
+ * Data of one enemy archetype (GDD 15): role, attributes, the single readable attack and look.
+ * One asset per enemy, for example DA_ELEnemy_ChainWorker.
+ */
+UCLASS(BlueprintType, Const)
+class EVERLOST_API UELEnemyData : public UPrimaryDataAsset
+{
+	GENERATED_BODY()
+
+public:
+	/** Stable code of the enemy (ENEMY_001...). */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Everlost|Enemy")
+	FName EnemyCode;
+
+	/** Name shown to the player. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Everlost|Enemy")
+	FText DisplayName;
+
+	/** Combat role: decides how the AI moves. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Everlost|Enemy")
+	EELEnemyRole Role = EELEnemyRole::Frontline;
+
+	/** Starting attributes. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Everlost|Enemy")
+	FELAttributeDefaults Attributes;
+
+	/** The enemy's main attack (the AI walks into its trigger distance). */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Everlost|Enemy")
+	FELEnemyAttack Attack;
+
+	/** More attacks (elites, bosses). The AI picks among the attacks whose trigger distance the target is in, alternating. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Everlost|Enemy")
+	TArray<FELEnemyAttack> ExtraAttacks;
+
+	/** Elite (GDD 15): stronger, and readable without text: bigger body, gold nameplate and bars. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Everlost|Enemy")
+	bool bElite = false;
+
+	/**
+	 * Mini-bosses and bosses: phases by health. When set, the attacks of the current phase replace Attack / ExtraAttacks.
+	 * The HUD shows a boss bar with the phase name and marks at the phase thresholds.
+	 */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Everlost|Boss")
+	TArray<FELBossPhase> Phases;
+
+	/** Weak point: where precise shots deal double damage (GDD 14.14). */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Everlost|Enemy")
+	FELWeakPoint WeakPoint;
+
+	/** Distance at which the enemy notices heroes. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Everlost|Enemy", meta = (ClampMin = "0"))
+	float AggroRange = 7500.0f;
+
+	/** Ranged enemies try to stay at this distance. 0 = walk right up to the target. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Everlost|Enemy", meta = (ClampMin = "0"))
+	float PreferredDistance = 0.0f;
+
+	/** Placeholder body color: the role must be readable from far away (GDD 14.10). */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Everlost|Enemy")
+	FLinearColor BodyColor = FLinearColor(0.55f, 0.12f, 0.1f);
+
+	/** Placeholder body scale: heavy enemies are wide, ranged ones tall and thin, flankers low. Also sizes the capsule. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Everlost|Enemy")
+	FVector BodyScale = FVector(1.0f, 1.0f, 1.0f);
+
+	/** Voxel model (Tools/MakeEnemyModels.py -> VoxToGltf -> ImportVoxelModels). Empty = the placeholder cylinder. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Everlost|Model")
+	TObjectPtr<USkeletalMesh> BodyModel;
+
+	/** Rigid voxel model for enemies that do not move their limbs (chain anchors, totems). Used when BodyModel is empty. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Everlost|Model")
+	TObjectPtr<UStaticMesh> StaticModel;
+
+	/** Weapons carried by the voxel model (Talos Varlo's forge hammer). */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Everlost|Model")
+	TArray<FELWeaponModel> Weapons;
+
+	/** True for enemies that hold their place and only turn toward the target (the Warden). */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Everlost|Enemy")
+	bool bStationary = false;
+
+	/**
+	 * Weight of the Chain (Aspect of Tarvel): heroes inside the aggro range carry State.ChainWeight, so their posture
+	 * (the stamina of blocking and dodging) recovers much slower.
+	 */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Everlost|Boss")
+	bool bChainWeightAura = false;
+
+	/**
+	 * Support aura (Anchor Acolyte, GDD 15: strengthens nearby enemies): allies within this radius (cm) are chained to
+	 * the support and carry State.Fortified - they take less damage until it dies. 0 = no aura.
+	 */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Everlost|Enemy", meta = (ClampMin = "0"))
+	float SupportAuraRadius = 0.0f;
+
+	/** How many allies the support aura strengthens at once (the closest ones). */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Everlost|Enemy", meta = (ClampMin = "1"))
+	int32 SupportAuraTargets = 3;
+
+	/**
+	 * Amber Domain (Aspect of Lumar, GDD 15.9: overloads abilities, punishes mindless repetition): heroes inside the aggro
+	 * range carry State.AmberDomain; every action they start loads its key, a fully loaded key shorts out (a backlash and
+	 * a lock), and the load fades while the key rests.
+	 */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Everlost|Amber")
+	bool bAmberDomain = false;
+
+	/**
+	 * False silhouette (Prismatic Walker, GDD 15.9): every DecoyInterval seconds of a fight the enemy leaves a decoy of
+	 * itself where it stands (0 = never). A decoy looks the same but flickers, its warnings are pale and deal nothing,
+	 * and any hit shatters it.
+	 */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Everlost|Silicon", meta = (ClampMin = "0"))
+	float DecoyInterval = 0.0f;
+
+	/** Seconds a decoy stays, and how many may stand at once (the oldest shatters first). */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Everlost|Silicon", meta = (ClampMin = "0.5"))
+	float DecoyLifetime = 5.0f;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Everlost|Silicon", meta = (ClampMin = "1"))
+	int32 MaxDecoys = 2;
+
+	/** Zigzag (Prismatic Walker): it approaches in a zigzag, changing side every second. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Everlost|Silicon")
+	bool bZigzag = false;
+
+	/**
+	 * Refraction (Obsidian Refractor): hero projectiles that hit the front within this arc (degrees, 0 = none) are
+	 * caught in the shield and stored, up to MaxRefractCharges; attacks marked bRefracted send them back from the side.
+	 */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Everlost|Silicon", meta = (ClampMin = "0", ClampMax = "360"))
+	float RefractArc = 0.0f;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Everlost|Silicon", meta = (ClampMin = "1"))
+	int32 MaxRefractCharges = 3;
+
+	/** Central lens (Saint Parallax): a cold light shines from the weak point of the real body (never from a projection). */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Everlost|Silicon")
+	bool bLensLight = false;
+
+	/** Landmark (GDD 15.12: a Guardian is visible from afar): a glowing voxel model standing over the enemy. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Everlost|Boss")
+	TObjectPtr<UStaticMesh> LandmarkModel;
+
+	/** Scale of the landmark model (a thin model stretched upward makes a pillar of light). */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Everlost|Boss")
+	FVector LandmarkScale = FVector::OneVector;
+
+	/** Baked clips of the model by clip name (filled by the console command Everlost.BakeAnimations). */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Everlost|Model")
+	TMap<FName, TObjectPtr<UAnimSequence>> Animations;
+};

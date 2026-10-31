@@ -1,0 +1,12 @@
+PROJECT RULES
+==================================================
+- The game is called "Everlost" and nothing else.;
+- I'm relatively new to the Unreal Engine and an absolute beginner in C++, but this does not mean that this is my first time sitting at a computer.;
+- Name variables/functions without the "_" symbol, only merge names (if necessary, you can use the "_" symbol);
+- It is mandatory to make descriptions for variables/functions;
+- You can do both Blueprint and C++ formats, of course it's better to do both together;
+- In a text document "YoutubeChannels.txt " channels have been recorded, the content of which is desirable to watch and learn;
+- In documents, you cannot name headings starting with "1.1.", you need to start with "1.1", that is, you do not need a dot at the end;
+- Use only the header styles that are already created in the documents;
+- Abbreviations for language names in English according to ISO 639-2.
+- You have access to the project folder. There are Word and Excel documents that describe everything you need (but this does not mean that nothing new will appear or something will not change).

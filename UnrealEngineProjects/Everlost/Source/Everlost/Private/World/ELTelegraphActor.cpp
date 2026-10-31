@@ -1,0 +1,174 @@
+#include "World/ELTelegraphActor.h"
+
+#include "Components/StaticMeshComponent.h"
+#include "Core/ELDebugSubsystem.h"
+#include "Engine/StaticMesh.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "Materials/MaterialInterface.h"
+#include "Net/UnrealNetwork.h"
+#include "UObject/ConstructorHelpers.h"
+
+namespace ELTelegraphStyle
+{
+	/** Height of the marker above the ground, to avoid flickering with the floor. */
+	static constexpr float GroundOffset = 2.0f;
+
+	/** Engine basic shapes are 100 cm wide. */
+	static constexpr float ShapeUnit = 100.0f;
+
+	/** Dark red outline: the danger area. */
+	static const FLinearColor OutlineColor(0.25f, 0.02f, 0.02f);
+
+	/** Bright fill: the timing. Enemy danger is always brighter than allied effects (GDD 14.9). */
+	static const FLinearColor FillColor(1.0f, 0.18f, 0.04f);
+
+	/** A false silhouette's warning: pale mirage violet, never as bright as real danger. */
+	static const FLinearColor FalseOutlineColor(0.16f, 0.1f, 0.22f);
+	static const FLinearColor FalseFillColor(0.42f, 0.3f, 0.55f);
+
+	/** Safe islands of a mirage field: cold cyan (GDD 5: Silicon Terraces), drawn above the danger. */
+	static const FLinearColor IslandOutlineColor(0.2f, 0.9f, 1.0f);
+	static const FLinearColor IslandFillColor(0.04f, 0.22f, 0.26f);
+
+	/** Islands sit this much higher than other markers, so the field under them does not hide them. */
+	static constexpr float IslandLift = 4.0f;
+}
+
+AELTelegraphActor::AELTelegraphActor()
+{
+	PrimaryActorTick.bCanEverTick = true;
+	bReplicates = true;
+	SetReplicatingMovement(false);
+
+	USceneComponent* Root = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
+	RootComponent = Root;
+
+	OutlineMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("OutlineMesh"));
+	OutlineMesh->SetupAttachment(Root);
+	OutlineMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	OutlineMesh->SetCastShadow(false);
+
+	FillMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("FillMesh"));
+	FillMesh->SetupAttachment(Root);
+	FillMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	FillMesh->SetCastShadow(false);
+
+	static ConstructorHelpers::FObjectFinder<UMaterialInterface> BasicMaterial(TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
+	if (BasicMaterial.Succeeded())
+	{
+		OutlineMesh->SetMaterial(0, BasicMaterial.Object);
+		FillMesh->SetMaterial(0, BasicMaterial.Object);
+	}
+}
+
+void AELTelegraphActor::Configure(EELTelegraphShape InShape, float InSize, float InReach, float InDuration, EELTelegraphStyle InStyle)
+{
+	Shape = InShape;
+	Size = FMath::Max(InSize, 10.0f);
+	Reach = FMath::Max(InReach, 0.0f);
+	Duration = FMath::Max(InDuration, 0.05f);
+	Style = InStyle;
+}
+
+FVector AELTelegraphActor::GetAreaCenter() const
+{
+	// A circle sits Reach ahead of the actor; a line runs from it forward over Reach.
+	const float Ahead = Shape == EELTelegraphShape::Circle ? Reach : Reach * 0.5f;
+	return GetActorLocation() + GetActorForwardVector() * Ahead;
+}
+
+bool AELTelegraphActor::IsInsideArea(const FVector& WorldLocation, float ExtraRadius) const
+{
+	// Work in the telegraph's local space: X forward, Y right.
+	const FVector Local = GetActorTransform().InverseTransformPosition(WorldLocation);
+	if (Shape == EELTelegraphShape::Circle)
+	{
+		return FVector2D(Local.X - Reach, Local.Y).Size() <= Size + ExtraRadius;
+	}
+
+	return Local.X >= -ExtraRadius && Local.X <= Reach + ExtraRadius && FMath::Abs(Local.Y) <= Size + ExtraRadius;
+}
+
+void AELTelegraphActor::BeginPlay()
+{
+	Super::BeginPlay();
+
+	static const TCHAR* CylinderPath = TEXT("/Engine/BasicShapes/Cylinder.Cylinder");
+	static const TCHAR* CubePath = TEXT("/Engine/BasicShapes/Cube.Cube");
+	UStaticMesh* Mesh = LoadObject<UStaticMesh>(nullptr, Shape == EELTelegraphShape::Circle ? CylinderPath : CubePath);
+	OutlineMesh->SetStaticMesh(Mesh);
+	FillMesh->SetStaticMesh(Mesh);
+
+	if (UMaterialInterface* Material = OutlineMesh->GetMaterial(0))
+	{
+		const bool bIsland = Style == EELTelegraphStyle::SafeIsland || Style == EELTelegraphStyle::FalseIsland;
+		const bool bFalse = Style == EELTelegraphStyle::FalseDanger;
+		OutlineMaterial = UMaterialInstanceDynamic::Create(Material, this);
+		OutlineMaterial->SetVectorParameterValue(TEXT("Color"), bIsland ? ELTelegraphStyle::IslandOutlineColor : bFalse ? ELTelegraphStyle::FalseOutlineColor : ELTelegraphStyle::OutlineColor);
+		OutlineMesh->SetMaterial(0, OutlineMaterial);
+
+		FillMaterial = UMaterialInstanceDynamic::Create(Material, this);
+		FillMaterial->SetVectorParameterValue(TEXT("Color"), bIsland ? ELTelegraphStyle::IslandFillColor : bFalse ? ELTelegraphStyle::FalseFillColor : ELTelegraphStyle::FillColor);
+		FillMesh->SetMaterial(0, FillMaterial);
+	}
+
+	UpdateMeshes(0.0f);
+	SetLifeSpan(Duration + 0.5f);
+}
+
+void AELTelegraphActor::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+
+	Elapsed += DeltaSeconds;
+	UpdateMeshes(FMath::Clamp(Elapsed / Duration, 0.0f, 1.0f));
+
+	// Debug: telegraphs can be hidden on this machine (the hit area does not change: only the drawing).
+	SetActorHiddenInGame(!UELDebugSubsystem::AreEnemyTelegraphsShown(this));
+
+	// Mirages flicker (a false warning, a false island); real danger and the true island stay steady.
+	if (Style == EELTelegraphStyle::FalseDanger || Style == EELTelegraphStyle::FalseIsland)
+	{
+		OutlineMesh->SetVisibility(FMath::Fmod(Elapsed * 6.0f, 1.0f) < 0.6f);
+	}
+}
+
+void AELTelegraphActor::UpdateMeshes(float FillAlpha)
+{
+	const float Thin = 0.02f;
+	if (Shape == EELTelegraphShape::Circle)
+	{
+		// An island is a ring over the field: its fill only darkens the ground inside it, it does not grow.
+		const bool bIsland = Style == EELTelegraphStyle::SafeIsland || Style == EELTelegraphStyle::FalseIsland;
+		const float Lift = bIsland ? ELTelegraphStyle::IslandLift : 0.0f;
+		const float Diameter = Size * 2.0f / ELTelegraphStyle::ShapeUnit;
+		OutlineMesh->SetRelativeLocation(FVector(Reach, 0.0f, ELTelegraphStyle::GroundOffset + Lift));
+		OutlineMesh->SetRelativeScale3D(FVector(Diameter, Diameter, Thin));
+
+		const float FillDiameter = bIsland ? Diameter * 0.86f : FMath::Max(Diameter * FillAlpha, 0.01f);
+		FillMesh->SetRelativeLocation(FVector(Reach, 0.0f, ELTelegraphStyle::GroundOffset + 1.0f + Lift));
+		FillMesh->SetRelativeScale3D(FVector(FillDiameter, FillDiameter, Thin));
+	}
+	else
+	{
+		const float Length = Reach / ELTelegraphStyle::ShapeUnit;
+		const float Width = Size * 2.0f / ELTelegraphStyle::ShapeUnit;
+		OutlineMesh->SetRelativeLocation(FVector(Reach * 0.5f, 0.0f, ELTelegraphStyle::GroundOffset));
+		OutlineMesh->SetRelativeScale3D(FVector(Length, Width, Thin));
+
+		// The fill runs from the enemy to the far end.
+		const float FillLength = FMath::Max(Reach * FillAlpha, 1.0f);
+		FillMesh->SetRelativeLocation(FVector(FillLength * 0.5f, 0.0f, ELTelegraphStyle::GroundOffset + 1.0f));
+		FillMesh->SetRelativeScale3D(FVector(FillLength / ELTelegraphStyle::ShapeUnit, Width, Thin));
+	}
+}
+
+void AELTelegraphActor::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	DOREPLIFETIME_CONDITION(AELTelegraphActor, Shape, COND_InitialOnly);
+	DOREPLIFETIME_CONDITION(AELTelegraphActor, Size, COND_InitialOnly);
+	DOREPLIFETIME_CONDITION(AELTelegraphActor, Reach, COND_InitialOnly);
+	DOREPLIFETIME_CONDITION(AELTelegraphActor, Duration, COND_InitialOnly);
+	DOREPLIFETIME_CONDITION(AELTelegraphActor, Style, COND_InitialOnly);
+}

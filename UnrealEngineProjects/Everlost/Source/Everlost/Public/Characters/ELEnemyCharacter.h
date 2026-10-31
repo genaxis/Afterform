@@ -1,0 +1,652 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Characters/ELCharacterBase.h"
+#include "ELEnemyCharacter.generated.h"
+
+class AELEnemyCharacter;
+class AELHeroCharacter;
+class AELSignalLanes;
+class AELTerraceField;
+class UELCombatSet;
+class UELEnemyData;
+struct FELBossPhase;
+class UELHealthSet;
+class UELVoxelAnimator;
+class UPoseableMeshComponent;
+class UPointLightComponent;
+class UAbilitySystemComponent;
+
+/** Raised on the server when an enemy dies. Used by spawners and encounter logic. */
+DECLARE_MULTICAST_DELEGATE_OneParam(FELEnemyDiedSignature, AELEnemyCharacter* /*Enemy*/);
+
+/**
+ * Enemy driven by AELEnemyAIController. Owns its own ability system (enemies have no player state).
+ * Everything that makes an enemy unique (role, numbers, attack, look) comes from UELEnemyData;
+ * without data the inline FallbackAttack and DefaultAttributes are used.
+ */
+UCLASS(Blueprintable)
+class EVERLOST_API AELEnemyCharacter : public AELCharacterBase
+{
+	GENERATED_BODY()
+
+public:
+	AELEnemyCharacter();
+
+	/** Raised on the server when this enemy dies. */
+	FELEnemyDiedSignature OnEnemyDied;
+
+	/** Sets the archetype. Call before the enemy begins play (deferred spawn). */
+	void SetEnemyData(UELEnemyData* NewData) { EnemyData = NewData; }
+
+	/** Archetype data (may be null). */
+	UFUNCTION(BlueprintPure, Category = "Everlost|Enemy")
+	const UELEnemyData* GetEnemyData() const { return EnemyData; }
+
+	/** The attack this enemy is using now (the one the AI selected; the main attack otherwise). */
+	const FELEnemyAttack& GetAttack() const;
+
+	/** Number of attacks: the main one plus the data's extra attacks. */
+	int32 GetAttackCount() const;
+
+	/** Attack by index: 0 = main attack, 1.. = extra attacks. */
+	const FELEnemyAttack& GetAttackAt(int32 Index) const;
+
+	/** Index of the attack used by the current / last attack ability. */
+	int32 GetSelectedAttack() const { return SelectedAttack; }
+
+	/** True for elites (data flag): the HUD gives them a gold nameplate. */
+	UFUNCTION(BlueprintPure, Category = "Everlost|Enemy")
+	bool IsElite() const;
+
+	/** True for mini-bosses and bosses (role): boss bar, reduced control and status effects (GDD 14.14). */
+	UFUNCTION(BlueprintPure, Category = "Everlost|Enemy")
+	bool IsBoss() const;
+
+	/** True for Dimension Guardians (role): the boss bar says so; they usually stand under a landmark pillar. */
+	UFUNCTION(BlueprintPure, Category = "Everlost|Enemy")
+	bool IsGuardian() const;
+
+	/** True while the current phase re-forges its anchors after the exposure window (the HUD warns about it). */
+	bool DoesPhaseReforge() const;
+
+	/** Radius of the support aura (Anchor Acolyte), 0 = none. */
+	float GetSupportAuraRadius() const;
+
+	/** Allies this support strengthens now: the closest living non-support enemies in its radius (same on every machine). */
+	void GetSupportTargets(TArray<AELEnemyCharacter*>& OutTargets) const;
+
+	/** Linked partner (Terminal Warden's terminals: the current runs from this one to the partner), or null when dead. */
+	AELEnemyCharacter* GetLinkPartner() const;
+
+	/** Server: links this enemy to a partner (a glowing cable joins them on every machine). */
+	void SetLinkPartner(AELEnemyCharacter* Partner) { LinkPartner = Partner; }
+
+	/** Server: remembers an enemy this one summoned; beyond MaxSummons the oldest shuts down. They go when this one dies. */
+	void RegisterSummon(AELEnemyCharacter* Summon, int32 MaxSummons);
+
+	/**
+	 * Server, before FinishSpawning: this enemy is a false silhouette (Prismatic Walker's decoy) - 1 health, its attacks
+	 * are pale warnings that deal nothing, it flickers on every machine.
+	 */
+	void SetDecoy() { bDecoy = true; }
+
+	/** True for a false silhouette. */
+	UFUNCTION(BlueprintPure, Category = "Everlost|Silicon")
+	bool IsDecoy() const { return bDecoy; }
+
+	/** Server, before FinishSpawning: this enemy is a Mirror Seed's copy - scaled health and damage, glassy look. */
+	void SetMirrorCopy(float HealthScale, float DamageScale);
+
+	/** True for a mirror copy. */
+	UFUNCTION(BlueprintPure, Category = "Everlost|Silicon")
+	bool IsMirrorCopy() const { return bMirrorCopy; }
+
+	/** Nearest living ally within Range a Mirror Seed may copy (not a decoy, copy, boss, stationary or seed), or null. */
+	AELEnemyCharacter* FindMirrorTarget(float Range) const;
+
+	/**
+	 * Server: a hero projectile flying along ShotDirection hit this enemy. True if the obsidian shield caught it (the shot
+	 * came into the front arc and the store is not full): the shot is stored instead of dealing damage.
+	 */
+	bool TryRefract(const FVector& ShotDirection);
+
+	/** Refracted shots stored now (replicated for the HUD). */
+	int32 GetRefractCharges() const { return RefractCharges; }
+
+	/** Server: spends every stored refracted shot; returns how many there were. */
+	int32 ConsumeRefractCharges();
+
+	/** The living Amber Domain guardian (Aspect of Lumar) whose domain holds the hero, or null. */
+	static AELEnemyCharacter* FindAmberDomain(const AActor* Hero);
+
+	/** True for an enemy with an Amber Domain (data flag). */
+	bool HasAmberDomain() const;
+
+	/** How fast actions overload in the current phase, and the personal resource drained per second. */
+	float GetOverloadScale() const;
+	float GetResourceDrain() const;
+
+	/** True while the current phase charges an Amber Cascade. */
+	bool HasCascade() const;
+
+	/** Charge of the Amber Cascade, 0..100 (replicated for the boss bar). */
+	float GetCascadeCharge() const { return CascadeCharge; }
+
+	/** True while the cascade is about to strike (its warning is shown). */
+	bool IsCascadeFiring() const { return bCascadeFiring; }
+
+	/** Server: sets the cascade charge (at 100 the cascade starts). */
+	void SetCascadeCharge(float Charge);
+
+	/** Server: a hero used an Awakening in the domain - the cascade breaks and the guardian is exposed. */
+	void NotifyAwakeningInDomain(AELHeroCharacter* Hero);
+
+	/** Lit traffic signals as a bit mask (ELSignalBit; replicated). 0 = no signal. */
+	uint8 GetActiveSignals() const { return ActiveSignals; }
+
+	/** True while Signal is lit. */
+	bool IsSignalLit(EELTrafficSignal Signal) const { return (ActiveSignals & ELSignalBit(Signal)) != 0; }
+
+	/** True if the attack at Index may be used now (its RequiredSignal is lit, or it needs none). The AI asks this. */
+	bool IsAttackAllowed(int32 Index) const;
+
+	/** Server: somebody broke the current signal (ran under red, was hit by yellow): no exposure for this one. */
+	void NotifySignalViolation() { bSignalViolated = true; }
+
+	/** True if the current signal has been broken. */
+	bool IsSignalViolated() const { return bSignalViolated; }
+
+	/** True while the current phase exposes the boss after a clean signal (Network Overload). */
+	bool DoesPhaseExposeOnSignal() const;
+
+	/** Seconds left on the current signal (server). */
+	float GetSignalTimeLeft() const { return SignalTimer; }
+
+	/** Server: ends the current signal (judging it in Network Overload) and lights the next. Normally called by the timer. */
+	void AdvanceSignal();
+
+	/** The signal lanes this boss controls (Conductor), or null. */
+	AELSignalLanes* GetSignalLanes() const { return SignalLanes.Get(); }
+
+	/** The terrace field this boss controls (Architect of False Steps), or null. */
+	AELTerraceField* GetTerraceField() const { return TerraceField.Get(); }
+
+	/** Server: a hero stood at the end of the true path when the warning ended - the sealed boss is exposed. */
+	void ExposeOnTruePath();
+
+	/**
+	 * Server: makes this enemy a projection of a boss (Saint Parallax): a decoy whose strikes deal DamageScale of the real
+	 * damage (no effects); bLooksReal drops the violet tint, the flicker and the pale warnings. Before or after spawning.
+	 */
+	void SetProjection(float DamageScale, bool bLooksReal);
+
+	/** Share of the real damage a decoy's strike deals (0 = a harmless warning). */
+	float GetDecoyDamageScale() const { return DecoyDamageScale; }
+
+	/** True for a decoy that looks real (Perspective Decomposition). */
+	bool DoesDecoyLookReal() const { return bDecoyLooksReal; }
+
+	/** The living projections of this boss. */
+	TArray<AELEnemyCharacter*> GetProjections() const;
+
+	/** Server: the boss and its projections trade places on their ring (broken projections come back). Also a timer. */
+	void ShuffleProjections();
+
+	/** Where the boss started, on the ground (the middle of its arena). */
+	FVector GetHomeLocation() const { return HomeLocation; }
+
+	/** Number of phases (0 for ordinary enemies). */
+	int32 GetPhaseCount() const;
+
+	/** Current phase index (replicated). */
+	int32 GetCurrentPhase() const { return CurrentPhase; }
+
+	/** Data of a phase, or null. */
+	const FELBossPhase* GetPhase(int32 Index) const;
+
+	/** Phase anchors still standing (replicated). While above 0 the boss cannot be hurt. */
+	int32 GetAnchorsAlive() const { return AnchorsAlive; }
+
+	/** Server: checks the health thresholds and moves to the next phase when one is crossed. Called every tick. */
+	void UpdatePhase();
+
+	/** True for enemies that hold their place and only turn (data flag). */
+	bool IsStationary() const;
+
+	/** True while the current phase has overheating armor (Talos Varlo's last phase). */
+	bool HasOverheatingArmor() const;
+
+	/** Furnace heat 0..100 (replicated, shown on the boss bar). */
+	float GetHeat() const { return Heat; }
+
+	/** True while the furnaces are overheated: armor off, weak point open. */
+	UFUNCTION(BlueprintPure, Category = "Everlost|Boss")
+	bool IsOverheated() const;
+
+	/** Server: adds furnace heat; at 100 the furnaces overheat. Called for every attack the boss releases. */
+	void AddHeat(float Amount);
+
+	/** Server: the attack ability just released a strike (heats overheating armor). */
+	void NotifyAttackReleased();
+
+	/** True while the weak point cannot be hit (armored phase, not overheated). */
+	bool IsWeakPointClosed() const;
+
+	/** Animator of the voxel model (weapons, poses). */
+	virtual UELVoxelAnimator* GetVoxelAnimator() const override { return VoxelAnimator; }
+
+	/** Bosses are too heavy to flinch at every blow: only a crushing one makes them flinch, never stagger. */
+	virtual void PlayHitReaction(EELImpactWeight Weight) override;
+
+	/** Combat role. */
+	EELEnemyRole GetRole() const;
+
+	/** Aggro range (cm). */
+	float GetAggroRange() const;
+
+	/** Distance ranged enemies try to keep (cm). */
+	float GetPreferredDistance() const;
+
+	/** Current target chosen by the AI. */
+	AActor* GetCombatTarget() const { return CombatTarget.Get(); }
+
+	/** Sets the target chosen by the AI (server only). */
+	void SetCombatTarget(AActor* NewTarget) { CombatTarget = NewTarget; }
+
+	/** Locks or unlocks turning: during a telegraph the enemy commits to its direction, so a sidestep works. */
+	void SetRotationLocked(bool bLocked);
+
+	/** Starts the enemy attack ability with the attack at AttackIndex (0 = main). Returns true if it started. */
+	bool TryStartAttack(int32 AttackIndex = 0);
+
+	/** The weak point description (from data, or the fallback). */
+	const FELWeakPoint& GetWeakPoint() const;
+
+	/** World position of the weak point's center. */
+	UFUNCTION(BlueprintPure, Category = "Everlost|Enemy")
+	FVector GetWeakPointLocation() const;
+
+	/** Current weak point radius: marked enemies have a larger, easier weak point. */
+	UFUNCTION(BlueprintPure, Category = "Everlost|Enemy")
+	float GetWeakPointRadius() const;
+
+	/** The weak point marker component (homing arrows of Dexo fly at it). */
+	USceneComponent* GetWeakPointComponent() const { return WeakPointMesh; }
+
+	/** True while the enemy carries State.Marked. */
+	UFUNCTION(BlueprintPure, Category = "Everlost|Enemy")
+	bool IsMarked() const;
+
+	/**
+	 * True if a shot flying from ShotPoint along ShotDirection goes through this enemy's weak point.
+	 * ShotRadius is the radius of the projectile.
+	 */
+	bool IsWeakPointHit(const FVector& ShotPoint, const FVector& ShotDirection, float ShotRadius) const;
+
+	/**
+	 * Pure geometry behind IsWeakPointHit: the flight line must pass within WeakPointRadius + ShotRadius of the weak point
+	 * center, and the weak point must face the shot (a weak point on the back cannot be hit through the chest).
+	 * Outward is the direction the weak point looks at.
+	 */
+	static bool DoesShotPassThroughWeakPoint(const FVector& WeakPointCenter, const FVector& Outward, float WeakPointRadius,
+		const FVector& ShotPoint, const FVector& ShotDirection, float ShotRadius);
+
+	virtual FText GetDisplayName() const override;
+	virtual void PlayWeaponSwing(float Duration, float ArcDegrees, bool bHeavy) override;
+	virtual void Tick(float DeltaSeconds) override;
+
+	/** True when the enemy shows its voxel model (not the placeholder cylinder). */
+	bool HasVoxelModel() const;
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+
+protected:
+	virtual void BeginPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
+	virtual void HandleOutOfHealth(AActor* DamageInstigator, AActor* DamageCauser, const FGameplayEffectSpec* DamageSpec, float DamageMagnitude) override;
+	virtual void HandleDamageTaken(AActor* DamageInstigator, AActor* DamageCauser, const FGameplayEffectSpec* DamageSpec, float DamageMagnitude) override;
+
+	/** Amber Cascade: charge lost per point of damage the guardian takes, warning seconds before it strikes, the
+	 *  exposure after an Awakening breaks it. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Everlost|Amber", meta = (ClampMin = "0"))
+	float CascadeChargePerDamage = 0.5f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Everlost|Amber", meta = (ClampMin = "0.5"))
+	float CascadeWarning = 2.0f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Everlost|Amber", meta = (ClampMin = "0"))
+	float AwakeningExposeWindow = 4.0f;
+
+	/** Applies data-driven color, scale and the voxel model. */
+	void ApplyLook();
+
+	virtual void RefreshBodyColor() override;
+
+	/** The voxel model (when shown) takes the hit flashes. */
+	virtual UMeshComponent* GetBodyMeshForEffects() const override;
+
+	/** Voxel model of the enemy, posed by VoxelAnimator. Hidden while the data has no model. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Everlost|Enemy")
+	TObjectPtr<UPoseableMeshComponent> VoxelBody;
+
+	/** Animates VoxelBody from movement and tags (walk, windup during telegraphs, punch / slam, stagger, death). */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Everlost|Enemy")
+	TObjectPtr<UELVoxelAnimator> VoxelAnimator;
+
+	/** Tint material of the voxel model (Open / dead). */
+	UPROPERTY(Transient)
+	TObjectPtr<UMaterialInstanceDynamic> VoxelMaterial;
+
+	/** Shows the weak point when the local player aims or when the enemy is marked (cosmetic, every machine with a screen). */
+	void UpdateWeakPointMarker();
+
+	/** Landmark pillar of a Guardian (data LandmarkModel). Hidden without a model and after death. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Everlost|Boss")
+	TObjectPtr<UStaticMeshComponent> LandmarkMesh;
+
+	/** Warm light of a Guardian's heart in front of its chest (on with the landmark, off after death). */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Everlost|Boss")
+	TObjectPtr<UPointLightComponent> HeartLight;
+
+	/** Signal lamp of the Mother Traffic Core: a big lens that shows the lit signal (hidden on other enemies). */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Everlost|Signals")
+	TObjectPtr<UStaticMeshComponent> SignalLamp;
+
+	/** Light of the signal lamp, so the whole arena takes the signal's color. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Everlost|Signals")
+	TObjectPtr<UPointLightComponent> SignalLight;
+
+	/** Dynamic material of the signal lamp. */
+	UPROPERTY(Transient)
+	TObjectPtr<UMaterialInstanceDynamic> SignalLampMaterial;
+
+	/** Glowing sphere showing the weak point. Hidden until revealed. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Everlost|Enemy")
+	TObjectPtr<UStaticMeshComponent> WeakPointMesh;
+
+	/** Weak point used when EnemyData is empty. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Everlost|Enemy")
+	FELWeakPoint FallbackWeakPoint;
+
+	/** How much bigger a marked weak point is (both the visual and the hit area). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Everlost|Enemy", meta = (ClampMin = "1"))
+	float MarkedWeakPointScale = 1.5f;
+
+	/** Dynamic material of the weak point marker. */
+	UPROPERTY(Transient)
+	TObjectPtr<UMaterialInstanceDynamic> WeakPointMaterial;
+
+	/** Called on clients when EnemyData arrives. */
+	UFUNCTION()
+	void OnRepEnemyData();
+
+	/** Enemy ability system. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Everlost|Enemy")
+	TObjectPtr<UELAbilitySystemComponent> EnemyAbilitySystem;
+
+	/** Enemy health and posture. */
+	UPROPERTY()
+	TObjectPtr<UELHealthSet> EnemyHealthSet;
+
+	/** Enemy combat multipliers. */
+	UPROPERTY()
+	TObjectPtr<UELCombatSet> EnemyCombatSet;
+
+	/** Archetype data. Replicated so clients can show the right name and look. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, ReplicatedUsing = OnRepEnemyData, Category = "Everlost|Enemy", meta = (ExposeOnSpawn = "true"))
+	TObjectPtr<UELEnemyData> EnemyData;
+
+	/** Attack used when EnemyData is empty. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Everlost|Enemy")
+	FELEnemyAttack FallbackAttack;
+
+	/** Bosses: seconds the boss stays Open and stunned after its last anchor breaks (the reward window). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Everlost|Boss", meta = (ClampMin = "0"))
+	float AnchorBreakWindow = 4.0f;
+
+	/** Bosses: pause before the first attack of a new phase, so the change can be read. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Everlost|Boss", meta = (ClampMin = "0"))
+	float PhaseChangePause = 2.5f;
+
+	/** Red signal: damage and Shock buildup dealt twice a second to a hero who runs under it. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Everlost|Signals", meta = (ClampMin = "0"))
+	float RedLightDamage = 6.0f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Everlost|Signals", meta = (ClampMin = "0"))
+	float RedLightShock = 25.0f;
+
+	/** Movement speed multiplier while Slowed or held in Hans's chain zone. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Everlost|Enemy", meta = (ClampMin = "0", ClampMax = "1"))
+	float SlowedSpeedScale = 0.7f;
+
+	/** Seconds the body stays after death before disappearing. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Everlost|Enemy", meta = (ClampMin = "0"))
+	float CorpseLifetime = 3.0f;
+
+private:
+	/** Target chosen by the AI. */
+	TWeakObjectPtr<AActor> CombatTarget;
+
+	/** Server: starts a phase - new attacks, anchors, hazardous zone, announcement. */
+	void EnterPhase(int32 PhaseIndex);
+
+	/** Server: one of this boss's anchors was destroyed. */
+	void OnAnchorDied(AELEnemyCharacter* Anchor);
+
+	/** Server: removes anchors, the hazardous zone and the Weight of the Chain (boss death, end of play). */
+	void CleanUpBossObjects();
+
+	/** Server: raises the anchors of a phase around the boss and makes it invulnerable while they stand. */
+	void SpawnAnchors(const FELBossPhase& Phase);
+
+	/** Server: the exposure window passed and the phase still holds - the anchors rise again (bReforgeAnchors). */
+	void ReforgeAnchors();
+
+	/** Re-forges the anchors when the exposure window ends. */
+	FTimerHandle ReforgeTimer;
+
+	/** Server: puts the Weight of the Chain on heroes inside the aggro range and takes it off the others. */
+	void UpdateChainWeight();
+
+	/** Server: takes the Weight of the Chain off every hero (death, end of play). */
+	void ClearChainWeight();
+
+	/** Hero ability systems that carry this enemy's Weight of the Chain now. */
+	TArray<TWeakObjectPtr<UAbilitySystemComponent>> ChainWeighted;
+
+	/**
+	 * Server: makes the characters in Wanted carry one count of Tag from this enemy and takes it off those in Current
+	 * that are no longer wanted; Current becomes Wanted. Shared by every aura (Weight of the Chain, Fortified).
+	 */
+	static void SyncAuraTag(TArray<TWeakObjectPtr<UAbilitySystemComponent>>& Current, const TArray<TWeakObjectPtr<UAbilitySystemComponent>>& Wanted, const FGameplayTag& Tag);
+
+	/** Server: puts State.Fortified on the allies this support strengthens and takes it off the others. */
+	void UpdateSupportAura();
+
+	/** Server: takes this support's State.Fortified off everyone (death, end of play) and hides the tethers. */
+	void ClearSupportAura();
+
+	/** Every machine with a screen: places the glowing chain tethers from this support to the allies it strengthens. */
+	void UpdateTethers();
+
+	/** Enemy ability systems that carry this support's State.Fortified now. */
+	TArray<TWeakObjectPtr<UAbilitySystemComponent>> Fortified;
+
+	/** Tether meshes of a support (created on demand, one per strengthened ally) or the cable to a linked partner. */
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<UStaticMeshComponent>> TetherMeshes;
+
+	/** Linked partner (replicated so every machine draws the cable between the two terminals). */
+	UPROPERTY(Replicated)
+	TObjectPtr<AELEnemyCharacter> LinkPartner;
+
+	/** Enemies this one summoned (terminals, mirror copies), oldest first. */
+	TArray<TWeakObjectPtr<AELEnemyCharacter>> Summons;
+
+	/** False silhouettes this one left, oldest first. */
+	TArray<TWeakObjectPtr<AELEnemyCharacter>> Decoys;
+
+	/** Server: the false silhouettes fade (death, end of play). */
+	void DestroyDecoys();
+
+	/** Server: shuts down every summoned enemy (death, end of play). */
+	void DestroySummons();
+
+	/** Lit traffic signals (bit mask, replicated for the HUD and the signal lamp). */
+	UPROPERTY(Replicated)
+	uint8 ActiveSignals = 0;
+
+	/** Whether the current signal was broken (replicated: the HUD tells the team). */
+	UPROPERTY(Replicated)
+	bool bSignalViolated = false;
+
+	/** Server: signal timer, step in the order, the last single signal. */
+	float SignalTimer = 0.0f;
+	int32 SignalStep = 0;
+	EELTrafficSignal LastSignal = EELTrafficSignal::None;
+
+	/** Server: seconds toward the next red-light penalty tick. */
+	float RedPenaltyTimer = 0.0f;
+
+	/** Hero ability systems that carry this boss's State.GreenWave now. */
+	TArray<TWeakObjectPtr<UAbilitySystemComponent>> GreenWaved;
+
+	/** Server: the lanes and the signals of the current phase (start, stop, reconfigure). */
+	void SetupPhaseSignals(const FELBossPhase& Phase);
+
+	/** Server: runs the signals - timer, the red-light penalty, the green high-speed window. Called every tick. */
+	void UpdateTrafficSignals(float DeltaSeconds);
+
+	/** Server: a clean signal in Network Overload - the core opens for the phase's ExposeWindow. */
+	void ExposeOnSignal();
+
+	/** Server: the exposure is over; the core closes again if the phase still holds. */
+	void EndSignalExposure();
+
+	/** Closes the core after an exposure. */
+	FTimerHandle SignalExposeTimer;
+
+	/** The signal lanes of this boss (Conductor). */
+	TWeakObjectPtr<AELSignalLanes> SignalLanes;
+
+	/** Every machine with a screen: colors the signal lamp by the lit signals (two alternate). */
+	void UpdateSignalLamp();
+
+	/** Hero ability systems that carry this guardian's State.AmberDomain now. */
+	TArray<TWeakObjectPtr<UAbilitySystemComponent>> AmberDomained;
+
+	/** Charge of the Amber Cascade (replicated) and whether it is striking now. */
+	UPROPERTY(Replicated)
+	float CascadeCharge = 0.0f;
+
+	UPROPERTY(Replicated)
+	bool bCascadeFiring = false;
+
+	/** The cascade's warning circle and the timer of its strike. */
+	TWeakObjectPtr<AActor> CascadeTelegraph;
+	FTimerHandle CascadeTimer;
+
+	/** Server: the domain aura and the cascade charge. Called every tick. */
+	void UpdateAmberDomain(float DeltaSeconds);
+
+	/** Server: the cascade strikes every hero in the domain (a dodge at the right moment avoids it). */
+	void ReleaseCascade();
+
+	/** Server: stops a cascade in progress (Awakening, death). */
+	void CancelCascade();
+
+	/** Server: center-screen message to every player. */
+	void Announce(const FText& Message, float Duration) const;
+
+	/** False silhouette / mirror copy flags (replicated: every machine draws the flicker or the glass). */
+	UPROPERTY(Replicated)
+	bool bDecoy = false;
+
+	UPROPERTY(Replicated)
+	bool bMirrorCopy = false;
+
+	/** A projection that looks real (replicated: every machine drops its tint and flicker). */
+	UPROPERTY(ReplicatedUsing = OnRepDecoyLook)
+	bool bDecoyLooksReal = false;
+
+	/** Clients: the projection's look changed. */
+	UFUNCTION()
+	void OnRepDecoyLook();
+
+	/** Server: share of the real damage a decoy's strike deals. */
+	float DecoyDamageScale = 0.0f;
+
+	/** The terrace field of this boss (Architect of False Steps). */
+	TWeakObjectPtr<AELTerraceField> TerraceField;
+
+	/** Projections of this boss (Saint Parallax), and the timer that shuffles them. */
+	TArray<TWeakObjectPtr<AELEnemyCharacter>> Projections;
+	FTimerHandle ShuffleTimer;
+
+	/** Where the boss started, on the ground. */
+	FVector HomeLocation = FVector::ZeroVector;
+
+	/** Server: spawns, updates or removes the projections of a phase and starts their shuffle. */
+	void SetupProjections(const FELBossPhase& Phase);
+
+	/** Server: every projection starts the same attack as the boss, from its own place. */
+	void MirrorAttack(int32 AttackIndex);
+
+	/** Server: health and damage scale of a mirror copy (applied in BeginPlay). */
+	float MirrorHealthScale = 1.0f;
+	float MirrorDamageScale = 1.0f;
+
+	/** Refracted shots held in the obsidian shield (replicated for the HUD). */
+	UPROPERTY(Replicated)
+	int32 RefractCharges = 0;
+
+	/** Server: seconds toward the next false silhouette. */
+	float DecoyTimer = 0.0f;
+
+	/** Server: leaves a false silhouette every DecoyInterval seconds of a fight (Prismatic Walker). */
+	void UpdateDecoys(float DeltaSeconds);
+
+	/** Every machine with a screen: a decoy flickers (its body blinks out for a moment, twice a second). */
+	void UpdateDecoyFlicker();
+
+	/** Current phase (index into the data's Phases). */
+	UPROPERTY(Replicated)
+	int32 CurrentPhase = 0;
+
+	/** Anchors of the current phase still standing. */
+	UPROPERTY(Replicated)
+	int32 AnchorsAlive = 0;
+
+	/** Furnace heat of overheating armor (0..100). */
+	UPROPERTY(Replicated)
+	float Heat = 0.0f;
+
+	/** Server: applies or removes the armor's damage reduction. */
+	void SetArmor(bool bArmored);
+
+	/** Server: the overheat window is over - armor back on, heat starts again from 0. */
+	void EndOverheat();
+
+	/** Damage reduction from the data (restored when the armor comes off). */
+	float BaseDamageReduction = 0.0f;
+
+	/** Ends the overheat window. */
+	FTimerHandle OverheatTimer;
+
+	/** Anchors spawned by this boss. */
+	TArray<TWeakObjectPtr<AELEnemyCharacter>> Anchors;
+
+	/** Hazardous zone spawned by this boss. */
+	TWeakObjectPtr<AActor> HazardZone;
+
+	/** Attack used by the current / last attack (index into GetAttackAt). Replicated so clients show the right windup. */
+	UPROPERTY(ReplicatedUsing = OnRepSelectedAttack)
+	int32 SelectedAttack = 0;
+
+	/** Clients: the selected attack changed, update the windup pose kind. */
+	UFUNCTION()
+	void OnRepSelectedAttack();
+
+	/** Tells the animator whether the selected attack is a slam (both arms) or a punch / point (one arm). */
+	void UpdateAttackPose();
+};

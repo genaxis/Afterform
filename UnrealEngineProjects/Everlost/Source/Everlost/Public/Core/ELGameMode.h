@@ -1,0 +1,89 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/GameModeBase.h"
+#include "ELGameMode.generated.h"
+
+class AELHeroCharacter;
+class AELSoulShell;
+
+/**
+ * Game mode of a dimension run. Owns the death rules (GDD 14.16, 17):
+ * - Solo: the first death starts the Return Protocol (return at a safe point, protection, debuff, scar);
+ *   the second death in the same dimension ends the attempt.
+ * - Co-op: a fallen hero enters Soul Form while at least one ally lives; an ally restores them at their shell.
+ *   When nobody is left alive the attempt ends.
+ */
+UCLASS()
+class EVERLOST_API AELGameMode : public AGameModeBase
+{
+	GENERATED_BODY()
+
+public:
+	AELGameMode();
+
+	/** Called by a hero on the server when its health reaches zero. */
+	void HandleHeroOutOfHealth(AELHeroCharacter* Hero);
+
+	/** Returns all heroes controlled by players. */
+	TArray<AELHeroCharacter*> GetAllHeroes() const;
+
+	/**
+	 * Replaces a player's hero with a hero of NewHeroClass at the same spot (server only).
+	 * The old kit is removed and the new hero starts fresh; the Return Protocol state stays with the player.
+	 * Refused while dead, in Soul Form, or with enemies within SwitchEnemyDistance (bForce skips that check; used by tests).
+	 * Returns the new hero, or null if refused.
+	 */
+	AELHeroCharacter* SwitchHero(AELHeroCharacter* Hero, TSubclassOf<AELHeroCharacter> NewHeroClass, bool bForce = false);
+
+	/** Co-op: switches the hero into Soul Form and leaves a shell allies can restore (public for tests). */
+	void StartSoulForm(AELHeroCharacter* Hero);
+
+protected:
+	/** Solo second chance: brings the hero back after ReturnDelay seconds. */
+	void StartReturnProtocol(AELHeroCharacter* Hero);
+
+	/** Executes the delayed part of the Return Protocol. */
+	void FinishReturnProtocol(TWeakObjectPtr<AELHeroCharacter> WeakHero);
+
+	/** Ends the attempt for everybody and restarts the level after RestartDelay seconds. */
+	void EndAttempt();
+
+	/** Reloads the level after the attempt ended. */
+	void RestartAttempt();
+
+	/** Sends a center-screen message to every player. */
+	void BroadcastMessage(const FText& Message, float Duration) const;
+
+	/** Seconds between the death and the Return Protocol: lets the player read what killed them. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Everlost|Death")
+	float ReturnDelay = 1.5f;
+
+	/** Share of maximum health restored by the Return Protocol. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Everlost|Death", meta = (ClampMin = "0.05", ClampMax = "1"))
+	float ReturnHealthFraction = 0.5f;
+
+	/** Seconds of invulnerability right after returning. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Everlost|Death", meta = (ClampMin = "0"))
+	float ReturnProtectionDuration = 3.0f;
+
+	/** Seconds of the strong Return Protocol debuff. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Everlost|Death", meta = (ClampMin = "0"))
+	float ReturnWeaknessDuration = 20.0f;
+
+	/** Seconds before the level restarts after the attempt ends. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Everlost|Death", meta = (ClampMin = "0"))
+	float RestartDelay = 6.0f;
+
+	/** A hero cannot be switched while a living enemy is closer than this (cm). */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Everlost|Heroes", meta = (ClampMin = "0"))
+	float SwitchEnemyDistance = 4500.0f;
+
+	/** Class of the shell left behind by a hero in Soul Form. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Everlost|Death")
+	TSubclassOf<AELSoulShell> SoulShellClass;
+
+private:
+	/** True once the attempt has ended (prevents double restarts). */
+	bool bAttemptOver = false;
+};

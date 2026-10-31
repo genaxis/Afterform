@@ -1,0 +1,7 @@
+Name,EnemyCode,PublicId,DisplayName,DimensionCode,Tier,Role,Pattern,MaxHealth,Damage
+ENEMY_001,ENEMY_001,5001,Chain Worker,DIM_102,Common,Melee pressure,"Slow approach, short slash, clear hit window.",55,10
+ENEMY_002,ENEMY_002,5002,Furnace Shooter,DIM_102,Common,Ranged pressure,"Projectile arc, tests dodge/readability.",40,8
+ENEMY_003,ENEMY_003,5003,Spark Runner,DIM_102,Common,Flanker,"Fast approach, low HP, punishes tunnel vision.",35,7
+ENEMY_004,ENEMY_004,5004,Anchor Acolyte,DIM_102,Common,Support anchor,"Protects Chain Anchor or buffs nearby enemies.",45,6
+ENEMY_005,ENEMY_005,5005,Forge Overseer,DIM_102,Common,Heavy melee,"Slow overhead telegraph, tests block/spacing.",85,16
+ELITE_001,ELITE_001,5501,Chain Herald,DIM_102,Elite,Area control,"Chain sweep and delayed ground marker.",150,18

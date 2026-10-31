@@ -1,0 +1,2 @@
+Name,BossCode,PublicId,DisplayName,DimensionCode,Tier,Purpose
+BOSS_001,BOSS_001,6001,Watcher of the Heavenly Chain,DIM_102,Mini-boss,"Validates movement, block, ranged weak points, anchor cleanup."

@@ -1,0 +1,75 @@
+#include "AbilitySystem/Attributes/ELResourceSet.h"
+
+#include "GameplayEffectExtension.h"
+#include "Net/UnrealNetwork.h"
+
+UELResourceSet::UELResourceSet()
+{
+	InitResource(0.0f);
+	InitMaxResource(100.0f);
+	InitUltimateCharge(0.0f);
+	InitMaxUltimateCharge(100.0f);
+}
+
+void UELResourceSet::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+
+	DOREPLIFETIME_CONDITION_NOTIFY(UELResourceSet, Resource, COND_None, REPNOTIFY_Always);
+	DOREPLIFETIME_CONDITION_NOTIFY(UELResourceSet, MaxResource, COND_None, REPNOTIFY_Always);
+	DOREPLIFETIME_CONDITION_NOTIFY(UELResourceSet, UltimateCharge, COND_None, REPNOTIFY_Always);
+	DOREPLIFETIME_CONDITION_NOTIFY(UELResourceSet, MaxUltimateCharge, COND_None, REPNOTIFY_Always);
+}
+
+void UELResourceSet::PreAttributeChange(const FGameplayAttribute& Attribute, float& NewValue)
+{
+	Super::PreAttributeChange(Attribute, NewValue);
+
+	if (Attribute == GetResourceAttribute())
+	{
+		NewValue = FMath::Clamp(NewValue, 0.0f, GetMaxResource());
+	}
+	else if (Attribute == GetUltimateChargeAttribute())
+	{
+		NewValue = FMath::Clamp(NewValue, 0.0f, GetMaxUltimateCharge());
+	}
+	else if (Attribute == GetMaxResourceAttribute() || Attribute == GetMaxUltimateChargeAttribute())
+	{
+		NewValue = FMath::Max(NewValue, 0.0f);
+	}
+}
+
+void UELResourceSet::PostGameplayEffectExecute(const FGameplayEffectModCallbackData& Data)
+{
+	Super::PostGameplayEffectExecute(Data);
+
+	// Base values must also stay inside their limits, not only the displayed current values.
+	if (Data.EvaluatedData.Attribute == GetResourceAttribute())
+	{
+		SetResource(FMath::Clamp(GetResource(), 0.0f, GetMaxResource()));
+	}
+	else if (Data.EvaluatedData.Attribute == GetUltimateChargeAttribute())
+	{
+		SetUltimateCharge(FMath::Clamp(GetUltimateCharge(), 0.0f, GetMaxUltimateCharge()));
+	}
+}
+
+void UELResourceSet::OnRepResource(const FGameplayAttributeData& OldValue)
+{
+	GAMEPLAYATTRIBUTE_REPNOTIFY(UELResourceSet, Resource, OldValue);
+}
+
+void UELResourceSet::OnRepMaxResource(const FGameplayAttributeData& OldValue)
+{
+	GAMEPLAYATTRIBUTE_REPNOTIFY(UELResourceSet, MaxResource, OldValue);
+}
+
+void UELResourceSet::OnRepUltimateCharge(const FGameplayAttributeData& OldValue)
+{
+	GAMEPLAYATTRIBUTE_REPNOTIFY(UELResourceSet, UltimateCharge, OldValue);
+}
+
+void UELResourceSet::OnRepMaxUltimateCharge(const FGameplayAttributeData& OldValue)
+{
+	GAMEPLAYATTRIBUTE_REPNOTIFY(UELResourceSet, MaxUltimateCharge, OldValue);
+}

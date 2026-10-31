@@ -1,0 +1,316 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/HUD.h"
+#include "GameplayTagContainer.h"
+#include "ELHUD.generated.h"
+
+class AELCharacterBase;
+class AELHeroCharacter;
+class UTexture2D;
+
+/** Where one letter of the pixel font sits in the font atlas. */
+struct FELPixelGlyph
+{
+	/** Left edge of the letter in the atlas, in texels. */
+	int32 AtlasX = 0;
+
+	/** Top edge of the letter cell in the atlas, in texels. */
+	int32 AtlasY = 0;
+
+	/** Width of the lit part of the letter, in texels. */
+	int32 Width = 0;
+};
+
+/** A tooltip waiting to be drawn on top of everything this frame (the cursor points at an icon or a slot). */
+struct FELHudTooltip
+{
+	/** Title line and its color. */
+	FString Title;
+	FLinearColor TitleColor = FLinearColor::White;
+
+	/** A dim second line (kind, tier, time left, key...). */
+	FString Subtitle;
+
+	/** What it does (wrapped). */
+	FString Body;
+
+	/** The top-left corner of the thing pointed at: the tooltip opens above it. */
+	FVector2D Anchor = FVector2D::ZeroVector;
+
+	/** False when nothing is pointed at. */
+	bool bValid = false;
+};
+
+/** What the HUD remembers about one enemy for its plate: health seen, when it was last hurt, how visible the plate is. */
+struct FELPlateMemory
+{
+	/** Health seen last frame (to notice hits). */
+	float LastHealth = -1.0f;
+
+	/** Health shown by the pale "recent loss" part of the bar. */
+	float GhostHealth = -1.0f;
+
+	/** World time of the last health loss. */
+	float LastHurtTime = -100.0f;
+
+	/** Plate opacity, eased toward 1 (shown) or 0 (hidden) so plates never blink. */
+	float Fade = 0.0f;
+};
+
+/**
+ * Pixel-art HUD (GDD 21) drawn with the Canvas on a pixel grid: every element is a whole number of "UI pixels"
+ * (Unit screen pixels each, picked from the screen height), so the art stays sharp at any resolution.
+ * Text uses the Omegapixel bitmap font, icons come from /Game/Everlost/UI/Icons (both made by Tools/MakeUIArt.py).
+ *
+ * Layout: compass with ping/ally/shell markers on top, hero block (heart, health, posture, resource, statuses)
+ * bottom-left, ability slots and the ultimate seal bottom-center, allies on the left, controls reminder top-left.
+ * Soul Form swaps the hero block for its own ritual panel (GDD 21.11).
+ */
+UCLASS()
+class EVERLOST_API AELHUD : public AHUD
+{
+	GENERATED_BODY()
+
+public:
+	virtual void BeginPlay() override;
+	virtual void DrawHUD() override;
+
+	/** Screen rectangles of the status tiles drawn last frame (tests, tooltips). */
+	const TArray<FBox2D>& GetStatusTileRects() const { return StatusTileRects; }
+
+	/** How many enemy plates are clearly visible now (tests: a crowd must not fill the screen). */
+	int32 CountVisiblePlates() const;
+
+	/** The tooltip drawn last frame (tests). */
+	const FELHudTooltip& GetLastTooltip() const { return LastTooltip; }
+
+	/** Width in screen pixels of a text drawn with DrawPixelText (Scale = font pixel size). */
+	float MeasurePixelText(const FString& Text, int32 Scale) const;
+
+protected:
+	/** Horizontal alignment of pixel text. */
+	enum class ETextAlign : uint8
+	{
+		Left,
+		Center,
+		Right
+	};
+
+	/** Loads the font atlas and the icons, and builds the glyph table. */
+	void LoadArt();
+
+	/** Picks Unit and TextScale from the screen size. */
+	void UpdateScale();
+
+	/** Compass strip on top with pings, allies and shells (GDD 21.7, 21.8). */
+	void DrawCompass(const AELHeroCharacter* Hero);
+
+	/** Bottom-left block of a living hero: heart, health, posture, resource (GDD 21.3, 21.4). */
+	void DrawHeroBlock(const AELHeroCharacter* Hero);
+
+	/** Bottom-left block in Soul Form: shell distance, return progress, restrictions (GDD 21.11). */
+	void DrawSoulBlock(const AELHeroCharacter* Hero);
+
+	/** Row of active states with icons and remaining time above the hero block (GDD 21.6). */
+	void DrawStatusRow(const AELHeroCharacter* Hero, float Bottom);
+
+	/** Ability slots and the ultimate seal (GDD 21.5). */
+	void DrawAbilityBar(const AELHeroCharacter* Hero);
+
+	/** Other players: hero, health, Soul Form, distance (GDD 21.12). */
+	void DrawAllies(const AELHeroCharacter* Hero);
+
+	/** Ping markers in the world, clamped to the screen edge when off-screen (GDD 21.8). */
+	void DrawWorldPings(const AELHeroCharacter* Hero);
+
+	/** Boss bar under the compass while a mini-boss or boss is engaged: health with phase marks, phase, anchors. */
+	void DrawBossBar(const AELHeroCharacter* Hero);
+
+	/** Bars above enemies, pedestal and shell labels. */
+	void DrawWorldMarkers(const AELHeroCharacter* Hero);
+
+	/**
+	 * Enemy plates (GDD 21.1, 21.27: the fight stays visible even in a crowd): a plate shows only for an enemy that matters
+	 * now - the one nearest the crosshair, one hurt in the last few seconds, one winding up an attack, an elite, a marked
+	 * one - at most MaxEnemyPlates of them, nearest first. Plates stay on their enemy (never shuffled around) and fade in
+	 * and out instead of blinking. The name shows for the enemy at the crosshair and for elites.
+	 */
+	void DrawEnemyPlates(const AELHeroCharacter* Hero);
+
+	/** At most this many enemy plates at once (the one at the crosshair always counts). */
+	UPROPERTY(EditAnywhere, Category = "Everlost|HUD", meta = (ClampMin = "1"))
+	int32 MaxEnemyPlates = 6;
+
+	/** Seconds a hurt enemy keeps its plate after the last hit. */
+	UPROPERTY(EditAnywhere, Category = "Everlost|HUD", meta = (ClampMin = "0"))
+	float PlateHurtMemory = 4.0f;
+
+	/**
+	 * A slanted "shard" bar (GDD 21: shards and crystals): parallelogram rows leaning right, a dark outline, the fill, a
+	 * pale ghost of recent loss and a light top edge. Sizes in screen pixels.
+	 */
+	void DrawShardBar(float X, float Y, float Width, float Height, float Fraction, const FLinearColor& Color, float GhostFraction = 0.0f);
+
+	/**
+	 * A row of shards, one per Step points of Max (hero health: 10 per shard). Full shards are lit, the current one partly,
+	 * lost ones pale while the ghost drains.
+	 */
+	void DrawShardRow(float X, float Y, float Width, float Height, float Value, float Max, float Step, const FLinearColor& Color, float Ghost);
+
+	/** The hero's resource as pips in its own shape (GDD 21.2: diamonds of Resolve, arrowheads of Focus). */
+	void DrawResourcePips(const AELHeroCharacter* Hero, float X, float Y, float Width, float Resource, float MaxResource, const FLinearColor& Color);
+
+	/** Draws the tooltip of this frame, if the cursor points at something (on top of the HUD). */
+	void DrawTooltip();
+
+	/** True when the cursor is out (Left Alt) and inside this rectangle (screen pixels). */
+	bool IsCursorOver(float X, float Y, float Width, float Height) const;
+
+	/** Crosshair (dot for melee heroes, reticle with draw meter for ranged heroes) and hit marker. */
+	void DrawCrosshair(const AELHeroCharacter* Hero);
+
+	/** Red edges at low health, cyan edges in Soul Form (GDD 21.3). */
+	void DrawScreenEdges(const AELHeroCharacter* Hero);
+
+	/** Distortion: shifted violet-cyan slices near the screen edges (fractures of perception), more per tier. */
+	void DrawDistortionSlices(int32 Tier);
+
+	/** Red markers at the screen edge toward real warnings near the hero that the camera does not show (GDD 4.2). */
+	void DrawOffscreenThreats(const AELHeroCharacter* Hero);
+
+	/** Threats farther than this from the hero get no edge marker (cm). */
+	UPROPERTY(EditAnywhere, Category = "Everlost|HUD", meta = (ClampMin = "0"))
+	float ThreatMarkerDistance = 4500.0f;
+
+	/** Floating numbers of the local player's recent hits (GDD 21.22): white, gold on a broken guard, aquamarine on a weak point. */
+	void DrawDamageNumbers();
+
+	/** Splits Text into lines no wider than MaxWidth pixels (word by word). */
+	TArray<FString> WrapPixelText(const FString& Text, float MaxWidth, int32 Scale) const;
+
+	/** The controls reference (F2 / Esc): tabs of pages, key caps, ability icons and names, how to turn pages. */
+	void DrawControlsReference(const AELHeroCharacter* Hero);
+
+	/** Debug panel (F1) with its switches and the last action; closed, only a small "F1 DEBUG" reminder. */
+	void DrawDebugPanel();
+
+	/** Debug: capsules of every character and the weak points of enemies (when that switch is on). */
+	void DrawCollisionOverlay();
+
+	/** Message in the middle-top of the screen. */
+	void DrawCenterMessage();
+
+	/** Controls reminder panel, shown again after every hero change. */
+	void DrawControlsHint(const AELHeroCharacter* Hero);
+
+	/**
+	 * Pixel text. Y is the top of the capital letters; Scale is the size of one font pixel in screen pixels.
+	 * bShadow = a dark outline around the letters (readable on any background).
+	 */
+	void DrawPixelText(const FString& Text, float X, float Y, const FLinearColor& Color, int32 Scale, ETextAlign Align = ETextAlign::Left, bool bShadow = true);
+
+	/** Framed panel: dark outline with cut corners, colored bevel, translucent fill. Sizes in screen pixels. */
+	void DrawFrame(float X, float Y, float Width, float Height, const FLinearColor& Border, const FLinearColor& Fill);
+
+	/** Pixel bar with outline, highlight, an optional "recent loss" ghost part and segment ticks. */
+	void DrawPixelBar(float X, float Y, float Width, float Height, float Fraction, const FLinearColor& Color, float GhostFraction = 0.0f, float SegmentFraction = 0.0f);
+
+	/** Draws an icon from /Game/Everlost/UI/Icons; returns false if it is missing. */
+	bool DrawIcon(FName Name, float X, float Y, float Size, const FLinearColor& Tint = FLinearColor::White);
+
+	/** Small filled pixel diamond (compass markers, ultimate seal). */
+	void DrawDiamond(float CenterX, float CenterY, int32 Radius, const FLinearColor& Color);
+
+	/** Rounds a screen coordinate down to the UI pixel grid. */
+	float Snap(float Value) const;
+
+	/** Enemies farther than this (cm) get no bar. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Everlost|HUD")
+	float EnemyBarDistance = 9000.0f;
+
+	/** Seconds the controls reminder stays visible after the hero appears. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Everlost|HUD")
+	float ControlsHintDuration = 15.0f;
+
+	/** Seconds the name of a used ability (or why it did not start) stays over its slot. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Everlost|HUD")
+	float AbilityFeedbackDuration = 1.4f;
+
+	/** Seconds a hit marker stays at the crosshair. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Everlost|HUD")
+	float HitMarkerDuration = 0.25f;
+
+	/** Pings closer than this (cm) are "close": exact point, owner and distance (GDD 21.8). */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Everlost|HUD")
+	float PingCloseDistance = 4500.0f;
+
+	/** Pings closer than this (cm) are "medium": type and distance; farther ones show only direction and type. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Everlost|HUD")
+	float PingMediumDistance = 15000.0f;
+
+	/** Degrees of view the compass strip covers. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Everlost|HUD")
+	float CompassSpan = 180.0f;
+
+private:
+	/** Atlas of the Omegapixel font. */
+	UPROPERTY(Transient)
+	TObjectPtr<UTexture2D> FontTexture;
+
+	/** HUD icons by name (T_ELIcon_<Name>). */
+	UPROPERTY(Transient)
+	TMap<FName, TObjectPtr<UTexture2D>> Icons;
+
+	/** Letters of the pixel font by character. */
+	TMap<TCHAR, FELPixelGlyph> Glyphs;
+
+	/** Screen pixels per UI pixel for frames, bars and icons. */
+	int32 Unit = 2;
+
+	/** Screen pixels per font pixel for normal text. */
+	int32 TextScale = 1;
+
+	/** Multiplies the alpha of everything drawn (used to fade whole panels). */
+	float DrawOpacity = 1.0f;
+
+	/** Health shown by the "recent loss" ghost part of the health bar. */
+	float GhostHealth = -1.0f;
+
+	/** Health seen last frame (to notice damage). */
+	float LastHealth = -1.0f;
+
+	/** Cooldown left per slot input last frame (to flash the slot when it becomes ready). */
+	TMap<FGameplayTag, float> SlotCooldownSeen;
+
+	/** World time each slot last became ready again. */
+	TMap<FGameplayTag, float> SlotReadyTime;
+
+	/** World time of the last health loss (the ghost waits a moment before shrinking). */
+	float LastDamageTime = -100.0f;
+
+	/** Resource value seen last frame (to flash the bar on change). */
+	float LastResource = -1.0f;
+
+	/** World time of the last resource change. */
+	float ResourceChangeTime = -100.0f;
+
+	/** True if the last resource change was a gain (bright flash) rather than spending (dark flash). */
+	bool bResourceGained = false;
+
+	/** The tooltip to draw this frame, and the one drawn last frame. */
+	FELHudTooltip PendingTooltip;
+	FELHudTooltip LastTooltip;
+
+	/** Status tiles drawn this frame. */
+	TArray<FBox2D> StatusTileRects;
+
+	/** Plate memory of every enemy seen. */
+	TMap<TWeakObjectPtr<const AActor>, FELPlateMemory> PlateMemory;
+
+	/** Hero the controls reminder was last started for. */
+	TWeakObjectPtr<const AELHeroCharacter> HintHero;
+
+	/** World time when the controls reminder started. */
+	float HintStartTime = 0.0f;
+};

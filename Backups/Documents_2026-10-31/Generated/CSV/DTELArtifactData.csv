@@ -1,0 +1,11 @@
+Name,ArtifactCode,PublicId,DisplayName,Family,HeroCode,Effect
+ART_001,ART_001,7001,Falling Mercy Shard,Memory,HERO_001,"After perfect block, next heavy attack gains armor crack."
+ART_002,ART_002,7002,Quiet Beacon,Memory,HERO_002,"Marked weak points remain visible longer."
+ART_003,ART_003,7003,Execution Shard,Attack,Any,"Elite kill releases a short damage wave."
+ART_004,ART_004,7004,Broken Nimbus,Defense,Any,"First lethal hit in a room leaves 1 HP and triggers Return Shock."
+ART_005,ART_005,7005,Echo Vessel,Resource,Any,"Resource overflow converts into ultimate charge."
+ART_006,ART_006,7006,Betweenworld Boots,Mobility,Any,"First dodge after portal entry is free."
+ART_007,ART_007,7007,Ashen Bell,World,Any,"Memory Anchor damage increased; Mnemora scaling comes later."
+ART_008,ART_008,7008,Torn Crown,Cursed,Any,"More damage to elites, but elites gain a new attack window."
+ART_009,ART_009,7009,Assault Seal,Resonance,Any,"Fast room clear improves next reward quality."
+ART_010,ART_010,7010,Inertial Wedge,Mobility,Any,"Dash through an enemy charges the next basic attack."

@@ -1,0 +1,3 @@
+Name,RoomCode,PublicId,DisplayName,DimensionCode,GameplayPurpose
+ROOM_001,ROOM_001,4001,Hanging Chain Hall,DIM_102,"First combat room: two waves, chain anchor, reward, mini-boss entrance."
+ROOM_002,ROOM_002,4002,Test Midworld,DIM_001,"Debug hub shell with player spawn and Forge portal."

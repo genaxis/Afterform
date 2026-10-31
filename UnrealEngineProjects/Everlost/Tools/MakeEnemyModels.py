@@ -1,0 +1,1568 @@
+"""
+Builds the voxel models of the four enemies of the Forge of Heavenly Chains (GDD 15) as MagicaVoxel files:
+  python -I Tools/MakeEnemyModels.py
+
+For each enemy it writes, like the hero files:
+  Asset/Source/MagicaVoxel/Enemies/<Name>/Source/Enemy<Name>_Source.vox  - named body parts (Head_0, Arm_L_0/Forearm_L_0 ...)
+  Asset/Source/MagicaVoxel/Enemies/<Name>/Merge/Enemy<Name>_Merge.vox    - the same voxels as one model
+Both open in MagicaVoxel. Tools/VoxToGltf.py turns them into rigged meshes (one bone per body part).
+
+Rules: 1 voxel = 10 cm (GDD 5.6), Z up, the model faces -Y, +X is the character's left, T-pose (the poses of
+Tools-baked animations are authored against a T-pose, like the heroes). Parts with "Glow" in the name are emissive.
+Each enemy is sized to its collision capsule and its weak point sits where the game data puts it.
+"""
+
+import math
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from VoxWriter import write_vox  # noqa: E402
+
+ASSET_ROOT = r"D:\Gamedev\Asset\Source\MagicaVoxel\Enemies"
+
+# Palette: name -> sRGB color. Glow colors are used only by Glow parts.
+COLORS = {
+    "iron_dark": (38, 36, 42), "iron": (64, 60, 68), "iron_light": (98, 92, 102), "rivet": (138, 130, 128),
+    "rust": (122, 62, 38), "rust_dark": (82, 40, 28), "rust_light": (156, 88, 52),
+    "chain": (132, 130, 138), "chain_dark": (78, 76, 86),
+    "leather": (88, 58, 40), "leather_dark": (56, 38, 30),
+    "cloth": (104, 30, 28), "cloth_dark": (66, 22, 24),
+    "bone": (208, 198, 172), "bone_dark": (148, 138, 118),
+    "ash": (122, 112, 106), "ash_dark": (86, 78, 74),
+    "soot": (26, 24, 28),
+    "gold": (214, 166, 62), "gold_dark": (150, 104, 36),
+    "ember": (255, 132, 36), "ember_hot": (255, 208, 104), "eye": (255, 84, 36),
+    "spark": (255, 238, 128), "spark_blue": (150, 226, 255),
+    # Amber Metropolis (GDD 5: dark bronze, amber, graphite; accent electric turquoise).
+    "bronze": (120, 84, 48), "bronze_dark": (78, 54, 34), "bronze_light": (158, 116, 70),
+    "amber": (232, 150, 40), "amber_dark": (168, 96, 26), "amber_light": (255, 196, 92),
+    "graphite": (52, 54, 58), "graphite_dark": (34, 35, 39), "graphite_light": (84, 88, 94),
+    "glass": (96, 132, 140), "volt": (90, 255, 226), "volt_white": (220, 255, 250), "amber_glow": (255, 184, 70),
+    # Hero ability effects: Gwil's coral (Coral Theater, GDD 13.2) with Focus-aquamarine tips, Hans's chain gold.
+    "coral": (226, 104, 98), "coral_dark": (160, 62, 72), "coral_light": (255, 162, 140), "focus_glow": (110, 255, 205),
+    "chain_gold_glow": (255, 196, 96),
+    # Silicon Terraces (GDD 5: sandstone, glass, pale silicon; cold cyan, mirage purple).
+    "sandstone": (196, 168, 122), "sandstone_dark": (148, 122, 86), "sandstone_light": (224, 200, 158),
+    "silicon": (172, 180, 190), "silicon_dark": (112, 120, 134), "silicon_light": (214, 220, 228),
+    "glass_pale": (150, 198, 210), "obsidian": (30, 26, 40), "obsidian_light": (64, 56, 84),
+    "cyan_glow": (110, 240, 255), "mirage_glow": (190, 120, 255), "prism_white": (240, 250, 255),
+}
+NAMES = list(COLORS)
+PALETTE = [COLORS[name] + (255,) for name in NAMES]
+
+
+def color_index(name):
+    return NAMES.index(name) + 1
+
+
+class Model:
+    """A voxel character made of named parts. Later boxes win over earlier ones."""
+
+    def __init__(self):
+        # part path -> {position: color name}
+        self.parts = {}
+        # position -> part path that owns it
+        self.owner = {}
+
+    def put(self, path, x, y, z, color):
+        old = self.owner.get((x, y, z))
+        if old is not None and old != path:
+            del self.parts[old][(x, y, z)]
+        self.parts.setdefault(path, {})[(x, y, z)] = color
+        self.owner[(x, y, z)] = path
+
+    def box(self, path, x0, x1, y0, y1, z0, z1, colors):
+        """Fills an inclusive box. colors: one name, or a list picked per voxel with a fixed hash (texture)."""
+        for x in range(min(x0, x1), max(x0, x1) + 1):
+            for y in range(min(y0, y1), max(y0, y1) + 1):
+                for z in range(min(z0, z1), max(z0, z1) + 1):
+                    self.put(path, x, y, z, pick(colors, x, y, z))
+
+    def mirror_box(self, path_left, path_right, x0, x1, y0, y1, z0, z1, colors):
+        """Left box at x0..x1 (+X = character's left) and the mirrored right box."""
+        self.box(path_left, x0, x1, y0, y1, z0, z1, colors)
+        self.box(path_right, -1 - x1, -1 - x0, y0, y1, z0, z1, colors)
+
+    def band(self, z0, z1, colors, only=None):
+        """Recolors every voxel between two heights (belts, chain wraps) without changing its part."""
+        for (x, y, z), path in list(self.owner.items()):
+            if z0 <= z <= z1 and (only is None or path in only) and self._is_surface(x, y, z):
+                self.parts[path][(x, y, z)] = pick(colors, x, y, z)
+
+    def carve(self, paths, keep):
+        """Removes voxels of the given parts where keep(x, y, z) is False (shaping boxes into rounder forms)."""
+        for path in paths:
+            for position in [p for p in self.parts.get(path, {}) if not keep(*p)]:
+                del self.parts[path][position]
+                del self.owner[position]
+
+    def _is_surface(self, x, y, z):
+        return any((x + dx, y + dy, z + dz) not in self.owner for dx, dy, dz in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)))
+
+    def shade_bottoms(self):
+        """Darkens the underside of every overhang a little: reads as volume from the game camera."""
+        darker = {"iron": "iron_dark", "iron_light": "iron", "rust": "rust_dark", "rust_light": "rust", "leather": "leather_dark",
+                  "cloth": "cloth_dark", "bone": "bone_dark", "ash": "ash_dark", "chain": "chain_dark",
+                  "bronze": "bronze_dark", "bronze_light": "bronze", "graphite": "graphite_dark", "graphite_light": "graphite",
+                  "amber": "amber_dark", "sandstone": "sandstone_dark", "sandstone_light": "sandstone",
+                  "silicon": "silicon_dark", "silicon_light": "silicon", "obsidian_light": "obsidian"}
+        for path, voxels in self.parts.items():
+            if "Glow" in path[-1]:
+                continue
+            for (x, y, z), color in list(voxels.items()):
+                if (x, y, z - 1) not in self.owner and z > 0 and color in darker:
+                    voxels[(x, y, z)] = darker[color]
+
+    def write(self, name):
+        folder = os.path.join(ASSET_ROOT, name)
+        os.makedirs(os.path.join(folder, "Source"), exist_ok=True)
+        os.makedirs(os.path.join(folder, "Merge"), exist_ok=True)
+        parts = [(path, {p: color_index(c) for p, c in voxels.items()}) for path, voxels in self.parts.items() if voxels]
+        write_vox(os.path.join(folder, "Source", "Enemy%s_Source.vox" % name), parts, PALETTE)
+        merged = {}
+        for _, voxels in parts:
+            merged.update(voxels)
+        write_vox(os.path.join(folder, "Merge", "Enemy%s_Merge.vox" % name), [(("Enemy%s" % name,), merged)], PALETTE)
+        zs = [p[2] for p in merged]
+        xs = [p[0] for p in merged]
+        print("%-14s %5d voxels, height %d, width %d, %d parts" % (name, len(merged), max(zs) - min(zs) + 1, max(xs) - min(xs) + 1, len(parts)))
+
+
+def pick(colors, x, y, z):
+    if isinstance(colors, str):
+        return colors
+    # Well-mixed hash: neighbouring voxels get unrelated picks (no stripes).
+    value = ((x * 73856093) ^ (y * 19349663) ^ (z * 83492791)) & 0xFFFFFFFF
+    value ^= value >> 13
+    value = (value * 0x5BD1E995) & 0xFFFFFFFF
+    value ^= value >> 15
+    return colors[value % len(colors)]
+
+
+# Part paths shared by every enemy (the names Tools/VoxToGltf.py maps to bones).
+BODY = "Body_0"
+HEAD, NECK, CHEST, ABS, PELVIS = (BODY, "Head_0"), (BODY, "Neck_0"), (BODY, "Chest_0"), (BODY, "Abs_0"), (BODY, "Pelvis_0")
+
+
+def arm(side, part):
+    return ("Arm_%s_0" % side, "%s_%s_0" % (part, side))
+
+
+def leg(side, part):
+    return ("Leg_%s_0" % side, "%s_%s_0" % (part, side))
+
+
+def legs(model, x0, x1, foot, shin, hip, colors_foot, colors_shin, colors_hip):
+    """Both legs. foot/shin/hip = (y0, y1, z0, z1); the forefoot is the front half of the foot."""
+    fy0, fy1, fz0, fz1 = foot
+    middle = (fy0 + fy1) // 2
+    model.mirror_box(leg("L", "Forefoot"), leg("R", "Forefoot"), x0, x1, fy0, middle, fz0, fz1, colors_foot)
+    model.mirror_box(leg("L", "Foot"), leg("R", "Foot"), x0, x1, middle + 1, fy1, fz0, fz1, colors_foot)
+    model.mirror_box(leg("L", "Shin"), leg("R", "Shin"), x0, x1, shin[0], shin[1], shin[2], shin[3], colors_shin)
+    model.mirror_box(leg("L", "Hip"), leg("R", "Hip"), x0 - 1, x1, hip[0], hip[1], hip[2], hip[3], colors_hip)
+
+
+def arms(model, shoulder, forearm, hand, colors_arm, colors_hand):
+    """Both arms in T-pose along X. Each argument: (x0, x1, y0, y1, z0, z1) of the left side."""
+    model.mirror_box(arm("L", "Shoulder"), arm("R", "Shoulder"), *shoulder, colors_arm)
+    model.mirror_box(arm("L", "Forearm"), arm("R", "Forearm"), *forearm, colors_arm)
+    model.mirror_box(arm("L", "Hand"), arm("R", "Hand"), *hand, colors_hand)
+
+
+# ---------------------------------------------------------------------------------------------
+# Chain Worker (ENEMY_001): a hunched forge slave wrapped in chains, cracked bone mask on the face.
+# 5.8 m (58 voxels). Weak point: the mask (front of the head, ~5 m up).
+# ---------------------------------------------------------------------------------------------
+
+def chain_worker():
+    m = Model()
+    rags = ["leather", "leather", "leather_dark", "cloth_dark"]
+    skin = ["ash", "ash", "ash_dark"]
+    legs(m, 2, 6, (-4, 2, 0, 2), (-2, 1, 3, 15), (-2, 2, 16, 25), ["iron_dark", "leather_dark"], skin, rags)
+    # Shackles on the ankles.
+    m.band(4, 5, ["chain", "chain_dark"], only={leg("L", "Shin"), leg("R", "Shin")})
+
+    m.box(PELVIS, -7, 6, -3, 2, 26, 30, rags)
+    m.box(ABS, -6, 5, -3, 2, 31, 36, skin)
+    # Broad chest, narrower below the shoulders so the arms only touch it at the top.
+    m.box(CHEST, -7, 6, -5, 2, 37, 41, rags)
+    m.box(CHEST, -9, 8, -5, 2, 42, 47, rags)
+    # Chain wrapped across the chest.
+    m.band(40, 41, ["chain", "chain_dark"], only={CHEST})
+    m.box(NECK, -2, 1, -3, 0, 48, 49, skin)
+    m.box(HEAD, -4, 3, -4, 3, 50, 57, skin)
+    m.box(HEAD, -4, 3, 0, 3, 52, 57, "cloth_dark")          # hood
+    m.box(HEAD, -3, 2, -4, 3, 57, 57, "cloth_dark")
+    # Cracked bone mask with burning eye holes.
+    m.box((BODY, "Mask_0"), -3, 2, -5, -5, 50, 56, ["bone", "bone", "bone_dark"])
+    for x, z in ((1, 56), (0, 55), (0, 54), (-1, 53), (-1, 52), (-2, 51)):
+        m.put((BODY, "Mask_0"), x, -5, z, "soot")
+    m.box((BODY, "HeadGlow_0"), -2, -2, -6, -6, 54, 54, "eye")
+    m.box((BODY, "HeadGlow_0"), 1, 1, -6, -6, 54, 54, "eye")
+
+    arms(m, (9, 17, -2, 1, 42, 46), (18, 25, -2, 1, 42, 46), (26, 30, -3, 2, 41, 47), skin, ["ash_dark", "ash"])
+    # Chains wound around the forearms.
+    for x in (19, 21, 23):
+        m.box(arm("L", "Forearm"), x, x, -2, 1, 42, 46, "chain")
+        m.box(arm("R", "Forearm"), -1 - x, -1 - x, -2, 1, 42, 46, "chain")
+    m.shade_bottoms()
+    m.write("ChainWorker")
+
+
+# ---------------------------------------------------------------------------------------------
+# Forge Overseer (ENEMY_005): armored brute with a furnace on its back and two smoking chimneys.
+# 6.9 m (69 voxels), very wide. Weak point: the furnace grill on the back.
+# ---------------------------------------------------------------------------------------------
+
+def forge_overseer():
+    m = Model()
+    armor = ["iron", "iron", "iron_light", "iron_dark"]
+    trim = ["rust", "rust_light", "rust_dark"]
+    legs(m, 3, 9, (-6, 3, 0, 3), (-3, 2, 4, 17), (-3, 3, 18, 28), "iron_dark", armor, ["leather_dark", "iron"])
+    m.band(16, 17, trim, only={leg("L", "Shin"), leg("R", "Shin")})
+
+    m.box(PELVIS, -10, 9, -4, 4, 29, 34, trim)
+    m.box(ABS, -9, 8, -4, 4, 35, 40, ["leather_dark", "iron_dark"])
+    m.box(CHEST, -11, 10, -7, 6, 41, 46, armor)
+    m.box(CHEST, -13, 12, -7, 6, 47, 56, armor)
+    m.band(41, 41, trim, only={CHEST})
+    m.band(56, 56, trim, only={CHEST})
+    # Rivets on the chest plate.
+    for x in (-10, -6, 5, 9):
+        for z in (44, 50, 54):
+            m.put(CHEST, x, -8, z, "rivet")
+
+    # Furnace on the back (part of the chest bone) with a glowing grill facing backwards.
+    m.box((BODY, "ChestFurnace_0"), -7, 6, 7, 16, 40, 55, ["iron_dark", "iron_dark", "soot", "iron"])
+    m.box((BODY, "ChestFurnace_0"), -6, 5, 17, 17, 42, 53, "iron_dark")
+    for x in range(-5, 5):
+        if x % 2 == 0:
+            m.box((BODY, "ChestGlow_0"), x, x, 17, 17, 43, 52, ["ember", "ember_hot"])
+    # Two chimneys with embers on top.
+    for x0 in (-6, 3):
+        m.box((BODY, "ChestChimney_0"), x0, x0 + 2, 10, 12, 56, 62, ["iron_dark", "soot"])
+        m.box((BODY, "ChestGlowTop_0"), x0 + 1, x0 + 1, 11, 11, 63, 63, "ember_hot")
+
+    m.box(NECK, -3, 2, -5, -1, 57, 58, "leather_dark")
+    m.box(HEAD, -5, 4, -7, 0, 59, 66, armor)
+    m.box(HEAD, -6, -6, -4, -2, 64, 68, "iron_light")        # horns
+    m.box(HEAD, 5, 5, -4, -2, 64, 68, "iron_light")
+    m.box(HEAD, -4, 3, -8, -8, 61, 65, "iron_dark")          # visor
+    m.box((BODY, "HeadGlow_0"), -3, 2, -9, -9, 63, 63, "eye")
+
+    arms(m, (13, 21, -4, 3, 47, 55), (22, 30, -4, 3, 47, 55), (31, 35, -3, 2, 48, 54), armor, ["iron_dark", "rust_dark"])
+    m.band(47, 47, trim, only={arm("L", "Shoulder"), arm("R", "Shoulder")})
+    m.shade_bottoms()
+    m.write("ForgeOverseer")
+
+
+# ---------------------------------------------------------------------------------------------
+# Furnace Shooter (ENEMY_002): tall thin hooded figure with a furnace chest and a cannon arm.
+# 7.2 m (72 voxels), narrow. Weak point: the furnace grill in the chest (front).
+# ---------------------------------------------------------------------------------------------
+
+def furnace_shooter():
+    m = Model()
+    cloth = ["cloth", "cloth", "cloth_dark"]
+    legs(m, 2, 4, (-4, 1, 0, 1), (-1, 1, 2, 19), (-2, 1, 20, 33), "iron_dark", ["iron_dark", "iron"], cloth)
+
+    m.box(PELVIS, -5, 4, -2, 1, 34, 37, cloth)
+    m.box(ABS, -4, 3, -2, 1, 38, 42, ["iron_dark", "soot"])
+    m.box(CHEST, -6, 5, -4, 3, 43, 52, ["iron", "iron_dark"])
+    m.box(CHEST, -7, 6, -4, 3, 53, 58, cloth)                # cloak over the shoulders
+    m.box((BODY, "ChestFurnace_0"), -4, 3, -5, -5, 43, 52, "iron_dark")
+    for z in range(44, 52):
+        if z % 2 == 0:
+            m.box((BODY, "ChestGlow_0"), -3, 2, -5, -5, z, z, ["ember", "ember_hot"])
+
+    m.box(NECK, -2, 1, -2, 1, 59, 61, "soot")
+    m.box(HEAD, -3, 2, -3, 2, 62, 69, cloth)
+    m.box(HEAD, -2, 1, -1, 1, 70, 71, "cloth_dark")          # hood tip
+    m.box(HEAD, -2, 1, -4, -4, 64, 67, "soot")               # dark face under the hood
+    m.box((BODY, "HeadGlow_0"), -2, -2, -5, -5, 66, 66, "eye")
+    m.box((BODY, "HeadGlow_0"), 1, 1, -5, -5, 66, 66, "eye")
+
+    arms(m, (7, 14, -2, 1, 53, 56), (15, 22, -2, 1, 53, 56), (23, 26, -2, 1, 52, 57), cloth, ["iron_dark", "iron"])
+    # The right forearm is a furnace cannon with a glowing muzzle.
+    m.box(arm("R", "Forearm"), -23, -16, -3, 2, 52, 57, ["iron", "iron_dark", "rust_dark"])
+    m.box(arm("R", "Hand"), -27, -24, -3, 2, 52, 57, ["iron_dark", "soot"])
+    m.box(arm("R", "HandGlow"), -28, -28, -2, 1, 53, 56, ["ember", "ember_hot"])
+    m.shade_bottoms()
+    m.write("FurnaceShooter")
+
+
+# ---------------------------------------------------------------------------------------------
+# Spark Runner (ENEMY_003): small hunched skittering creature with a spark core on its head.
+# 4.0 m (40 voxels). Weak point: the spark core on top of the head.
+# ---------------------------------------------------------------------------------------------
+
+def spark_runner():
+    m = Model()
+    hide = ["rust", "rust_dark", "iron_dark"]
+    legs(m, 2, 4, (-4, 2, 0, 1), (0, 2, 2, 9), (-2, 1, 10, 16), ["iron_dark", "soot"], hide, hide)
+
+    m.box(PELVIS, -5, 4, -3, 1, 17, 19, hide)
+    m.box(ABS, -4, 3, -3, 1, 20, 23, ["iron_dark", "rust_dark"])
+    m.box(CHEST, -5, 4, -5, 2, 24, 27, hide)
+    m.box(CHEST, -6, 5, -5, 2, 28, 31, hide)
+    for y in (0, 2):
+        m.box(CHEST, -1, 0, y, y, 32, 33, "iron_light")      # spikes on the back
+
+    m.box(NECK, -2, 1, -6, -3, 32, 33, "rust_dark")
+    m.box(HEAD, -3, 2, -9, -2, 34, 38, hide)
+    m.box(HEAD, -2, 1, -10, -10, 34, 36, "iron_dark")        # snout
+    m.box((BODY, "HeadGlow_0"), -2, -2, -10, -10, 37, 37, "spark")
+    m.box((BODY, "HeadGlow_0"), 1, 1, -10, -10, 37, 37, "spark")
+    # Spark core on top of the head.
+    m.box((BODY, "HeadGlow_0"), -2, 1, -6, -4, 39, 39, ["spark", "spark_blue"])
+    m.box((BODY, "HeadGlow_0"), -1, 0, -5, -5, 40, 40, "spark_blue")
+
+    arms(m, (6, 11, -3, -1, 28, 30), (12, 17, -3, -1, 28, 30), (18, 21, -4, 0, 27, 31), hide, ["iron_dark", "iron_light"])
+    m.shade_bottoms()
+    m.write("SparkRunner")
+
+
+# ---------------------------------------------------------------------------------------------
+# Chain Herald (ELITE_001): elite area control. Tall figure in a heavy coat, chains crossed over the chest,
+# a glowing lock-seal on the chest (weak point), a gold crown of chain spikes (elite accent). 7.8 m (78 voxels).
+# ---------------------------------------------------------------------------------------------
+
+def chain_herald():
+    m = Model()
+    coat = ["cloth_dark", "cloth_dark", "cloth", "soot"]
+    armor = ["iron", "iron_dark", "iron_light"]
+    legs(m, 3, 8, (-5, 2, 0, 2), (-4, 3, 3, 17), (-4, 3, 18, 31), ["iron_dark", "iron"], coat, coat)
+
+    m.box(PELVIS, -10, 9, -5, 4, 32, 36, coat)
+    m.box(ABS, -9, 8, -5, 4, 37, 43, ["leather_dark", "cloth_dark"])
+    m.box(CHEST, -10, 9, -6, 4, 44, 51, armor)
+    m.box(CHEST, -13, 12, -7, 5, 52, 60, armor)
+    m.band(52, 52, ["gold", "gold_dark"], only={CHEST})
+    m.band(32, 32, ["gold", "gold_dark"], only={PELVIS})
+
+    # Two chains crossed over the chest (an X), one link color after the other.
+    for z in range(44, 61):
+        front = -8 if z >= 52 else -7
+        for sign in (-1, 1):
+            x = int(round(sign * (-11 + (z - 44) * 1.35)))
+            for dx in (0, 1):
+                m.put(CHEST, x + dx, front, z, "chain" if (z + dx) % 2 == 0 else "chain_dark")
+
+    # The lock-seal in the middle of the chest: an iron frame around a glowing core (the weak point).
+    m.box((BODY, "ChestSeal_0"), -3, 2, -8, -8, 52, 58, "iron_light")
+    m.box((BODY, "ChestGlow_0"), -2, 1, -9, -9, 53, 57, ["ember", "ember_hot"])
+
+    m.box(NECK, -3, 2, -4, 1, 61, 62, "leather_dark")
+    m.box(HEAD, -5, 4, -6, 3, 63, 74, armor)
+    m.box(HEAD, -5, 4, -6, -6, 66, 70, "iron_dark")          # visor
+    m.box((BODY, "HeadGlow_0"), -3, 2, -7, -7, 68, 68, "eye")
+    # Gold crown of chain spikes.
+    m.band(74, 74, ["gold", "gold_dark"], only={HEAD})
+    for x in (-5, -2, 1, 4):
+        m.box((BODY, "HeadCrown_0"), x, x + 1, -2, -1, 75, 77, ["gold", "gold_dark"])
+
+    arms(m, (13, 22, -4, 3, 54, 60), (23, 32, -3, 2, 54, 60), (33, 37, -3, 2, 53, 61), armor, ["iron_dark", "soot"])
+    m.band(60, 60, ["gold", "gold_dark"], only={arm("L", "Shoulder"), arm("R", "Shoulder")})
+    for x in (24, 27, 30):
+        m.box(arm("L", "Forearm"), x, x, -3, 2, 54, 60, "chain")
+        m.box(arm("R", "Forearm"), -1 - x, -1 - x, -3, 2, 54, 60, "chain")
+    m.shade_bottoms()
+    m.write("ChainHerald")
+
+
+# ---------------------------------------------------------------------------------------------
+# Warden of the Celestial Chain (BOSS_001, mini-boss): "a gigantic mask mounted on a chain-like spine" (GDD 15).
+# 13.8 m (138 voxels). It stands in its arena and only turns. Built on the same skeleton as everyone else:
+# the legs are its coiled base, abs + chest are the chain spine, the head is the mask, the arms end in hooks.
+# Weak point: the glowing seal on the forehead of the mask (high up: a target for ranged heroes).
+# ---------------------------------------------------------------------------------------------
+
+def chain_warden():
+    m = Model()
+    iron = ["iron", "iron_dark", "iron_light"]
+    links = ["chain", "chain_dark"]
+    legs(m, 4, 16, (-9, 8, 0, 4), (-8, 7, 5, 14), (-8, 7, 15, 24), ["iron_dark", "soot"], links, iron)
+
+    m.box(PELVIS, -18, 17, -10, 9, 25, 32, iron)
+    m.band(32, 32, ["gold", "gold_dark"], only={PELVIS})
+
+    # The chain spine: stacked links with hook ribs.
+    for z in range(33, 73):
+        m.box(ABS, -5, 4, -5, 4, z, z, "chain" if (z // 3) % 2 == 0 else "chain_dark")
+    for z in (40, 50, 60):
+        m.box(ABS, -10, 9, -1, 0, z, z + 1, "iron_light")
+    m.box(CHEST, -10, 9, -7, 6, 73, 92, iron)
+    m.band(92, 92, ["gold", "gold_dark"], only={CHEST})
+    m.box(NECK, -4, 3, -4, 3, 93, 97, links)
+
+    # The mask: an iron shell with a cracked bone face, burning eyes, a mouth slit and chains hanging at the sides.
+    m.box(HEAD, -16, 15, -8, 4, 98, 137, iron)
+    m.box(HEAD, -15, 14, -10, -9, 99, 136, ["bone", "bone", "bone_dark"])
+    for x, z in ((-12, 134), (-11, 132), (-11, 131), (-10, 129), (-9, 127), (8, 112), (9, 110), (10, 109), (11, 107), (12, 105)):
+        m.put(HEAD, x, -10, z, "soot")
+    m.box(HEAD, -6, 5, -10, -10, 106, 107, "soot")
+    m.box((BODY, "HeadGlow_0"), -10, -6, -10, -10, 118, 121, ["eye", "ember"])
+    m.box((BODY, "HeadGlow_0"), 5, 9, -10, -10, 118, 121, ["eye", "ember"])
+    m.box((BODY, "HeadSeal_0"), -3, 2, -11, -11, 126, 132, ["gold", "gold_dark"])
+    m.box((BODY, "HeadSealGlow_0"), -2, 1, -12, -12, 127, 131, ["ember_hot", "spark"])
+    # Shape the mask: a narrower chin and a rounded crown instead of a box; a heavy brow over the eyes.
+    def mask_shape(x, y, z):
+        half = abs(x + 0.5)
+        if z < 108:
+            return half <= 16.0 - (108 - z) * 0.9
+        if z > 130:
+            return half <= 16.0 - (z - 130) * 1.6
+        return True
+    m.carve([HEAD, (BODY, "HeadGlow_0")], mask_shape)
+    m.box(HEAD, -12, 11, -11, -11, 123, 124, "bone_dark")
+    for x in (-17, 16):
+        for z in range(108, 131):
+            m.put((BODY, "HeadChain_0"), x, -3, z, "chain" if z % 2 == 0 else "chain_dark")
+
+    # Long arms ending in hooks.
+    arms(m, (10, 27, -3, 2, 84, 89), (28, 45, -3, 2, 84, 89), (46, 50, -3, 2, 78, 92), iron, ["iron_light", "iron"])
+    for x in (30, 35, 40):
+        m.box(arm("L", "Forearm"), x, x, -3, 2, 84, 89, "chain")
+        m.box(arm("R", "Forearm"), -1 - x, -1 - x, -3, 2, 84, 89, "chain")
+    m.box(arm("L", "Hand"), 51, 53, -2, 1, 78, 81, "iron_light")
+    m.box(arm("R", "Hand"), -54, -52, -2, 1, 78, 81, "iron_light")
+    m.shade_bottoms()
+    m.write("ChainWarden")
+
+
+# ---------------------------------------------------------------------------------------------
+# Chain Anchor (Warden phase 2, GDD 7.7 phase anchor): a rigid iron anchor post with a cold glowing core.
+# 3 m (30 voxels); a static model, so it has no limb bones.
+# ---------------------------------------------------------------------------------------------
+
+def chain_anchor():
+    m = Model()
+    post = ("Anchor_0",)
+    m.box(post, -7, 6, -7, 6, 0, 2, ["iron_dark", "soot"])
+    m.box(post, -3, 2, -3, 2, 3, 24, ["iron", "iron_dark"])
+    m.box(post, -10, 9, -2, 1, 17, 19, ["iron", "iron_light"])
+    for x0 in (-10, 8):
+        m.box(post, x0, x0 + 1, -2, 1, 13, 16, "iron_light")
+    m.box(post, -4, 3, -2, 1, 25, 29, "iron")
+    m.box(post, -2, 1, -2, 1, 26, 28, "soot")
+    m.band(6, 7, ["chain", "chain_dark"], only={post})
+    m.band(21, 22, ["chain", "chain_dark"], only={post})
+    m.box(("AnchorGlow_0",), -1, 0, -4, -4, 9, 14, ["spark_blue", "spark"])
+    m.box(("AnchorGlow_0",), -1, 0, 3, 3, 9, 14, ["spark_blue", "spark"])
+    m.shade_bottoms()
+    m.write("ChainAnchor")
+
+
+# ---------------------------------------------------------------------------------------------
+# Talos Varlo (dimension boss of the Forge, GDD 15): "a gigantic suit of smith's armor with chains instead of muscles".
+# 15 m (150 voxels). Furnaces on its body: a big one on the chest (the weak point that opens when it overheats),
+# one on the back with two chimneys, small vents on the shoulders. Carries the forge hammer (SM_ELTalosHammer).
+# ---------------------------------------------------------------------------------------------
+
+def talos_varlo():
+    m = Model()
+    armor = ["iron", "iron", "iron_dark", "iron_light"]
+    links = ["chain", "chain_dark", "chain"]
+    legs(m, 6, 18, (-12, 7, 0, 5), (-9, 6, 6, 30), (-8, 6, 31, 52), ["iron_dark", "soot"], armor, links)
+    # Greaves over the shins, chain muscles show on the thighs.
+    m.band(18, 22, ["rust", "rust_dark"], only={leg("L", "Shin"), leg("R", "Shin")})
+
+    m.box(PELVIS, -20, 19, -10, 9, 53, 62, armor)
+    m.box(PELVIS, -8, 7, -11, -11, 46, 62, ["leather", "leather_dark"])     # smith's apron
+    m.band(62, 62, ["gold", "gold_dark"], only={PELVIS})
+    for z in range(63, 76):                                                  # chain muscles of the belly
+        m.box(ABS, -14, 13, -9, 8, z, z, "chain" if (z // 2) % 2 == 0 else "chain_dark")
+    m.box(CHEST, -18, 17, -12, 11, 76, 85, armor)
+    m.box(CHEST, -22, 21, -12, 11, 86, 108, armor)
+    m.band(108, 108, ["gold", "gold_dark"], only={CHEST})
+
+    # Chest furnace: iron frame, glowing grill (weak point).
+    m.box((BODY, "ChestFurnace_0"), -9, 8, -14, -13, 84, 103, ["iron_dark", "soot"])
+    for x in range(-7, 7):
+        if x % 2 == 0:
+            m.box((BODY, "ChestGlow_0"), x, x, -15, -15, 86, 101, ["ember", "ember_hot"])
+    # Back furnace with two chimneys.
+    m.box((BODY, "ChestFurnaceBack_0"), -11, 10, 12, 21, 80, 104, ["iron_dark", "soot", "iron"])
+    for x0 in (-9, 5):
+        m.box((BODY, "ChestChimney_0"), x0, x0 + 3, 15, 18, 105, 120, ["iron_dark", "soot"])
+        m.box((BODY, "ChestGlowTop_0"), x0 + 1, x0 + 2, 16, 17, 121, 121, "ember_hot")
+
+    m.box(NECK, -6, 5, -8, 3, 109, 114, links)
+    m.box(HEAD, -10, 9, -11, 6, 115, 140, armor)
+    m.box(HEAD, -10, 9, -12, -12, 120, 136, "iron_dark")                    # face plate
+    m.box((BODY, "HeadGlow_0"), -7, 6, -13, -13, 129, 130, "eye")            # visor slit
+    m.box((BODY, "HeadGlow_0"), -1, 0, -13, -13, 120, 128, "eye")            # T of the visor
+    for sign in (-1, 1):                                                     # horns
+        for step in range(10):
+            x = sign * (11 + step // 3) if sign > 0 else -1 - (11 + step // 3)
+            m.box(HEAD, x, x + (1 if sign > 0 else -1), -3, 0, 136 + step, 136 + step, "iron_light")
+
+    arms(m, (22, 44, -7, 6, 94, 108), (45, 66, -6, 5, 95, 106), (67, 74, -7, 6, 93, 108), armor, ["iron_dark", "iron"])
+    for x in (48, 53, 58, 63):
+        m.box(arm("L", "Forearm"), x, x + 1, -6, 5, 95, 106, links)
+        m.box(arm("R", "Forearm"), -2 - x, -1 - x, -6, 5, 95, 106, links)
+    # Shoulder vents: small furnaces on the pauldrons.
+    m.box(arm("L", "ShoulderGlow"), 30, 34, -2, 1, 109, 109, ["ember", "ember_hot"])
+    m.box(arm("R", "ShoulderGlow"), -35, -31, -2, 1, 109, 109, ["ember", "ember_hot"])
+    m.box(arm("L", "Shoulder"), 26, 38, -8, 7, 105, 108, armor)
+    m.box(arm("R", "Shoulder"), -39, -27, -8, 7, 105, 108, armor)
+    m.shade_bottoms()
+    m.write("TalosVarlo")
+
+
+def talos_hammer():
+    """The forge hammer: grip (origin), long shaft, heavy head with a glowing rune on both faces. 7.8 m long."""
+    m = Model()
+    m.box(("Handle_0",), -2, 1, -2, 1, 0, 12, ["leather", "leather_dark"])
+    m.box(("Shaft_0",), -2, 1, -2, 1, -3, -1, "iron_light")
+    m.box(("Shaft_0",), -2, 1, -2, 1, 13, 55, ["iron", "iron_dark"])
+    m.box(("HammerHead_0",), -12, 11, -8, 7, 56, 77, ["iron", "iron_dark", "iron_light"])
+    m.band(66, 67, ["gold", "gold_dark"], only={("HammerHead_0",)})
+    m.box(("HammerGlow_0",), -3, 2, -9, -9, 62, 71, ["ember", "ember_hot"])
+    m.box(("HammerGlow_0",), -3, 2, 8, 8, 62, 71, ["ember", "ember_hot"])
+    m.shade_bottoms()
+    m.write("TalosHammer")
+
+
+# ---------------------------------------------------------------------------------------------
+# Aspect of Tarvel: Unbreakable Chain (Dimension Guardian of the Forge, GUARDIANENEMY_2): "a colossal human chain
+# assembled into the form of a guardian". 20 m (200 voxels). Its whole body is woven chain; bound human figures are
+# links of it (chest, thighs, forearms). A gold chain halo behind the faceless head; the heart is a glowing
+# celestial link in the chest (the weak point). It stands under a pillar of light (SM_ELTarvelBeacon).
+# ---------------------------------------------------------------------------------------------
+
+def chain_weave(m, parts):
+    """
+    Recolors the surface of the parts into interlocked chain links: rows 6 voxels tall, links 7 wide with a dark eye
+    in the middle; every other row is shifted by half a link, like mail. Rims alternate bright and dark steel.
+    """
+    for path in parts:
+        for (x, y, z) in list(m.parts.get(path, {})):
+            if not m._is_surface(x, y, z):
+                continue
+            row = z // 6
+            # Position along the surface: X on the front and back, Y on the sides.
+            along = x + y + (row % 2) * 3
+            u, v = along % 7, z % 6
+            if v == 0 or u == 0:
+                color = "soot"
+            elif 2 <= u <= 4 and 2 <= v <= 3:
+                color = "iron_dark"
+            else:
+                color = "chain" if (along // 7 + row) % 2 == 0 else "chain_dark"
+            m.parts[path][(x, y, z)] = color
+
+
+def bound_figure(m, path, x, y, z, facing=-1):
+    """
+    A bound human on the surface of a part (a link of the human chain): torso, legs, head and arms raised and
+    chained above it, standing out of the chain by one voxel. y is the surface layer the figure lies on;
+    facing -1 = it lies on the front (-Y) face, +1 = on the back face.
+    """
+    skin = ["bone", "bone", "bone_dark", "ash"]
+    depth = y + facing
+    m.box(path, x - 3, x + 3, depth, depth, z, z + 9, skin)                       # torso
+    m.box(path, x - 2, x - 1, depth, depth, z - 7, z - 1, "bone_dark")            # legs
+    m.box(path, x + 1, x + 2, depth, depth, z - 7, z - 1, "bone_dark")
+    m.box(path, x - 2, x + 1, depth, depth + facing, z + 10, z + 13, "bone")      # head, leaning out of the chain
+    m.box(path, x - 2, x + 1, depth + facing, depth + facing, z + 11, z + 11, "soot")  # closed eyes
+    for side in (-4, 4):
+        m.box(path, x + side, x + side, depth, depth, z + 6, z + 15, skin)        # arms raised
+    m.box(path, x - 5, x + 5, depth, depth + facing, z + 16, z + 16, ["iron_light", "rivet"])  # the chain that binds the hands
+
+
+def tarvel():
+    m = Model()
+    iron = ["iron", "iron_dark"]
+    legs(m, 8, 22, (-14, 9, 0, 6), (-11, 8, 7, 40), (-10, 8, 41, 68), ["iron_dark", "soot"], iron, iron)
+    m.box(PELVIS, -24, 23, -12, 11, 69, 80, iron)
+    m.box(ABS, -17, 16, -10, 9, 81, 98, iron)
+    m.box(CHEST, -21, 20, -13, 12, 99, 112, iron)
+    m.box(CHEST, -30, 29, -15, 14, 113, 142, iron)
+    # A V-shaped torso: the upper chest flares out to the shoulders.
+    m.carve([CHEST], lambda x, y, z: z < 113 or abs(x + 0.5) <= 21.5 + (z - 113) * 0.3)
+    m.box(NECK, -6, 5, -6, 5, 143, 150, iron)
+    m.box(HEAD, -12, 11, -12, 9, 151, 178, iron)
+    arms(m, (27, 54, -9, 8, 123, 141), (55, 80, -8, 7, 124, 140), (81, 90, -8, 7, 121, 142), iron, iron)
+    # Heavy pauldrons of piled chain over the shoulders.
+    m.box(arm("L", "Shoulder"), 24, 44, -11, 10, 136, 146, iron)
+    m.box(arm("R", "Shoulder"), -45, -25, -11, 10, 136, 146, iron)
+    body = [PELVIS, ABS, CHEST, NECK, HEAD] + [leg(s, p) for s in "LR" for p in ("Hip", "Shin")] \
+        + [arm(s, p) for s in "LR" for p in ("Shoulder", "Forearm", "Hand")]
+    chain_weave(m, body)
+
+    # Gold bands where the links are locked together.
+    m.band(80, 80, ["gold", "gold_dark"], only={PELVIS})
+    m.band(142, 142, ["gold", "gold_dark"], only={CHEST})
+    m.band(146, 146, ["gold", "gold_dark"], only={arm("L", "Shoulder"), arm("R", "Shoulder")})
+
+    # The human chain: bound figures woven into the chest, the belly, the thighs, the shins and the back.
+    for x, z in ((-20, 120), (18, 120), (-19, 101), (17, 101), (-1, 100)):
+        bound_figure(m, CHEST, x, -15 if z > 112 else -13, z)
+    for x, z in ((-11, 87), (9, 87)):
+        bound_figure(m, ABS, x, -10, z)
+    for x, z in ((-20, 100), (-7, 100), (6, 100), (19, 100), (-20, 121), (-7, 125), (6, 125), (19, 121)):
+        bound_figure(m, CHEST, x, 14 if z > 112 else 12, z, facing=1)
+    for side in "LR":
+        sign = 1 if side == "L" else -1
+        bound_figure(m, leg(side, "Hip"), sign * 15 + (0 if sign > 0 else -1), -10, 50)
+        bound_figure(m, leg(side, "Shin"), sign * 15 + (0 if sign > 0 else -1), -11, 20)
+        bound_figure(m, leg(side, "Hip"), sign * 15 + (0 if sign > 0 else -1), 8, 50, facing=1)
+
+    # Forearms: figures lie along the top of the arm (T-pose), heads toward the hands.
+    for x in (60, 70):
+        for sign in (1, -1):
+            px = x if sign > 0 else -1 - x
+            path = arm("L" if sign > 0 else "R", "Forearm")
+            m.box(path, px - 3, px + 3, -3, 2, 140, 140, ["ash", "ash_dark"])
+            m.box(path, px + 4 * sign - (1 if sign < 0 else 0), px + 4 * sign + (1 if sign > 0 else 0), -2, 1, 140, 141, "bone")
+
+    # Chains hanging from the forearms and the hands (they swing with the arms).
+    for x in (58, 66, 74):
+        for sign in (1, -1):
+            px = x if sign > 0 else -1 - x
+            path = arm("L" if sign > 0 else "R", "Forearm")
+            for z in range(108, 125):
+                m.put(path, px, 0, z, "chain" if z % 2 == 0 else "chain_dark")
+    for sign in (1, -1):
+        px0, px1 = (84, 87) if sign > 0 else (-88, -85)
+        path = arm("L" if sign > 0 else "R", "Hand")
+        for z in range(96, 121):
+            m.box(path, px0, px1, -1, 0, z, z, "chain" if z % 3 else "iron_dark")
+        m.box(path, px0 - 1, px1 + 1, -2, 1, 94, 96, ["iron_light", "rivet"])   # the hook at the end
+
+    # The heart: a glowing celestial link in a gold lock frame on the chest (weak point).
+    m.box((BODY, "ChestLock_0"), -8, 7, -16, -16, 118, 137, ["gold", "gold_dark"])
+    for x in range(-8, 8):
+        for z in range(118, 138):
+            dx, dz = (x + 0.5) / 7.0, (z - 127.5) / 9.5
+            ring = dx * dx + dz * dz
+            if 0.45 <= ring <= 1.0:
+                m.put((BODY, "ChestGlow_0"), x, -17, z, "spark" if (x + z) % 3 else "ember_hot")
+            elif ring < 0.45:
+                m.put((BODY, "ChestLock_0"), x, -17, z, "soot")
+
+    # Faceless head: a smooth bone mask with two cold slits, chains falling from the crown like hair.
+    m.box((BODY, "HeadMask_0"), -10, 9, -13, -13, 153, 176, ["bone", "bone", "bone_dark"])
+    m.box((BODY, "HeadGlow_0"), -7, -3, -14, -14, 166, 166, "spark_blue")
+    m.box((BODY, "HeadGlow_0"), 2, 6, -14, -14, 166, 166, "spark_blue")
+    def head_shape(x, y, z):
+        half = abs(x + 0.5)
+        return half <= 12.0 - max(0, z - 172) * 1.5 and half <= 12.0 - max(0, 156 - z) * 0.8
+    m.carve([HEAD, (BODY, "HeadMask_0")], head_shape)
+    for x in (-11, -7, 6, 10):
+        for z in range(150, 172):
+            m.put((BODY, "HeadChain_0"), x, 10, z, "chain" if z % 2 == 0 else "chain_dark")
+
+    # Halo of chain behind the head: a gold ring with glowing nodes (the "law" it embodies).
+    for step in range(360):
+        angle = math.radians(step)
+        for radius in (19.0, 20.0, 21.0):
+            hx = int(round(math.cos(angle) * radius - 0.5))
+            hz = int(round(167 + math.sin(angle) * radius))
+            m.put((BODY, "HeadHalo_0"), hx, 12, hz, "gold" if step % 20 < 14 else "gold_dark")
+    for node in range(8):
+        angle = node * math.pi / 4.0
+        hx = int(round(math.cos(angle) * 19.5 - 0.5))
+        hz = int(round(167 + math.sin(angle) * 19.5))
+        m.box((BODY, "HeadHaloGlow_0"), hx - 1, hx + 1, 11, 11, hz - 1, hz + 1, ["spark", "spark_blue"])
+
+    m.shade_bottoms()
+    m.write("Tarvel")
+
+
+def tarvel_beacon():
+    """
+    Landmark pillar of the Guardian (GDD 15.12: visible from afar): a gold socket and a glowing column, 10 m tall;
+    the game stretches it upward. The 2x2 Handle at the bottom puts the model origin on the ground.
+    """
+    m = Model()
+    m.box(("Handle_0",), -1, 0, -1, 0, 0, 0, "gold_dark")
+    m.box(("Socket_0",), -5, 4, -5, 4, 1, 2, ["gold", "gold_dark"])
+    m.box(("BeaconGlow_0",), -3, 2, -3, 2, 3, 99, ["spark", "spark", "ember_hot"])
+    m.write("TarvelBeacon")
+
+
+# ---------------------------------------------------------------------------------------------
+# Anchor Acolyte (COMMONENEMY_8, support): "a figure with a small anchor floating above its head". 5.4 m robed figure,
+# chain belt, hands raised a little; the floating anchor (part of the head bone, so it follows the head) has a cold
+# glowing core: the weak point, high and visible - a priority target for ranged heroes.
+# ---------------------------------------------------------------------------------------------
+
+def anchor_acolyte():
+    m = Model()
+    # A grey-ash robe: reads apart from the red cloth of the forge fighters.
+    robe = ["ash_dark", "ash_dark", "soot", "chain_dark"]
+    skin = ["bone_dark", "ash"]
+    legs(m, 2, 5, (-4, 2, 0, 1), (-2, 1, 2, 14), (-3, 2, 15, 22), "soot", robe, robe)
+    # The robe falls to the ankles around the legs (on the pelvis bone, it moves with the hips).
+    m.box(PELVIS, -8, 7, -4, 3, 10, 26, robe)
+    m.carve([PELVIS], lambda x, y, z: z >= 20 or abs(x + 0.5) <= 6.0 + (20 - z) * 0.25)
+    m.box(ABS, -6, 5, -3, 2, 27, 32, robe)
+    m.band(27, 28, ["chain", "chain_dark"], only={ABS})
+    m.box(CHEST, -7, 6, -4, 3, 33, 42, robe)
+    m.box(NECK, -2, 1, -2, 1, 43, 44, skin)
+    m.box(HEAD, -3, 2, -3, 2, 45, 51, "cloth_dark")                 # hood
+    m.box(HEAD, -2, 1, -4, -4, 46, 49, "soot")                      # dark face in the hood
+    m.box((BODY, "HeadGlow_0"), -2, -2, -5, -5, 48, 48, "spark_blue")
+    m.box((BODY, "HeadGlow_0"), 1, 1, -5, -5, 48, 48, "spark_blue")
+    # The floating anchor: shank, stock, flukes, ring; separated from the hood by a gap of air.
+    anchor = (BODY, "HeadAnchor_0")
+    m.box(anchor, -1, 0, -1, 0, 55, 63, ["iron", "iron_light"])
+    m.box(anchor, -4, 3, -1, 0, 62, 62, "iron_light")
+    m.box(anchor, -4, 3, -1, 0, 55, 55, "iron")
+    m.box(anchor, -4, -4, -1, 0, 56, 57, "iron")
+    m.box(anchor, 3, 3, -1, 0, 56, 57, "iron")
+    m.box(anchor, -1, 0, -1, 0, 64, 65, "gold")
+    m.box((BODY, "HeadAnchorGlow_0"), -1, 0, -2, -2, 58, 60, ["spark_blue", "spark"])
+    m.box((BODY, "HeadAnchorGlow_0"), -1, 0, 1, 1, 58, 60, ["spark_blue", "spark"])
+    arms(m, (7, 13, -2, 1, 38, 41), (14, 20, -2, 1, 38, 41), (21, 24, -2, 1, 37, 42), robe, skin)
+    # Chains hanging from the wrists (the bond it casts on its allies).
+    for sign in (1, -1):
+        x = 19 if sign > 0 else -20
+        path = arm("L" if sign > 0 else "R", "Forearm")
+        for z in range(28, 38):
+            m.put(path, x, 0, z, "chain" if z % 2 == 0 else "chain_dark")
+    m.shade_bottoms()
+    m.write("AnchorAcolyte")
+
+
+# ---------------------------------------------------------------------------------------------
+# Celestial Hook-Executioner (ELITEENEMY_4, position control): "a tall silhouette carrying a harpoon hook". 8.6 m,
+# thin and long-armed, an executioner's hood with an iron face plate, a chain winch on the chest (glowing drum:
+# the weak point) that reels the hook back, a gold elite band. Carries SM_ELHarpoonHook.
+# ---------------------------------------------------------------------------------------------
+
+def hook_executioner():
+    m = Model()
+    hide = ["leather_dark", "leather", "soot"]
+    iron = ["iron", "iron_dark", "iron_light"]
+    legs(m, 2, 6, (-5, 2, 0, 2), (-2, 2, 3, 22), (-3, 2, 23, 38), "iron_dark", ["iron_dark", "leather_dark"], hide)
+    m.box(PELVIS, -8, 7, -4, 3, 39, 44, hide)
+    m.box(PELVIS, -5, 4, -5, -5, 30, 44, ["cloth", "cloth_dark"])     # executioner's apron
+    m.box(ABS, -6, 5, -3, 3, 45, 52, ["leather_dark", "soot"])
+    m.box(CHEST, -8, 7, -4, 4, 53, 62, iron)
+    m.box(CHEST, -10, 9, -4, 4, 63, 70, iron)
+    m.band(70, 70, ["gold", "gold_dark"], only={CHEST})
+    # The winch on the chest: an iron drum wound with chain and a glowing hub.
+    m.box((BODY, "ChestWinch_0"), -4, 3, -7, -5, 56, 65, ["chain", "chain_dark"])
+    m.box((BODY, "ChestGlow_0"), -1, 0, -8, -8, 59, 62, ["ember", "ember_hot"])
+    m.box(NECK, -2, 1, -2, 1, 71, 73, "leather_dark")
+    m.box(HEAD, -4, 3, -4, 3, 74, 85, ["cloth_dark", "cloth_dark", "soot"])   # tall pointed hood
+    m.carve([HEAD], lambda x, y, z: z <= 81 or abs(x + 0.5) <= 4.0 - (z - 81) * 0.9)
+    m.box(HEAD, -3, 2, -5, -5, 75, 80, "iron_dark")                           # face plate
+    m.box((BODY, "HeadGlow_0"), -2, 1, -6, -6, 78, 78, "eye")
+    arms(m, (11, 22, -2, 2, 64, 68), (23, 36, -2, 1, 64, 68), (37, 41, -2, 2, 63, 69), hide, ["iron_dark", "iron"])
+    m.band(64, 64, ["gold", "gold_dark"], only={arm("L", "Shoulder"), arm("R", "Shoulder")})
+    for x in (26, 30, 34):
+        m.box(arm("L", "Forearm"), x, x, -2, 1, 64, 68, "chain")
+        m.box(arm("R", "Forearm"), -1 - x, -1 - x, -2, 1, 64, 68, "chain")
+    m.shade_bottoms()
+    m.write("HookExecutioner")
+
+
+def harpoon_hook():
+    """The harpoon hook: grip (origin), a long shaft, a curved barbed hook on top, chain wound below it. 8.4 m."""
+    m = Model()
+    m.box(("Handle_0",), -1, 0, -1, 0, 0, 10, ["leather", "leather_dark"])
+    m.box(("Shaft_0",), -1, 0, -1, 0, -14, -1, ["iron_dark", "iron"])
+    m.box(("Shaft_0",), -1, 0, -1, 0, 11, 56, ["iron", "iron_dark"])
+    for z in range(44, 54, 2):
+        m.box(("ShaftChain_0",), -2, 1, -2, 1, z, z, "chain")
+    # The hook: up the shaft, over the top and down the front, with a barb at the tip.
+    hook = ("Hook_0",)
+    m.box(hook, -1, 0, -1, 0, 57, 66, ["iron_light", "iron"])
+    for step in range(9):
+        y = -1 - step
+        z = 67 + (2 if 2 <= step <= 6 else 1 if step in (1, 7) else 0)
+        m.box(hook, -1, 0, y, y, z, z + 1, ["iron_light", "iron"])
+    m.box(hook, -1, 0, -10, -10, 58, 67, ["iron_light", "rivet"])
+    m.box(hook, -1, 0, -9, -9, 58, 59, "iron_light")               # barb
+    m.box(("HookGlow_0",), -1, 0, -11, -11, 60, 63, ["ember", "ember_hot"])   # red-hot edge of the hook
+    m.shade_bottoms()
+    m.write("HarpoonHook")
+
+
+# =============================================================================================
+# Amber Metropolis (GDD 15.9, world Eidora): ranged pressure, terminals, electrical zones, urban networks.
+# Palette from GDD 5: dark bronze, amber, graphite; accent electric turquoise. Silhouettes follow the content register.
+# =============================================================================================
+
+# ---------------------------------------------------------------------------------------------
+# Amber Bruiser (COMMONENEMY_1, frontal pressure): "broad humanoid with an amber shoulder block". 6.0 m, very wide,
+# a slab of amber across the shoulders and back, a small sunk head with a turquoise visor slit.
+# Weak point: the glowing amber core in the front of the chest.
+# ---------------------------------------------------------------------------------------------
+
+def amber_bruiser():
+    m = Model()
+    bronze = ["bronze", "bronze", "bronze_dark", "bronze_light"]
+    graphite = ["graphite", "graphite", "graphite_light"]
+    legs(m, 3, 9, (-6, 3, 0, 3), (-3, 2, 4, 16), (-3, 3, 17, 26), "graphite_dark", bronze, graphite)
+    m.box(PELVIS, -10, 9, -4, 4, 27, 31, graphite)
+    m.box(ABS, -9, 8, -4, 4, 32, 37, ["graphite_dark", "bronze_dark"])
+    m.box(CHEST, -12, 11, -6, 5, 38, 50, bronze)
+    m.band(38, 38, ["amber_dark", "bronze_dark"], only={CHEST})
+    # The amber block across the shoulders and the back: the readable silhouette.
+    m.box((BODY, "ChestBlock_0"), -15, 14, -3, 9, 47, 57, ["amber", "amber", "amber_light", "amber_dark"])
+    m.carve([(BODY, "ChestBlock_0")], lambda x, y, z: not (abs(x + 0.5) > 13.0 and z > 55))
+    # The amber core in the chest (weak point): a lit crack framed in bronze.
+    m.box(CHEST, -4, 3, -7, -7, 41, 48, "bronze_dark")
+    m.box((BODY, "ChestGlow_0"), -3, 2, -8, -8, 42, 47, "amber_glow")
+    # Small head sunk between the shoulders, a turquoise visor slit.
+    m.box(NECK, -3, 2, -5, -1, 51, 52, "graphite_dark")
+    m.box(HEAD, -4, 3, -7, 0, 52, 58, graphite)
+    m.box((BODY, "HeadGlow_0"), -3, 2, -8, -8, 55, 55, "volt")
+    arms(m, (15, 21, -4, 3, 46, 53), (22, 30, -4, 3, 46, 53), (31, 35, -4, 3, 45, 54), bronze, ["graphite_dark", "graphite"])
+    m.band(46, 46, ["amber_dark", "bronze_dark"], only={arm("L", "Forearm"), arm("R", "Forearm")})
+    m.shade_bottoms()
+    m.write("AmberBruiser")
+
+
+# ---------------------------------------------------------------------------------------------
+# Volt Spearman (COMMONENEMY_2, ranged pressure): "tall, slender enemy with a long spear antenna". 7.5 m, thin,
+# a graphite coat, a spear-antenna in the right hand (the tip glows when it charges), a capacitor coil in the chest
+# (weak point) and two antenna rods on the head.
+# ---------------------------------------------------------------------------------------------
+
+def volt_spearman():
+    m = Model()
+    coat = ["graphite", "graphite", "graphite_dark", "bronze_dark"]
+    legs(m, 2, 4, (-4, 1, 0, 1), (-1, 1, 2, 22), (-2, 1, 23, 36), "graphite_dark", ["graphite_dark", "bronze_dark"], coat)
+    m.box(PELVIS, -5, 4, -2, 1, 37, 40, coat)
+    m.box(PELVIS, -4, 3, -3, -3, 26, 40, ["bronze_dark", "graphite_dark"])     # coat tail in front
+    m.box(ABS, -4, 3, -2, 1, 41, 46, ["graphite_dark", "bronze_dark"])
+    m.box(CHEST, -6, 5, -3, 2, 47, 58, coat)
+    m.band(58, 58, ["bronze", "bronze_light"], only={CHEST})
+    m.box(CHEST, -3, 2, -4, -4, 49, 56, "bronze_dark")
+    m.box((BODY, "ChestGlow_0"), -2, 1, -5, -5, 50, 55, ["volt", "volt_white"])
+    m.box(NECK, -1, 0, -1, 0, 59, 61, "graphite_dark")
+    m.box(HEAD, -3, 2, -3, 2, 62, 70, ["bronze", "bronze_dark"])
+    m.box(HEAD, -2, 1, -4, -4, 64, 67, "graphite_dark")                         # face plate
+    m.box((BODY, "HeadGlow_0"), -2, 1, -5, -5, 66, 66, "volt")
+    for x in (-3, 2):
+        m.box(HEAD, x, x, 0, 0, 71, 77, "graphite_light")                       # antenna rods
+        m.box((BODY, "HeadGlowTip_0"), x, x, 0, 0, 78, 78, "volt_white")
+    arms(m, (7, 13, -2, 1, 54, 57), (14, 21, -2, 1, 54, 57), (22, 25, -2, 1, 53, 58), coat, ["graphite_dark", "bronze"])
+    # The spear-antenna continues the right hand: a long rod with coils and a glowing tip.
+    m.box(arm("R", "Hand"), -50, -26, -1, 0, 55, 56, ["graphite_light", "graphite"])
+    for x in (-30, -34, -38):
+        m.box(arm("R", "Hand"), x, x, -2, 1, 54, 57, "bronze_light")
+    m.box(arm("R", "HandGlow"), -54, -51, -1, 0, 54, 57, ["volt", "volt_white"])
+    m.shade_bottoms()
+    m.write("VoltSpearman")
+
+
+# ---------------------------------------------------------------------------------------------
+# Signal Moth (COMMONENEMY_3, support): "small flying silhouette with screen-like wings". 4.6 m with its feelers;
+# the body hangs in the air above thin dangling legs, two pairs of glass wings show lit screen pixels.
+# Weak point: the screen core in the front of its body.
+# ---------------------------------------------------------------------------------------------
+
+def signal_moth():
+    m = Model()
+    shell = ["bronze_dark", "graphite", "bronze"]
+    # Dangling legs: the body floats ~2 m above the ground.
+    legs(m, 1, 1, (-1, 0, 12, 13), (0, 0, 14, 17), (-1, 0, 18, 21), "graphite_light", "graphite_light", "graphite")
+    m.box(PELVIS, -3, 2, -1, 4, 20, 25, shell)                                  # abdomen (hangs back)
+    m.box(PELVIS, -2, 1, 5, 7, 21, 24, ["amber_dark", "bronze_dark"])
+    m.box(ABS, -3, 2, -2, 2, 26, 28, shell)
+    m.box(CHEST, -4, 3, -3, 2, 29, 36, shell)
+    m.box((BODY, "ChestGlow_0"), -2, 1, -4, -4, 30, 34, ["volt", "amber_light"])
+    # Screen-like wings: glass panes with lit pixels, two on each side, on the chest bone (they stay spread).
+    for sign in (1, -1):
+        for (x0, x1, z0, z1) in ((5, 19, 30, 41), (5, 15, 21, 29)):
+            lo, hi = (x0, x1) if sign > 0 else (-1 - x1, -1 - x0)
+            m.box((BODY, "ChestWing_0"), lo, hi, 0, 0, z0, z1, ["glass", "glass", "graphite"])
+            for x in range(x0 + 1, x1, 3):
+                for z in range(z0 + 1, z1, 3):
+                    xx = x if sign > 0 else -1 - x
+                    m.put((BODY, "ChestWingGlow_0"), xx, -1, z, "volt" if (x + z) % 2 else "amber_light")
+    m.box(NECK, -1, 0, -2, -1, 37, 37, "graphite_dark")
+    m.box(HEAD, -3, 2, -5, 0, 38, 43, shell)
+    m.box((BODY, "HeadGlow_0"), -3, -2, -6, -6, 40, 42, "volt")                # compound eyes
+    m.box((BODY, "HeadGlow_0"), 1, 2, -6, -6, 40, 42, "volt")
+    for x in (-2, 1):
+        m.box(HEAD, x, x, -4, -4, 44, 47, "graphite_light")                     # feelers
+    arms(m, (4, 6, -2, -1, 31, 32), (7, 9, -2, -1, 31, 32), (10, 11, -2, -1, 31, 32), "graphite", "graphite_light")
+    m.shade_bottoms()
+    m.write("SignalMoth")
+
+
+# ---------------------------------------------------------------------------------------------
+# Street Spark Hound (COMMONENEMY_4, status threat): "low quadrupedal form with sparks along its back". 3.5 m high.
+# The front legs are the arms of the shared skeleton (in T-pose they stick out; the animator lowers them like arms, so
+# they stand under the chest), the hind legs are the legs. Weak point: the spark battery on its back.
+# ---------------------------------------------------------------------------------------------
+
+def street_spark_hound():
+    m = Model()
+    hide = ["graphite", "graphite_dark", "bronze_dark"]
+    # Hind legs under the hips (behind: +Y). The model origin is under the hips, so the body is kept short.
+    legs(m, 3, 6, (5, 10, 0, 2), (6, 9, 3, 10), (5, 9, 11, 17), "graphite_dark", hide, hide)
+    m.box(PELVIS, -6, 5, 4, 11, 15, 22, hide)
+    m.box(PELVIS, -1, 0, 12, 18, 20, 21, "graphite_light")                      # tail cable
+    m.box((BODY, "PelvisGlow_0"), -1, 0, 19, 19, 20, 21, "volt")
+    m.box(ABS, -5, 4, -2, 3, 16, 23, hide)
+    m.box(CHEST, -6, 5, -9, -3, 16, 25, hide)
+    m.band(16, 16, ["bronze_dark", "graphite_dark"], only={CHEST, ABS})
+    # Sparks along the back: a battery spine (the weak point in the middle) and spikes.
+    m.box(ABS, -2, 1, -4, 2, 24, 25, "bronze")
+    m.box((BODY, "ChestGlow_0"), -2, 1, -3, 1, 26, 27, ["volt", "volt_white", "amber_light"])
+    for y in (-8, -6):
+        m.box((BODY, "ChestGlowSpike_0"), -1, 0, y, y, 26, 27, "volt")
+    for y in (6, 9):
+        m.box((BODY, "PelvisGlowSpike_0"), -1, 0, y, y, 23, 24, "volt")
+    m.box(NECK, -3, 2, -12, -10, 22, 25, hide)
+    m.box(HEAD, -4, 3, -18, -11, 21, 28, hide)
+    m.box(HEAD, -3, 2, -21, -19, 21, 24, "graphite_dark")                       # snout
+    m.box((BODY, "HeadGlow_0"), -3, -3, -19, -19, 26, 26, "volt")
+    m.box((BODY, "HeadGlow_0"), 2, 2, -19, -19, 26, 26, "volt")
+    m.box(HEAD, -4, -4, -13, -12, 29, 31, "graphite_light")                     # ears
+    m.box(HEAD, 3, 3, -13, -12, 29, 31, "graphite_light")
+    # Front legs as arms in T-pose from the front of the chest: 2.1 m long, so lowered they reach the ground.
+    arms(m, (6, 11, -8, -5, 20, 23), (12, 19, -8, -5, 20, 23), (20, 26, -9, -4, 19, 24), hide, ["graphite_dark", "bronze_dark"])
+    m.shade_bottoms()
+    m.write("StreetSparkHound")
+
+
+# ---------------------------------------------------------------------------------------------
+# Terminal Warden (ELITEENEMY_1, space control): "massive shield-bearing enemy with a screen instead of a face".
+# 7.8 m, a bronze slab of a shield on the left arm, amber blocks on the shoulders, a gold elite band.
+# Weak point: the screen face. Places terminals (EnemyTerminal) that run current between them.
+# ---------------------------------------------------------------------------------------------
+
+def terminal_warden():
+    m = Model()
+    armor = ["bronze", "bronze", "bronze_dark", "bronze_light"]
+    graphite = ["graphite", "graphite_dark", "graphite_light"]
+    legs(m, 4, 11, (-7, 4, 0, 3), (-4, 3, 4, 20), (-4, 4, 21, 33), "graphite_dark", armor, graphite)
+    m.box(PELVIS, -12, 11, -5, 5, 34, 39, graphite)
+    m.box(ABS, -11, 10, -5, 5, 40, 46, ["graphite_dark", "bronze_dark"])
+    m.box(CHEST, -13, 12, -7, 6, 47, 56, armor)
+    m.box(CHEST, -15, 14, -7, 6, 57, 66, armor)
+    m.band(66, 66, ["gold", "gold_dark"], only={CHEST})
+    for x0 in (-15, 10):
+        m.box((BODY, "ChestBlock_0"), x0, x0 + 4, -4, 4, 67, 70, ["amber", "amber_light", "amber_dark"])
+    m.box(NECK, -3, 2, -4, 1, 67, 68, "graphite_dark")
+    # The screen instead of a face: dark glass with a lit grid and a turquoise "eye" line.
+    m.box(HEAD, -6, 5, -7, 3, 69, 78, graphite)
+    m.box(HEAD, -5, 4, -8, -8, 70, 77, "glass")
+    for x in range(-4, 4, 2):
+        for z in (71, 74):
+            m.put((BODY, "HeadGlow_0"), x, -9, z, "amber_glow")
+    m.box((BODY, "HeadGlow_0"), -4, 3, -9, -9, 76, 76, "volt")
+    arms(m, (16, 24, -4, 4, 58, 66), (25, 33, -4, 4, 58, 66), (34, 38, -3, 3, 57, 66), armor, ["graphite_dark", "graphite"])
+    m.band(58, 58, ["gold", "gold_dark"], only={arm("L", "Shoulder"), arm("R", "Shoulder")})
+    # The shield: a bronze slab in front of the left forearm (it faces forward whatever the arm does).
+    shield = arm("L", "Forearm")
+    m.box(shield, 22, 37, -7, -6, 50, 74, ["bronze", "bronze_dark", "bronze_light"])
+    m.box(shield, 22, 37, -8, -8, 50, 50, ["amber", "amber_dark"])
+    m.box(shield, 22, 37, -8, -8, 74, 74, ["amber", "amber_dark"])
+    m.box((("Arm_L_0", "ForearmGlow_L_0")), 28, 31, -8, -8, 60, 64, "volt")
+    m.shade_bottoms()
+    m.write("TerminalWarden")
+
+
+def terminal():
+    """
+    A terminal of the Terminal Warden: a graphite pillar 3 m tall with an amber screen and a turquoise emitter on top
+    (the cable to its partner runs from there). A static model, like the chain anchors.
+    """
+    m = Model()
+    post = ("Terminal_0",)
+    m.box(post, -5, 4, -5, 4, 0, 2, ["graphite_dark", "bronze_dark"])
+    m.box(post, -3, 2, -3, 2, 3, 24, ["graphite", "graphite_light", "graphite_dark"])
+    m.box(post, -3, 2, -4, -4, 10, 19, "glass")
+    for z in range(11, 19, 2):
+        m.box(("TerminalGlow_0",), -2, 1, -5, -5, z, z, "amber_light")
+    m.box(post, -4, 3, -4, 3, 25, 26, "bronze")
+    m.box(("TerminalGlowTop_0",), -2, 1, -2, 1, 27, 29, ["volt", "volt_white"])
+    m.shade_bottoms()
+    m.write("Terminal")
+
+
+# ---------------------------------------------------------------------------------------------
+# Glass-Line Sniper (ELITEENEMY_2, ranged pressure): "extremely tall, narrow silhouette carrying a rail rifle".
+# 9.2 m, a long graphite coat, a hooded head with one big turquoise lens (weak point), a rail rifle in the right hand
+# with a glowing rail, a gold elite band.
+# ---------------------------------------------------------------------------------------------
+
+def glass_line_sniper():
+    m = Model()
+    coat = ["graphite", "graphite_dark", "graphite", "bronze_dark"]
+    legs(m, 2, 4, (-4, 1, 0, 1), (-1, 1, 2, 28), (-2, 1, 29, 46), "graphite_dark", ["graphite_dark", "bronze_dark"], coat)
+    m.box(PELVIS, -5, 4, -2, 2, 47, 50, coat)
+    m.box(PELVIS, -5, 4, 3, 3, 30, 50, coat)                                    # coat tail behind
+    m.box(ABS, -4, 3, -2, 1, 51, 56, ["graphite_dark", "bronze_dark"])
+    m.box(CHEST, -6, 5, -3, 2, 57, 74, coat)
+    m.band(74, 74, ["gold", "gold_dark"], only={CHEST})
+    m.box(CHEST, -1, 0, -4, -4, 58, 72, "bronze")                               # coat clasp line
+    m.box(NECK, -1, 0, -1, 0, 75, 77, "graphite_dark")
+    m.box(HEAD, -3, 2, -3, 2, 78, 90, ["graphite", "graphite_dark"])
+    m.carve([HEAD], lambda x, y, z: z <= 87 or abs(x + 0.5) <= 3.0 - (z - 87) * 0.8)
+    m.box(HEAD, -2, 1, -4, -4, 82, 88, "graphite_dark")
+    m.box((BODY, "HeadGlow_0"), -1, 0, -5, -5, 84, 87, ["volt", "volt_white"])  # the lens
+    m.box(HEAD, 2, 2, 1, 1, 91, 95, "graphite_light")                           # range antenna
+    arms(m, (7, 13, -2, 1, 70, 73), (14, 21, -2, 1, 70, 73), (22, 25, -2, 1, 69, 74), coat, ["graphite_dark", "bronze"])
+    # The rail rifle continues the right hand: a long graphite body with a glowing rail along its front.
+    rifle = arm("R", "Hand")
+    m.box(rifle, -47, -22, -2, 1, 70, 73, ["graphite", "graphite_dark", "graphite_light"])
+    m.box(rifle, -30, -26, -1, 0, 66, 69, "bronze_dark")                         # grip / power cell
+    m.box(arm("R", "HandGlow"), -46, -28, -3, -3, 72, 72, "volt")
+    m.box(arm("R", "HandGlow"), -50, -48, -1, 0, 71, 72, "volt_white")           # muzzle
+    m.shade_bottoms()
+    m.write("GlassLineSniper")
+
+
+# ---------------------------------------------------------------------------------------------
+# Conductor of the Thirteenth Line (MINIBOSSENEMY_1, mini-boss of the Amber Metropolis): "conductor figure with cables
+# instead of arms". 10.8 m, a long graphite coat with bronze buttons, a peaked conductor's cap with an amber badge,
+# arms that are long cables with bronze couplings ending in glowing plugs. Weak point: the route lantern on the chest.
+# ---------------------------------------------------------------------------------------------
+
+def conductor():
+    m = Model()
+    coat = ["graphite", "graphite", "graphite_dark", "bronze_dark"]
+    legs(m, 3, 6, (-5, 2, 0, 2), (-2, 2, 3, 30), (-3, 2, 31, 50), "graphite_dark", ["graphite_dark", "bronze_dark"], coat)
+    m.box(PELVIS, -8, 7, -4, 3, 51, 56, coat)
+    # The coat falls to the knees, flaring out.
+    m.box(PELVIS, -10, 9, -5, 4, 26, 50, coat)
+    m.carve([PELVIS], lambda x, y, z: z >= 46 or abs(x + 0.5) <= 7.5 + (46 - z) * 0.12)
+    m.box(ABS, -7, 6, -4, 3, 57, 64, coat)
+    m.box(CHEST, -9, 8, -4, 3, 65, 86, coat)
+    m.band(64, 64, ["bronze", "bronze_light"], only={ABS})
+    for z in (60, 68, 82):
+        for x in (-3, 2):
+            m.put(CHEST if z > 64 else ABS, x, -5, z, "bronze_light")       # buttons
+    # The route lantern on the chest (weak point): a bronze frame around an amber light.
+    m.box(CHEST, -4, 3, -5, -5, 71, 79, "bronze_dark")
+    m.box((BODY, "ChestGlow_0"), -3, 2, -6, -6, 72, 78, "amber_glow")
+    m.box(NECK, -2, 1, -2, 1, 87, 89, "graphite_dark")
+    m.box(HEAD, -5, 4, -5, 3, 90, 100, ["graphite", "graphite_dark"])
+    m.box(HEAD, -4, 3, -6, -6, 92, 98, "graphite_dark")                              # dark face
+    m.box((BODY, "HeadGlow_0"), -3, 2, -7, -7, 95, 95, "volt")                       # visor line
+    # The conductor's cap: crown, band, peak, badge.
+    m.box(HEAD, -7, 6, -7, 4, 101, 104, ["graphite", "graphite_dark"])
+    m.box(HEAD, -6, 5, -6, 3, 105, 106, "graphite")
+    m.band(101, 101, ["bronze", "bronze_light"], only={HEAD})
+    m.box(HEAD, -6, 5, -9, -8, 101, 101, "graphite_dark")                            # peak
+    m.box((BODY, "HeadGlowBadge_0"), -1, 0, -8, -8, 103, 104, "amber_glow")
+    # Cable arms with bronze couplings and glowing plugs.
+    arms(m, (10, 24, -1, 0, 82, 83), (25, 40, -1, 0, 82, 83), (41, 46, -2, 1, 81, 84), ["graphite_dark", "graphite"], ["bronze", "bronze_dark"])
+    for x in range(14, 40, 6):
+        m.box(arm("L", "Shoulder" if x <= 24 else "Forearm"), x, x, -2, 1, 81, 84, "bronze")
+        m.box(arm("R", "Shoulder" if x <= 24 else "Forearm"), -1 - x, -1 - x, -2, 1, 81, 84, "bronze")
+    m.box(arm("L", "HandGlow"), 47, 48, -1, 0, 82, 83, ["volt", "volt_white"])
+    m.box(arm("R", "HandGlow"), -49, -48, -1, 0, 82, 83, ["volt", "volt_white"])
+    m.shade_bottoms()
+    m.write("Conductor")
+
+
+def traffic_core():
+    """
+    Mother Traffic Core (BOSSENEMY_1): "a colossal hovering city node with traffic-light segments". A static model with
+    its Handle at the bottom: the game puts that origin at the middle of the capsule, so the node hangs ~9 m above the
+    ground with its cables dangling. An octagonal amber-graphite node 4 m wide, four bronze segments around it, a column
+    of three traffic lenses (red, yellow, green) in front, the turquoise core between them (weak point), antennas.
+    """
+    m = Model()
+    m.box(("Handle_0",), -1, 0, -1, 0, 0, 0, "graphite_dark")
+    node = ("Node_0",)
+    # Dangling cables under the node (the hovering look), with glowing ends.
+    for x, y in ((-12, -8), (10, -6), (-6, 10), (8, 11), (0, 0), (-14, 4), (13, 3)):
+        top = 22
+        bottom = 4 + (abs(x * 3 + y) % 9)
+        m.box(node, x, x, y, y, bottom, top, ["graphite_dark", "graphite"])
+        m.box(("NodeCableGlow_0",), x, x, y, y, bottom - 1, bottom - 1, "volt")
+    # The octagonal body.
+    m.box(node, -20, 19, -20, 19, 23, 62, ["graphite", "graphite_dark", "amber_dark"])
+    m.carve([node], lambda x, y, z: z < 23 or abs(x + 0.5) + abs(y + 0.5) <= 30.0)
+    m.band(23, 24, ["bronze", "bronze_dark"], only={node})
+    m.band(61, 62, ["bronze", "bronze_dark"], only={node})
+    # Four bronze segments on the diagonals (the "core segments" that open in Network Overload).
+    for sx, sy in ((1, 1), (1, -1), (-1, 1), (-1, -1)):
+        x0 = 12 if sx > 0 else -16
+        y0 = 12 if sy > 0 else -16
+        m.box(("NodeSegment_0",), x0, x0 + 3, y0, y0 + 3, 28, 57, ["bronze", "bronze_light", "bronze_dark"])
+    # The traffic column in front: three lens housings, dark colored glass (the big lamp above shows the lit signal).
+    m.box(node, -6, 5, -22, -21, 26, 60, "graphite_dark")
+    for z0, glass in ((50, "rust"), (39, "amber_dark"), (28, "graphite_light")):
+        m.box(node, -4, 3, -23, -23, z0, z0 + 7, glass)
+    m.box(("NodeLensGlowRed_0",), -2, 1, -24, -24, 52, 55, "eye")
+    m.box(("NodeLensGlowGreen_0",), -2, 1, -24, -24, 30, 33, "focus_glow")
+    # The core between the lenses (weak point): turquoise.
+    m.box(("NodeCoreGlow_0",), -3, 2, -24, -24, 39, 44, ["volt", "volt_white"])
+    # Antennas on top.
+    for x, y in ((-10, 0), (9, 0), (0, 9)):
+        m.box(node, x, x, y, y, 63, 74, "graphite_light")
+        m.box(("NodeAntennaGlow_0",), x, x, y, y, 75, 75, "amber_glow")
+    m.shade_bottoms()
+    m.write("TrafficCore")
+
+
+# ---------------------------------------------------------------------------------------------
+# Aspect of Lumar: Amber Chain (GUARDIANENEMY_1, Guardian of the Amber Metropolis): "a gigantic energy heart suspended
+# in an amber network". A static model with its Handle at the bottom (it hangs from the middle of the capsule): an amber
+# heart 5 m across with glowing veins, a turquoise core in front (weak point), chains of amber links running up and out
+# to the network and dangling below. Plus its landmark column and the amber nodes of the network (phase 2).
+# ---------------------------------------------------------------------------------------------
+
+def lumar_heart():
+    m = Model()
+    m.box(("Handle_0",), -1, 0, -1, 0, 0, 0, "bronze_dark")
+    heart = ("Heart_0",)
+    # Two lobes and a point below: a heart shape, rounded by carving.
+    m.box(heart, -24, 23, -16, 15, 26, 72, ["amber", "amber_dark", "amber", "bronze"])
+
+    def heart_shape(x, y, z):
+        cx = abs(x + 0.5)
+        if z >= 52:
+            # Two lobes side by side.
+            lobe = ((cx - 11.0) ** 2 + (z - 58.0) ** 2) ** 0.5
+            return lobe <= 13.5 and abs(y + 0.5) <= 15.5 - max(0.0, (z - 64)) * 0.6
+        # The lower part narrows to a point.
+        return cx <= 24.0 - (52 - z) * 0.9 and abs(y + 0.5) <= 15.5 - (52 - z) * 0.3
+    m.carve([heart], heart_shape)
+    # Glowing veins across the heart.
+    for z in range(30, 70, 6):
+        for x in range(-22, 23):
+            if (x + z) % 7 == 0:
+                for y in (-16, 15):
+                    if (x, y, z) in m.owner:
+                        m.put(("HeartGlowVein_0",), x, y, z, "amber_glow")
+    # The core in front (weak point).
+    m.box(("HeartCoreGlow_0",), -3, 2, -17, -17, 44, 50, ["volt", "volt_white"])
+    m.box(heart, -5, 4, -17, -17, 42, 42, "bronze")
+    m.box(heart, -5, 4, -17, -17, 52, 52, "bronze")
+    # Chains of amber links: up and out to the network, and dangling below.
+    links = ("HeartChain_0",)
+    for dx, dy in ((1, 1), (1, -1), (-1, 1), (-1, -1)):
+        for step in range(0, 26, 2):
+            x = int(dx * (14 + step))
+            y = int(dy * (8 + step * 0.6))
+            z = 66 + step
+            m.box(links, x - 1, x, y, y, z, z + 1, "amber" if step % 4 == 0 else "bronze_dark")
+    for x, y in ((-10, 0), (9, 4), (0, -6), (-4, 8)):
+        for z in range(8, 26, 2):
+            m.box(links, x, x, y, y, z, z, "amber" if z % 4 == 0 else "bronze_dark")
+        m.box(("HeartChainGlow_0",), x, x, y, y, 7, 7, "amber_glow")
+    m.shade_bottoms()
+    m.write("LumarHeart")
+
+
+def lumar_beacon():
+    """The landmark of Lumar: an amber column of light 10 m tall on a bronze socket (stretched upward by the game)."""
+    m = Model()
+    m.box(("Handle_0",), -1, 0, -1, 0, 0, 0, "bronze_dark")
+    m.box(("Socket_0",), -5, 4, -5, 4, 1, 2, ["bronze", "bronze_dark"])
+    m.box(("BeaconGlow_0",), -3, 2, -3, 2, 3, 99, ["amber_glow", "amber_glow", "volt"])
+    m.write("LumarBeacon")
+
+
+def amber_node():
+    """A node of the amber network (Lumar's phase 2 anchor): a graphite stand 3 m tall holding a glowing amber crystal."""
+    m = Model()
+    stand = ("Node_0",)
+    m.box(stand, -6, 5, -6, 5, 0, 2, ["graphite_dark", "bronze_dark"])
+    m.box(stand, -2, 1, -2, 1, 3, 14, ["graphite", "graphite_dark"])
+    m.box(stand, -5, 4, -1, 0, 14, 15, "bronze")
+    crystal = ("NodeGlow_0",)
+    for z in range(16, 30):
+        half = 4 - abs(z - 22) // 2
+        m.box(crystal, -half, half - 1, -half, half - 1, z, z, "amber_glow")
+    m.shade_bottoms()
+    m.write("AmberNode")
+
+
+# =============================================================================================
+# Silicon Terraces (GDD 15.9): sandstone, glass, pale silicon; cold cyan and mirage purple light.
+# =============================================================================================
+
+# ---------------------------------------------------------------------------------------------
+# Prismatic Walker (COMMONENEMY_10, frontal pressure): "angular humanoid with a prismatic head". 6 m, a wedge-shaped
+# sandstone chest with glass facets, prism blades on the forearms, a glass pyramid for a head with a lit cyan core
+# (weak point). Its false silhouettes are the same model, washed out in violet by the game.
+# ---------------------------------------------------------------------------------------------
+
+def prismatic_walker():
+    m = Model()
+    stone = ["sandstone", "sandstone", "sandstone_dark", "sandstone_light"]
+    silicon = ["silicon", "silicon_dark", "silicon_light"]
+    glass = ["glass_pale", "glass_pale", "glass", "silicon_light"]
+    legs(m, 2, 6, (-5, 2, 0, 2), (-2, 2, 3, 15), (-3, 2, 16, 25), "silicon_dark", stone, silicon)
+    m.box(PELVIS, -8, 7, -3, 3, 26, 30, silicon)
+    m.box(ABS, -6, 5, -3, 3, 31, 35, ["silicon_dark", "sandstone_dark"])
+    # Angular chest: a wedge, narrow at the waist, wide at the shoulders.
+    m.box(CHEST, -11, 10, -5, 4, 36, 47, stone)
+    m.carve([CHEST], lambda x, y, z: abs(x + 0.5) <= 6.5 + (z - 36) * 0.45)
+    m.box(CHEST, -4, 3, -6, -6, 39, 45, ["glass_pale", "glass"])
+    m.box(NECK, -2, 1, -2, 1, 48, 49, "silicon_dark")
+    # The prismatic head: a glass block that narrows into a pyramid, the cyan core shining through its face.
+    m.box(HEAD, -4, 3, -4, 3, 50, 61, glass)
+    m.carve([HEAD], lambda x, y, z: z <= 55 or max(abs(x + 0.5), abs(y + 0.5)) <= 4.5 - (z - 55) * 0.7)
+    m.box((BODY, "HeadGlow_0"), -2, 1, -5, -5, 53, 55, ["cyan_glow", "prism_white"])
+    arms(m, (11, 17, -2, 2, 41, 45), (18, 25, -2, 2, 41, 45), (26, 30, -3, 3, 40, 46), stone, silicon)
+    # Prism blades along the forearms.
+    m.mirror_box(arm("L", "Forearm"), arm("R", "Forearm"), 18, 26, -1, 0, 46, 49, glass)
+    m.mirror_box(arm("L", "ForearmGlow"), arm("R", "ForearmGlow"), 20, 25, -1, 0, 50, 50, "mirage_glow")
+    m.shade_bottoms()
+    m.write("PrismaticWalker")
+
+
+# ---------------------------------------------------------------------------------------------
+# Terrace Needlecaster (COMMONENEMY_11, ranged pressure): "slender shooter with long legs". 8.1 m, more than half of it
+# stilt legs, a narrow sandstone body, needles on its back, a long launcher tube in the right hand and a glass magazine
+# of lit needles across the chest (weak point). Its needles fly level: a hero on another terrace is above or below them.
+# ---------------------------------------------------------------------------------------------
+
+def terrace_needlecaster():
+    m = Model()
+    stone = ["sandstone", "sandstone_dark", "sandstone_light"]
+    silicon = ["silicon", "silicon", "silicon_dark", "silicon_light"]
+    legs(m, 2, 3, (-4, 1, 0, 1), (-1, 0, 2, 30), (-1, 1, 31, 46), "silicon_dark", silicon, stone)
+    m.box(PELVIS, -4, 3, -2, 2, 47, 50, stone)
+    m.box(ABS, -3, 2, -2, 1, 51, 55, ["silicon_dark", "sandstone_dark"])
+    m.box(CHEST, -5, 4, -3, 2, 56, 66, stone)
+    m.band(66, 66, ["silicon_light", "silicon"], only={CHEST})
+    m.box(CHEST, -3, 2, -4, -4, 58, 64, "glass")
+    m.box((BODY, "ChestGlow_0"), -2, 1, -5, -5, 59, 63, ["cyan_glow", "prism_white"])
+    for x in (-3, 0, 2):
+        m.box(CHEST, x, x, 3, 3, 62, 72, "silicon_light")                       # needles on the back
+        m.put((BODY, "ChestGlowTip_0"), x, 3, 73, "cyan_glow")
+    m.box(NECK, -1, 0, -1, 0, 67, 69, "silicon_dark")
+    m.box(HEAD, -3, 2, -4, 2, 70, 77, silicon)
+    m.carve([HEAD], lambda x, y, z: z <= 74 or abs(y + 0.5) <= 3.5 - (z - 74))
+    m.box((BODY, "HeadGlow_0"), -2, 1, -5, -5, 73, 73, "cyan_glow")            # visor slit
+    arms(m, (6, 11, -2, 1, 62, 65), (12, 19, -2, 1, 62, 65), (20, 23, -2, 1, 61, 66), stone, silicon)
+    # The launcher continues the right hand: a long thin tube with a cyan muzzle.
+    m.box(arm("R", "Hand"), -44, -22, -1, 0, 62, 64, ["silicon", "silicon_dark"])
+    m.box(arm("R", "HandGlow"), -47, -45, -1, 0, 62, 64, "cyan_glow")
+    m.shade_bottoms()
+    m.write("TerraceNeedlecaster")
+
+
+# ---------------------------------------------------------------------------------------------
+# Mirror Seed (COMMONENEMY_12, support): "small crystal on legs". 3.6 m, an octahedron of mirror glass on short
+# silicon legs, its core lit violet (weak point). It reflects its allies into weak copies.
+# ---------------------------------------------------------------------------------------------
+
+def mirror_seed():
+    m = Model()
+    glass = ["glass_pale", "glass_pale", "silicon_light", "glass"]
+    legs(m, 3, 4, (-3, 1, 0, 1), (-1, 0, 2, 9), (-1, 1, 10, 13), "silicon_dark", "silicon", "silicon_dark")
+    m.box(PELVIS, -5, 4, -3, 3, 13, 15, ["sandstone_dark", "silicon_dark"])
+    m.box(ABS, -4, 3, -3, 3, 16, 17, "silicon_dark")
+    m.box(CHEST, -7, 6, -7, 6, 18, 34, glass)
+    m.carve([CHEST], lambda x, y, z: abs(x + 0.5) + abs(y + 0.5) <= 7.5 - abs(z - 26) * 0.75)
+    m.box((BODY, "ChestGlow_0"), -1, 0, -7, -6, 25, 27, ["mirage_glow", "prism_white"])
+    m.box(NECK, -1, 0, -1, 0, 35, 35, "silicon_light")
+    m.box(HEAD, -1, 0, -1, 0, 36, 37, "glass_pale")
+    m.box((BODY, "HeadGlow_0"), -1, 0, -1, 0, 38, 38, "cyan_glow")
+    arms(m, (6, 7, -1, 0, 24, 25), (8, 10, -1, 0, 24, 25), (11, 12, -1, 0, 24, 25), "silicon", "silicon_light")
+    m.shade_bottoms()
+    m.write("MirrorSeed")
+
+
+# ---------------------------------------------------------------------------------------------
+# Silicon Leaper (COMMONENEMY_13, status threat): "flat jumper with a broad back". 3.2 m, low and wide on four legs
+# (the front legs are the arms, like the Spark Hound), a broad silicon back plate with violet seams (weak point).
+# ---------------------------------------------------------------------------------------------
+
+def silicon_leaper():
+    m = Model()
+    hide = ["sandstone", "sandstone_dark", "silicon_dark"]
+    legs(m, 4, 7, (5, 10, 0, 2), (6, 9, 3, 9), (5, 9, 10, 15), "silicon_dark", hide, hide)
+    m.box(PELVIS, -8, 7, 3, 11, 13, 19, hide)
+    m.box(ABS, -8, 7, -3, 2, 14, 20, hide)
+    m.box(CHEST, -8, 7, -9, -4, 14, 21, hide)
+    # The broad flat back: a plate wider than the body with glass ridges and lit seams.
+    m.box(ABS, -11, 10, -8, 10, 21, 22, ["silicon", "silicon_light", "silicon_dark"])
+    for x in (-9, -5, 4, 8):
+        m.box(ABS, x, x, -6, 8, 23, 23, "glass_pale")
+    m.box((BODY, "AbsGlow_0"), -2, 1, -4, 5, 23, 24, ["mirage_glow", "cyan_glow"])
+    m.box(NECK, -3, 2, -12, -10, 15, 19, hide)
+    m.box(HEAD, -5, 4, -18, -11, 13, 19, hide)
+    m.box(HEAD, -4, 3, -20, -19, 13, 16, "silicon_dark")                       # flat snout
+    m.box((BODY, "HeadGlow_0"), -4, -3, -19, -19, 18, 18, "mirage_glow")
+    m.box((BODY, "HeadGlow_0"), 2, 3, -19, -19, 18, 18, "mirage_glow")
+    # Front legs as arms in T-pose: 1.8 m long, so lowered they reach the ground.
+    arms(m, (8, 12, -8, -5, 15, 18), (13, 19, -8, -5, 15, 18), (20, 25, -9, -4, 14, 19), hide, ["silicon_dark", "sandstone_dark"])
+    m.shade_bottoms()
+    m.write("SiliconLeaper")
+
+
+# ---------------------------------------------------------------------------------------------
+# Cartographer of Mirages (ELITEENEMY_5, space control): "tall enemy with a holographic map on its back". 8.9 m, a long
+# sandstone robe with a gold elite band, a hooded silicon head with one cyan lens (weak point), a stylus in the right
+# hand, and behind it a frame holding a glowing violet-cyan map of terraces.
+# ---------------------------------------------------------------------------------------------
+
+def cartographer():
+    m = Model()
+    robe = ["sandstone", "sandstone_dark", "sandstone", "silicon_dark"]
+    silicon = ["silicon", "silicon_dark", "silicon_light"]
+    legs(m, 2, 5, (-4, 1, 0, 1), (-2, 1, 2, 30), (-3, 2, 31, 48), "silicon_dark", robe, robe)
+    m.box(PELVIS, -6, 5, -4, -4, 30, 52, robe)                                  # robe panel in front
+    m.box(PELVIS, -6, 5, 4, 4, 30, 52, robe)                                    # and behind
+    m.box(PELVIS, -6, 5, -3, 3, 49, 53, robe)
+    m.box(ABS, -5, 4, -3, 3, 54, 60, ["sandstone_dark", "silicon_dark"])
+    m.box(CHEST, -7, 6, -4, 3, 61, 74, robe)
+    m.band(74, 74, ["gold", "gold_dark"], only={CHEST})
+    m.box(NECK, -2, 1, -2, 1, 75, 76, "silicon_dark")
+    m.box(HEAD, -4, 3, -4, 3, 77, 86, silicon)
+    m.box(HEAD, -5, 4, -3, 4, 83, 89, robe)                                     # hood
+    m.carve([HEAD], lambda x, y, z: z <= 87 or abs(x + 0.5) <= 5.0 - (z - 87) * 1.5)
+    m.box(HEAD, -2, 1, -5, -5, 80, 84, "silicon_dark")
+    m.box((BODY, "HeadGlow_0"), -1, 0, -6, -6, 81, 83, ["cyan_glow", "prism_white"])
+    # The holographic map: a silicon frame behind the back, a lit grid of terraces inside it.
+    m.box(CHEST, -1, 0, 4, 4, 66, 70, "silicon")
+    for x in range(-12, 12):
+        for z in (58, 86):
+            m.put((BODY, "Chest_0"), x, 5, z, "silicon_dark")
+    for z in range(58, 87):
+        for x in (-12, 11):
+            m.put((BODY, "Chest_0"), x, 5, z, "silicon_dark")
+    for x in range(-11, 11):
+        for z in range(59, 86):
+            if x % 3 == 0 or z % 4 == 0:
+                m.put((BODY, "ChestGlowMap_0"), x, 6, z, "mirage_glow" if (x + z) % 5 else "cyan_glow")
+    arms(m, (8, 14, -2, 2, 68, 72), (15, 23, -2, 2, 68, 72), (24, 28, -3, 3, 67, 73), robe, silicon)
+    m.box(arm("R", "Hand"), -36, -29, -1, 0, 69, 70, "silicon_light")          # stylus
+    m.box(arm("R", "HandGlow"), -38, -37, -1, 0, 69, 70, "mirage_glow")
+    m.shade_bottoms()
+    m.write("Cartographer")
+
+
+# ---------------------------------------------------------------------------------------------
+# Obsidian Refractor (ELITEENEMY_6, frontline + ranged counter): "heavy crystalline shield". 7.5 m, a massive obsidian
+# body with a gold elite band, a tall faceted glass shield on the left forearm (it catches shots), and a cluster of lit
+# violet crystals on its back (weak point: flank it).
+# ---------------------------------------------------------------------------------------------
+
+def obsidian_refractor():
+    m = Model()
+    obsidian = ["obsidian", "obsidian", "obsidian_light"]
+    stone = ["sandstone_dark", "obsidian_light", "sandstone_dark"]
+    legs(m, 4, 11, (-7, 4, 0, 3), (-4, 3, 4, 19), (-4, 4, 20, 31), "obsidian", obsidian, stone)
+    m.box(PELVIS, -12, 11, -5, 5, 32, 37, stone)
+    m.box(ABS, -11, 10, -5, 5, 38, 44, obsidian)
+    m.box(CHEST, -14, 13, -7, 6, 45, 62, obsidian)
+    m.band(62, 62, ["gold", "gold_dark"], only={CHEST})
+    for x, height in ((-4, 8), (0, 11), (3, 7)):
+        m.box((BODY, "ChestGlow_0"), x - 1, x, 7, 9, 52, 52 + height, ["mirage_glow", "prism_white"])
+    m.box(NECK, -3, 2, -4, 1, 63, 64, "obsidian")
+    m.box(HEAD, -5, 4, -6, 3, 65, 73, obsidian)
+    m.carve([HEAD], lambda x, y, z: z <= 70 or abs(x + 0.5) <= 5.0 - (z - 70) * 1.2)
+    m.box((BODY, "HeadGlow_0"), -3, 2, -7, -7, 68, 68, "cyan_glow")
+    arms(m, (15, 23, -4, 4, 52, 60), (24, 32, -4, 4, 52, 60), (33, 37, -3, 3, 51, 60), obsidian, ["obsidian", "obsidian_light"])
+    # The crystalline shield: a tall faceted glass slab in front of the left forearm, a cyan seam down its middle.
+    shield = arm("L", "Forearm")
+    m.box(shield, 18, 40, -9, -7, 30, 72, ["glass_pale", "glass", "silicon_light", "glass_pale"])
+    m.carve([shield], lambda x, y, z: y > -7 or abs(x - 29) + abs(z - 51) * 0.55 <= 17.0)
+    m.box(("Arm_L_0", "ForearmGlow_L_0"), 28, 30, -10, -10, 40, 62, "cyan_glow")
+    m.shade_bottoms()
+    m.write("ObsidianRefractor")
+
+
+# ---------------------------------------------------------------------------------------------
+# Architect of False Steps (MINIBOSSENEMY_3, mini-boss of the Silicon Terraces): "a many-armed builder of terraces".
+# 10.9 m, a heavy sandstone builder with a gold band, a helmet with a set-square crest, two working arms and two more
+# pairs folded at its sides holding sandstone blocks and a glowing trowel, a silicon scaffold on its back. Weak point:
+# the cyan level-crystal in its chest (what it measures the terraces with).
+# ---------------------------------------------------------------------------------------------
+
+def architect():
+    m = Model()
+    stone = ["sandstone", "sandstone", "sandstone_dark", "sandstone_light"]
+    silicon = ["silicon", "silicon_dark", "silicon_light"]
+    legs(m, 4, 10, (-7, 4, 0, 3), (-4, 3, 4, 30), (-4, 4, 31, 46), "silicon_dark", stone, silicon)
+    m.box(PELVIS, -12, 11, -6, 6, 47, 53, silicon)
+    m.box(ABS, -10, 9, -6, 6, 54, 62, ["sandstone_dark", "silicon_dark"])
+    m.box(CHEST, -15, 14, -9, 8, 63, 86, stone)
+    m.band(86, 86, ["gold", "gold_dark"], only={CHEST})
+    m.band(63, 63, ["gold", "gold_dark"], only={CHEST})
+    # The level-crystal: a glass frame with a lit cyan core (weak point).
+    m.box(CHEST, -5, 4, -10, -10, 70, 80, "silicon_dark")
+    m.box((BODY, "ChestGlow_0"), -3, 2, -11, -11, 72, 78, ["cyan_glow", "prism_white"])
+    # Two more pairs of arms folded at the sides (on the chest): sandstone blocks in the lower hands, a trowel above.
+    for sign in (1, -1):
+        lo = (lambda a, b: (a, b)) if sign > 0 else (lambda a, b: (-1 - b, -1 - a))
+        x0, x1 = lo(15, 22)
+        m.box((BODY, "ChestArmLow_0"), x0, x1, -6, -2, 66, 69, stone)
+        x0, x1 = lo(20, 23)
+        m.box((BODY, "ChestArmLow_0"), x0, x1, -12, -6, 66, 69, silicon)
+        x0, x1 = lo(18, 25)
+        m.box((BODY, "ChestBlock_0"), x0, x1, -19, -12, 62, 71, ["sandstone", "sandstone_light"])
+        x0, x1 = lo(15, 21)
+        m.box((BODY, "ChestArmMid_0"), x0, x1, -4, 0, 75, 78, stone)
+        x0, x1 = lo(19, 22)
+        m.box((BODY, "ChestArmMid_0"), x0, x1, -10, -4, 75, 78, silicon)
+        x0, x1 = lo(20, 21)
+        m.box((BODY, "ChestGlowTrowel_0"), x0, x1, -16, -11, 76, 77, "cyan_glow")
+    # The scaffold on its back: silicon bars and rungs.
+    for x in (-10, 9):
+        m.box(CHEST, x, x, 9, 9, 55, 100, "silicon_light")
+    for z in range(58, 100, 6):
+        m.box(CHEST, -10, 9, 9, 9, z, z, "silicon")
+    m.box(NECK, -4, 3, -4, 3, 87, 88, "silicon_dark")
+    m.box(HEAD, -6, 5, -7, 5, 89, 100, silicon)
+    m.box((BODY, "HeadGlow_0"), -4, 3, -8, -8, 94, 95, "cyan_glow")              # visor
+    # The set-square crest: a right triangle of gold on top of the helmet.
+    for z in range(101, 109):
+        m.box(HEAD, -1, 0, -6, -6 + (108 - z), z, z, ["gold", "gold_dark"])
+    arms(m, (15, 24, -4, 4, 78, 85), (25, 35, -4, 4, 78, 85), (36, 41, -4, 4, 77, 86), stone, silicon)
+    # The working hands hold a long silicon rule (left) and a hammer (right).
+    m.box(arm("L", "Hand"), 42, 60, -1, 0, 81, 82, ["silicon_light", "gold_dark"])
+    m.box(arm("R", "Hand"), -50, -42, -1, 0, 81, 82, "silicon_dark")
+    m.box(arm("R", "Hand"), -54, -50, -3, 2, 78, 85, ["sandstone_dark", "silicon_dark"])
+    m.shade_bottoms()
+    m.write("Architect")
+
+
+# ---------------------------------------------------------------------------------------------
+# Saint Parallax (BOSSENEMY_3, boss of the Silicon Terraces): "a hovering figure composed of several displaced
+# silhouettes". 11.5 m, hovering: a long robe of pale silicon that ends above the ground over thin dangling legs, a
+# faceless mirror-glass hood, wide sleeves with lit hands, a broken halo of glass shards behind the head, and the big
+# central lens on its chest (weak point; its light tells the real Saint from its projections).
+# ---------------------------------------------------------------------------------------------
+
+def saint_parallax():
+    m = Model()
+    robe = ["silicon_light", "silicon", "silicon_light", "glass_pale"]
+    glass = ["glass_pale", "glass", "silicon_light"]
+    # Thin legs dangling under the robe: the toes do not touch the ground.
+    legs(m, 2, 3, (-3, 1, 4, 5), (-1, 0, 6, 17), (-1, 1, 18, 22), "silicon_dark", "silicon_dark", "silicon")
+    m.box(PELVIS, -12, 11, -10, 9, 23, 62, robe)
+    m.carve([PELVIS], lambda x, y, z: math.hypot(x + 0.5, y + 0.5) <= 7.0 + (62 - z) * 0.14)
+    m.box(ABS, -7, 6, -6, 5, 58, 62, robe)
+    m.box(CHEST, -9, 8, -8, 7, 63, 85, robe)
+    m.band(85, 85, ["gold", "gold_dark"], only={CHEST})
+    # The central lens: a cyan ring around a white core, on the chest.
+    for x in range(-7, 7):
+        for z in range(68, 81):
+            distance = math.hypot(x + 0.5, z - 74.0)
+            if distance <= 3.0:
+                m.put((BODY, "ChestGlow_0"), x, -9, z, "prism_white" if distance < 1.6 else "cyan_glow")
+            elif distance <= 5.2:
+                m.put((BODY, "ChestGlowRing_0"), x, -9, z, "cyan_glow" if (x + z) % 3 else "mirage_glow")
+            elif distance <= 6.2:
+                m.put(CHEST, x, -9, z, "gold_dark")
+    m.box(NECK, -2, 1, -2, 1, 86, 87, "silicon")
+    m.box(HEAD, -5, 4, -6, 4, 88, 100, glass)
+    m.carve([HEAD], lambda x, y, z: z <= 96 or abs(x + 0.5) <= 5.0 - (z - 96) * 1.0)
+    m.box(HEAD, -6, 5, -4, 5, 90, 102, robe)                                    # the hood around the mirror face
+    m.carve([HEAD], lambda x, y, z: z <= 99 or abs(x + 0.5) <= 6.0 - (z - 99) * 1.6)
+    # The broken halo of glass shards behind the head (gaps: displaced pieces).
+    for index in range(20):
+        angle = 2.0 * math.pi * index / 20
+        if index % 5 == 2:
+            continue
+        x = int(round(math.cos(angle) * 12))
+        z = 96 + int(round(math.sin(angle) * 12))
+        m.box((BODY, "HeadGlowHalo_0"), x - 1, x, 7, 7, z - 1, z, "mirage_glow" if index % 2 else "cyan_glow")
+    # Wide sleeves in T-pose, lit hands.
+    arms(m, (9, 17, -5, 4, 74, 82), (18, 27, -4, 3, 75, 81), (28, 29, -2, 1, 75, 80), robe, "silicon")
+    m.mirror_box(arm("L", "HandGlow"), arm("R", "HandGlow"), 30, 32, -2, 1, 75, 80, "cyan_glow")
+    m.shade_bottoms()
+    m.write("SaintParallax")
+
+
+# =============================================================================================
+# Hero ability effects (prototype kit, GDD 18.2 / 18.3). Static models with a Handle at the bottom: origin on the ground.
+# =============================================================================================
+
+def chain_zone_post():
+    """
+    A post of Hans's chain zone (Grace of the Fall): an iron stake 4 m tall wrapped in chain, a ring of chain-gold at the
+    top that glows; links hang from it toward the ground. Ten of them ring the zone.
+    """
+    m = Model()
+    m.box(("Handle_0",), -1, 0, -1, 0, 0, 0, "iron_dark")
+    post = ("Post_0",)
+    m.box(post, -3, 2, -3, 2, 1, 3, ["iron_dark", "soot"])
+    m.box(post, -1, 0, -1, 0, 4, 34, ["iron", "iron_dark"])
+    for z in range(6, 32, 4):
+        m.box(post, -2, 1, -2, 1, z, z + 1, ["chain", "chain_dark"])
+    m.box(post, -3, 2, -1, 0, 35, 36, "gold_dark")
+    m.box(post, -3, -3, -1, 0, 37, 39, "gold_dark")
+    m.box(post, 2, 2, -1, 0, 37, 39, "gold_dark")
+    m.box(("PostGlow_0",), -2, 1, -1, 0, 40, 40, "chain_gold_glow")
+    # Hanging links on both sides.
+    for x in (-3, 2):
+        for z in range(18, 34):
+            if z % 3 != 0:
+                m.put(post, x, -2, z, "chain" if z % 2 else "chain_dark")
+    m.shade_bottoms()
+    m.write("ChainZonePost")
+
+
+def coral_snare():
+    """
+    Gwil's Coral Snare: a ring of living coral 5 m across - branches bent inward like closing fingers, aquamarine
+    Focus-lit tips. Low (under 1 m), so it reads as a trap on the ground, not an obstacle.
+    """
+    m = Model()
+    m.box(("Handle_0",), -1, 0, -1, 0, 0, 0, "coral_dark")
+    ring = ("Coral_0",)
+    branches = 14
+    for index in range(branches):
+        angle = 2.0 * math.pi * index / branches
+        for step in range(7):
+            # Each branch rises from the ring and bends toward the middle.
+            radius = 24 - step * 1.6
+            x = int(round(math.cos(angle) * radius))
+            y = int(round(math.sin(angle) * radius))
+            z = 1 + min(step, 5)
+            m.box(ring, x - 1, x, y - 1, y, z, z, ["coral", "coral_dark", "coral_light"])
+        tip_x = int(round(math.cos(angle) * 13))
+        tip_y = int(round(math.sin(angle) * 13))
+        m.box(("CoralGlow_0",), tip_x, tip_x, tip_y, tip_y, 7, 7, "focus_glow")
+    # The base ring on the ground.
+    for index in range(72):
+        angle = 2.0 * math.pi * index / 72
+        x = int(round(math.cos(angle) * 25))
+        y = int(round(math.sin(angle) * 25))
+        m.put(ring, x, y, 1, "coral_dark")
+    m.shade_bottoms()
+    m.write("CoralSnare")
+
+
+if __name__ == "__main__":
+    architect()
+    saint_parallax()
+    prismatic_walker()
+    terrace_needlecaster()
+    mirror_seed()
+    silicon_leaper()
+    cartographer()
+    obsidian_refractor()
+    lumar_heart()
+    lumar_beacon()
+    amber_node()
+    conductor()
+    traffic_core()
+    chain_zone_post()
+    coral_snare()
+    amber_bruiser()
+    volt_spearman()
+    signal_moth()
+    street_spark_hound()
+    terminal_warden()
+    terminal()
+    glass_line_sniper()
+    anchor_acolyte()
+    hook_executioner()
+    harpoon_hook()
+    tarvel()
+    tarvel_beacon()
+    talos_varlo()
+    talos_hammer()
+    chain_warden()
+    chain_anchor()
+    chain_herald()
+    chain_worker()
+    forge_overseer()
+    furnace_shooter()
+    spark_runner()

@@ -1,0 +1,86 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/Actor.h"
+#include "ELEnemySpawner.generated.h"
+
+class AELEnemyCharacter;
+class UELEnemyData;
+class USphereComponent;
+
+/** One kind of enemy in a wave. */
+USTRUCT(BlueprintType)
+struct EVERLOST_API FELSpawnEntry
+{
+	GENERATED_BODY()
+
+	/** Archetype to spawn. Empty = the enemy class defaults. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Everlost|Spawn")
+	TObjectPtr<UELEnemyData> EnemyData;
+
+	/** How many of them. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Everlost|Spawn", meta = (ClampMin = "1"))
+	int32 Count = 1;
+};
+
+/**
+ * Places a group of enemies around itself when play starts and, optionally, brings a new group
+ * some seconds after the previous one was defeated. Used for test arenas until the Combat Director (GDD 14.11) exists.
+ */
+UCLASS()
+class EVERLOST_API AELEnemySpawner : public AActor
+{
+	GENERATED_BODY()
+
+public:
+	AELEnemySpawner();
+
+	/** Spawns one full wave now (server only). */
+	UFUNCTION(BlueprintCallable, Category = "Everlost|Spawn")
+	void SpawnWave();
+
+	/** Number of enemies of the current wave still alive. */
+	UFUNCTION(BlueprintPure, Category = "Everlost|Spawn")
+	int32 GetAliveCount() const { return AliveEnemies.Num(); }
+
+protected:
+	virtual void BeginPlay() override;
+
+	/** Server: an enemy of this spawner died. */
+	void HandleEnemyDied(AELEnemyCharacter* Enemy);
+
+	/** Shows the spawn radius in the editor. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Everlost|Spawn")
+	TObjectPtr<USphereComponent> AreaPreview;
+
+	/** Composition of one wave. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Everlost|Spawn")
+	TArray<FELSpawnEntry> Wave;
+
+	/** Enemy class to spawn. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Everlost|Spawn")
+	TSubclassOf<AELEnemyCharacter> EnemyClass;
+
+	/** Enemies appear on a circle of this radius around the spawner (cm). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Everlost|Spawn", meta = (ClampMin = "0"))
+	float SpawnRadius = 1500.0f;
+
+	/** Spawn the first wave automatically when play starts. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Everlost|Spawn")
+	bool bSpawnOnBeginPlay = true;
+
+	/** Spawn a new wave after the current one is defeated. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Everlost|Spawn")
+	bool bRespawnWhenCleared = true;
+
+	/** Seconds between the last kill and the next wave. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Everlost|Spawn", meta = (ClampMin = "0"))
+	float RespawnDelay = 6.0f;
+
+private:
+	/** Enemies of the current wave that are still alive. */
+	TArray<TWeakObjectPtr<AELEnemyCharacter>> AliveEnemies;
+
+	/** Timer for the next wave. */
+	FTimerHandle RespawnTimer;
+};
