@@ -3,7 +3,7 @@
 Dark third-person voxel action roguelite with co-op (Unreal Engine 5.8, C++ + Blueprint). Engine: `D:\Programs\UE_5.8`.
 
 - Project rules: `Documents/Text/Eng/Everlost_ProjectRules_Eng.txt` (no `_` in variable/function names, every variable/function has a description comment, the user is a C++ beginner — keep code clear and commented).
-- "Everlost" is a working title: the final name is not chosen yet. Do not rename the project, folders or code until the user decides.
+- "Everlost" is a working title. The user chose Afterform on 2026-11-01; it becomes final only after the trademark check. Do not rename the project, folders or code until the user says so.
 - Design: `Documents/Word/{Eng,Rus}/Everlost_GDD_{Eng,Rus}.docx` (one short file since 2026-10-31; chapter numbers 1-26 and cited subsections must stay, code cites them). Lists and numbers: `Documents/Excel/{Eng,Rus}/Everlost_GameData`, `_ArtData`, `_TechData`. Old six-part GDD: `D:\Gamedev\Backups\Documents_2026-10-31`. Architecture overview (Russian): `Documents/Text/Rus/Everlost_TechArchitecture_Rus.txt`.
 - Project management: `Everlost_ProjectPlan` (Word), `Everlost_ProjectTracker` (Excel, sheets TASKS, RISKS, DECISIONS, DESIGN QUESTIONS, ART REPLACEMENT...). Task packs per role: `Documents/{Word,Excel}/{Eng,Rus}/Tasks/Everlost_Tasks_<Role>_<Lang>`. Discord: `Documents/Discord`.
 - Placeholder rule: enemy models, all animations and effects made by code are placeholders; final ones come from the 3D modeler and the animator. Hero and weapon models are the user's own. Keep bone names, sizes and clip names stable so final art drops in without code changes.
