@@ -1,0 +1,156 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/PlayerController.h"
+#include "ELPlayerController.generated.h"
+
+class UELAbilitySystemComponent;
+
+/**
+ * Afterform player controller.
+ * Feeds collected ability input into the ability system once per frame,
+ * and receives on-screen messages sent by the server (Return Protocol, Soul Form, attempt over).
+ */
+UCLASS()
+class AFTERFORM_API AELPlayerController : public APlayerController
+{
+	GENERATED_BODY()
+
+public:
+	/** Shows a message in the middle of the screen for Duration seconds on this player's HUD. */
+	UFUNCTION(Client, Reliable, BlueprintCallable, Category = "Afterform|UI")
+	void ClientShowMessage(const FText& Message, float Duration);
+
+	/** Text of the current center-screen message. */
+	const FText& GetCenterMessage() const { return CenterMessage; }
+
+	/** World time (seconds) until which the center message stays visible. */
+	float GetCenterMessageEndTime() const { return CenterMessageEndTime; }
+
+	/**
+	 * Tells this player that one of their hits dealt damage: a hit marker at the crosshair and a floating damage number at
+	 * Location (GDD 21.22). bBrokeGuard = the hit broke the target's posture. Quick hits on the same Target add up into
+	 * one number (GDD 21.22: grouped into short accumulated values) instead of piling up on top of each other.
+	 */
+	UFUNCTION(Client, Unreliable)
+	void ClientNotifyHit(bool bWeakPoint, float Damage, FVector_NetQuantize Location, bool bBrokeGuard, AActor* Target);
+
+	/** One floating damage number: where, how much, what kind, and when it appeared. */
+	struct FELDamageNumber
+	{
+		/** Where the last hit of this number landed. */
+		FVector Location = FVector::ZeroVector;
+
+		/** Damage added up so far. */
+		float Damage = 0.0f;
+
+		/** Some hit of it struck a weak point / broke the guard. */
+		bool bWeakPoint = false;
+		bool bBrokeGuard = false;
+
+		/** World time of the last hit added (the number lives DamageNumberLifetime after it). */
+		float Time = 0.0f;
+
+		/** World time of the first hit (the number rises from then on). */
+		float StartTime = 0.0f;
+
+		/** How many hits it holds. */
+		int32 Hits = 1;
+
+		/** Who was hit (numbers of one target add up). */
+		TWeakObjectPtr<AActor> Target;
+
+		/** Small screen shift so numbers of different targets do not cover each other. */
+		float Side = 0.0f;
+	};
+
+	/** Hits on the same target closer together than this (seconds) add up into one number. */
+	static constexpr float DamageNumberMergeTime = 0.6f;
+
+	/** Damage numbers of this player's recent hits (the HUD draws and forgets them). */
+	const TArray<FELDamageNumber>& GetDamageNumbers() const { return DamageNumbers; }
+
+	/** Seconds a damage number stays on screen. */
+	static constexpr float DamageNumberLifetime = 0.9f;
+
+	/** World time (seconds) of the last confirmed hit, or a negative value if there was none. */
+	float GetLastHitTime() const { return LastHitTime; }
+
+	/** True if the last confirmed hit struck a weak point. */
+	bool WasLastHitWeakPoint() const { return bLastHitWeakPoint; }
+
+	/**
+	 * Menu keys before the game sees them: F2 / Esc open and close the controls reference (while it is open its keys turn
+	 * the pages and nothing reaches the hero); Left Alt shows the cursor; F1 and the digits drive the debug panel
+	 * (development builds).
+	 */
+	virtual bool InputKey(const FInputKeyEventArgs& Params) override;
+
+	/** True while the controls reference (GDD 21.15 / 21.16) is open on this player's screen. */
+	bool IsControlsOpen() const { return bControlsOpen; }
+
+	/** Opens or closes the controls reference; in single player the game pauses while it is open. */
+	void SetControlsOpen(bool bOpen);
+
+	/** Page of the controls reference shown now (0-based). */
+	int32 GetControlsPage() const { return ControlsPage; }
+
+	/** Shows a page (wraps around at both ends). */
+	void SetControlsPage(int32 Page);
+
+	/**
+	 * Shows or hides the mouse cursor over the game (Left Alt): the hero keeps moving and fighting, only the mouse stops
+	 * turning the camera, so the cursor can point at HUD icons to read what they are.
+	 */
+	void SetFreeCursor(bool bShow);
+
+	/** True while the cursor is out (Left Alt held, or tapped to keep it out). */
+	bool IsFreeCursor() const { return bFreeCursor; }
+
+	/** A Left Alt press shorter than this (seconds) keeps the cursor out until the next press; a longer one only while held. */
+	static constexpr float FreeCursorTapTime = 0.25f;
+
+	/** How far the camera may look down and up (degrees): it never dives under the floor or straight down on the hero. */
+	static constexpr float CameraPitchMin = -70.0f;
+	static constexpr float CameraPitchMax = 40.0f;
+
+protected:
+	virtual void BeginPlay() override;
+	virtual void PostProcessInput(const float DeltaTime, const bool bGamePaused) override;
+
+	/** Returns the ability system of the controlled hero (stored on the player state). */
+	UELAbilitySystemComponent* GetELAbilitySystem() const;
+
+private:
+	/** Current center-screen message. */
+	FText CenterMessage;
+
+	/** World time until which CenterMessage is shown. */
+	float CenterMessageEndTime = 0.0f;
+
+	/** World time of the last confirmed hit. */
+	float LastHitTime = -100.0f;
+
+	/** True if the last confirmed hit struck a weak point. */
+	bool bLastHitWeakPoint = false;
+
+	/** Recent damage numbers. */
+	TArray<FELDamageNumber> DamageNumbers;
+
+	/** Controls reference: open or not, the page shown, and whether opening it paused the game. */
+	bool bControlsOpen = false;
+	int32 ControlsPage = 0;
+	bool bPausedByControls = false;
+
+	/** Keys of the open controls reference: pages, closing; true if the key was used by it. */
+	bool HandleControlsKey(const FKey& Key);
+
+	/** The cursor is out over the game (Left Alt). */
+	bool bFreeCursor = false;
+
+	/** The cursor was tapped out and stays until the next Left Alt press. */
+	bool bFreeCursorPinned = false;
+
+	/** Real time Left Alt went down (negative = not held). */
+	double FreeCursorPressTime = -1.0;
+};

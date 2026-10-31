@@ -1,0 +1,235 @@
+#include "Core/ELGameMode.h"
+
+#include "AbilitySystem/ELAbilitySystemComponent.h"
+#include "AbilitySystem/Effects/ELGameplayEffects.h"
+#include "Characters/ELHeroCharacter.h"
+#include "Core/ELGameplayTags.h"
+#include "Core/ELPlayerController.h"
+#include "Core/ELPlayerState.h"
+#include "Engine/World.h"
+#include "Afterform.h"
+#include "GameFramework/GameStateBase.h"
+#include "TimerManager.h"
+#include "UI/ELHUD.h"
+#include "World/ELSoulShell.h"
+
+AELGameMode::AELGameMode()
+{
+	DefaultPawnClass = AELHeroCharacter::StaticClass();
+	PlayerControllerClass = AELPlayerController::StaticClass();
+	PlayerStateClass = AELPlayerState::StaticClass();
+	HUDClass = AELHUD::StaticClass();
+	SoulShellClass = AELSoulShell::StaticClass();
+}
+
+TArray<AELHeroCharacter*> AELGameMode::GetAllHeroes() const
+{
+	TArray<AELHeroCharacter*> Heroes;
+	if (!GameState)
+	{
+		return Heroes;
+	}
+
+	for (const APlayerState* PlayerState : GameState->PlayerArray)
+	{
+		if (AELHeroCharacter* Hero = PlayerState ? PlayerState->GetPawn<AELHeroCharacter>() : nullptr)
+		{
+			Heroes.Add(Hero);
+		}
+	}
+	return Heroes;
+}
+
+AELHeroCharacter* AELGameMode::SwitchHero(AELHeroCharacter* Hero, TSubclassOf<AELHeroCharacter> NewHeroClass, bool bForce)
+{
+	AController* Controller = Hero ? Hero->GetController() : nullptr;
+	AELPlayerState* ELPlayerState = Hero ? Hero->GetPlayerState<AELPlayerState>() : nullptr;
+	if (!Controller || !ELPlayerState || !NewHeroClass || Hero->GetClass() == NewHeroClass || !Hero->IsAlive() || bAttemptOver)
+	{
+		return nullptr;
+	}
+
+	AELPlayerController* PlayerController = Cast<AELPlayerController>(Controller);
+	if (!bForce && Hero->IsEnemyNearby(SwitchEnemyDistance))
+	{
+		if (PlayerController)
+		{
+			PlayerController->ClientShowMessage(NSLOCTEXT("Afterform", "SwitchRefused", "Enemies are too close to change heroes."), 2.0f);
+		}
+		return nullptr;
+	}
+
+	// The new hero takes the old one's place; its PossessedBy grants the new kit.
+	const FTransform SpawnTransform = Hero->GetActorTransform();
+	const FRotator ViewRotation = Controller->GetControlRotation();
+	ELPlayerState->ResetHeroKit();
+	Controller->UnPossess();
+	Hero->Destroy();
+
+	FActorSpawnParameters SpawnParameters;
+	SpawnParameters.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn;
+	AELHeroCharacter* NewHero = GetWorld()->SpawnActor<AELHeroCharacter>(NewHeroClass, SpawnTransform, SpawnParameters);
+	if (!NewHero)
+	{
+		UE_LOG(LogAfterform, Error, TEXT("Could not spawn hero %s."), *GetNameSafe(NewHeroClass));
+		return nullptr;
+	}
+
+	Controller->Possess(NewHero);
+	Controller->SetControlRotation(ViewRotation);
+	if (PlayerController)
+	{
+		const FText Message = FText::Format(NSLOCTEXT("Afterform", "SwitchDone", "You are now {0}."), NewHero->GetDisplayName());
+		PlayerController->ClientShowMessage(Message, 3.0f);
+	}
+	UE_LOG(LogAfterform, Log, TEXT("%s switched to %s."), *GetNameSafe(ELPlayerState), *NewHero->GetDisplayName().ToString());
+	return NewHero;
+}
+
+void AELGameMode::HandleHeroOutOfHealth(AELHeroCharacter* Hero)
+{
+	if (!Hero || bAttemptOver)
+	{
+		return;
+	}
+
+	const TArray<AELHeroCharacter*> Heroes = GetAllHeroes();
+	const bool bSolo = Heroes.Num() <= 1;
+
+	int32 LivingAllies = 0;
+	for (const AELHeroCharacter* Other : Heroes)
+	{
+		if (Other && Other != Hero && Other->IsAlive())
+		{
+			++LivingAllies;
+		}
+	}
+
+	if (bSolo)
+	{
+		const AELPlayerState* ELPlayerState = Hero->GetPlayerState<AELPlayerState>();
+		if (ELPlayerState && !ELPlayerState->IsSecondChanceUsed())
+		{
+			StartReturnProtocol(Hero);
+		}
+		else
+		{
+			EndAttempt();
+		}
+		return;
+	}
+
+	if (LivingAllies > 0)
+	{
+		StartSoulForm(Hero);
+	}
+	else
+	{
+		EndAttempt();
+	}
+}
+
+void AELGameMode::StartReturnProtocol(AELHeroCharacter* Hero)
+{
+	if (AELPlayerController* PlayerController = Cast<AELPlayerController>(Hero->GetController()))
+	{
+		PlayerController->ClientShowMessage(NSLOCTEXT("Afterform", "ReturnProtocolStart", "You fell... The Return Protocol is pulling you back."), ReturnDelay + 1.0f);
+	}
+
+	FTimerHandle ReturnHandle;
+	TWeakObjectPtr<AELHeroCharacter> WeakHero(Hero);
+	GetWorldTimerManager().SetTimer(ReturnHandle, FTimerDelegate::CreateUObject(this, &AELGameMode::FinishReturnProtocol, WeakHero), FMath::Max(ReturnDelay, 0.01f), false);
+}
+
+void AELGameMode::FinishReturnProtocol(TWeakObjectPtr<AELHeroCharacter> WeakHero)
+{
+	AELHeroCharacter* Hero = WeakHero.Get();
+	AELPlayerState* ELPlayerState = Hero ? Hero->GetPlayerState<AELPlayerState>() : nullptr;
+	UELAbilitySystemComponent* AbilitySystem = Hero ? Hero->GetELAbilitySystem() : nullptr;
+	if (!Hero || !ELPlayerState || !AbilitySystem || bAttemptOver)
+	{
+		return;
+	}
+
+	Hero->ReviveAt(Hero->GetLastSafeLocation(), ReturnHealthFraction);
+
+	// Brief protection.
+	AbilitySystem->ApplyTimedTags(FGameplayTagContainer(ELGameplayTags::StateReturnProtection), ReturnProtectionDuration);
+
+	// Strong short debuff.
+	FGameplayEffectSpecHandle WeaknessSpec = AbilitySystem->MakeOutgoingSpec(UELReturnWeaknessEffect::StaticClass(), 1.0f, AbilitySystem->MakeEffectContext());
+	if (WeaknessSpec.IsValid())
+	{
+		WeaknessSpec.Data->SetSetByCallerMagnitude(ELGameplayTags::DataDuration, ReturnWeaknessDuration);
+		WeaknessSpec.Data->DynamicGrantedTags.AddTag(ELGameplayTags::StateReturnWeakness);
+		AbilitySystem->ApplyGameplayEffectSpecToSelf(*WeaknessSpec.Data.Get());
+	}
+
+	// Minor scar until the end of the dimension.
+	FGameplayEffectSpecHandle ScarSpec = AbilitySystem->MakeOutgoingSpec(UELReturnScarEffect::StaticClass(), 1.0f, AbilitySystem->MakeEffectContext());
+	FActiveGameplayEffectHandle ScarHandle;
+	if (ScarSpec.IsValid())
+	{
+		ScarHandle = AbilitySystem->ApplyGameplayEffectSpecToSelf(*ScarSpec.Data.Get());
+	}
+	ELPlayerState->ConsumeSecondChance(ScarHandle);
+
+	if (AELPlayerController* PlayerController = Cast<AELPlayerController>(Hero->GetController()))
+	{
+		PlayerController->ClientShowMessage(NSLOCTEXT("Afterform", "ReturnProtocolDone", "Second chance spent. Weakened for a while. The next death ends the attempt."), 5.0f);
+	}
+	UE_LOG(LogAfterform, Log, TEXT("Return Protocol used by %s."), *GetNameSafe(Hero));
+}
+
+void AELGameMode::StartSoulForm(AELHeroCharacter* Hero)
+{
+	Hero->EnterSoulForm();
+
+	if (SoulShellClass)
+	{
+		FActorSpawnParameters SpawnParameters;
+		SpawnParameters.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+		const FVector ShellLocation = Hero->GetActorLocation() - FVector(0.0f, 0.0f, Hero->GetSimpleCollisionHalfHeight());
+		if (AELSoulShell* Shell = GetWorld()->SpawnActor<AELSoulShell>(SoulShellClass, ShellLocation, FRotator::ZeroRotator, SpawnParameters))
+		{
+			Shell->SetOwnerHero(Hero);
+		}
+	}
+
+	if (AELPlayerController* PlayerController = Cast<AELPlayerController>(Hero->GetController()))
+	{
+		PlayerController->ClientShowMessage(NSLOCTEXT("Afterform", "SoulFormStart", "Soul Form. An ally can restore you by holding Interact at your shell."), 6.0f);
+	}
+}
+
+void AELGameMode::EndAttempt()
+{
+	if (bAttemptOver)
+	{
+		return;
+	}
+
+	bAttemptOver = true;
+	BroadcastMessage(NSLOCTEXT("Afterform", "AttemptOver", "The attempt is over. The Interworld calls you back..."), RestartDelay);
+
+	FTimerHandle RestartHandle;
+	GetWorldTimerManager().SetTimer(RestartHandle, this, &AELGameMode::RestartAttempt, FMath::Max(RestartDelay, 0.01f), false);
+	UE_LOG(LogAfterform, Log, TEXT("Attempt over, restarting in %.1f seconds."), RestartDelay);
+}
+
+void AELGameMode::RestartAttempt()
+{
+	// Reloads the current map for everybody. Later this will travel back to the Interworld (GDD 8, 9).
+	GetWorld()->ServerTravel(TEXT("?Restart"), false);
+}
+
+void AELGameMode::BroadcastMessage(const FText& Message, float Duration) const
+{
+	for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
+	{
+		if (AELPlayerController* PlayerController = Cast<AELPlayerController>(It->Get()))
+		{
+			PlayerController->ClientShowMessage(Message, Duration);
+		}
+	}
+}
