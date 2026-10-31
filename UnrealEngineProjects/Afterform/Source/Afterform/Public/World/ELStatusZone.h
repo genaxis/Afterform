@@ -28,6 +28,9 @@ public:
 	/** True if a point (feet height) is inside the zone. */
 	bool IsInside(const FVector& Location) const;
 
+	/** Server: for Seconds the zone builds its effect up half as fast (Frida's Ashen Toll). */
+	void WeakenFor(float Seconds) { WeakenedUntil = GetWorld()->GetTimeSeconds() + Seconds; }
+
 	/** Effect the zone builds up. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Zone")
 	EELStatusEffect Effect = EELStatusEffect::Poison;
@@ -72,6 +75,9 @@ protected:
 	TObjectPtr<UPointLightComponent> Light;
 
 private:
+	/** World time until which the zone stays weakened (server). */
+	float WeakenedUntil = -1.0f;
+
 	/** Sizes the disc to Radius and colors the light by the effect. */
 	void ApplyLook();
 

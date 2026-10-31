@@ -80,6 +80,10 @@ void AELPlayerState::ResetHeroKit()
 	KitStates.AddTag(ELGameplayTags::StateAwakeningArchiveOfWar);
 	KitStates.AddTag(ELGameplayTags::StateErrorStep);
 	KitStates.AddTag(ELGameplayTags::StateAwakeningClosedProtocol);
+	KitStates.AddTag(ELGameplayTags::StateStandFirst);
+	KitStates.AddTag(ELGameplayTags::StateAwakeningRiftCommand);
+	KitStates.AddTag(ELGameplayTags::StateLivingFilter);
+	KitStates.AddTag(ELGameplayTags::StateAwakeningLastBell);
 	AbilitySystem->RemoveActiveEffectsWithGrantedTags(KitStates);
 	bAbilitiesInitialized = false;
 }

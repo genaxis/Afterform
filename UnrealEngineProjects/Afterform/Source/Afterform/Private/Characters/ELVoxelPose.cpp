@@ -560,6 +560,113 @@ namespace ELVoxelPose
 				return;
 			}
 
+			if (In.Style == EELVoxelPoseStyle::MechArm)
+			{
+				GripLeft = 85.0f;
+				const FQuat Carry = HangingArm(true, 62.0f, 18.0f);
+				if (Motion == ELVoxelClips::SkillCharge)
+				{
+					// Command Dash: the body low behind the great fist, driven straight ahead.
+					const float Lean = Ramp(0.0f, 0.25f, A) * (1.0f - Ramp(0.75f, 1.0f, A));
+					SetArm(Out, true, FQuat::Slerp(Carry, Turn(UpAxis, 6.0f) * ForwardArm(true, -4.0f), Lean), 15.0f * (1.0f - Lean));
+					Out.Rotations.Add(Spine01, Turn(LeftAxis, -26.0f * Lean));
+					Out.Rotations.Add(Spine02, Turn(LeftAxis, -12.0f * Lean));
+					Out.Rotations.Add(Head, Turn(LeftAxis, 16.0f * Lean));
+					SetLeg(Out, true, Turn(LeftAxis, 42.0f * Lean), 60.0f * Lean);
+					SetLeg(Out, false, Turn(LeftAxis, -34.0f * Lean), 26.0f * Lean);
+					Out.PelvisOffset = FVector(0.0f, 0.0f, -50.0f * Lean);
+				}
+				else if (Motion == ELVoxelClips::SkillRaise)
+				{
+					// The Pointing Arm: Toria raised straight up, one finger out, the feet planted (it stays until he lowers it).
+					const float Raise = Ramp(0.0f, 0.8f, A);
+					SetArm(Out, true, FQuat::Slerp(Carry, Turn(UpAxis, 4.0f) * ForwardArm(true, 105.0f), Raise), 0.0f);
+					Out.Rotations.Add(Spine01, Turn(LeftAxis, 6.0f * Raise));
+					Out.Rotations.Add(Head, Turn(LeftAxis, 18.0f * Raise));
+					GripLeft = FMath::Lerp(85.0f, 55.0f, Raise);
+				}
+				else if (Motion == ELVoxelClips::SkillPalm)
+				{
+					// Rift Palm: the hand drawn far back and up, then the open palm driven down and ahead in a deep lunge.
+					const float Back = Ramp(0.0f, 0.4f, A) * (1.0f - Ramp(0.42f, 0.52f, A));
+					const float Drive = Ramp(0.42f, 0.54f, A) * (1.0f - Ramp(0.85f, 1.0f, A));
+					FQuat Upper = FQuat::Slerp(Carry, Turn(UpAxis, -25.0f) * ForwardArm(true, 125.0f), Back);
+					Upper = FQuat::Slerp(Upper, Turn(UpAxis, 6.0f) * ForwardArm(true, -32.0f), Drive);
+					SetArm(Out, true, Upper, 60.0f * Back);
+					Out.Rotations.Add(Spine01, Turn(LeftAxis, 8.0f * Back - 28.0f * Drive));
+					Out.Rotations.Add(Spine02, Turn(UpAxis, 22.0f * Back - 10.0f * Drive) * Turn(LeftAxis, -10.0f * Drive));
+					SetLeg(Out, true, Turn(LeftAxis, 36.0f * Drive), 48.0f * Drive);
+					SetLeg(Out, false, Turn(LeftAxis, -22.0f * Drive), 14.0f * Drive);
+					Out.PelvisOffset = FVector(0.0f, 0.0f, -55.0f * Drive);
+					GripLeft = 8.0f;
+				}
+				else if (Motion == ELVoxelClips::Awaken)
+				{
+					// Rift Command: a dip, then Toria driven into the ground beside him, the head up.
+					const float Dip = StartDip(A, 0.3f);
+					const float Drive = Ramp(0.25f, 0.5f, A);
+					SetArm(Out, true, FQuat::Slerp(Turn(UpAxis, -10.0f) * ForwardArm(true, 95.0f), HangingArm(true, 72.0f, 25.0f), Drive), 0.0f);
+					Out.Rotations.Add(Spine01, Turn(LeftAxis, -14.0f * Drive) * Turn(ForwardAxis, 10.0f * Drive));
+					Out.Rotations.Add(Head, Turn(LeftAxis, 20.0f * Drive));
+					SetLeg(Out, true, Turn(ForwardAxis, -12.0f), 30.0f * Dip + 25.0f * Drive);
+					SetLeg(Out, false, Turn(ForwardAxis, 12.0f), 30.0f * Dip + 25.0f * Drive);
+					Out.PelvisOffset = FVector(0.0f, 0.0f, -30.0f * Dip - 30.0f * Drive);
+				}
+				return;
+			}
+
+			if (In.Style == EELVoxelPoseStyle::Censer)
+			{
+				GripLeft = GripRight = 80.0f;
+				const FQuat CarryRight = HangingArm(false, 55.0f, 25.0f);
+				const FQuat CarryLeft = HangingArm(true, 65.0f, 15.0f);
+				if (Motion == ELVoxelClips::SkillToll)
+				{
+					// Ashen Toll: the bell lifted high and shaken, the head bowed.
+					const float Lift = Ramp(0.05f, 0.3f, A) * (1.0f - Ramp(0.85f, 1.0f, A));
+					const float Shake = FMath::Sin(A * 34.0f) * 9.0f * Lift;
+					SetArm(Out, true, FQuat::Slerp(CarryLeft, Turn(UpAxis, 8.0f + Shake) * ForwardArm(true, 80.0f), Lift), 12.0f);
+					SetArm(Out, false, CarryRight, 35.0f);
+					Out.Rotations.Add(Head, Turn(LeftAxis, -14.0f * Lift));
+					Out.Rotations.Add(Spine02, Turn(LeftAxis, 4.0f * Lift));
+				}
+				else if (Motion == ELVoxelClips::SkillVeil)
+				{
+					// Prayer Veil: both hands sweep forward and apart, as if laying cloth over someone.
+					const float Sweep = Ramp(0.1f, 0.5f, A) * (1.0f - Ramp(0.85f, 1.0f, A));
+					const float Open = 45.0f * Ramp(0.3f, 0.7f, A);
+					SetArm(Out, true, FQuat::Slerp(CarryLeft, Turn(UpAxis, 25.0f - Open) * ForwardArm(true, 25.0f), Sweep), 15.0f);
+					SetArm(Out, false, FQuat::Slerp(CarryRight, Turn(UpAxis, -25.0f + Open) * ForwardArm(false, 25.0f), Sweep), 15.0f);
+					Out.Rotations.Add(Spine01, Turn(LeftAxis, -10.0f * Sweep));
+					GripLeft = GripRight = 40.0f;
+				}
+				else if (Motion == ELVoxelClips::SkillFilter)
+				{
+					// Living Filter: the arms open wide, the chest forward, the head back: she lets it all in.
+					const float Open = Ramp(0.0f, 0.5f, A);
+					SetArm(Out, true, FQuat::Slerp(CarryLeft, HangingArm(true, 18.0f, 8.0f), Open), 8.0f);
+					SetArm(Out, false, FQuat::Slerp(CarryRight, HangingArm(false, 18.0f, 8.0f), Open), 8.0f);
+					Out.Rotations.Add(Spine02, Turn(LeftAxis, 12.0f * Open));
+					Out.Rotations.Add(Head, Turn(LeftAxis, 22.0f * Open));
+					Out.PelvisOffset = FVector(0.0f, 0.0f, 12.0f * Open);
+					GripLeft = GripRight = 30.0f;
+				}
+				else if (Motion == ELVoxelClips::Awaken)
+				{
+					// Sanctuary of the Last Bell: a dip, then the bell raised in both hands over her head.
+					const float Dip = StartDip(A, 0.3f);
+					const float Raise = Ramp(0.2f, 0.55f, A);
+					SetArm(Out, true, FQuat::Slerp(CarryLeft, Turn(UpAxis, 15.0f) * ForwardArm(true, 108.0f), Raise), 15.0f);
+					SetArm(Out, false, FQuat::Slerp(CarryRight, Turn(UpAxis, -15.0f) * ForwardArm(false, 108.0f), Raise), 15.0f);
+					Out.Rotations.Add(Spine01, Turn(LeftAxis, 8.0f * Raise));
+					Out.Rotations.Add(Head, Turn(LeftAxis, 22.0f * Raise));
+					SetLeg(Out, true, Turn(ForwardAxis, -8.0f), 30.0f * Dip);
+					SetLeg(Out, false, Turn(ForwardAxis, 8.0f), 30.0f * Dip);
+					Out.PelvisOffset = FVector(0.0f, 0.0f, -30.0f * Dip);
+				}
+				return;
+			}
+
 			if (In.Style == EELVoxelPoseStyle::Rifle)
 			{
 				GripLeft = 70.0f;
@@ -734,7 +841,8 @@ namespace ELVoxelPose
 	bool HasHandWeapon(EELVoxelPoseStyle Style)
 	{
 		return Style == EELVoxelPoseStyle::Sword || Style == EELVoxelPoseStyle::Spear || Style == EELVoxelPoseStyle::Hybrid
-			|| Style == EELVoxelPoseStyle::Commander || Style == EELVoxelPoseStyle::Staff;
+			|| Style == EELVoxelPoseStyle::Commander || Style == EELVoxelPoseStyle::Staff
+			|| Style == EELVoxelPoseStyle::MechArm || Style == EELVoxelPoseStyle::Censer;
 	}
 
 	FQuat CarryHand(EELVoxelPoseStyle Style)
@@ -1152,6 +1260,90 @@ namespace ELVoxelPose
 				SetArm(Out, true, Turn(UpAxis, 24.0f) * ForwardArm(true, -25.0f + 45.0f * Jab), 40.0f * (1.0f - Jab));
 				Out.Rotations.Add(Spine01, Turn(LeftAxis, -12.0f * Jab));
 				SetLeg(Out, true, Turn(LeftAxis, 25.0f * Jab), 20.0f * Jab);
+			}
+		}
+		else if (!bBodyBusy && In.Style == EELVoxelPoseStyle::MechArm)
+		{
+			// Carry: Toria hangs a little forward, the great fist half closed. There is no right arm under the cloak.
+			const FQuat Carry = HangingArm(true, 62.0f, 18.0f + ArmSwing * 0.4f);
+			SetArm(Out, true, Carry, 25.0f);
+			GripLeft = 70.0f;
+			Out.Rotations.Add(Spine02, Existing(Out, Spine02) * Turn(UpAxis, -6.0f));
+
+			if (In.bBlocking)
+			{
+				// Guard: the forearm across the chest, the fist closed, the body behind it.
+				SetArm(Out, true, Turn(UpAxis, -30.0f) * ForwardArm(true, 12.0f), 70.0f);
+				Out.Rotations.Add(Spine01, Turn(LeftAxis, -8.0f));
+				Out.PelvisOffset += FVector(0.0f, 0.0f, -18.0f);
+				GripLeft = 90.0f;
+			}
+			if (bSwinging)
+			{
+				const float A = FMath::Clamp(In.SwingAlpha, 0.0f, 1.0f);
+				if (In.bSwingHeavy)
+				{
+					// Leader's Grip: the arm flung out along the crosshair, the open hand closes on what it reached.
+					const float Reach = Ramp(0.05f, 0.3f, A) * (1.0f - Ramp(0.75f, 1.0f, A));
+					SetArm(Out, true, FQuat::Slerp(Carry, Turn(UpAxis, 5.0f) * ForwardArm(true, In.AimPitch), Reach), 0.0f);
+					Out.Rotations.Add(Spine02, Turn(UpAxis, 14.0f * Reach) * Turn(LeftAxis, -6.0f * Reach));
+					SetLeg(Out, true, Turn(LeftAxis, 16.0f * Reach), 14.0f * Reach);
+					GripLeft = A < 0.42f ? 5.0f : 92.0f;
+				}
+				else if (FMath::Abs(In.SwingArc) >= 150.0f)
+				{
+					// The third blow: the open palm comes down from above with the whole body behind it.
+					const float Down = Ramp(0.4f, 0.62f, A);
+					const float Slam = Down * (1.0f - Ramp(0.85f, 1.0f, A));
+					SetArm(Out, true, Turn(UpAxis, 6.0f) * ForwardArm(true, FMath::Lerp(105.0f, -28.0f, Down)), 15.0f * (1.0f - Down));
+					Out.Rotations.Add(Spine01, Turn(LeftAxis, FMath::Lerp(10.0f, -22.0f, Down)));
+					SetLeg(Out, true, Turn(LeftAxis, 26.0f * Slam), 32.0f * Slam);
+					Out.PelvisOffset += FVector(0.0f, 0.0f, -35.0f * Slam);
+					GripLeft = 10.0f;
+				}
+				else
+				{
+					// A straight punch: the fist drawn back, then driven out; the chest turns behind it.
+					const float Pull = Ramp(0.0f, 0.34f, A) * (1.0f - Ramp(0.34f, 0.48f, A));
+					const float Extend = Ramp(0.34f, 0.5f, A) * (1.0f - Ramp(0.78f, 1.0f, A));
+					const float Aim = FMath::Sign(In.SwingArc) * 6.0f;
+					SetArm(Out, true, FQuat::Slerp(FQuat::Slerp(Carry, HangingArm(true, 52.0f, -38.0f), Pull), Turn(UpAxis, 6.0f + Aim) * ForwardArm(true, -4.0f), Extend),
+						FMath::Lerp(25.0f, 0.0f, Extend) + 45.0f * Pull);
+					Out.Rotations.Add(Spine02, Turn(UpAxis, 16.0f * Pull - 14.0f * Extend) * Turn(LeftAxis, -6.0f * Extend));
+					SetLeg(Out, true, Turn(LeftAxis, 16.0f * Extend), 16.0f * Extend);
+					SetLeg(Out, false, Turn(LeftAxis, -10.0f * Extend), 6.0f * Extend);
+					GripLeft = 92.0f;
+				}
+			}
+		}
+		else if (!bBodyBusy && In.Style == EELVoxelPoseStyle::Censer)
+		{
+			// Carry: Oriss hangs on its chain from the raised right hand, Ashel low in the left.
+			SetArm(Out, false, HangingArm(false, 55.0f, 25.0f + ArmSwing * 0.3f), 35.0f);
+			SetArm(Out, true, HangingArm(true, 65.0f, 15.0f - ArmSwing * 0.3f), 30.0f);
+			GripLeft = GripRight = 80.0f;
+
+			if (In.bBlocking)
+			{
+				// Guard: Vela drawn across the body by both hands.
+				SetArm(Out, false, Turn(UpAxis, 30.0f) * ForwardArm(false, 25.0f), 80.0f);
+				SetArm(Out, true, Turn(UpAxis, -30.0f) * ForwardArm(true, 25.0f), 80.0f);
+				Out.Rotations.Add(Spine01, Turn(LeftAxis, -6.0f));
+				Out.PelvisOffset += FVector(0.0f, 0.0f, -12.0f);
+			}
+			if (bSwinging && In.bSwingHeavy)
+			{
+				// The heavy swing of the censer: up over the head and down, the chain following.
+				const float Pitch = FMath::Lerp(115.0f, -30.0f, SwingEased);
+				SetArm(Out, false, ForwardArm(false, Pitch), 10.0f);
+				Out.Rotations.Add(Spine01, Turn(LeftAxis, FMath::Lerp(8.0f, -18.0f, SwingEased)));
+			}
+			else if (bSwinging)
+			{
+				// A wide swing of the censer on its chain; the chest turns with it.
+				const float Sweep = FMath::Lerp(In.SwingArc * 0.5f, -In.SwingArc * 0.5f, SwingEased);
+				SetArm(Out, false, Turn(UpAxis, Sweep) * ForwardArm(false, -8.0f), 10.0f);
+				Out.Rotations.Add(Spine02, Turn(UpAxis, Sweep * 0.25f) * Turn(LeftAxis, -5.0f));
 			}
 		}
 		else if (!bBodyBusy && In.Style == EELVoxelPoseStyle::Bow)

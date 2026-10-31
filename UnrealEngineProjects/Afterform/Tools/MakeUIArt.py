@@ -1412,7 +1412,214 @@ def icon_constellation():
     return icon
 
 
+def icon_toria():
+    """Okin, Toria: a great mechanical fist."""
+    icon = Icon()
+    icon.rect(4, 4, 8, 7, "l")
+    icon.rect(4, 3, 2, 1, "w")
+    icon.rect(7, 3, 2, 1, "w")
+    icon.rect(10, 3, 2, 1, "w")
+    icon.rect(4, 6, 8, 1, "G")
+    icon.rect(6, 11, 4, 3, "g")
+    icon.put(7, 8, "y")
+    icon.put(8, 8, "y")
+    return icon
+
+
+def icon_leader_grip():
+    """Okin, Leader's Grip: an open claw pulling along a line."""
+    icon = Icon()
+    icon.line(14, 8, 7, 8, "y")
+    icon.line(2, 3, 6, 7, "l")
+    icon.line(2, 13, 6, 9, "l")
+    icon.rect(5, 7, 2, 3, "w")
+    icon.put(1, 3, "w")
+    icon.put(1, 13, "w")
+    return icon
+
+
+def icon_command_dash():
+    """Okin, Command Dash: a fist with speed lines."""
+    icon = Icon()
+    icon.rect(8, 5, 6, 6, "l")
+    icon.rect(13, 6, 2, 4, "w")
+    icon.line(1, 5, 6, 5, "y")
+    icon.line(3, 8, 7, 8, "y")
+    icon.line(1, 11, 6, 11, "y")
+    return icon
+
+
+def icon_pointing_arm():
+    """Okin, Pointing Arm: the arm raised, an index finger up, rays around it."""
+    icon = Icon()
+    icon.rect(7, 2, 2, 5, "w")
+    icon.rect(5, 7, 6, 4, "l")
+    icon.rect(6, 11, 4, 4, "g")
+    icon.put(3, 3, "y")
+    icon.put(12, 3, "y")
+    icon.put(2, 7, "y")
+    icon.put(13, 7, "y")
+    return icon
+
+
+def icon_rift_palm():
+    """Okin, Rift Palm: an open palm over a crack."""
+    icon = Icon()
+    icon.rect(5, 2, 6, 6, "l")
+    icon.rect(5, 1, 1, 1, "w")
+    icon.rect(7, 1, 1, 1, "w")
+    icon.rect(9, 1, 1, 1, "w")
+    icon.line(8, 9, 6, 11, "r")
+    icon.line(6, 11, 9, 13, "r")
+    icon.line(9, 13, 7, 15, "r")
+    return icon
+
+
+def icon_rift_command():
+    """Okin, Rift Command: a fist inside a ring of order."""
+    icon = Icon()
+    icon.arc(8.0, 8.0, 7.0, 0, 360, "y", 1.0)
+    icon.rect(5, 5, 6, 6, "l")
+    icon.rect(5, 4, 6, 1, "w")
+    icon.put(7, 7, "r")
+    icon.put(8, 7, "r")
+    return icon
+
+
+def icon_toria_mark():
+    """The mark of Toria on an enemy: a target with a fist-shaped core."""
+    icon = Icon()
+    icon.arc(8.0, 8.0, 6.0, 0, 360, "r", 1.0)
+    icon.rect(6, 6, 4, 4, "w")
+    icon.rect(7, 1, 2, 3, "y")
+    icon.rect(7, 12, 2, 3, "y")
+    icon.rect(1, 7, 3, 2, "y")
+    icon.rect(12, 7, 3, 2, "y")
+    return icon
+
+
+def icon_stand_first():
+    """Okin, Stand First: a figure planted before a wall of arrows."""
+    icon = Icon()
+    icon.rect(6, 2, 4, 4, "l")
+    icon.rect(5, 6, 6, 5, "g")
+    icon.rect(5, 11, 2, 3, "g")
+    icon.rect(9, 11, 2, 3, "g")
+    icon.line(1, 14, 14, 14, "y")
+    return icon
+
+
+def icon_oriss():
+    """Frida, Oriss: the censer on its chain with a light inside."""
+    icon = Icon()
+    icon.line(8, 0, 8, 5, "l")
+    icon.rect(5, 6, 6, 6, "y")
+    icon.rect(4, 7, 8, 4, "G")
+    icon.rect(6, 8, 4, 2, "w")
+    icon.rect(6, 12, 4, 1, "G")
+    icon.put(3, 3, "w")
+    icon.put(13, 4, "w")
+    return icon
+
+
+def icon_ashen_mark():
+    """Frida, Ashen Mark: a grey sign under a small shield."""
+    icon = Icon()
+    icon.disk(8.0, 8.0, 5.5, "m")
+    icon.line(5, 5, 11, 11, "w")
+    icon.line(11, 5, 5, 11, "w")
+    icon.put(8, 1, "y")
+    icon.put(8, 14, "y")
+    icon.put(1, 8, "y")
+    icon.put(14, 8, "y")
+    return icon
+
+
+def icon_ashen_toll():
+    """Frida, Ashen Toll: a bell with sound rings."""
+    icon = Icon()
+    icon.rect(7, 2, 2, 2, "y")
+    icon.rect(6, 4, 4, 2, "G")
+    icon.rect(5, 6, 6, 3, "G")
+    icon.rect(4, 9, 8, 2, "y")
+    icon.rect(7, 11, 2, 2, "w")
+    icon.arc(8.0, 7.0, 7.0, 330, 30, "w", 1.0)
+    icon.arc(8.0, 7.0, 7.0, 150, 210, "w", 1.0)
+    return icon
+
+
+def icon_prayer_veil():
+    """Frida, Prayer Veil: a veil falling over a shield."""
+    icon = Icon()
+    icon.rect(3, 2, 10, 2, "w")
+    icon.rect(3, 4, 2, 9, "l")
+    icon.rect(11, 4, 2, 9, "l")
+    icon.rect(6, 5, 4, 5, "y")
+    icon.rect(7, 10, 2, 2, "y")
+    return icon
+
+
+def icon_living_filter():
+    """Frida, Living Filter: dark drops drawn into a bright heart."""
+    icon = Icon()
+    icon.disk(8.0, 8.0, 3.0, "y")
+    icon.rect(7, 7, 2, 2, "w")
+    icon.line(1, 2, 4, 5, "r")
+    icon.line(14, 2, 11, 5, "r")
+    icon.line(1, 13, 4, 10, "r")
+    icon.line(14, 13, 11, 10, "r")
+    return icon
+
+
+def icon_last_bell():
+    """Frida, Sanctuary of the Last Bell: a bell inside a circle."""
+    icon = Icon()
+    icon.arc(8.0, 8.0, 7.0, 0, 360, "y", 1.0)
+    icon.rect(7, 3, 2, 2, "w")
+    icon.rect(6, 5, 4, 3, "G")
+    icon.rect(4, 8, 8, 2, "y")
+    icon.rect(7, 10, 2, 2, "w")
+    return icon
+
+
+def icon_lamp_step():
+    """Frida, Lamp Step: a small flame on a trail."""
+    icon = Icon()
+    icon.rect(7, 3, 2, 2, "w")
+    icon.rect(6, 5, 4, 3, "y")
+    icon.rect(7, 8, 2, 1, "G")
+    icon.line(1, 12, 14, 12, "y")
+    icon.line(3, 14, 12, 14, "G")
+    return icon
+
+
+def icon_ward():
+    """A shield that takes the next blows: a bright curved plate."""
+    icon = Icon()
+    icon.rect(4, 3, 8, 7, "w")
+    icon.rect(5, 10, 6, 2, "l")
+    icon.rect(7, 12, 2, 2, "l")
+    icon.rect(6, 5, 4, 4, "y")
+    return icon
+
+
 ICONS = {
+    "Toria": icon_toria,
+    "LeaderGrip": icon_leader_grip,
+    "CommandDash": icon_command_dash,
+    "PointingArm": icon_pointing_arm,
+    "RiftPalm": icon_rift_palm,
+    "RiftCommand": icon_rift_command,
+    "ToriaMark": icon_toria_mark,
+    "StandFirst": icon_stand_first,
+    "Oriss": icon_oriss,
+    "AshenMark": icon_ashen_mark,
+    "AshenToll": icon_ashen_toll,
+    "PrayerVeil": icon_prayer_veil,
+    "LivingFilter": icon_living_filter,
+    "LastBell": icon_last_bell,
+    "LampStep": icon_lamp_step,
+    "Ward": icon_ward,
     "Anvil": icon_anvil,
     "Bridge": icon_bridge,
     "Sunder": icon_sunder,

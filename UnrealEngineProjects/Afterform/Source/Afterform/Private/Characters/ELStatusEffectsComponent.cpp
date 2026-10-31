@@ -287,10 +287,31 @@ void UELStatusEffectsComponent::AddBuildup(EELStatusEffect Effect, float Amount,
 		return;
 	}
 
+	// Prayer Veil keeps out the effect it took off; Okin's raised arm keeps the team in one world.
+	if ((Effect == VeiledEffect && GetWorld()->GetTimeSeconds() < VeiledUntil)
+		|| (Effect == EELStatusEffect::Distortion && GetOwnerAbilitySystem()->HasMatchingGameplayTag(ELGameplayTags::StateArmCover)))
+	{
+		return;
+	}
+
 	// Inside Zart's seal negative effects build up half as fast.
 	if (GetOwnerAbilitySystem()->HasMatchingGameplayTag(ELGameplayTags::StateSealed))
 	{
 		Amount *= 0.5f;
+	}
+
+	// Frida: guarding with Vela, on the trail of her lamp, inside the Sanctuary of the Last Bell.
+	if (GetOwnerAbilitySystem()->HasMatchingGameplayTag(ELGameplayTags::StateVeilGuard))
+	{
+		Amount *= 0.5f;
+	}
+	if (GetOwnerAbilitySystem()->HasMatchingGameplayTag(ELGameplayTags::StateLampTrail))
+	{
+		Amount *= 0.5f;
+	}
+	if (GetOwnerAbilitySystem()->HasMatchingGameplayTag(ELGameplayTags::StateSanctuary))
+	{
+		Amount *= 0.3f;
 	}
 
 	if (Effect == EELStatusEffect::Poison && GetEffectTier(EELStatusEffect::Weakening) > 0)
@@ -417,6 +438,72 @@ void UELStatusEffectsComponent::ReduceBuildup(EELStatusEffect Effect, float Amou
 	}
 }
 
+void UELStatusEffectsComponent::ReduceAllBuildup(float Amount)
+{
+	for (const EELStatusEffect Effect : GetHandledEffects())
+	{
+		ReduceBuildup(Effect, Amount);
+	}
+}
+
+int32 UELStatusEffectsComponent::LowerEffect(EELStatusEffect Effect, int32 Levels)
+{
+	const int32 Index = IndexOf(Effect);
+	const int32 Tier = GetEffectTier(Effect);
+	if (Index == INDEX_NONE || Tier <= 0 || Levels <= 0 || !GetOwner() || !GetOwner()->HasAuthority())
+	{
+		return 0;
+	}
+	const int32 NewTier = FMath::Max(Tier - Levels, 0);
+	if (NewTier == 0)
+	{
+		ClearEffect(Effect);
+	}
+	else
+	{
+		Buildup[Index] = NewTier * ELStatusRules::BuildupPerTier;
+		SetTier(Effect, NewTier, false);
+	}
+	LastCleansed = Effect;
+	bHasLastCleansed = true;
+	return Tier - NewTier;
+}
+
+bool UELStatusEffectsComponent::FindStrongestEffect(EELStatusEffect& OutEffect) const
+{
+	int32 Best = 0;
+	for (const EELStatusEffect Effect : GetHandledEffects())
+	{
+		const int32 Tier = GetEffectTier(Effect);
+		if (Tier > Best)
+		{
+			Best = Tier;
+			OutEffect = Effect;
+		}
+	}
+	return Best > 0;
+}
+
+void UELStatusEffectsComponent::HoldEffect(EELStatusEffect Effect, int32 Tier)
+{
+	const int32 Index = IndexOf(Effect);
+	if (Index == INDEX_NONE || Tier <= 0 || !GetOwner() || !GetOwner()->HasAuthority())
+	{
+		return;
+	}
+	Buildup[Index] = FMath::Clamp(Tier, 1, 3) * ELStatusRules::BuildupPerTier;
+	SetTier(Effect, FMath::Clamp(Tier, 1, 3), false);
+}
+
+void UELStatusEffectsComponent::ProtectFromLastCleansed(float Seconds)
+{
+	if (bHasLastCleansed && GetWorld())
+	{
+		VeiledEffect = LastCleansed;
+		VeiledUntil = GetWorld()->GetTimeSeconds() + Seconds;
+	}
+}
+
 bool UELStatusEffectsComponent::IsPreparingHeavyAttack() const
 {
 	const AELCharacterBase* Character = Cast<AELCharacterBase>(GetOwner());
@@ -446,7 +533,7 @@ bool UELStatusEffectsComponent::IsPreparingHeavyAttack() const
 void UELStatusEffectsComponent::ShockJolt(int32 Tier)
 {
 	UELAbilitySystemComponent* AbilitySystem = Cast<UELAbilitySystemComponent>(GetOwnerAbilitySystem());
-	if (!AbilitySystem || Tier <= 0)
+	if (!AbilitySystem || Tier <= 0 || AbilitySystem->HasMatchingGameplayTag(ELGameplayTags::StateStandFirst))
 	{
 		return;
 	}
@@ -467,7 +554,7 @@ void UELStatusEffectsComponent::ShockJolt(int32 Tier)
 void UELStatusEffectsComponent::ShockStun()
 {
 	UELAbilitySystemComponent* AbilitySystem = Cast<UELAbilitySystemComponent>(GetOwnerAbilitySystem());
-	if (!AbilitySystem || AbilitySystem->HasMatchingGameplayTag(ELGameplayTags::StateShockImmune))
+	if (!AbilitySystem || AbilitySystem->HasMatchingGameplayTag(ELGameplayTags::StateShockImmune) || AbilitySystem->HasMatchingGameplayTag(ELGameplayTags::StateStandFirst))
 	{
 		return;
 	}
@@ -600,6 +687,12 @@ void UELStatusEffectsComponent::NotifyDodge()
 
 void UELStatusEffectsComponent::ApplyStatusDamage(EELStatusEffect Effect, float Damage)
 {
+	// Living Filter: what Frida holds in herself does her no damage.
+	if (GetOwnerAbilitySystem() && GetOwnerAbilitySystem()->HasMatchingGameplayTag(ELGameplayTags::StateLivingFilter))
+	{
+		return;
+	}
+
 	UAbilitySystemComponent* AbilitySystem = GetOwnerAbilitySystem();
 	if (!AbilitySystem || Damage <= 0.0f)
 	{

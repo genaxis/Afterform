@@ -204,7 +204,13 @@ enum class EELResourcePip : uint8
 	Seal,
 
 	/** Rings (Zart's Stability: one pip per charge). */
-	Ring
+	Ring,
+
+	/** Fists (Okin's Authority). */
+	Fist,
+
+	/** Bells (Frida's Grace: one pip per charge). */
+	Bell
 };
 
 /** Starting attribute values of a hero or an enemy. */

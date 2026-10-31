@@ -1277,6 +1277,52 @@ def create_zart():
 
 
 # ---------------------------------------------------------------------------------------------
+# Okin (GDD 12.4, 13.26, 18.27) and Frida (GDD 12.4, 13.6, 18.7)
+# ---------------------------------------------------------------------------------------------
+
+def create_okin():
+    okin = make_data_asset("DA_ELHeroOkin", DATA_HEROES, unreal.ELHeroData)
+    okin.set_editor_property("hero_code", "CHARACTER_26")
+    okin.set_editor_property("display_name", "Okin")
+    okin.set_editor_property("role", "Leader: mechanical arm, team pressure")
+    okin.set_editor_property("resource_name", "Authority")
+    okin.set_editor_property("resource_color", unreal.LinearColor(0.9, 0.3, 0.2, 1.0))
+    okin.set_editor_property("body_color", unreal.LinearColor(0.72, 0.68, 0.64, 1.0))
+    set_struct(okin, "attributes", {
+        "max_health": 125.0, "max_posture": 120.0, "max_resource": 100.0, "start_resource": 0.0,
+        "block_reduction": 0.6, "move_speed": 520.0 * S,
+    })
+    # Toria is his left arm, part of the model: he carries nothing.
+    set_model(okin, "Okin/SK_ELOkin", unreal.ELVoxelPoseStyle.MECH_ARM, [])
+    asset_library.save_loaded_asset(okin)
+    log("Hero Okin")
+    return okin
+
+
+def create_frida():
+    frida = make_data_asset("DA_ELHeroFrida", DATA_HEROES, unreal.ELHeroData)
+    frida.set_editor_property("hero_code", "CHARACTER_6")
+    frida.set_editor_property("display_name", "Frida")
+    frida.set_editor_property("role", "Cleansing priestess: protection, status counterplay")
+    frida.set_editor_property("resource_name", "Grace")
+    frida.set_editor_property("resource_color", unreal.LinearColor(0.95, 0.85, 0.55, 1.0))
+    frida.set_editor_property("body_color", unreal.LinearColor(0.82, 0.8, 0.74, 1.0))
+    set_struct(frida, "attributes", {
+        "max_health": 95.0, "max_posture": 80.0, "max_resource": 5.0, "start_resource": 1.0,
+        "block_reduction": 0.5, "move_speed": 580.0 * S,
+    })
+    # The censer Oriss hangs from the right hand, the bell Ashel from the left: both stay upright whatever the arm does.
+    no_turn = unreal.Rotator(roll=0.0, pitch=0.0, yaw=0.0)
+    set_model(frida, "Frida/SK_ELFrida", unreal.ELVoxelPoseStyle.CENSER, [
+        weapon("Frida/SM_ELOriss", "hand_r", unreal.Vector(-20.0, 0.0, -30.0), no_turn, True),
+        weapon("Frida/SM_ELAshel", "hand_l", unreal.Vector(20.0, 0.0, -30.0), no_turn, True),
+    ])
+    asset_library.save_loaded_asset(frida)
+    log("Hero Frida")
+    return frida
+
+
+# ---------------------------------------------------------------------------------------------
 # Blueprints
 # ---------------------------------------------------------------------------------------------
 
@@ -1297,7 +1343,7 @@ def make_hero_blueprint(name, parent_class, hero_data):
     return blueprint
 
 
-def create_blueprints(hans, gwil, gark, lancer, nemo, rice, spite, umas, callisto, zart):
+def create_blueprints(hans, gwil, gark, lancer, nemo, rice, spite, umas, callisto, zart, okin, frida):
     hero_blueprint = make_hero_blueprint("BP_ELHeroHans", unreal.ELHeroCharacter, hans)
     gwil_blueprint = make_hero_blueprint("BP_ELHeroGwil", unreal.ELGwilCharacter, gwil)
     gark_blueprint = make_hero_blueprint("BP_ELHeroGark", unreal.ELGarkCharacter, gark)
@@ -1308,6 +1354,8 @@ def create_blueprints(hans, gwil, gark, lancer, nemo, rice, spite, umas, callist
     umas_blueprint = make_hero_blueprint("BP_ELHeroUmas", unreal.ELUmasCharacter, umas)
     callisto_blueprint = make_hero_blueprint("BP_ELHeroCallisto", unreal.ELCallistoCharacter, callisto)
     zart_blueprint = make_hero_blueprint("BP_ELHeroZart", unreal.ELZartCharacter, zart)
+    okin_blueprint = make_hero_blueprint("BP_ELHeroOkin", unreal.ELOkinCharacter, okin)
+    frida_blueprint = make_hero_blueprint("BP_ELHeroFrida", unreal.ELFridaCharacter, frida)
 
     enemy_blueprint = make_blueprint("BP_ELEnemy", BLUEPRINTS + "/Enemies", unreal.ELEnemyCharacter)
     asset_library.save_loaded_asset(enemy_blueprint)
@@ -1320,17 +1368,17 @@ def create_blueprints(hans, gwil, gark, lancer, nemo, rice, spite, umas, callist
 
     log("Blueprints created")
     heroes = (hero_blueprint, gwil_blueprint, gark_blueprint, lancer_blueprint, nemo_blueprint, rice_blueprint, spite_blueprint, umas_blueprint,
-              callisto_blueprint, zart_blueprint)
+              callisto_blueprint, zart_blueprint, okin_blueprint, frida_blueprint)
     return heroes, enemy_blueprint, mode_blueprint
 
 
 def make_hero_pedestals(hero_blueprints, y):
     """
     The hero pedestals in a row at Y (human scale, like the maps' V()): Hans and Gwil in the middle, Gark and Lancer
-    outside them, then Nemo and Rice, Spite and Umas, Callisto and Zart at the ends.
+    outside them, then Nemo and Rice, Spite and Umas, Callisto and Zart, Okin and Frida at the ends.
     """
     hans_blueprint, gwil_blueprint, gark_blueprint, lancer_blueprint, nemo_blueprint, rice_blueprint, spite_blueprint, umas_blueprint, \
-        callisto_blueprint, zart_blueprint = hero_blueprints
+        callisto_blueprint, zart_blueprint, okin_blueprint, frida_blueprint = hero_blueprints
     for x, blueprint, name, color in ((-450.0, hans_blueprint, "Hans", unreal.LinearColor(1.0, 0.55, 0.15, 1.0)),
                                       (450.0, gwil_blueprint, "Gwil", unreal.LinearColor(0.25, 1.0, 0.75, 1.0)),
                                       (-900.0, gark_blueprint, "Gark", unreal.LinearColor(0.86, 0.18, 0.38, 1.0)),
@@ -1340,7 +1388,9 @@ def make_hero_pedestals(hero_blueprints, y):
                                       (-1800.0, spite_blueprint, "Spite", unreal.LinearColor(0.8, 0.45, 1.0, 1.0)),
                                       (1800.0, umas_blueprint, "Umas", unreal.LinearColor(0.55, 0.9, 0.85, 1.0)),
                                       (-2250.0, callisto_blueprint, "Callisto", unreal.LinearColor(0.95, 0.72, 0.28, 1.0)),
-                                      (2250.0, zart_blueprint, "Zart", unreal.LinearColor(0.85, 0.8, 0.5, 1.0))):
+                                      (2250.0, zart_blueprint, "Zart", unreal.LinearColor(0.85, 0.8, 0.5, 1.0)),
+                                      (-2700.0, okin_blueprint, "Okin", unreal.LinearColor(0.9, 0.3, 0.2, 1.0)),
+                                      (2700.0, frida_blueprint, "Frida", unreal.LinearColor(0.95, 0.85, 0.55, 1.0))):
         make_hero_pedestal(unreal.Vector(x * S, y * S, 0.0), blueprint, name, color)
 
 
@@ -1828,7 +1878,9 @@ def main():
     umas = create_umas()
     callisto = create_callisto()
     zart = create_zart()
-    hero_blueprints, enemy_blueprint, mode_blueprint = create_blueprints(hans, gwil, gark, lancer, nemo, rice, spite, umas, callisto, zart)
+    okin = create_okin()
+    frida = create_frida()
+    hero_blueprints, enemy_blueprint, mode_blueprint = create_blueprints(hans, gwil, gark, lancer, nemo, rice, spite, umas, callisto, zart, okin, frida)
     create_map(enemies, hero_blueprints, enemy_blueprint, mode_blueprint)
     create_amber_map(amber, hero_blueprints, enemy_blueprint, mode_blueprint)
     create_silicon_map(silicon, hero_blueprints, enemy_blueprint, mode_blueprint)

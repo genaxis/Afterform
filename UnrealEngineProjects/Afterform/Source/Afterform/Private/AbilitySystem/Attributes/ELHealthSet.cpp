@@ -1,5 +1,6 @@
 #include "AbilitySystem/Attributes/ELHealthSet.h"
 
+#include "Core/ELGameplayTags.h"
 #include "GameplayEffectExtension.h"
 #include "Net/UnrealNetwork.h"
 
@@ -9,6 +10,7 @@ UELHealthSet::UELHealthSet()
 	InitMaxHealth(100.0f);
 	InitPosture(100.0f);
 	InitMaxPosture(100.0f);
+	InitShield(0.0f);
 	InitDamage(0.0f);
 	InitPostureDamage(0.0f);
 	InitHealing(0.0f);
@@ -22,6 +24,7 @@ void UELHealthSet::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLife
 	DOREPLIFETIME_CONDITION_NOTIFY(UELHealthSet, MaxHealth, COND_None, REPNOTIFY_Always);
 	DOREPLIFETIME_CONDITION_NOTIFY(UELHealthSet, Posture, COND_None, REPNOTIFY_Always);
 	DOREPLIFETIME_CONDITION_NOTIFY(UELHealthSet, MaxPosture, COND_None, REPNOTIFY_Always);
+	DOREPLIFETIME_CONDITION_NOTIFY(UELHealthSet, Shield, COND_None, REPNOTIFY_Always);
 }
 
 void UELHealthSet::PreAttributeChange(const FGameplayAttribute& Attribute, float& NewValue)
@@ -59,8 +62,16 @@ void UELHealthSet::PostGameplayEffectExecute(const FGameplayEffectModCallbackDat
 	if (Data.EvaluatedData.Attribute == GetDamageAttribute())
 	{
 		// Convert the meta "Damage" into a real health loss.
-		const float IncomingDamage = GetDamage();
+		float IncomingDamage = GetDamage();
 		SetDamage(0.0f);
+
+		// A shield takes the blow first; damage over time of a negative effect goes past it.
+		if (GetShield() > 0.0f && !Data.EffectSpec.GetDynamicAssetTags().HasTag(ELGameplayTags::DamageTypeStatus))
+		{
+			const float Absorbed = FMath::Min(GetShield(), IncomingDamage);
+			SetShield(GetShield() - Absorbed);
+			IncomingDamage -= Absorbed;
+		}
 
 		if (IncomingDamage > 0.0f && GetHealth() > 0.0f)
 		{
@@ -130,4 +141,9 @@ void UELHealthSet::OnRepPosture(const FGameplayAttributeData& OldValue)
 void UELHealthSet::OnRepMaxPosture(const FGameplayAttributeData& OldValue)
 {
 	GAMEPLAYATTRIBUTE_REPNOTIFY(UELHealthSet, MaxPosture, OldValue);
+}
+
+void UELHealthSet::OnRepShield(const FGameplayAttributeData& OldValue)
+{
+	GAMEPLAYATTRIBUTE_REPNOTIFY(UELHealthSet, Shield, OldValue);
 }

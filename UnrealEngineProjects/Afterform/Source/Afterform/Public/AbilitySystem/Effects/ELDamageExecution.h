@@ -63,6 +63,13 @@ public:
 	static constexpr float OrderShieldReduction = 0.3f;
 	static constexpr float ClosedProtocolMultiplier = 0.8f;
 
+	/** Damage multiplier under Okin's raised arm (State.ArmCover). */
+	static constexpr float ArmCoverMultiplier = 0.8f;
+
+	/** Posture damage multipliers: on the enemy Toria marked, on an enemy inside the Sanctuary of the Last Bell. */
+	static constexpr float ToriaMarkPostureMultiplier = 1.2f;
+	static constexpr float SanctuaryPostureMultiplier = 1.4f;
+
 	/** An order repeated by Archive of War is this many times as strong. */
 	static constexpr float OrderEmpoweredScale = 1.5f;
 

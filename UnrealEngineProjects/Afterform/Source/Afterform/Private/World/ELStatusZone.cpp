@@ -146,7 +146,8 @@ void AELStatusZone::Tick(float DeltaSeconds)
 			}
 			else
 			{
-				Character->GetStatusEffects()->AddBuildup(Effect, BuildupPerSecond * DeltaSeconds, this);
+				const float Strength = GetWorld()->GetTimeSeconds() < WeakenedUntil ? 0.5f : 1.0f;
+				Character->GetStatusEffects()->AddBuildup(Effect, BuildupPerSecond * Strength * DeltaSeconds, this);
 			}
 		}
 	}

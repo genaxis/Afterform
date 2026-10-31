@@ -20,6 +20,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from VoxWriter import write_vox  # noqa: E402
 
 ASSET_ROOT = r"D:\Gamedev\Asset\Source\MagicaVoxel\Enemies"
+HERO_ROOT = r"D:\Gamedev\Asset\Source\MagicaVoxel\Characters"
 
 # Palette: name -> sRGB color. Glow colors are used only by Glow parts.
 COLORS = {
@@ -47,6 +48,9 @@ COLORS = {
     "silicon": (172, 180, 190), "silicon_dark": (112, 120, 134), "silicon_light": (214, 220, 228),
     "glass_pale": (150, 198, 210), "obsidian": (30, 26, 40), "obsidian_light": (64, 56, 84),
     "cyan_glow": (110, 240, 255), "mirage_glow": (190, 120, 255), "prism_white": (240, 250, 255),
+    # Frida: ash white, pale gold, the soft light of Grace.
+    "veil_white": (222, 216, 204), "veil_grey": (166, 160, 152), "pale_gold": (226, 196, 120),
+    "skin_pale": (216, 190, 168), "skin_shade": (184, 156, 138), "grace_glow": (255, 236, 170),
 }
 NAMES = list(COLORS)
 PALETTE = [COLORS[name] + (255,) for name in NAMES]
@@ -114,16 +118,17 @@ class Model:
                 if (x, y, z - 1) not in self.owner and z > 0 and color in darker:
                     voxels[(x, y, z)] = darker[color]
 
-    def write(self, name):
-        folder = os.path.join(ASSET_ROOT, name)
+    def write(self, name, root=ASSET_ROOT, base=None):
+        base = base or "Enemy%s" % name
+        folder = os.path.join(root, name)
         os.makedirs(os.path.join(folder, "Source"), exist_ok=True)
         os.makedirs(os.path.join(folder, "Merge"), exist_ok=True)
         parts = [(path, {p: color_index(c) for p, c in voxels.items()}) for path, voxels in self.parts.items() if voxels]
-        write_vox(os.path.join(folder, "Source", "Enemy%s_Source.vox" % name), parts, PALETTE)
+        write_vox(os.path.join(folder, "Source", "%s_Source.vox" % base), parts, PALETTE)
         merged = {}
         for _, voxels in parts:
             merged.update(voxels)
-        write_vox(os.path.join(folder, "Merge", "Enemy%s_Merge.vox" % name), [(("Enemy%s" % name,), merged)], PALETTE)
+        write_vox(os.path.join(folder, "Merge", "%s_Merge.vox" % base), [((base,), merged)], PALETTE)
         zs = [p[2] for p in merged]
         xs = [p[0] for p in merged]
         print("%-14s %5d voxels, height %d, width %d, %d parts" % (name, len(merged), max(zs) - min(zs) + 1, max(xs) - min(xs) + 1, len(parts)))
@@ -1529,7 +1534,80 @@ def coral_snare():
     m.write("CoralSnare")
 
 
+# ---------------------------------------------------------------------------------------------
+# Frida (GDD 12.4, 13.6, 18.7): placeholder of a hero, listed in the tracker sheet ART REPLACEMENT. The project owner makes
+# the hero models; until there is one this keeps the proportions and the bone names, so the final model drops in. A
+# cleansing priestess in a long robe and a veil, a small bell glowing where her heart was. 5.8 m (58 voxels).
+# ---------------------------------------------------------------------------------------------
+
+def frida():
+    m = Model()
+    robe = ["veil_white", "veil_white", "veil_grey"]
+    trim = ["pale_gold", "pale_gold", "gold_dark"]
+    skin = ["skin_pale", "skin_pale", "skin_shade"]
+    dress = (BODY, "Dress_0")
+    legs(m, 2, 5, (-4, 2, 0, 2), (-2, 1, 3, 15), (-2, 2, 16, 25), "soot", "veil_grey", "veil_grey")
+
+    # The robe widens toward the ground and hides the legs.
+    for z in range(1, 31):
+        half = 6 + (30 - z) // 3
+        m.box(dress, -half - 1, half, -half // 2 - 2, half // 2 + 2, z, z, robe)
+    m.band(1, 2, trim, only={dress})
+
+    m.box(PELVIS, -7, 6, -4, 3, 31, 33, robe)
+    m.box(ABS, -6, 5, -3, 2, 34, 37, robe)
+    m.box(CHEST, -7, 6, -4, 3, 38, 47, robe)
+    m.box(NECK, -2, 1, -2, 1, 48, 49, skin)
+    m.box(HEAD, -4, 3, -4, 3, 50, 57, skin)
+    # The veil over the head and down the back.
+    m.box(HEAD, -5, 4, -2, 4, 50, 58, robe)
+    m.box(HEAD, -5, 4, -5, 4, 56, 58, robe)
+    m.box(HEAD, -3, 2, -5, -5, 51, 55, skin)
+    m.box((BODY, "HeadGlow_0"), -2, -2, -6, -6, 53, 53, "grace_glow")
+    m.box((BODY, "HeadGlow_0"), 1, 1, -6, -6, 53, 53, "grace_glow")
+    m.box((BODY, "Cloak_0"), -8, 7, 4, 5, 26, 47, robe)
+    m.band(26, 27, trim, only={(BODY, "Cloak_0")})
+
+    # The bell in place of the heart.
+    m.box((BODY, "ChestGlow_0"), -2, 1, -5, -5, 42, 45, "grace_glow")
+    m.box((BODY, "Chest_1"), -3, 2, -5, -5, 41, 41, trim)
+    m.box((BODY, "Chest_1"), -1, 0, -5, -5, 46, 47, trim)
+
+    # Wide sleeves in the T-pose, bare hands.
+    arms(m, (8, 16, -2, 1, 43, 46), (17, 24, -3, 2, 42, 47), (25, 29, -2, 1, 43, 46), robe, skin)
+    m.shade_bottoms()
+    m.write(r"Frida\Priestess", HERO_ROOT, "CharacterFridaPriestess")
+
+
+def frida_oriss():
+    """Oriss, the censer: it hangs from its ring on a thin chain; the ring is the grip."""
+    m = Model()
+    m.box(("Handle_0",), -1, 0, -1, 0, 24, 26, "pale_gold")
+    m.box(("Chain_0",), 0, 0, 0, 0, 9, 23, ["chain", "chain_dark"])
+    m.box(("Body_0",), -2, 1, -2, 1, 8, 8, "gold_dark")
+    m.box(("Body_0",), -4, 3, -4, 3, 2, 7, ["pale_gold", "gold_dark"])
+    m.box(("Body_0",), -2, 1, -2, 1, 0, 1, "gold_dark")
+    m.box(("Glow_0",), -3, 2, -5, -5, 4, 5, "grace_glow")
+    m.box(("Glow_0",), -5, -5, -3, 2, 4, 5, "grace_glow")
+    m.write(r"Frida\Priestess", HERO_ROOT, "CharacterFridaPriestessCenserOriss")
+
+
+def frida_ashel():
+    """Ashel, the small bell of ash: held by the handle on top, the mouth down."""
+    m = Model()
+    m.box(("Handle_0",), -1, 0, -1, 0, 11, 15, "gold_dark")
+    for z in range(0, 11):
+        half = 2 + (10 - z) // 3
+        m.box(("Body_0",), -half - 1, half, -half - 1, half, z, z, ["ash", "ash", "ash_dark"])
+    m.band(0, 1, ["pale_gold", "gold_dark"])
+    m.box(("Glow_0",), -1, 0, -1, 0, -1, -1, "grace_glow")
+    m.write(r"Frida\Priestess", HERO_ROOT, "CharacterFridaPriestessBellAshel")
+
+
 if __name__ == "__main__":
+    frida()
+    frida_oriss()
+    frida_ashel()
     architect()
     saint_parallax()
     prismatic_walker()

@@ -247,6 +247,31 @@ void AELHeroCharacter::EnterSoulForm()
 	AbilitySystem->AddLooseGameplayTag(ELGameplayTags::StateSoul, 1, EGameplayTagReplicationState::TagOnly);
 }
 
+float AELHeroCharacter::GetShield() const
+{
+	return HealthSet ? HealthSet->GetShield() : 0.0f;
+}
+
+void AELHeroCharacter::AddShield(float Amount, float Seconds, float MaxShield)
+{
+	if (!HasAuthority() || !AbilitySystem || Amount <= 0.0f)
+	{
+		return;
+	}
+	AbilitySystem->SetNumericAttributeBase(UELHealthSet::GetShieldAttribute(), FMath::Min(GetShield() + Amount, MaxShield));
+	AbilitySystem->ApplyTimedTags(FGameplayTagContainer(ELGameplayTags::StateShielded), Seconds, true);
+}
+
+void AELHeroCharacter::TakeAshenShield()
+{
+	const float Now = GetWorld()->GetTimeSeconds();
+	if (Now - LastAshenShieldTime >= 2.0f)
+	{
+		LastAshenShieldTime = Now;
+		AddShield(6.0f, 6.0f, 30.0f);
+	}
+}
+
 UELVoxelAnimator* AELHeroCharacter::GetVoxelAnimator() const
 {
 	return HasVoxelModel() ? VoxelAnimator.Get() : nullptr;
@@ -396,6 +421,20 @@ void AELHeroCharacter::Tick(float DeltaSeconds)
 	if (HasAuthority())
 	{
 		UpdateOverload(DeltaSeconds);
+
+		// A shield lasts as long as its tag, and the tag as long as there is a shield left.
+		if (AbilitySystem && HealthSet)
+		{
+			const bool bShielded = HasGameplayTag(ELGameplayTags::StateShielded);
+			if (HealthSet->GetShield() > 0.0f && !bShielded)
+			{
+				AbilitySystem->SetNumericAttributeBase(UELHealthSet::GetShieldAttribute(), 0.0f);
+			}
+			else if (HealthSet->GetShield() <= 0.0f && bShielded)
+			{
+				AbilitySystem->RemoveActiveEffectsWithGrantedTags(FGameplayTagContainer(ELGameplayTags::StateShielded));
+			}
+		}
 	}
 
 	// Cosmetic swing: light strikes sweep sideways, heavy strikes come down from above.

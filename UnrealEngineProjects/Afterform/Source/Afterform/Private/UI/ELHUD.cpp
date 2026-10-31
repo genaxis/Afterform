@@ -858,11 +858,14 @@ void AELHUD::DrawResourcePips(const AELHeroCharacter* Hero, float X, float Y, fl
 	static const int32 DropRows[] = { 1, 3, 3, 5, 3 };
 	static const int32 SealRows[] = { 5, 3, 5, 3, 5 };
 	static const int32 RingRows[] = { 3, 5, 5, 5, 3 };
+	static const int32 FistRows[] = { 5, 5, 5, 3, 3 };
+	static const int32 BellRows[] = { 1, 3, 3, 5, 1 };
 	const int32* Rows = Shape == EELResourcePip::Arrowhead ? ArrowRows : Shape == EELResourcePip::Blade ? BladeRows
 		: Shape == EELResourcePip::Spearhead ? SpearheadRows : Shape == EELResourcePip::Cell ? CellRows
 		: Shape == EELResourcePip::Flame ? FlameRows : Shape == EELResourcePip::Mask ? MaskRows
 		: Shape == EELResourcePip::Drop ? DropRows : Shape == EELResourcePip::Seal ? SealRows
-		: Shape == EELResourcePip::Ring ? RingRows : DiamondRows;
+		: Shape == EELResourcePip::Ring ? RingRows : Shape == EELResourcePip::Fist ? FistRows
+		: Shape == EELResourcePip::Bell ? BellRows : DiamondRows;
 	const int32 RowCount = 5;
 	for (int32 Index = 0; Index < Count; ++Index)
 	{
@@ -1491,6 +1494,13 @@ void AELHUD::DrawHeroBlock(const AELHeroCharacter* Hero)
 	const FLinearColor HealthColor = bDanger ? FLinearColor::LerpUsingHSV(ELHUDStyle::Health, FLinearColor(1.0f, 0.45f, 0.35f), Pulse) : ELHUDStyle::Health;
 	DrawShardRow(ContentX, RowY, ContentWidth - 3.0f * U, 6.0f * U, Health, MaxHealth, 10.0f, HealthColor, GhostHealth);
 
+	// A shield: a pale band over the top of the health shards, as long as the shield is big.
+	const float Shield = Hero->GetShield();
+	if (Shield > 0.0f)
+	{
+		DrawShardBar(ContentX, RowY - 2.0f * U, ContentWidth - 3.0f * U, U, FMath::Min(Shield / MaxHealth, 1.0f), FLinearColor(0.95f, 0.9f, 0.7f));
+	}
+
 	// Row 3: posture, one thin golden shard under the health.
 	RowY += 9.0f * U;
 	DrawShardBar(ContentX, RowY, ContentWidth - U, 2.0f * U, Hero->GetPosture() / FMath::Max(Hero->GetMaxPosture(), 1.0f), ELHUDStyle::Posture);
@@ -2053,6 +2063,7 @@ void AELHUD::DrawEnemyPlates(const AELHeroCharacter* Hero)
 		const bool bExecutable = Threshold > 0.0f && Health <= Enemy->GetMaxHealth() * Threshold;
 		Candidate.bWanted = bExecutable || Enemy->HasGameplayTag(ELGameplayTags::StateSentenced) || Enemy->HasGameplayTag(ELGameplayTags::StateComputed)
 			|| Enemy->HasGameplayTag(ELGameplayTags::StateTargetError) || Enemy->HasGameplayTag(ELGameplayTags::StateCommandTarget)
+			|| Enemy->HasGameplayTag(ELGameplayTags::StateToriaMark) || Enemy->HasGameplayTag(ELGameplayTags::StateAshenMark)
 			|| Now - Memory.LastHurtTime < PlateHurtMemory || Enemy->IsElite() || Enemy->IsMarked()
 			|| Enemy->HasGameplayTag(ELGameplayTags::StateTelegraphing) || Enemy->HasGameplayTag(ELGameplayTags::StateOpen) || Enemy->GetRefractCharges() > 0;
 		const float FromCenter = FVector2D::Distance(Candidate.Anchor, ScreenCenter);
@@ -2148,6 +2159,18 @@ void AELHUD::DrawEnemyPlates(const AELHeroCharacter* Hero)
 			// Callisto's Command Target; the window of Jata lights it up.
 			const float SignSize = 16.0f * TextScale;
 			DrawIcon(Enemy->HasGameplayTag(ELGameplayTags::StateCommandWindow) ? TEXT("Jata") : TEXT("CommandTarget"), X + BarWidth + 3.0f * U, Y - 2.0f * U - SignSize * 0.5f - 2.0f * U, SignSize);
+		}
+		else if (Enemy->HasGameplayTag(ELGameplayTags::StateToriaMark))
+		{
+			// Okin's mark: everyone sees whom to press.
+			const float SignSize = 16.0f * TextScale;
+			DrawIcon(TEXT("ToriaMark"), X + BarWidth + 3.0f * U, Y - 2.0f * U - SignSize * 0.5f - 2.0f * U, SignSize);
+		}
+		else if (Enemy->HasGameplayTag(ELGameplayTags::StateAshenMark))
+		{
+			// Frida's Ashen Mark: hits on it give a shield.
+			const float SignSize = 16.0f * TextScale;
+			DrawIcon(TEXT("AshenMark"), X + BarWidth + 3.0f * U, Y - 2.0f * U - SignSize * 0.5f - 2.0f * U, SignSize);
 		}
 		else if (Enemy->HasGameplayTag(ELGameplayTags::StateStabilized))
 		{

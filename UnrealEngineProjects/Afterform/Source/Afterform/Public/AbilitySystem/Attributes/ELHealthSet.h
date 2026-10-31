@@ -21,6 +21,7 @@ public:
 	EL_ATTRIBUTE_ACCESSORS(UELHealthSet, MaxHealth);
 	EL_ATTRIBUTE_ACCESSORS(UELHealthSet, Posture);
 	EL_ATTRIBUTE_ACCESSORS(UELHealthSet, MaxPosture);
+	EL_ATTRIBUTE_ACCESSORS(UELHealthSet, Shield);
 	EL_ATTRIBUTE_ACCESSORS(UELHealthSet, Damage);
 	EL_ATTRIBUTE_ACCESSORS(UELHealthSet, PostureDamage);
 	EL_ATTRIBUTE_ACCESSORS(UELHealthSet, Healing);
@@ -57,6 +58,9 @@ protected:
 	UFUNCTION()
 	void OnRepMaxPosture(const FGameplayAttributeData& OldValue);
 
+	UFUNCTION()
+	void OnRepShield(const FGameplayAttributeData& OldValue);
+
 private:
 	/** Current health. Zero means death (or Soul Form / Return Protocol for heroes). */
 	UPROPERTY(BlueprintReadOnly, ReplicatedUsing = OnRepHealth, Category = "Afterform|Health", meta = (AllowPrivateAccess = "true"))
@@ -73,6 +77,10 @@ private:
 	/** Maximum posture. */
 	UPROPERTY(BlueprintReadOnly, ReplicatedUsing = OnRepMaxPosture, Category = "Afterform|Posture", meta = (AllowPrivateAccess = "true"))
 	FGameplayAttributeData MaxPosture;
+
+	/** A shield (Frida): it takes hits before health does; damage over time of negative effects goes past it. */
+	UPROPERTY(BlueprintReadOnly, ReplicatedUsing = OnRepShield, Category = "Afterform|Health", meta = (AllowPrivateAccess = "true"))
+	FGameplayAttributeData Shield;
 
 	/** Meta attribute (server only): incoming health damage, converted into a Health decrease. */
 	UPROPERTY(BlueprintReadOnly, Category = "Afterform|Meta", meta = (AllowPrivateAccess = "true"))

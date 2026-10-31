@@ -611,10 +611,18 @@ void AELCharacterBase::HandlePostureBroken(AActor* DamageInstigator, AActor* Dam
 	AbilitiesToCancel.AddTag(ELGameplayTags::AbilitySkill);
 	AbilitiesToCancel.AddTag(ELGameplayTags::AbilityBlock);
 	AbilitiesToCancel.AddTag(ELGameplayTags::AbilityEnemyAttack);
-	AbilitySystem->CancelAbilities(&AbilitiesToCancel);
+	// Okin's Stand First: he stays Open, but nothing interrupts him.
+	const bool bStandsFirst = AbilitySystem->HasMatchingGameplayTag(ELGameplayTags::StateStandFirst);
+	if (!bStandsFirst)
+	{
+		AbilitySystem->CancelAbilities(&AbilitiesToCancel);
+	}
 
 	AbilitySystem->ApplyTimedTags(FGameplayTagContainer(ELGameplayTags::StateOpen), OpenDuration);
-	AbilitySystem->ApplyTimedTags(FGameplayTagContainer(ELGameplayTags::StateStunned), PostureBreakStunDuration);
+	if (!bStandsFirst)
+	{
+		AbilitySystem->ApplyTimedTags(FGameplayTagContainer(ELGameplayTags::StateStunned), PostureBreakStunDuration);
+	}
 
 	// Posture comes back in full when the Open window closes.
 	FTimerHandle RestoreHandle;

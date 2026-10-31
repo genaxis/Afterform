@@ -148,6 +148,30 @@ namespace ELAnimationBaker
 			Clips.Add({ ELVoxelClips::SkillCancel, 0.6f, Motion(ELVoxelClips::SkillCancel) });
 			Clips.Add({ ELVoxelClips::Awaken, 0.8f, Motion(ELVoxelClips::Awaken) });
 			break;
+		case EELVoxelPoseStyle::MechArm:
+			// Two punches, the palm from above, the grip (heavy), the guard; the dash, the raised arm, Rift Palm.
+			Clips.Add({ ELVoxelClips::AttackLight1, 0.6f, Swing(20.0f, false) });
+			Clips.Add({ ELVoxelClips::AttackLight2, 0.6f, Swing(-20.0f, false) });
+			Clips.Add({ ELVoxelClips::AttackLight3, 0.9f, Swing(170.0f, false) });
+			Clips.Add({ ELVoxelClips::AttackHeavy, 0.7f, Swing(0.0f, true) });
+			Clips.Add({ ELVoxelClips::Guard, BreathPeriod, Stance(&FELVoxelPoseInput::bBlocking) });
+			Clips.Add({ ELVoxelClips::SkillCharge, 0.6f, Motion(ELVoxelClips::SkillCharge) });
+			Clips.Add({ ELVoxelClips::SkillRaise, 0.5f, Motion(ELVoxelClips::SkillRaise) });
+			Clips.Add({ ELVoxelClips::SkillPalm, 0.9f, Motion(ELVoxelClips::SkillPalm) });
+			Clips.Add({ ELVoxelClips::Awaken, 0.8f, Motion(ELVoxelClips::Awaken) });
+			break;
+		case EELVoxelPoseStyle::Censer:
+			// Wide swings of the censer, the overhead one (heavy), the veil guard; the bell, the veil, the filter.
+			Clips.Add({ ELVoxelClips::AttackLight1, 0.5f, Swing(90.0f, false) });
+			Clips.Add({ ELVoxelClips::AttackLight2, 0.5f, Swing(-90.0f, false) });
+			Clips.Add({ ELVoxelClips::AttackLight3, 0.7f, Swing(160.0f, false) });
+			Clips.Add({ ELVoxelClips::AttackHeavy, 0.95f, Swing(0.0f, true) });
+			Clips.Add({ ELVoxelClips::Guard, BreathPeriod, Stance(&FELVoxelPoseInput::bBlocking) });
+			Clips.Add({ ELVoxelClips::SkillToll, 0.7f, Motion(ELVoxelClips::SkillToll) });
+			Clips.Add({ ELVoxelClips::SkillVeil, 0.6f, Motion(ELVoxelClips::SkillVeil) });
+			Clips.Add({ ELVoxelClips::SkillFilter, 0.6f, Motion(ELVoxelClips::SkillFilter) });
+			Clips.Add({ ELVoxelClips::Awaken, 0.8f, Motion(ELVoxelClips::Awaken) });
+			break;
 		case EELVoxelPoseStyle::Thrower:
 			// An overhand throw, a sidearm flick, the spinning third throw, the big lob; aiming a throw.
 			Clips.Add({ ELVoxelClips::AttackLight1, 0.45f, Swing(60.0f, false) });
@@ -329,6 +353,8 @@ namespace ELAnimationBaker
 		BakeHero(TEXT("/Game/Afterform/Data/Heroes/DA_ELHeroUmas.DA_ELHeroUmas"), TEXT("Umas"));
 		BakeHero(TEXT("/Game/Afterform/Data/Heroes/DA_ELHeroCallisto.DA_ELHeroCallisto"), TEXT("Callisto"));
 		BakeHero(TEXT("/Game/Afterform/Data/Heroes/DA_ELHeroZart.DA_ELHeroZart"), TEXT("Zart"));
+		BakeHero(TEXT("/Game/Afterform/Data/Heroes/DA_ELHeroOkin.DA_ELHeroOkin"), TEXT("Okin"));
+		BakeHero(TEXT("/Game/Afterform/Data/Heroes/DA_ELHeroFrida.DA_ELHeroFrida"), TEXT("Frida"));
 		BakeEnemy(TEXT("/Game/Afterform/Data/Enemies/DA_ELEnemyChainWorker.DA_ELEnemyChainWorker"), TEXT("ChainWorker"));
 		BakeEnemy(TEXT("/Game/Afterform/Data/Enemies/DA_ELEnemyForgeOverseer.DA_ELEnemyForgeOverseer"), TEXT("ForgeOverseer"));
 		BakeEnemy(TEXT("/Game/Afterform/Data/Enemies/DA_ELEnemyFurnaceShooter.DA_ELEnemyFurnaceShooter"), TEXT("FurnaceShooter"));

@@ -59,6 +59,16 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Afterform|Hero")
 	float GetMaxUltimateCharge() const;
 
+	/** Current shield: it takes hits before health does. */
+	UFUNCTION(BlueprintPure, Category = "Afterform|Hero")
+	float GetShield() const;
+
+	/** Server: adds Amount to the shield (never above MaxShield) and makes it last Seconds from now. */
+	void AddShield(float Amount, float Seconds, float MaxShield);
+
+	/** Server: this hero struck an enemy under the Ashen Mark: a small shield, not more often than every 2 s. */
+	void TakeAshenShield();
+
 	/** True while the hero runs (faster than walking), sprints or dashes: what the red signal punishes. */
 	bool IsRunningUnderSignal() const;
 
@@ -159,6 +169,9 @@ public:
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
 protected:
+	/** World time of the last shield from an Ashen Mark (server). */
+	float LastAshenShieldTime = -100.0f;
+
 	virtual void BeginPlay() override;
 	virtual void HandleOutOfHealth(AActor* DamageInstigator, AActor* DamageCauser, const FGameplayEffectSpec* DamageSpec, float DamageMagnitude) override;
 	virtual void RefreshBodyColor() override;

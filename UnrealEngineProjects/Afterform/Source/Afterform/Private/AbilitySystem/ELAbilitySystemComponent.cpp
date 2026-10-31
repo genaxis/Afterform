@@ -12,6 +12,7 @@
 #include "EngineUtils.h"
 #include "GameFramework/Pawn.h"
 #include "Heroes/Callisto/ELCallistoCharacter.h"
+#include "Heroes/Okin/ELOkinCharacter.h"
 
 namespace ELUltimateRules
 {
@@ -350,6 +351,21 @@ float UELAbilitySystemComponent::ApplyHitSpecToTarget(const FGameplayEffectSpec&
 	if (HealthRemoved > 0.0f && TargetAbilitySystem->HasMatchingGameplayTag(ELGameplayTags::StateCommandTarget))
 	{
 		AELCallistoCharacter::NoteHitOnTarget(TargetAbilitySystem->GetAvatarActor());
+	}
+
+	// Okin's mark: hits on it earn Authority and feed the shared strike of Rift Command.
+	if (HealthRemoved > 0.0f && TargetAbilitySystem->HasMatchingGameplayTag(ELGameplayTags::StateToriaMark))
+	{
+		AELOkinCharacter::NoteHitOnMark(TargetAbilitySystem->GetAvatarActor(), GetAvatarActor(), HealthRemoved);
+	}
+
+	// Frida's Ashen Mark: whoever strikes the enemy gains a small shield.
+	if (HealthRemoved > 0.0f && TargetAbilitySystem->HasMatchingGameplayTag(ELGameplayTags::StateAshenMark))
+	{
+		if (AELHeroCharacter* Striker = Cast<AELHeroCharacter>(GetAvatarActor()))
+		{
+			Striker->TakeAshenShield();
+		}
 	}
 
 	if (bWeakPoint && HealthRemoved > 0.0f)

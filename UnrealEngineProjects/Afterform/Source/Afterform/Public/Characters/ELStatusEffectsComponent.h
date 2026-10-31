@@ -99,6 +99,21 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Afterform|Status")
 	void ReduceBuildup(EELStatusEffect Effect, float Amount);
 
+	/** Server: takes Amount of buildup off every effect (Frida's wave of light). */
+	void ReduceAllBuildup(float Amount);
+
+	/** Server: lowers an effect by Levels tiers (the last tier ends it). Returns how many tiers came off. */
+	int32 LowerEffect(EELStatusEffect Effect, int32 Levels);
+
+	/** Finds the effect with the highest tier on this character. False when there is none. */
+	bool FindStrongestEffect(EELStatusEffect& OutEffect) const;
+
+	/** Server: puts an effect at exactly this tier, with no side effects of reaching it (Frida holding what she took). */
+	void HoldEffect(EELStatusEffect Effect, int32 Tier);
+
+	/** Server: Prayer Veil: for Seconds the effect taken off last cannot build up again. */
+	void ProtectFromLastCleansed(float Seconds);
+
 	/**
 	 * Server: the owner just dodged (dash or roll). Burning II+ adds a fire tick, then the roll lowers Burning by one tier.
 	 * Bleeding: the lunge opens the wounds (one active tick, a burst at tier III).
@@ -154,6 +169,14 @@ private:
 
 	/** Server: applies (or refreshes) a tier tag with its duration and removes the other tiers of the same effect. */
 	void SetTier(EELStatusEffect Effect, int32 Tier, bool bRefreshOnly);
+
+	/** The effect taken off last (Prayer Veil guards against it) and whether there is one. */
+	EELStatusEffect LastCleansed = EELStatusEffect::Burning;
+	bool bHasLastCleansed = false;
+
+	/** The effect Prayer Veil guards against, and until when (world time). */
+	EELStatusEffect VeiledEffect = EELStatusEffect::Burning;
+	float VeiledUntil = -1.0f;
 
 	/** Server: deals one damage-over-time tick to the owner. */
 	void ApplyStatusDamage(EELStatusEffect Effect, float Damage);

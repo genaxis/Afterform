@@ -397,6 +397,33 @@ bool FELVisualCheckTest::RunTest(const FString& Parameters)
 	MotionShot(TEXT("122_ZartAwaken"), 25.0f, Motion(ELVoxelClips::Awaken, 1.2f));
 	ADD_LATENT_AUTOMATION_COMMAND(FELVisualStep(ShowHud(true)));
 	Shot(TEXT("123_ZartHud"), 20.0f);
+
+	// Okin and Frida: front, three quarters, strikes, their skill motions; then each with the HUD.
+	ADD_LATENT_AUTOMATION_COMMAND(FELVisualStep(ShowHud(false)));
+	SwitchTo(TEXT("/Game/Afterform/Blueprints/Characters/BP_ELHeroOkin.BP_ELHeroOkin_C"));
+	MotionShot(TEXT("140_OkinFront"), 0.0f, []() {});
+	MotionShot(TEXT("141_OkinThreeQuarter"), 40.0f, []() {});
+	MotionShot(TEXT("142_OkinPunch"), 80.0f, SwingFor(1.8f, 20.0f, false));
+	MotionShot(TEXT("143_OkinPalmBlow"), 60.0f, SwingFor(1.8f, 170.0f, false));
+	MotionShot(TEXT("144_OkinGrip"), 70.0f, SwingFor(1.4f, 0.0f, true));
+	MotionShot(TEXT("145_OkinCharge"), 70.0f, Motion(ELVoxelClips::SkillCharge, 1.6f));
+	MotionShot(TEXT("146_OkinRaise"), 30.0f, Motion(ELVoxelClips::SkillRaise, 1.6f));
+	MotionShot(TEXT("147_OkinPalm"), 60.0f, Motion(ELVoxelClips::SkillPalm, 1.6f));
+	MotionShot(TEXT("148_OkinAwaken"), 25.0f, Motion(ELVoxelClips::Awaken, 1.2f));
+	ADD_LATENT_AUTOMATION_COMMAND(FELVisualStep(ShowHud(true)));
+	Shot(TEXT("149_OkinHud"), 20.0f);
+	ADD_LATENT_AUTOMATION_COMMAND(FELVisualStep(ShowHud(false)));
+	SwitchTo(TEXT("/Game/Afterform/Blueprints/Characters/BP_ELHeroFrida.BP_ELHeroFrida_C"));
+	MotionShot(TEXT("150_FridaFront"), 0.0f, []() {});
+	MotionShot(TEXT("151_FridaThreeQuarter"), 40.0f, []() {});
+	MotionShot(TEXT("152_FridaSwing"), 80.0f, SwingFor(1.8f, 90.0f, false));
+	MotionShot(TEXT("153_FridaHeavy"), 60.0f, SwingFor(1.4f, 0.0f, true));
+	MotionShot(TEXT("154_FridaToll"), 45.0f, Motion(ELVoxelClips::SkillToll, 1.6f));
+	MotionShot(TEXT("155_FridaVeil"), 45.0f, Motion(ELVoxelClips::SkillVeil, 1.6f));
+	MotionShot(TEXT("156_FridaFilter"), 30.0f, Motion(ELVoxelClips::SkillFilter, 1.6f));
+	MotionShot(TEXT("157_FridaAwaken"), 25.0f, Motion(ELVoxelClips::Awaken, 1.2f));
+	ADD_LATENT_AUTOMATION_COMMAND(FELVisualStep(ShowHud(true)));
+	Shot(TEXT("158_FridaHud"), 20.0f);
 	SwitchTo(TEXT("/Game/Afterform/Blueprints/Characters/BP_ELHeroGwil.BP_ELHeroGwil_C"));
 	ADD_LATENT_AUTOMATION_COMMAND(FELVisualStep(ShowHud(true)));
 

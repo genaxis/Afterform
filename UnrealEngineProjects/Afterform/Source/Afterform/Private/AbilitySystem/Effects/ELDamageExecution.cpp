@@ -236,6 +236,20 @@ void UELDamageExecution::Execute_Implementation(const FGameplayEffectCustomExecu
 		FinalDamage *= ClosedProtocolMultiplier;
 	}
 
+	// Okin's raised arm and the mark of Toria; the Sanctuary of the Last Bell.
+	if (TargetAbilitySystem->HasMatchingGameplayTag(ELGameplayTags::StateArmCover))
+	{
+		FinalDamage *= ArmCoverMultiplier;
+	}
+	if (TargetAbilitySystem->HasMatchingGameplayTag(ELGameplayTags::StateToriaMark))
+	{
+		FinalPostureDamage *= ToriaMarkPostureMultiplier;
+	}
+	if (TargetAbilitySystem->HasMatchingGameplayTag(ELGameplayTags::StateSanctuaryExposed))
+	{
+		FinalPostureDamage *= SanctuaryPostureMultiplier;
+	}
+
 	// 7. Defender's own damage reduction.
 	FinalDamage *= (1.0f - FMath::Clamp(DamageReduction, 0.0f, 0.9f));
 

@@ -68,6 +68,11 @@ MODELS = [
     ("SM_ELNori", r"Characters\Zart\Caretaker", "CharacterZartCaretakerPoleNori", "weapon"),
     ("SM_ELMusta", r"Characters\Zart\Caretaker", "CharacterZartCaretakerBackpackMusta", "weapon"),
     ("SM_ELMustaCarpet", r"Characters\Zart\Caretaker", "CharacterZartCaretakerBackpackMustaCarpet", "weapon"),
+    # Okin has one arm, the mechanical arm Toria: no weapon models. Frida is a placeholder (Tools/MakeEnemyModels.py).
+    ("SK_ELOkin", r"Characters\Okin\Leader", "CharacterOkinLeader", "character"),
+    ("SK_ELFrida", r"Characters\Frida\Priestess", "CharacterFridaPriestess", "character"),
+    ("SM_ELOriss", r"Characters\Frida\Priestess", "CharacterFridaPriestessCenserOriss", "weapon"),
+    ("SM_ELAshel", r"Characters\Frida\Priestess", "CharacterFridaPriestessBellAshel", "weapon"),
     # Enemies made by Tools/MakeEnemyModels.py.
     ("SK_ELChainWorker", r"Enemies\ChainWorker", "EnemyChainWorker", "character"),
     ("SK_ELForgeOverseer", r"Enemies\ForgeOverseer", "EnemyForgeOverseer", "character"),
@@ -421,6 +426,21 @@ def name_unnamed_parts(source):
     print("   named %d unnamed parts by their layer and place" % len(names))
 
 
+def name_lone_arm(source):
+    """
+    A one-armed hero (Okin) has a single group Arm_0 with no side in its name. It takes the side it stands on in the
+    T-pose (the model faces -Y, so its left is +X), and the bones of that arm follow the usual names.
+    """
+    arm = [p for p, path in source.part_path.items() if path and "Arm_0" in path]
+    body = [p for p, path in source.part_path.items() if path and any(n.startswith(("Chest", "Abs", "Pelvis")) for n in path)]
+    if not arm or not body:
+        return
+    name = "Arm_L_0" if _centroid(arm)[0] > _centroid(body)[0] else "Arm_R_0"
+    for position, path in list(source.part_path.items()):
+        if path and "Arm_0" in path:
+            source.part_path[position] = tuple(name if n == "Arm_0" else n for n in path)
+
+
 def emissive_positions(merged, source):
     """
     Merged voxels painted with a color used by a Glow part of the source model.
@@ -745,6 +765,7 @@ def convert(name, folder, base, kind):
     source = read_vox(os.path.join(ASSET_ROOT, folder, "Source", base + "_Source.vox"))
     if kind == "character":
         name_unnamed_parts(source)
+        name_lone_arm(source)
     glowing = emissive_positions(merged, source)
     (x0, y0, z0), (x1, y1, z1) = merged.bounds()
     info = {"name": name, "voxels": len(merged.voxels), "size_voxels": [x1 - x0 + 1, y1 - y0 + 1, z1 - z0 + 1]}

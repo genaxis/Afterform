@@ -63,6 +63,12 @@ namespace ELVoxelClips
 	const FName SkillUnroll(TEXT("SkillUnroll"));
 	const FName SkillSeal(TEXT("SkillSeal"));
 	const FName SkillCancel(TEXT("SkillCancel"));
+	const FName SkillCharge(TEXT("SkillCharge"));
+	const FName SkillRaise(TEXT("SkillRaise"));
+	const FName SkillPalm(TEXT("SkillPalm"));
+	const FName SkillToll(TEXT("SkillToll"));
+	const FName SkillVeil(TEXT("SkillVeil"));
+	const FName SkillFilter(TEXT("SkillFilter"));
 	const FName Awaken(TEXT("Awaken"));
 	const FName HitReact(TEXT("HitReact"));
 	const FName HitStagger(TEXT("HitStagger"));

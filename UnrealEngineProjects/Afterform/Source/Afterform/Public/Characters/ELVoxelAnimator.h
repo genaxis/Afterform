@@ -44,7 +44,13 @@ enum class EELVoxelPoseStyle : uint8
 	Commander UMETA(DisplayName = "Commander"),
 
 	/** A long pole in both hands (Zart): thrusts like a spear, a heavy slam on the ground. */
-	Staff UMETA(DisplayName = "Staff")
+	Staff UMETA(DisplayName = "Staff"),
+
+	/** One great mechanical left arm and no right arm (Okin): it punches, grabs and guards alone. */
+	MechArm UMETA(DisplayName = "Mech Arm"),
+
+	/** A censer on a chain in the right hand, a small bell in the left (Frida). */
+	Censer UMETA(DisplayName = "Censer")
 };
 
 /** When a weapon shows: some swap during the heavy blow (Callisto's halberd gives way to the rapier). */
@@ -186,6 +192,14 @@ namespace ELVoxelClips
 	AFTERFORM_API extern const FName SkillUnroll;
 	AFTERFORM_API extern const FName SkillSeal;
 	AFTERFORM_API extern const FName SkillCancel;
+
+	/** Mech arm (Okin): the dash, the arm raised, Rift Palm. Censer (Frida): the toll of the bell, the veil, taking in the effects. */
+	AFTERFORM_API extern const FName SkillCharge;
+	AFTERFORM_API extern const FName SkillRaise;
+	AFTERFORM_API extern const FName SkillPalm;
+	AFTERFORM_API extern const FName SkillToll;
+	AFTERFORM_API extern const FName SkillVeil;
+	AFTERFORM_API extern const FName SkillFilter;
 
 	/** The Awakening (ultimate): the hero raises the weapon to the sky (the pose depends on the weapon style). */
 	AFTERFORM_API extern const FName Awaken;
