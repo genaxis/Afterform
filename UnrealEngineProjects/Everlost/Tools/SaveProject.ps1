@@ -21,6 +21,13 @@ $env:GIT_CONFIG_VALUE_0 = "D:/Gamedev"
 $env:GIT_CONFIG_KEY_1 = "safe.directory"
 $env:GIT_CONFIG_VALUE_1 = "E:/GamedevBackups/Gamedev.git"
 
+# GitHub opens only through the VPN here: use the proxy Windows is set to, for this run only.
+$Internet = Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings"
+if ($Internet.ProxyEnable -eq 1 -and $Internet.ProxyServer) {
+    $env:HTTPS_PROXY = "http://" + $Internet.ProxyServer
+    $env:HTTP_PROXY = $env:HTTPS_PROXY
+}
+
 Set-Location "D:\Gamedev"
 
 & $Git add -A
@@ -38,6 +45,6 @@ if ($LASTEXITCODE -ne 0) {
 # Send the snapshot to every copy: the E drive, and GitHub once it is connected.
 foreach ($Remote in (& $Git remote)) {
     & $Git push $Remote main
-    if ($LASTEXITCODE -ne 0) { throw "Could not send the snapshot to $Remote." }
+    if ($LASTEXITCODE -ne 0) { throw "Could not send the snapshot to $Remote. For GitHub, check that the VPN is on." }
 }
 Write-Output "Saved."
