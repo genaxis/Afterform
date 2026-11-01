@@ -4,6 +4,13 @@
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerState.h"
+#include "HAL/IConsoleManager.h"
+
+namespace ELRunSettings
+{
+	/** Above 0: every attempt uses this seed, so a run can be repeated. */
+	static TAutoConsoleVariable<int32> FixedSeed(TEXT("Afterform.Run.Seed"), 0, TEXT("Above 0: every attempt uses this seed."));
+}
 
 UELRunSubsystem* UELRunSubsystem::Get(const UObject* WorldContext)
 {
@@ -23,6 +30,19 @@ void UELRunSubsystem::RememberHero(const APlayerState* Player, TSubclassOf<AELHe
 	{
 		ChosenHeroes.Add(MakePlayerKey(Player), HeroClass);
 	}
+}
+
+void UELRunSubsystem::BeginAttempt()
+{
+	Run = FELRunState();
+	const int32 Fixed = ELRunSettings::FixedSeed.GetValueOnGameThread();
+	Run.Seed = Fixed > 0 ? Fixed : FMath::RandRange(1, MAX_int32 - 1);
+}
+
+void UELRunSubsystem::EnterPortal(const FELPortalSpec& Portal)
+{
+	Run.EnteredPortal = Portal;
+	++Run.RouteDepth;
 }
 
 UClass* UELRunSubsystem::FindHero(const APlayerState* Player) const

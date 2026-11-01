@@ -7,7 +7,7 @@
 /**
  * The Immersion Edge of the Interworld (GDD 8.1): an invisible box in the rift under the end of the broken bridge.
  * A hero who jumps off and falls into it starts the run: entering danger is the player's own physical act.
- * Until the Abyss exists (task PRG-03) the dive leads straight to TargetMap.
+ * This fixes the attempt and its seed (GDD 10.2) and moves everyone to the Abyss.
  */
 UCLASS()
 class AFTERFORM_API AELImmersionEdge : public AActor
@@ -25,5 +25,9 @@ public:
 
 	/** Map the dive leads to. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Interworld")
-	FString TargetMap = TEXT("/Game/Afterform/Maps/L_ELTestArena");
+	FString TargetMap = TEXT("/Game/Afterform/Maps/L_ELAbyss");
+
+private:
+	/** True once the attempt has begun. */
+	bool bJumped = false;
 };

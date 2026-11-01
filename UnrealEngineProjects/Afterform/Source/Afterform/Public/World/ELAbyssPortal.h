@@ -1,0 +1,101 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/Actor.h"
+#include "World/ELAbyssTypes.h"
+#include "ELAbyssPortal.generated.h"
+
+class UInstancedStaticMeshComponent;
+class UMaterialInstanceDynamic;
+class UPointLightComponent;
+class UStaticMeshComponent;
+
+/**
+ * A portal of the Abyss (GDD 11): a physical object that reads by its outline before any text. Hold F near it to charge it;
+ * in co-op more than half of the living players must hold F inside the radius (GDD 11.7, early version), so one stray press
+ * never moves the team. The server decides, clients only draw.
+ */
+UCLASS()
+class AFTERFORM_API AELAbyssPortal : public AActor
+{
+	GENERATED_BODY()
+
+public:
+	AELAbyssPortal();
+
+	virtual void Tick(float DeltaSeconds) override;
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+
+	/** Server, before FinishSpawning: what this portal promises. */
+	void Setup(const FELPortalSpec& InSpec);
+
+	/** What this portal promises. */
+	const FELPortalSpec& GetSpec() const { return Spec; }
+
+	/** Current state. */
+	EELPortalState GetState() const { return State; }
+
+	/** Charge, 0..1. */
+	float GetCharge() const { return Charge; }
+
+	/** Distance (cm) within which a hero can use the portal and reads its card. */
+	float GetUseRadius() const { return UseRadius; }
+
+	/** Seconds of holding F that open it. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Portal", meta = (ClampMin = "0.1"))
+	float ChargeTime = 2.5f;
+
+	/** Distance (cm) within which a hero can use the portal. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Portal", meta = (ClampMin = "100"))
+	float UseRadius = 1100.0f;
+
+	/** Radius of the outline in cm: 28 m across (GDD 5.6: a portal arch is 140-350 voxels high). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Portal", meta = (ClampMin = "100"))
+	float OutlineRadius = 1400.0f;
+
+#if WITH_DEV_AUTOMATION_TESTS
+	/** A test holds F for the hero standing here. */
+	bool bHeldByTest = false;
+#endif
+
+protected:
+	virtual void BeginPlay() override;
+
+	/** The outline, one block per piece of the shape. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Afterform|Portal")
+	TObjectPtr<UInstancedStaticMeshComponent> Outline;
+
+	/** The surface inside the outline; a silhouette has none. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Afterform|Portal")
+	TObjectPtr<UStaticMeshComponent> Surface;
+
+	/** Light of the portal: seen from afar, the color of its world. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Afterform|Portal")
+	TObjectPtr<UPointLightComponent> Glow;
+
+private:
+	/** Builds the outline and paints the portal, on every machine. */
+	void BuildLook();
+
+	/** Server: charges while enough players hold F, and starts the transition. */
+	void UpdateCharge(float DeltaSeconds);
+
+	/** The spec arrived on a client. */
+	UFUNCTION()
+	void OnRepSpec();
+
+	/** What this portal promises. */
+	UPROPERTY(ReplicatedUsing = OnRepSpec)
+	FELPortalSpec Spec;
+
+	/** Current state. */
+	UPROPERTY(Replicated)
+	EELPortalState State = EELPortalState::Silhouette;
+
+	/** Charge, 0..1. */
+	UPROPERTY(Replicated)
+	float Charge = 0.0f;
+
+	/** True once the outline exists. */
+	bool bBuilt = false;
+};

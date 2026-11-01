@@ -18,6 +18,8 @@
 #include "EngineUtils.h"
 #include "GameFramework/GameStateBase.h"
 #include "GameplayEffect.h"
+#include "World/ELAbyssGenerator.h"
+#include "World/ELAbyssPortal.h"
 #include "World/ELHeroSwitchPoint.h"
 #include "World/ELHubLabel.h"
 #include "World/ELPingMarker.h"
@@ -204,6 +206,7 @@ void AELHUD::DrawHUD()
 		DrawScreenEdges(Hero);
 		DrawWorldMarkers(Hero);
 		DrawHeroCard(Hero);
+		DrawPortalCard(Hero);
 		DrawOffscreenThreats(Hero);
 		DrawDamageNumbers();
 		DrawWorldPings(Hero);
@@ -2392,6 +2395,76 @@ void AELHUD::DrawHeroCard(const AELHeroCharacter* Hero)
 	{
 		DrawPixelText(Line.Text, X + 4.0f * U, LineY, Line.Color, TextScale);
 		LineY += LineHeight;
+	}
+}
+
+void AELHUD::DrawPortalCard(const AELHeroCharacter* Hero)
+{
+	const AELAbyssPortal* Nearest = nullptr;
+	float NearestDistance = TNumericLimits<float>::Max();
+	for (TActorIterator<AELAbyssPortal> It(GetWorld()); It; ++It)
+	{
+		const float Distance = FVector::Dist2D(It->GetActorLocation(), Hero->GetActorLocation());
+
+		// The world reads from far away too, above the portal.
+		const FVector Screen = Project(It->GetActorLocation() + FVector(0.0f, 0.0f, It->OutlineRadius * 2.0f + 500.0f));
+		if (Screen.Z > 0.0f && Distance <= 16000.0f)
+		{
+			const FString Label = FString::Printf(TEXT("%s: %s"), *ELAbyssGenerator::GetWorldName(It->GetSpec().World).ToString(), *ELAbyssGenerator::GetTypeName(It->GetSpec().Type).ToString());
+			DrawPixelText(Label, Screen.X, Screen.Y, It->GetSpec().bActive ? ELHUDStyle::Text : ELHUDStyle::Dim, TextScale, ETextAlign::Center);
+		}
+		if (Distance <= It->GetUseRadius() && Distance < NearestDistance)
+		{
+			Nearest = *It;
+			NearestDistance = Distance;
+		}
+	}
+	if (!Nearest)
+	{
+		return;
+	}
+
+	const FELPortalSpec& Spec = Nearest->GetSpec();
+	const float U = Unit;
+	const float LineHeight = 18.0f * TextScale;
+	TArray<TPair<FString, FLinearColor>> Lines;
+	Lines.Emplace(FString::Printf(TEXT("World: %s"), *ELAbyssGenerator::GetWorldName(Spec.World).ToString()), ELHUDStyle::Text);
+	Lines.Emplace(FString::Printf(TEXT("Type: %s"), *ELAbyssGenerator::GetTypeName(Spec.Type).ToString()), ELHUDStyle::Text);
+	if (Spec.bHidden)
+	{
+		// GDD 11.9: only a broken portal may hide this, and the card says so.
+		Lines.Emplace(TEXT("Damaged: its promise cannot be read"), ELHUDStyle::Danger);
+	}
+	else
+	{
+		Lines.Emplace(FString::Printf(TEXT("Dimension: %s"), *ELAbyssGenerator::GetDimensionName(Spec.Dimension).ToString()), ELHUDStyle::Text);
+		Lines.Emplace(FString::Printf(TEXT("Risk: %d of 5"), Spec.RiskTier), Spec.RiskTier >= 3 ? ELHUDStyle::Danger : ELHUDStyle::Text);
+		Lines.Emplace(FString::Printf(TEXT("Reward: %d of 5"), Spec.RewardTier), ELHUDStyle::Text);
+		Lines.Emplace(FString::Printf(TEXT("Instability: +%d"), Spec.InstabilityDelta), Spec.InstabilityDelta > 0 ? ELHUDStyle::Danger : ELHUDStyle::Dim);
+	}
+	Lines.Emplace(Spec.bActive ? TEXT("Hold F to enter") : TEXT("Closed: this world is not open yet"), Spec.bActive ? ELHUDStyle::Gold : ELHUDStyle::Dim);
+
+	float Width = 150.0f * U;
+	for (const TPair<FString, FLinearColor>& Line : Lines)
+	{
+		Width = FMath::Max(Width, MeasurePixelText(Line.Key, TextScale) + 8.0f * U);
+	}
+	Width = Snap(Width);
+	const bool bCharging = Nearest->GetCharge() > 0.0f;
+	const float Height = Snap(LineHeight * (Lines.Num() + 1) + 10.0f * U + (bCharging ? 8.0f * U : 0.0f));
+	const float X = Snap(Canvas->ClipX - Width - 6.0f * U);
+	const float Y = Snap(26.0f * U + 2.0f * LineHeight);
+	DrawFrame(X, Y, Width, Height, ELHUDStyle::PanelBorder, ELHUDStyle::PanelFill);
+	DrawPixelText(TEXT("PORTAL"), X + 4.0f * U, Y + 4.0f * U, ELHUDStyle::Gold, TextScale);
+	float LineY = Y + 6.0f * U + LineHeight;
+	for (const TPair<FString, FLinearColor>& Line : Lines)
+	{
+		DrawPixelText(Line.Key, X + 4.0f * U, LineY, Line.Value, TextScale);
+		LineY += LineHeight;
+	}
+	if (bCharging)
+	{
+		DrawShardBar(X + 4.0f * U, LineY + 2.0f * U, Width - 8.0f * U, 4.0f * U, Nearest->GetCharge(), ELHUDStyle::Soul, 0.0f);
 	}
 }
 

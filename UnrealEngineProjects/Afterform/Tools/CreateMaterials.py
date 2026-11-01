@@ -404,6 +404,21 @@ def create_interworld_set(surface_master, sky_master):
                   {"ZenithColor": linear("#020308"), "HorizonColor": linear("#0A0714"), "SmokeColor": linear("#10142C")})
 
 
+def create_abyss_set(surface_master, glass_master, sky_master):
+    """The Abyss of Broken Forms (ArtData PALETTES 5.3.3: ash graphite, white-turquoise seams, the traces of the three worlds)."""
+    surface("MI_ELAbyssStone", surface_master, "#252733", "#3D3F50", "#A7F6FF", PlateAmount=0.3, PatchAmount=0.45, VoxelAmount=0.3, CrackWidth=0.08, CrackDark=0.3,
+            CrackGlow=0.2, PulseSpeed=1.0, RoughnessLow=0.75, RoughnessHigh=0.92)
+    surface("MI_ELAbyssSeam", surface_master, "#1E2030", "#34364A", "#A7F6FF", PlateAmount=0.3, PatchAmount=0.3, VoxelAmount=0.3, CrackWidth=0.2, CrackDark=0.0,
+            CrackGlow=0.7, PulseSpeed=1.4, RoughnessLow=0.75, RoughnessHigh=0.92)
+    surface("MI_ELLightThread", surface_master, "#0E2030", "#123040", "#A7F6FF", FlatGlow=0.6, PulseSpeed=0.8)
+    for key, color in (("Eydora", "#A9D653"), ("Mnemora", "#91B7E8"), ("NarKael", "#C13BFF")):
+        surface("MI_ELTrace" + key, surface_master, "#101018", "#181820", color, FlatGlow=0.5, PulseSpeed=0.9)
+        surface("MI_ELPortal" + key, surface_master, "#1A1B26", "#2C2E3C", color, FlatGlow=0.9, PlateAmount=0.3, PulseSpeed=1.6, CrackWidth=0.0)
+        make_instance("MI_ELPortalSurface" + key, glass_master, {"Glow": 0.14, "OpacityInner": 0.22, "OpacityEdge": 0.6}, {"InnerColor": linear(color), "EdgeColor": linear(color)})
+    make_instance("MI_ELSkyAbyss", sky_master, {"SmokeScale": 0.7},
+                  {"ZenithColor": linear("#03040A"), "HorizonColor": linear("#120B1F"), "SmokeColor": linear("#1C0F30")})
+
+
 def create_forge_set(surface_master):
     """The Forge of Heavenly Chains (ArtData PALETTES: black iron, chain grey, molten orange, fire seams)."""
     surface("MI_ELForgeFloor", surface_master, "#34353A", "#4C4E54", "#FF7A1E", PlateAmount=0.5, PatchAmount=0.4, VoxelAmount=0.3, CrackWidth=0.16,
@@ -426,6 +441,7 @@ def main():
     create_art_bible_set(surface_master, glass_master)
     create_forge_set(surface_master)
     create_interworld_set(surface_master, sky_master)
+    create_abyss_set(surface_master, glass_master, sky_master)
     log("Done")
 
 

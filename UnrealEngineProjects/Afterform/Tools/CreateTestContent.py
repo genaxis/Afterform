@@ -21,6 +21,7 @@ import unreal
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ForgeLook  # noqa: E402
+import AbyssLook  # noqa: E402
 import InterworldLook  # noqa: E402
 
 # GDD 5.6: 1 voxel = 10 cm, heroes are ~5.8 m tall. Distances below are written at human scale and multiplied by S.
@@ -37,6 +38,7 @@ MAP_PATH = ROOT + "/Maps/L_ELTestArena"
 AMBER_MAP_PATH = ROOT + "/Maps/L_ELAmberMetropolis"
 SILICON_MAP_PATH = ROOT + "/Maps/L_ELSiliconTerraces"
 INTERWORLD_MAP_PATH = ROOT + "/Maps/L_ELInterworld"
+ABYSS_MAP_PATH = ROOT + "/Maps/L_ELAbyss"
 
 # Cards of the Circle of Embodiment (GDD 8.1): weapons, style, native dimension, Soul Form feature. From Afterform_GameData, sheet HEROES.
 HERO_CARDS = {
@@ -1541,6 +1543,28 @@ def create_interworld_map(dummy, hero_blueprints, enemy_blueprint, mode_blueprin
     log("Map " + INTERWORLD_MAP_PATH)
 
 
+def create_abyss_map(mode_blueprint):
+    """The Abyss of Broken Forms (GDD 8.2): heroes start 300 m above the floor. The floor and the portals come from the seed at run time."""
+    level_subsystem = open_clean_map(ABYSS_MAP_PATH)
+    AbyssLook.dress_abyss()
+    for index, (x, y) in enumerate(((-300.0, -300.0), (300.0, -300.0), (-300.0, 300.0), (300.0, 300.0))):
+        start = spawn(unreal.PlayerStart, unreal.Vector(x, y, 30000.0), unreal.Rotator(roll=0.0, pitch=0.0, yaw=90.0))
+        start.set_actor_label("PlayerStart" + str(index))
+    director = spawn(unreal.ELAbyssDirector, unreal.Vector(0.0, 0.0, 0.0))
+    director.set_actor_label("AbyssDirector")
+
+    # After the landing a fall only brings the hero back.
+    abyss = spawn(unreal.ELFallZone, unreal.Vector(0.0, 0.0, -4500.0))
+    abyss.set_editor_property("extent", unreal.Vector(60000.0, 60000.0, 2000.0))
+    abyss.set_editor_property("harmless", True)
+    abyss.set_actor_label("HarmlessAbyss")
+
+    world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
+    world.get_world_settings().set_editor_property("default_game_mode", mode_blueprint.generated_class())
+    level_subsystem.save_current_level()
+    log("Map " + ABYSS_MAP_PATH)
+
+
 def create_map(enemies, hero_blueprints, enemy_blueprint, mode_blueprint):
     level_subsystem = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
     actor_subsystem = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
@@ -1979,6 +2003,7 @@ def main():
     create_silicon_map(silicon, hero_blueprints, enemy_blueprint, mode_blueprint)
     fill_hero_cards()
     create_interworld_map(create_echo_dummy(), hero_blueprints, enemy_blueprint, mode_blueprint)
+    create_abyss_map(mode_blueprint)
     log("Done")
 
 

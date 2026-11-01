@@ -2,14 +2,44 @@
 
 #include "CoreMinimal.h"
 #include "Subsystems/GameInstanceSubsystem.h"
+#include "World/ELAbyssTypes.h"
 #include "ELRunSubsystem.generated.h"
 
 class AELHeroCharacter;
 class APlayerState;
 
+/** The running attempt (GDD 9.5, 10.1): what the server knows about the route. */
+USTRUCT(BlueprintType)
+struct FELRunState
+{
+	GENERATED_BODY()
+
+	/** Seed of the whole attempt, fixed at the jump; 0 = no attempt. */
+	UPROPERTY(BlueprintReadOnly, Category = "Afterform|Run")
+	int32 Seed = 0;
+
+	/** Portals passed so far (RouteDepth of the sheet PORTAL DATA). */
+	UPROPERTY(BlueprintReadOnly, Category = "Afterform|Run")
+	int32 RouteDepth = 0;
+
+	/** The last portal entered. */
+	UPROPERTY(BlueprintReadOnly, Category = "Afterform|Run")
+	FELPortalSpec EnteredPortal;
+};
+
+/** Each part of an attempt draws its own seed from the attempt's seed (GDD 10.1). */
+namespace ELRunSeeds
+{
+	/** Seed of the Abyss of an attempt. */
+	inline int32 ForAbyss(int32 AttemptSeed)
+	{
+		return HashCombine(GetTypeHash(AttemptSeed), 0xAB1551) & MAX_int32;
+	}
+}
+
 /**
  * What must survive a change of map: lives as long as the game runs, while a game mode dies with its map.
- * For now it remembers which hero each player chose in the Circle of Embodiment (GDD 8.1); the run's own state joins it later.
+ * It remembers which hero each player chose in the Circle of Embodiment (GDD 8.1) and the state of the attempt.
  */
 UCLASS()
 class AFTERFORM_API UELRunSubsystem : public UGameInstanceSubsystem
@@ -26,9 +56,22 @@ public:
 	/** The hero this player chose earlier, or null when the player has not chosen one. */
 	UClass* FindHero(const APlayerState* Player) const;
 
+	/** The jump: fixes a new attempt and its seed (the console value Afterform.Run.Seed fixes it for tests). */
+	void BeginAttempt();
+
+	/** The team went through a portal. */
+	void EnterPortal(const FELPortalSpec& Portal);
+
+	/** The running attempt. */
+	const FELRunState& GetRun() const { return Run; }
+
 private:
 	/** A key for the player that stays the same on the next map: the player's name. */
 	static FString MakePlayerKey(const APlayerState* Player);
+
+	/** The running attempt. */
+	UPROPERTY(Transient)
+	FELRunState Run;
 
 	/** Chosen heroes by player key. */
 	UPROPERTY(Transient)

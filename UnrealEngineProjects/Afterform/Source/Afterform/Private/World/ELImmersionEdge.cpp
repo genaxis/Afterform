@@ -2,6 +2,7 @@
 
 #include "Characters/ELHeroCharacter.h"
 #include "Core/ELGameMode.h"
+#include "Core/ELRunSubsystem.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 
@@ -15,7 +16,7 @@ void AELImmersionEdge::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 
-	AELGameMode* GameMode = HasAuthority() ? GetWorld()->GetAuthGameMode<AELGameMode>() : nullptr;
+	AELGameMode* GameMode = HasAuthority() && !bJumped ? GetWorld()->GetAuthGameMode<AELGameMode>() : nullptr;
 	if (!GameMode)
 	{
 		return;
@@ -26,6 +27,11 @@ void AELImmersionEdge::Tick(float DeltaSeconds)
 	{
 		if (Area.IsInside(It->GetActorLocation()))
 		{
+			bJumped = true;
+			if (UELRunSubsystem* Run = UELRunSubsystem::Get(this))
+			{
+				Run->BeginAttempt();
+			}
 			GameMode->BeginDive(TargetMap);
 			return;
 		}

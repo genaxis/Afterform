@@ -41,6 +41,9 @@
 #include "Tests/AutomationCommon.h"
 #include "Tests/AutomationEditorCommon.h"
 #include "UnrealClient.h"
+#include "HAL/IConsoleManager.h"
+#include "World/ELAbyssDirector.h"
+#include "World/ELAbyssPortal.h"
 #include "World/ELHeroSwitchPoint.h"
 #include "World/ELPingMarker.h"
 #include "World/ELTelegraphActor.h"
@@ -1273,6 +1276,145 @@ bool FELVisualInterworldTest::RunTest(const FString& Parameters)
 	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(1.0f));
 	ADD_LATENT_AUTOMATION_COMMAND(FELGrayShot(TEXT("H06_ImmersionEdge")));
 	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.3f));
+	ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FELVisualAbyssTest, "Afterform.Visual.Abyss",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FELVisualAbyssTest::RunTest(const FString& Parameters)
+{
+	if (!FApp::CanEverRender())
+	{
+		AddInfo(TEXT("No rendering in this run (-nullrhi): visual check skipped."));
+		return true;
+	}
+
+	// A seed with an optional portal in its set shows more shapes.
+	IConsoleVariable* SeedVariable = IConsoleManager::Get().FindConsoleVariable(TEXT("Afterform.Run.Seed"));
+	if (SeedVariable)
+	{
+		SeedVariable->Set(77);
+	}
+	ADD_LATENT_AUTOMATION_COMMAND(FEditorLoadMap(TEXT("/Game/Afterform/Maps/L_ELAbyss")));
+	ADD_LATENT_AUTOMATION_COMMAND(FStartPIECommand(false));
+
+	// Mid-fall, in the game's own camera: the floor is flying together below.
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(3.0f));
+	ADD_LATENT_AUTOMATION_COMMAND(FELVisualStep([]()
+	{
+		if (AELHeroCharacter* Hero = GetHero())
+		{
+			Hero->GetController()->SetControlRotation(FRotator(-65.0f, 90.0f, 0.0f));
+		}
+	}));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.2f));
+	ADD_LATENT_AUTOMATION_COMMAND(FELGrayShot(TEXT("A01_Falling")));
+
+	// Everything from high above once it stands.
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(6.5f));
+	auto LookFrom = [](const FVector& Location, const FVector& Target)
+	{
+		AELHeroCharacter* Hero = GetHero();
+		if (!Hero)
+		{
+			return;
+		}
+		APlayerController* PlayerController = Cast<APlayerController>(Hero->GetController());
+		if (ACameraActor* Camera = Hero->GetWorld()->SpawnActor<ACameraActor>(Location, (Target - Location).Rotation()))
+		{
+			Camera->GetCameraComponent()->SetFieldOfView(80.0f);
+			PlayerController->SetViewTarget(Camera);
+		}
+		if (AHUD* Hud = PlayerController->GetHUD())
+		{
+			Hud->bShowHUD = false;
+		}
+	};
+	ADD_LATENT_AUTOMATION_COMMAND(FELVisualStep([LookFrom]() { LookFrom(FVector(-500.0f, -14000.0f, 8000.0f), FVector(0.0f, 0.0f, 0.0f)); }));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(1.0f));
+	ADD_LATENT_AUTOMATION_COMMAND(FELGrayShot(TEXT("A02_Place")));
+
+	// One portal after another, close, with the card on the HUD.
+	ADD_LATENT_AUTOMATION_COMMAND(FELVisualStep([]()
+	{
+		AELHeroCharacter* Hero = GetHero();
+		APlayerController* PlayerController = Hero ? Cast<APlayerController>(Hero->GetController()) : nullptr;
+		if (!PlayerController)
+		{
+			return;
+		}
+		PlayerController->SetViewTarget(Hero);
+		if (AHUD* Hud = PlayerController->GetHUD())
+		{
+			Hud->bShowHUD = true;
+		}
+		for (TActorIterator<AELAbyssPortal> It(Hero->GetWorld()); It; ++It)
+		{
+			if (It->GetSpec().bActive)
+			{
+				const FVector Spot = It->GetActorLocation() + It->GetActorForwardVector() * 700.0f + FVector(0.0f, 0.0f, Hero->GetSimpleCollisionHalfHeight() + 10.0f);
+				Hero->SetActorLocation(Spot, false, nullptr, ETeleportType::TeleportPhysics);
+				PlayerController->SetControlRotation(FRotator(8.0f, It->GetActorRotation().Yaw + 180.0f, 0.0f));
+				break;
+			}
+		}
+	}));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(1.0f));
+	ADD_LATENT_AUTOMATION_COMMAND(FELGrayShot(TEXT("A03_OpenPortal")));
+	ADD_LATENT_AUTOMATION_COMMAND(FELVisualStep([]()
+	{
+		AELHeroCharacter* Hero = GetHero();
+		APlayerController* PlayerController = Hero ? Cast<APlayerController>(Hero->GetController()) : nullptr;
+		for (TActorIterator<AELAbyssPortal> It(Hero ? Hero->GetWorld() : nullptr); PlayerController && It; ++It)
+		{
+			if (!It->GetSpec().bActive)
+			{
+				const FVector Spot = It->GetActorLocation() + It->GetActorForwardVector() * 700.0f + FVector(0.0f, 0.0f, Hero->GetSimpleCollisionHalfHeight() + 10.0f);
+				Hero->SetActorLocation(Spot, false, nullptr, ETeleportType::TeleportPhysics);
+				PlayerController->SetControlRotation(FRotator(8.0f, It->GetActorRotation().Yaw + 180.0f, 0.0f));
+				break;
+			}
+		}
+	}));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(1.0f));
+	ADD_LATENT_AUTOMATION_COMMAND(FELGrayShot(TEXT("A04_ClosedPortal")));
+
+	// Every outline of GDD 5.10 side by side: a test portal of each type on the landing platform.
+	ADD_LATENT_AUTOMATION_COMMAND(FELVisualStep([LookFrom]()
+	{
+		AELHeroCharacter* Hero = GetHero();
+		if (!Hero)
+		{
+			return;
+		}
+		int32 Index = 0;
+		for (const EELPortalType Type : { EELPortalType::Normal, EELPortalType::Elite, EELPortalType::Merchant, EELPortalType::Treasure, EELPortalType::Event, EELPortalType::Cursed, EELPortalType::Broken, EELPortalType::Unstable })
+		{
+			FELPortalSpec Spec;
+			Spec.Type = Type;
+			Spec.World = (EELPortalWorld)(Index % 3);
+			Spec.Seed = 1000 + Index;
+			const FTransform Spot(FRotator(0.0f, 90.0f, 0.0f), FVector(-5250.0f + (Index % 4) * 3500.0f, Index < 4 ? 30000.0f : 33000.0f, Index < 4 ? 500.0f : 3800.0f));
+			if (AELAbyssPortal* Portal = Hero->GetWorld()->SpawnActorDeferred<AELAbyssPortal>(AELAbyssPortal::StaticClass(), Spot))
+			{
+				Portal->Setup(Spec);
+				Portal->FinishSpawning(Spot);
+			}
+			++Index;
+		}
+		LookFrom(FVector(0.0f, 21000.0f, 2500.0f), FVector(0.0f, 31000.0f, 2500.0f));
+	}));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(1.0f));
+	ADD_LATENT_AUTOMATION_COMMAND(FELGrayShot(TEXT("A05_PortalShapes")));
+	ADD_LATENT_AUTOMATION_COMMAND(FELVisualStep([SeedVariable]()
+	{
+		if (SeedVariable)
+		{
+			SeedVariable->Set(0);
+		}
+	}));
 	ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
 	return true;
 }

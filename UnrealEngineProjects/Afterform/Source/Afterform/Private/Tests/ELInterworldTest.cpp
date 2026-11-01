@@ -94,7 +94,7 @@ bool FELHubWalk::Update()
 	return false;
 }
 
-/** Keeps walking until the first player stands on the map the Edge leads to. */
+/** Keeps walking until the first player stands in the Abyss, the map the Edge leads to. */
 DEFINE_LATENT_AUTOMATION_COMMAND_TWO_PARAMETER(FELHubDive, FAutomationTestBase*, Test, double, StartTime);
 bool FELHubDive::Update()
 {
@@ -104,7 +104,7 @@ bool FELHubDive::Update()
 	}
 	UWorld* World = GetPlayWorld();
 	AELHeroCharacter* Hero = GetHero();
-	if (World && Hero && World->GetMapName().Contains(TEXT("L_ELTestArena")) && World->HasBegunPlay())
+	if (World && Hero && World->GetMapName().Contains(TEXT("L_ELAbyss")) && World->HasBegunPlay())
 	{
 		return true;
 	}
@@ -219,6 +219,8 @@ bool FELInterworldTest::RunTest(const FString& Parameters)
 		if (TestNotNull(TEXT("Hero on the next map"), Hero))
 		{
 			TestTrue(TEXT("The chosen hero came along"), Hero->GetClass()->GetName().Contains(TEXT("Gwil")));
+			const UELRunSubsystem* Run = UELRunSubsystem::Get(Hero);
+			TestTrue(TEXT("The jump fixed the seed of the attempt"), Run && Run->GetRun().Seed != 0);
 		}
 	}));
 	ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());

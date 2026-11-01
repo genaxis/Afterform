@@ -32,12 +32,22 @@ UClass* AELGameMode::GetDefaultPawnClassForController_Implementation(AController
 
 void AELGameMode::BeginDive(const FString& TargetMap)
 {
+	TravelSoon(TargetMap, NSLOCTEXT("Afterform", "DiveStarted", "The Abyss takes you"));
+}
+
+void AELGameMode::BeginPortalTravel(const FString& TargetMap)
+{
+	TravelSoon(TargetMap, NSLOCTEXT("Afterform", "PortalStarted", "The portal opens"));
+}
+
+void AELGameMode::TravelSoon(const FString& TargetMap, const FText& Message)
+{
 	if (bDiving)
 	{
 		return;
 	}
 	bDiving = true;
-	BroadcastMessage(NSLOCTEXT("Afterform", "DiveStarted", "The Abyss takes you"), DiveDelay + 0.5f);
+	BroadcastMessage(Message, DiveDelay + 0.5f);
 
 	FTimerHandle Timer;
 	GetWorldTimerManager().SetTimer(Timer, FTimerDelegate::CreateWeakLambda(this, [this, TargetMap]()

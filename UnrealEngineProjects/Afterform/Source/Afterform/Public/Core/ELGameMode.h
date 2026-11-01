@@ -42,6 +42,9 @@ public:
 	/** A hero jumped off the Immersion Edge: everyone moves to TargetMap as their chosen hero after DiveDelay seconds. */
 	void BeginDive(const FString& TargetMap);
 
+	/** The team opened a portal: everyone moves to TargetMap after DiveDelay seconds. */
+	void BeginPortalTravel(const FString& TargetMap);
+
 	/** A player who chose a hero earlier spawns as that hero, on any map. */
 	virtual UClass* GetDefaultPawnClassForController_Implementation(AController* InController) override;
 
@@ -96,6 +99,9 @@ protected:
 private:
 	/** True once the attempt has ended (prevents double restarts). */
 	bool bAttemptOver = false;
+
+	/** Moves everyone to TargetMap after DiveDelay seconds, once. */
+	void TravelSoon(const FString& TargetMap, const FText& Message);
 
 	/** True once a dive has started (the Edge may report several heroes). */
 	bool bDiving = false;

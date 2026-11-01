@@ -1,0 +1,78 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "World/ELAbyssTypes.h"
+
+/** Portal placed on an island of the Abyss. */
+struct FELAbyssPortalSite
+{
+	/** What the portal promises. */
+	FELPortalSpec Spec;
+
+	/** Foot of the portal in cm, on the floor (Z = 0). */
+	FVector2D Location = FVector2D::ZeroVector;
+
+	/** Yaw of the portal: it faces the landing platform. */
+	float Yaw = 0.0f;
+};
+
+/**
+ * The data step of the Abyss (GDD 10.1, 10.2): same seed, same place. No world and no actors here, so every machine in co-op
+ * builds the same floor from the seed alone, and a test can check hundreds of seeds. Floors stand on one grid of cells.
+ */
+struct FELAbyssLayout
+{
+	/** Walkable cells of the grid, the landing platform first. */
+	TArray<FIntPoint> Cells;
+
+	/** Walkable cells on the rim of a platform: they carry the seam material. */
+	TSet<FIntPoint> RimCells;
+
+	/** Portals around the landing platform. */
+	TArray<FELAbyssPortalSite> Portals;
+
+	/** Middle of the landing platform in cm. */
+	FVector2D LandingCenter = FVector2D::ZeroVector;
+};
+
+namespace ELAbyssGenerator
+{
+	/** Size of a grid cell in cm: 50 voxels at the scale of GDD 5.6. */
+	static constexpr float CellSize = 500.0f;
+
+	/** Half width of the landing platform in cells. */
+	static constexpr int32 LandingHalfCells = 5;
+
+	/** Half width of a portal's island in cells. */
+	static constexpr int32 IslandHalfCells = 2;
+
+	/** Number of dimensions that exist as maps. */
+	static constexpr int32 DimensionCount = 3;
+
+	/** Instability from which a damaged portal becomes likely (GDD 11.2, 9.8: above "Cracks"). */
+	static constexpr float RiskyInstability = 50.0f;
+
+	/** Builds the place. Instability shifts the odds of dangerous portals. */
+	AFTERFORM_API FELAbyssLayout Build(int32 Seed, float Instability);
+
+	/** Map of a dimension. */
+	AFTERFORM_API FString GetDimensionMap(int32 Dimension);
+
+	/** Name of a dimension for the card. */
+	AFTERFORM_API FText GetDimensionName(int32 Dimension);
+
+	/** World of a cell's middle in cm. */
+	AFTERFORM_API FVector2D CellToWorld(const FIntPoint& Cell);
+
+	/** Name of a world for the card. */
+	AFTERFORM_API FText GetWorldName(EELPortalWorld World);
+
+	/** Name of a portal type for the card. */
+	AFTERFORM_API FText GetTypeName(EELPortalType Type);
+
+	/** Corners of a portal's outline on a unit circle; X across, Y up. Seed gives broken and torn shapes their damage. */
+	AFTERFORM_API TArray<FVector2D> MakePortalOutline(EELPortalType Type, int32 Seed);
+
+	/** False for the outline segment that a broken portal is missing. */
+	AFTERFORM_API bool HasOutlineSegment(EELPortalType Type, int32 Seed, int32 Segment);
+}
