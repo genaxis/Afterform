@@ -262,6 +262,22 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Afterform|Hero")
 	FLinearColor ResourceColor = FLinearColor(1.0f, 0.55f, 0.15f);
 
+	/** Card in the Circle of Embodiment (GDD 8.1, 12): the hero's weapons by name. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Afterform|Hero|Card")
+	FText WeaponNames;
+
+	/** Card: the hero's style, the core theme of Afterform_GameData, sheet HEROES. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Afterform|Hero|Card")
+	FText Style;
+
+	/** Card: the hero's native dimension. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Afterform|Hero|Card")
+	FText NativeDimension;
+
+	/** Card: what the hero does in Soul Form. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Afterform|Hero|Card")
+	FText SoulFeature;
+
 	/** Placeholder body color until the voxel model is imported. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Afterform|Hero")
 	FLinearColor BodyColor = FLinearColor(0.2f, 0.55f, 0.6f);
@@ -434,6 +450,10 @@ public:
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Afterform|Silicon", meta = (ClampMin = "1"))
 	int32 MaxRefractCharges = 3;
+
+	/** Echo dummy of the Trial Ground (GDD 8.1): a pale soul-colored body that only takes hits. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Afterform|Enemy")
+	bool bEchoDummy = false;
 
 	/** Central lens (Saint Parallax): a cold light shines from the weak point of the real body (never from a projection). */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Afterform|Silicon")

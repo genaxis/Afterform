@@ -21,6 +21,7 @@ import unreal
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ForgeLook  # noqa: E402
+import InterworldLook  # noqa: E402
 
 # GDD 5.6: 1 voxel = 10 cm, heroes are ~5.8 m tall. Distances below are written at human scale and multiplied by S.
 S = 3.0
@@ -35,6 +36,23 @@ MATERIALS = ROOT + "/Materials"
 MAP_PATH = ROOT + "/Maps/L_ELTestArena"
 AMBER_MAP_PATH = ROOT + "/Maps/L_ELAmberMetropolis"
 SILICON_MAP_PATH = ROOT + "/Maps/L_ELSiliconTerraces"
+INTERWORLD_MAP_PATH = ROOT + "/Maps/L_ELInterworld"
+
+# Cards of the Circle of Embodiment (GDD 8.1): weapons, style, native dimension, Soul Form feature. From Afterform_GameData, sheet HEROES.
+HERO_CARDS = {
+    "Hans": ("Nesk", "final front, holding the blow, broken armor", "Forge of Heavenly Chains", "Dead Knight's Weight"),
+    "Gwil": ("Kasken, Dexo", "scouting, weak point, final shot through the tide", "Coral Theater", "Spectral Pathfinder"),
+    "Gark": ("Trion", "execution, guilt, another's face, a sentence passed on oneself", "River of Captured Faces", "Soul's Judgment"),
+    "Lancer": ("Raito", "distance, spear line, holding the edge", "Forge of Heavenly Chains", "Spiritual Standard"),
+    "Nemo": ("Vex, Spek", "overload, false target, a machine choosing sacrifice", "Silicon Terraces", "Emergency Cell"),
+    "Rice": ("Lexon, Dikon, Sessil", "acrobatics, overheating, running across the electrical grid", "Amber Metropolis", "Spectral Aim"),
+    "Spite": ("Moka, Kumo", "a joke against the system, trap, decoy, chaos", "Amber Metropolis", "Jester from the Void"),
+    "Umas": ("Gibson, Lefo, Exima", "sniper position, one shot, false perspective", "Silicon Terraces", "Exima Soul"),
+    "Callisto": ("Lasta, Morf, Jata, Firo, Dirp", "command, responsibility, a name cut from history", "Archive of the Nameless", "Command from the Void"),
+    "Zart": ("Musta, Nori", "stabilizing an anomaly, controlling a hazardous zone, a sealed name", "Archive of the Nameless", "Warden Soul"),
+    "Okin": ("Toria", "leadership, mechanical arm, holding a law through authority", "Entropy Engine", "Soul's Voice"),
+    "Frida": ("Oriss, Ashel, Vela", "cleansing, accepting another's corruption, a bell in place of a heart", "Necropolis of the Ashen Bell Towers", "Soul's Blessing"),
+}
 
 asset_tools = unreal.AssetToolsHelpers.get_asset_tools()
 asset_library = unreal.EditorAssetLibrary
@@ -1442,13 +1460,85 @@ def make_spawner(location, entries, radius, label, enemy_class):
     return spawner
 
 
-def make_hero_pedestal(location, hero_blueprint, hero_name, color):
-    pedestal = spawn(unreal.ELHeroSwitchPoint, location)
+def make_hero_pedestal(location, hero_blueprint, hero_name, color, rotation=None, shell=False):
+    pedestal = spawn(unreal.ELHeroSwitchPoint, location, rotation)
     pedestal.set_editor_property("hero_class", hero_blueprint.generated_class())
     pedestal.set_editor_property("hero_name", hero_name)
     pedestal.set_editor_property("crystal_color", color)
+    pedestal.set_editor_property("show_shell", shell)
     pedestal.set_actor_label("HeroPedestal" + hero_name)
     return pedestal
+
+
+def fill_hero_cards():
+    """Writes the cards of the Circle of Embodiment into the hero data."""
+    for name, (weapons, style, dimension, soul) in HERO_CARDS.items():
+        data = unreal.load_asset(DATA_HEROES + "/DA_ELHero" + name)
+        data.set_editor_property("weapon_names", weapons)
+        data.set_editor_property("style", style)
+        data.set_editor_property("native_dimension", dimension)
+        data.set_editor_property("soul_feature", soul)
+        asset_library.save_loaded_asset(data)
+
+
+def create_echo_dummy():
+    """Echo dummy of the Trial Ground (GDD 8.1): the echo of a Chain Worker that stands still and only takes hits."""
+    never = {"hit": {"damage": 0.0, "posture_damage": 0.0}, "shape": unreal.ELTelegraphShape.CIRCLE, "size": 100.0, "reach": 0.0,
+             "trigger_distance": 0.0, "windup_time": 1.0, "recovery_time": 1.0, "cooldown": 60.0}
+    dummy = make_enemy("DA_ELEnemyEchoDummy", "ENEMY_ECHO", "Echo Dummy", unreal.ELEnemyRole.FRONTLINE,
+                       {"max_health": 100000.0, "max_posture": 100000.0, "move_speed": 0.0}, never, 0.0, 0.0,
+                       unreal.LinearColor(0.3, 0.8, 0.75, 1.0), unreal.Vector(1.0, 1.0, 1.0), weak_point(18.0, 0.0, 70.0, 24.0))
+    dummy.set_editor_property("body_model", unreal.load_asset(ROOT + "/Art/Enemies/ChainWorker/SK_ELChainWorker"))
+    dummy.set_editor_property("echo_dummy", True)
+    asset_library.save_loaded_asset(dummy)
+    return dummy
+
+
+def create_interworld_map(dummy, hero_blueprints, enemy_blueprint, mode_blueprint):
+    """The Abode of Echoes (GDD 8.1): the look comes from Tools/InterworldLook.py, the working parts are placed here. Distances in meters."""
+    level_subsystem = open_clean_map(INTERWORLD_MAP_PATH)
+    InterworldLook.dress_interworld()
+
+    def M(x, y, z=0.0):
+        return unreal.Vector(x * 100.0, y * 100.0, z * 100.0)
+
+    # The player wakes up in the middle of the Circle of Embodiment, looking at the way north.
+    start = spawn(unreal.PlayerStart, M(0.0, -95.0, 3.2), unreal.Rotator(roll=0.0, pitch=0.0, yaw=90.0))
+    start.set_actor_label("PlayerStart")
+
+    # Twelve shells in a ring, facing its middle; the way north runs between two of them.
+    names = ("Hans", "Gwil", "Gark", "Lancer", "Nemo", "Rice", "Spite", "Umas", "Callisto", "Zart", "Okin", "Frida")
+    colors = ((1.0, 0.55, 0.15), (0.25, 1.0, 0.75), (0.86, 0.18, 0.38), (0.45, 0.8, 1.0), (1.0, 0.18, 0.12), (1.0, 0.62, 0.15),
+              (0.8, 0.45, 1.0), (0.55, 0.9, 0.85), (0.95, 0.72, 0.28), (0.85, 0.8, 0.5), (0.9, 0.3, 0.2), (0.95, 0.85, 0.55))
+    for index, name in enumerate(names):
+        angle = math.radians(index * 30.0 + 105.0)
+        location = M(math.cos(angle) * 30.0, -95.0 + math.sin(angle) * 30.0)
+        rotation = unreal.Rotator(roll=0.0, pitch=0.0, yaw=index * 30.0 + 285.0)
+        color = unreal.LinearColor(colors[index][0], colors[index][1], colors[index][2], 1.0)
+        make_hero_pedestal(location, hero_blueprints[index], name, color, rotation, True)
+
+    for x, y, text in ((0.0, -48.0, "Circle of Embodiment: stand at a shell, press F"), (0.0, 34.0, "Link of Connection"), (-70.0, 0.0, "Trial Ground: echo dummies"),
+                       (70.0, 0.0, "Obelisk of Return: the Return Tree comes later"), (0.0, 112.0, "Immersion Edge: jump to begin the attempt")):
+        label = spawn(unreal.ELHubLabel, M(x, y, 7.0))
+        label.set_editor_property("label_text", text)
+        label.set_actor_label("Label" + str(int(x)) + "_" + str(int(y)))
+
+    # Echo dummies in a line on the Trial Ground; nobody fights here unless they want to.
+    for index in range(3):
+        make_spawner(M(-95.0, -14.0 + index * 14.0), [(dummy, 1)], 0.0, "SpawnerEchoDummy" + str(index), enemy_blueprint.generated_class())
+
+    # The rift beyond the end of the bridge: falling in here starts the run. Everywhere else the hub only gives the hero back.
+    edge = spawn(unreal.ELImmersionEdge, M(0.0, 180.0, -15.0))
+    edge.set_actor_label("ImmersionEdge")
+    abyss = spawn(unreal.ELFallZone, M(0.0, 0.0, -80.0))
+    abyss.set_editor_property("extent", unreal.Vector(60000.0, 60000.0, 2000.0))
+    abyss.set_editor_property("harmless", True)
+    abyss.set_actor_label("HarmlessAbyss")
+
+    world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
+    world.get_world_settings().set_editor_property("default_game_mode", mode_blueprint.generated_class())
+    level_subsystem.save_current_level()
+    log("Map " + INTERWORLD_MAP_PATH)
 
 
 def create_map(enemies, hero_blueprints, enemy_blueprint, mode_blueprint):
@@ -1887,6 +1977,8 @@ def main():
     create_map(enemies, hero_blueprints, enemy_blueprint, mode_blueprint)
     create_amber_map(amber, hero_blueprints, enemy_blueprint, mode_blueprint)
     create_silicon_map(silicon, hero_blueprints, enemy_blueprint, mode_blueprint)
+    fill_hero_cards()
+    create_interworld_map(create_echo_dummy(), hero_blueprints, enemy_blueprint, mode_blueprint)
     log("Done")
 
 

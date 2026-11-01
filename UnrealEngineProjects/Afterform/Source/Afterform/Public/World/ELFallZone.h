@@ -25,6 +25,10 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Fall")
 	FVector Extent = FVector(50000.0f, 50000.0f, 2000.0f);
 
+	/** True in safe places: a fall only brings the hero back, it costs no health. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Fall")
+	bool bHarmless = false;
+
 protected:
 	virtual void OnConstruction(const FTransform& Transform) override;
 

@@ -1,8 +1,12 @@
 #include "World/ELHeroSwitchPoint.h"
 
+#include "Animation/AnimSequence.h"
+#include "Characters/ELCharacterData.h"
 #include "Characters/ELHeroCharacter.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Core/ELGameMode.h"
+#include "Engine/SkeletalMesh.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
@@ -27,6 +31,14 @@ AELHeroSwitchPoint::AELHeroSwitchPoint()
 	CrystalMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	CrystalMesh->SetRelativeScale3D(FVector(1.35f, 1.35f, 1.35f));
 	CrystalMesh->SetRelativeLocation(FVector(0.0f, 0.0f, 600.0f));
+
+	// Voxel models look along their Y axis, so the same quarter turn as on a hero's body; the shell stands on the stone.
+	ShellMesh = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("ShellMesh"));
+	ShellMesh->SetupAttachment(RootComponent);
+	ShellMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	ShellMesh->SetRelativeLocation(FVector(0.0f, 0.0f, 150.0f));
+	ShellMesh->SetRelativeRotation(FRotator(0.0f, -90.0f, 0.0f));
+	ShellMesh->SetVisibility(false);
 
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> CylinderMesh(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> CubeMesh(TEXT("/Engine/BasicShapes/Cube.Cube"));
@@ -59,6 +71,43 @@ void AELHeroSwitchPoint::BeginPlay()
 		UMaterialInstanceDynamic* GlowMaterial = UMaterialInstanceDynamic::Create(Material, this);
 		GlowMaterial->SetVectorParameterValue(TEXT("Color"), CrystalColor);
 		CrystalMesh->SetMaterial(0, GlowMaterial);
+	}
+
+	if (bShowShell)
+	{
+		SetupShell();
+	}
+}
+
+void AELHeroSwitchPoint::SetupShell()
+{
+	const AELHeroCharacter* Hero = HeroClass ? HeroClass->GetDefaultObject<AELHeroCharacter>() : nullptr;
+	const UELHeroData* Data = Hero ? Hero->GetHeroData() : nullptr;
+	if (!Data || !Data->BodyModel)
+	{
+		return;
+	}
+
+	ShellMesh->SetSkeletalMeshAsset(Data->BodyModel);
+	ShellMesh->SetVisibility(true);
+	CrystalMesh->SetVisibility(false);
+	if (UAnimSequence* Idle = Data->Animations.FindRef(TEXT("Idle")))
+	{
+		ShellMesh->PlayAnimation(Idle, true);
+	}
+
+	// The shell has no one inside yet: pale, in the color of souls, with a light along its edges.
+	if (UMaterialInstanceDynamic* BodyMaterial = ShellMesh->CreateDynamicMaterialInstance(0))
+	{
+		BodyMaterial->SetVectorParameterValue(TEXT("TintColor"), FLinearColor(0.35f, 0.9f, 0.85f));
+		BodyMaterial->SetScalarParameterValue(TEXT("TintAmount"), 0.45f);
+	}
+	if (UMaterialInterface* Overlay = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Afterform/Materials/M_ELStatusOverlay.M_ELStatusOverlay")))
+	{
+		UMaterialInstanceDynamic* OverlayMaterial = UMaterialInstanceDynamic::Create(Overlay, this);
+		OverlayMaterial->SetVectorParameterValue(TEXT("Color"), CrystalColor);
+		OverlayMaterial->SetScalarParameterValue(TEXT("Strength"), 0.35f);
+		ShellMesh->SetOverlayMaterial(OverlayMaterial);
 	}
 }
 

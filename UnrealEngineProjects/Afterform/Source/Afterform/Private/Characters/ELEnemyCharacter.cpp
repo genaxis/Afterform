@@ -1835,6 +1835,12 @@ void AELEnemyCharacter::RefreshBodyColor()
 			Tint = FLinearColor(0.7f, 0.55f, 1.0f);
 			TintAmount = 0.45f;
 		}
+		else if (EnemyData && EnemyData->bEchoDummy)
+		{
+			// An echo of an enemy, not a body: the color of souls.
+			Tint = FLinearColor(0.35f, 0.9f, 0.85f);
+			TintAmount = 0.6f;
+		}
 		else if (bMirrorCopy)
 		{
 			// A mirror copy: pale reflective glass.

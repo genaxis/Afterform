@@ -130,6 +130,9 @@ protected:
 	/** Bars above enemies, pedestal and shell labels. */
 	void DrawWorldMarkers(const AELHeroCharacter* Hero);
 
+	/** Card of the hero whose pedestal is next to the player (GDD 8.1, 12). */
+	void DrawHeroCard(const AELHeroCharacter* Hero);
+
 	/**
 	 * Enemy plates (GDD 21.1, 21.27: the fight stays visible even in a crowd): a plate shows only for an enemy that matters
 	 * now - the one nearest the crosshair, one hurt in the last few seconds, one winding up an attack, an elite, a marked

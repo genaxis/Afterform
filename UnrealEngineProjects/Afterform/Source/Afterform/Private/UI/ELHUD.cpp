@@ -19,6 +19,7 @@
 #include "GameFramework/GameStateBase.h"
 #include "GameplayEffect.h"
 #include "World/ELHeroSwitchPoint.h"
+#include "World/ELHubLabel.h"
 #include "World/ELPingMarker.h"
 #include "World/ELSoulShell.h"
 #include "Core/ELDebugSubsystem.h"
@@ -202,6 +203,7 @@ void AELHUD::DrawHUD()
 	{
 		DrawScreenEdges(Hero);
 		DrawWorldMarkers(Hero);
+		DrawHeroCard(Hero);
 		DrawOffscreenThreats(Hero);
 		DrawDamageNumbers();
 		DrawWorldPings(Hero);
@@ -2279,6 +2281,21 @@ void AELHUD::DrawWorldMarkers(const AELHeroCharacter* Hero)
 		DrawPixelText(Label, Screen.X, Screen.Y, bCurrent ? ELHUDStyle::Dim : ELHUDStyle::Gold, TextScale, ETextAlign::Center);
 	}
 
+	// Names of the zones of the Interworld.
+	for (TActorIterator<AELHubLabel> It(World); It; ++It)
+	{
+		const AELHubLabel* Label = *It;
+		if (!Label || FVector::Dist2D(Label->GetActorLocation(), ViewOrigin) > Label->ShowDistance)
+		{
+			continue;
+		}
+		const FVector Screen = Project(Label->GetActorLocation());
+		if (Screen.Z > 0.0f)
+		{
+			DrawPixelText(Label->LabelText.ToString(), Screen.X, Screen.Y, ELHUDStyle::Soul, TextScale, ETextAlign::Center);
+		}
+	}
+
 	for (TActorIterator<AELSoulShell> It(World); It; ++It)
 	{
 		const AELSoulShell* Shell = *It;
@@ -2295,6 +2312,86 @@ void AELHUD::DrawWorldMarkers(const AELHeroCharacter* Hero)
 
 		const FString Label = FString::Printf(TEXT("%s - hold F to restore %d%%"), *Shell->GetOwnerHero()->GetDisplayName().ToString(), FMath::RoundToInt(Shell->GetRestoreProgress() * 100.0f));
 		DrawPixelText(Label, Screen.X, Screen.Y, ELHUDStyle::Soul, TextScale, ETextAlign::Center);
+	}
+}
+
+void AELHUD::DrawHeroCard(const AELHeroCharacter* Hero)
+{
+	// The nearest pedestal of the Circle of Embodiment within reach.
+	const AELHeroSwitchPoint* Nearest = nullptr;
+	float NearestDistance = TNumericLimits<float>::Max();
+	for (TActorIterator<AELHeroSwitchPoint> It(GetWorld()); It; ++It)
+	{
+		const float Distance = FVector::Dist2D(It->GetActorLocation(), Hero->GetActorLocation());
+		if (It->ShowsShell() && It->GetHeroClass() && Distance <= It->GetUseRadius() && Distance < NearestDistance)
+		{
+			Nearest = *It;
+			NearestDistance = Distance;
+		}
+	}
+	const AELHeroCharacter* Shown = Nearest ? Nearest->GetHeroClass()->GetDefaultObject<AELHeroCharacter>() : nullptr;
+	const UELHeroData* Data = Shown ? Shown->GetHeroData() : nullptr;
+	if (!Data)
+	{
+		return;
+	}
+
+	const float U = Unit;
+	const float LineHeight = 18.0f * TextScale;
+	const float Width = Snap(FMath::Max(Canvas->ClipX * 0.3f, 180.0f * U));
+	const float TextWidth = Width - 8.0f * U;
+
+	// Long values wrap at words: every line below is one row of the card.
+	struct FCardLine
+	{
+		FString Text;
+		FLinearColor Color;
+	};
+	TArray<FCardLine> Lines;
+	const auto AddWrapped = [&](const FString& Text, const FLinearColor& Color)
+	{
+		TArray<FString> Words;
+		Text.ParseIntoArray(Words, TEXT(" "));
+		FString Line;
+		for (const FString& Word : Words)
+		{
+			const FString Longer = Line.IsEmpty() ? Word : Line + TEXT(" ") + Word;
+			if (!Line.IsEmpty() && MeasurePixelText(Longer, TextScale) > TextWidth)
+			{
+				Lines.Add({ Line, Color });
+				Line = Word;
+			}
+			else
+			{
+				Line = Longer;
+			}
+		}
+		if (!Line.IsEmpty())
+		{
+			Lines.Add({ Line, Color });
+		}
+	};
+	const auto AddRow = [&](const TCHAR* Name, const FText& Value)
+	{
+		AddWrapped(FString::Printf(TEXT("%s: %s"), Name, *Value.ToString()), ELHUDStyle::Text);
+	};
+	AddWrapped(Data->Role.ToString(), ELHUDStyle::Dim);
+	AddRow(TEXT("Weapons"), Data->WeaponNames);
+	AddRow(TEXT("Resource"), Data->ResourceName);
+	AddRow(TEXT("Style"), Data->Style);
+	AddRow(TEXT("Home"), Data->NativeDimension);
+	AddRow(TEXT("Soul Form"), Data->SoulFeature);
+
+	const float Height = Snap(LineHeight * (Lines.Num() + 1) + 10.0f * U);
+	const float X = Snap(Canvas->ClipX - Width - 6.0f * U);
+	const float Y = Snap(26.0f * U + 2.0f * LineHeight);
+	DrawFrame(X, Y, Width, Height, ELHUDStyle::PanelBorder, ELHUDStyle::PanelFill);
+	DrawPixelText(Data->DisplayName.ToString().ToUpper(), X + 4.0f * U, Y + 4.0f * U, ELHUDStyle::Gold, TextScale);
+	float LineY = Y + 6.0f * U + LineHeight;
+	for (const FCardLine& Line : Lines)
+	{
+		DrawPixelText(Line.Text, X + 4.0f * U, LineY, Line.Color, TextScale);
+		LineY += LineHeight;
 	}
 }
 

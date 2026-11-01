@@ -39,6 +39,12 @@ public:
 	/** Co-op: switches the hero into Soul Form and leaves a shell allies can restore (public for tests). */
 	void StartSoulForm(AELHeroCharacter* Hero);
 
+	/** A hero jumped off the Immersion Edge: everyone moves to TargetMap as their chosen hero after DiveDelay seconds. */
+	void BeginDive(const FString& TargetMap);
+
+	/** A player who chose a hero earlier spawns as that hero, on any map. */
+	virtual UClass* GetDefaultPawnClassForController_Implementation(AController* InController) override;
+
 protected:
 	/** Solo second chance: brings the hero back after ReturnDelay seconds. */
 	void StartReturnProtocol(AELHeroCharacter* Hero);
@@ -75,6 +81,10 @@ protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Afterform|Death", meta = (ClampMin = "0"))
 	float RestartDelay = 6.0f;
 
+	/** Seconds between the jump and the change of map: the fall has to be felt. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Afterform|Interworld", meta = (ClampMin = "0"))
+	float DiveDelay = 0.9f;
+
 	/** A hero cannot be switched while a living enemy is closer than this (cm). */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Afterform|Heroes", meta = (ClampMin = "0"))
 	float SwitchEnemyDistance = 4500.0f;
@@ -86,4 +96,7 @@ protected:
 private:
 	/** True once the attempt has ended (prevents double restarts). */
 	bool bAttemptOver = false;
+
+	/** True once a dive has started (the Edge may report several heroes). */
+	bool bDiving = false;
 };

@@ -41,6 +41,11 @@ FOG_COLOR = unreal.LinearColor(0.035, 0.018, 0.012, 1.0)
 FOG_START = 4000.0
 # Fixed exposure: the picture must not breathe when the camera turns to a furnace (GDD 4.4: readability first).
 EXPOSURE_BIAS = 1.5
+# The light of the Forge as one set; Tools/InterworldLook.py passes its own set to place_lights.
+LIGHT = {"sun_rotation": SUN_ROTATION, "sun_intensity": SUN_INTENSITY, "sun_color": SUN_COLOR,
+         "fill_rotation": FILL_ROTATION, "fill_intensity": FILL_INTENSITY, "fill_color": FILL_COLOR,
+         "sky_intensity": SKY_LIGHT_INTENSITY, "fog_density": FOG_DENSITY, "fog_falloff": FOG_FALLOFF, "fog_color": FOG_COLOR, "fog_start": FOG_START,
+         "exposure": EXPOSURE_BIAS}
 
 # Furnaces on the edges of the ground: (x, y, turn), the mouth faces the middle of the ground.
 FURNACES = ((3750.0, 1500.0, 180.0), (-3750.0, 1800.0, 0.0), (3750.0, -800.0, 180.0), (1500.0, 3700.0, -90.0), (-1500.0, 3700.0, -90.0))
@@ -83,34 +88,34 @@ def block(mesh, material, location, scale, label, rotation=None, solid=True):
     return actor
 
 
-def place_lights():
-    sun = place(unreal.DirectionalLight, unreal.Vector(0.0, 0.0, 6000.0), SUN_ROTATION)
-    sun.light_component.set_editor_property("intensity", SUN_INTENSITY)
-    sun.light_component.set_editor_property("light_color", SUN_COLOR)
+def place_lights(light):
+    sun = place(unreal.DirectionalLight, unreal.Vector(0.0, 0.0, 6000.0), light["sun_rotation"])
+    sun.light_component.set_editor_property("intensity", light["sun_intensity"])
+    sun.light_component.set_editor_property("light_color", light["sun_color"])
     # The sun is the one directional light used for fog and see-through materials.
     sun.light_component.set_editor_property("forward_shading_priority", 1)
 
-    fill = place(unreal.DirectionalLight, unreal.Vector(0.0, 0.0, 6000.0), FILL_ROTATION)
-    fill.light_component.set_editor_property("intensity", FILL_INTENSITY)
-    fill.light_component.set_editor_property("light_color", FILL_COLOR)
+    fill = place(unreal.DirectionalLight, unreal.Vector(0.0, 0.0, 6000.0), light["fill_rotation"])
+    fill.light_component.set_editor_property("intensity", light["fill_intensity"])
+    fill.light_component.set_editor_property("light_color", light["fill_color"])
     fill.light_component.set_editor_property("cast_shadows", False)
 
     sky_light = place(unreal.SkyLight, unreal.Vector(0.0, 0.0, 1000.0))
     sky_light.light_component.set_editor_property("real_time_capture", True)
-    sky_light.light_component.set_editor_property("intensity", SKY_LIGHT_INTENSITY)
+    sky_light.light_component.set_editor_property("intensity", light["sky_intensity"])
 
     fog = place(unreal.ExponentialHeightFog, unreal.Vector(0.0, 0.0, 0.0))
-    fog.component.set_editor_property("fog_density", FOG_DENSITY)
-    fog.component.set_editor_property("fog_height_falloff", FOG_FALLOFF)
-    fog.component.set_editor_property("fog_inscattering_luminance", FOG_COLOR)
-    fog.component.set_editor_property("start_distance", FOG_START)
+    fog.component.set_editor_property("fog_density", light["fog_density"])
+    fog.component.set_editor_property("fog_height_falloff", light["fog_falloff"])
+    fog.component.set_editor_property("fog_inscattering_luminance", light["fog_color"])
+    fog.component.set_editor_property("start_distance", light["fog_start"])
 
     volume = place(unreal.PostProcessVolume, unreal.Vector(0.0, 0.0, 0.0))
     volume.set_editor_property("unbound", True)
     settings = volume.get_editor_property("settings")
     for key, value in (("auto_exposure_method", unreal.AutoExposureMethod.AEM_MANUAL),
                        ("auto_exposure_apply_physical_camera_exposure", False),
-                       ("auto_exposure_bias", EXPOSURE_BIAS),
+                       ("auto_exposure_bias", light["exposure"]),
                        ("bloom_intensity", 0.5),
                        ("bloom_threshold", 1.0),
                        ("vignette_intensity", 0.25),
@@ -121,9 +126,9 @@ def place_lights():
     volume.set_editor_property("settings", settings)
 
 
-def place_sky(sphere):
+def place_sky(sphere, material="M_ELSkyDome"):
     # The engine sphere is 100 cm across: 3 km of sky around the ground. It only shows and feeds the sky light.
-    block(sphere, load("M_ELSkyDome"), unreal.Vector(0.0, 0.0, 0.0), unreal.Vector(6000.0, 6000.0, 6000.0), "SkyDome", solid=False)
+    block(sphere, load(material), unreal.Vector(0.0, 0.0, 0.0), unreal.Vector(6000.0, 6000.0, 6000.0), "SkyDome", solid=False)
 
 
 def place_furnace(cube, cylinder, index, x, y, turn):
@@ -168,7 +173,7 @@ def dress_forge():
     cube = unreal.load_asset("/Engine/BasicShapes/Cube.Cube")
     cylinder = unreal.load_asset("/Engine/BasicShapes/Cylinder.Cylinder")
     sphere = unreal.load_asset("/Engine/BasicShapes/Sphere.Sphere")
-    place_lights()
+    place_lights(LIGHT)
     place_sky(sphere)
     for index, (x, y, turn) in enumerate(FURNACES):
         place_furnace(cube, cylinder, index, x, y, turn)

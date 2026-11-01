@@ -29,6 +29,6 @@ void AELFallZone::OnBoxOverlap(UPrimitiveComponent* OverlappedComponent, AActor*
 	AELCharacterBase* Character = Cast<AELCharacterBase>(OtherActor);
 	if (HasAuthority() && Character)
 	{
-		Character->HandleFallIntoAbyss();
+		Character->HandleFallIntoAbyss(bHarmless);
 	}
 }

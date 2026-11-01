@@ -375,6 +375,14 @@ namespace ELAnimationBaker
 		BakeHero(TEXT("/Game/Afterform/Data/Heroes/DA_ELHeroOkin.DA_ELHeroOkin"), TEXT("Okin"));
 		BakeHero(TEXT("/Game/Afterform/Data/Heroes/DA_ELHeroFrida.DA_ELHeroFrida"), TEXT("Frida"));
 		BakeEnemy(TEXT("/Game/Afterform/Data/Enemies/DA_ELEnemyChainWorker.DA_ELEnemyChainWorker"), TEXT("ChainWorker"));
+		// The echo dummy is a Chain Worker's echo: it shares the worker's model and clips.
+		const UELEnemyData* Worker = LoadObject<UELEnemyData>(nullptr, TEXT("/Game/Afterform/Data/Enemies/DA_ELEnemyChainWorker.DA_ELEnemyChainWorker"));
+		if (UELEnemyData* Dummy = LoadObject<UELEnemyData>(nullptr, TEXT("/Game/Afterform/Data/Enemies/DA_ELEnemyEchoDummy.DA_ELEnemyEchoDummy")))
+		{
+			Dummy->Animations = Worker ? Worker->Animations : TMap<FName, TObjectPtr<UAnimSequence>>();
+			Dummy->MarkPackageDirty();
+			SavePackage(Dummy->GetPackage(), Dummy);
+		}
 		BakeEnemy(TEXT("/Game/Afterform/Data/Enemies/DA_ELEnemyForgeOverseer.DA_ELEnemyForgeOverseer"), TEXT("ForgeOverseer"));
 		BakeEnemy(TEXT("/Game/Afterform/Data/Enemies/DA_ELEnemyFurnaceShooter.DA_ELEnemyFurnaceShooter"), TEXT("FurnaceShooter"));
 		BakeEnemy(TEXT("/Game/Afterform/Data/Enemies/DA_ELEnemySparkRunner.DA_ELEnemySparkRunner"), TEXT("SparkRunner"));

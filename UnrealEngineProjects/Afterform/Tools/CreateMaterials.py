@@ -370,7 +370,7 @@ def create_art_bible_set(surface_master, glass_master):
     """The list of GDD 5.5 / ArtData MATERIALS. M_TelegraphDanger = M_ELTelegraph, M_StatusOverlay = M_ELStatusOverlay."""
     surface("MI_ELBetweenStone", surface_master, "#111827", "#2A2638", "#5F6878", CrackWidth=0.3, CrackDark=-1.5, RoughnessLow=0.85, RoughnessHigh=0.95)
     surface("MI_ELMemoryGold", surface_master, "#B9A56E", "#F1DFA3", "#F1DFA3", FlatGlow=1.2, PulseSpeed=1.2, CrackWidth=0.0, RoughnessLow=0.5, RoughnessHigh=0.7)
-    surface("MI_ELRunicSeam", surface_master, "#111827", "#1B2233", "#A7F6FF", CrackWidth=0.3, CrackDark=0.0, CrackGlow=1.5, PulseSpeed=1.5)
+    surface("MI_ELRunicSeam", surface_master, "#111827", "#1B2233", "#A7F6FF", CrackWidth=0.12, CrackDark=0.0, CrackGlow=0.6, PulseSpeed=1.5)
     surface("MI_ELLivingRoot", surface_master, "#2A2415", "#3C5944", "#D99B32", PlateAmount=0.15, PatchAmount=0.8, HeatStart=0.62, HeatGlow=0.5, PulseSpeed=0.8)
     surface("MI_ELChainIron", surface_master, "#0F1013", "#34363C", "#FF7A1E", PlateAmount=0.75, PatchAmount=0.5, CrackWidth=0.1, CrackGlow=0.12,
             Metallic=0.2, RoughnessLow=0.45, RoughnessHigh=0.72)
@@ -386,6 +386,22 @@ def create_art_bible_set(surface_master, glass_master):
                   {"InnerColor": linear("#45D6D0"), "EdgeColor": linear("#BFFFFA")})
     make_instance("MI_ELLivingCrystal", glass_master, {"Glow": 0.5, "OpacityInner": 0.45, "OpacityEdge": 0.95},
                   {"InnerColor": linear("#62E6A6"), "EdgeColor": linear("#D8FFEF")})
+
+
+def create_interworld_set(surface_master, sky_master):
+    """The Abode of Echoes (ArtData PALETTES 5.3.2: cold stone, grey-violet, gold memory, turquoise souls, crimson veins)."""
+    surface("MI_ELInterworldFloor", surface_master, "#232A3C", "#3A3F55", "#9E2448", PlateAmount=0.5, PatchAmount=0.4, VoxelAmount=0.3, CrackWidth=0.14, CrackDark=0.2,
+            CrackGlow=0.7, PulseSpeed=0.7, RoughnessLow=0.75, RoughnessHigh=0.92)
+    surface("MI_ELInterworldPath", surface_master, "#2F2B3E", "#4E4A5E", "#45D6D0", PlateAmount=0.6, PatchAmount=0.35, VoxelAmount=0.3, CrackWidth=0.12, CrackDark=0.3,
+            CrackGlow=0.25, PulseSpeed=0.9, RoughnessLow=0.75, RoughnessHigh=0.92)
+    surface("MI_ELInterworldRune", surface_master, "#232A3C", "#3A3F55", "#A7F6FF", PlateAmount=0.4, PatchAmount=0.35, VoxelAmount=0.3, CrackWidth=0.09, CrackDark=0.0,
+            CrackGlow=0.3, PulseSpeed=1.1, RoughnessLow=0.75, RoughnessHigh=0.92)
+    surface("MI_ELObeliskStone", surface_master, "#1C2233", "#343A50", "#F1DFA3", PlateAmount=0.6, PatchAmount=0.4, CrackWidth=0.16, CrackDark=0.0, CrackGlow=0.9, PulseSpeed=0.8)
+    surface("MI_ELSoulTrace", surface_master, "#0E2C2C", "#123B3A", "#45D6D0", FlatGlow=0.45, PulseSpeed=1.4)
+    surface("MI_ELMemoryFire", surface_master, "#B9A56E", "#F1DFA3", "#F1DFA3", FlatGlow=0.45, PulseSpeed=1.2, CrackWidth=0.0, RoughnessLow=0.5, RoughnessHigh=0.7)
+    surface("MI_ELRiftGlow", surface_master, "#120B1F", "#1E1233", "#7A3BD6", FlatGlow=0.5, CrackWidth=0.4, CrackDark=0.0, CrackGlow=2.0, PulseSpeed=0.6, Cell=60.0)
+    make_instance("MI_ELSkyInterworld", sky_master, {"SmokeScale": 0.5},
+                  {"ZenithColor": linear("#020308"), "HorizonColor": linear("#0A0714"), "SmokeColor": linear("#10142C")})
 
 
 def create_forge_set(surface_master):
@@ -406,9 +422,10 @@ def main():
     glass_master = create_glass(texture)
     create_telegraph()
     create_status_overlay()
-    create_sky(texture)
+    sky_master = create_sky(texture)
     create_art_bible_set(surface_master, glass_master)
     create_forge_set(surface_master)
+    create_interworld_set(surface_master, sky_master)
     log("Done")
 
 

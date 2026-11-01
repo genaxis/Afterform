@@ -6,11 +6,13 @@
 
 class AELHeroCharacter;
 class UMaterialInstanceDynamic;
+class USkeletalMeshComponent;
 class UStaticMeshComponent;
 
 /**
- * Prototype hero pedestal: a hero standing next to it and pressing Interact (F) becomes HeroClass.
- * Lets the test arena try every implemented hero. In the full game the hero is chosen in the Interworld (GDD 8).
+ * Hero pedestal: a hero standing next to it and pressing Interact (F) becomes HeroClass.
+ * In the Circle of Embodiment (GDD 8.1) it carries the hero's empty shell and the HUD shows the hero's card;
+ * on the test maps it is a plain crystal that lets the tester try every implemented hero.
  */
 UCLASS()
 class AFTERFORM_API AELHeroSwitchPoint : public AActor
@@ -31,6 +33,9 @@ public:
 	/** Distance (cm) within which a hero can use the pedestal. */
 	float GetUseRadius() const { return UseRadius; }
 
+	/** True for a pedestal of the Circle of Embodiment: it shows a shell, and the HUD shows the hero's card near it. */
+	bool ShowsShell() const { return bShowShell; }
+
 protected:
 	virtual void BeginPlay() override;
 
@@ -41,6 +46,14 @@ protected:
 	/** Floating crystal in the hero's color. */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Afterform|HeroSwitch")
 	TObjectPtr<UStaticMeshComponent> CrystalMesh;
+
+	/** Empty shell of the hero: its model in the idle pose, in the color of souls. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Afterform|HeroSwitch")
+	TObjectPtr<USkeletalMeshComponent> ShellMesh;
+
+	/** Shows the shell instead of the crystal. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|HeroSwitch")
+	bool bShowShell = false;
 
 	/** Hero class this pedestal turns the player into. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|HeroSwitch")
@@ -59,6 +72,9 @@ protected:
 	float UseRadius = 750.0f;
 
 private:
+	/** Puts the hero's model on the pedestal. */
+	void SetupShell();
+
 	/** Server: earliest time of the next switch attempt (prevents repeating while F stays held). */
 	float NextAttemptTime = 0.0f;
 };

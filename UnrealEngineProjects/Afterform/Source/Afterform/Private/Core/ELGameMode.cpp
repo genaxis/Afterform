@@ -6,6 +6,7 @@
 #include "Core/ELGameplayTags.h"
 #include "Core/ELPlayerController.h"
 #include "Core/ELPlayerState.h"
+#include "Core/ELRunSubsystem.h"
 #include "Engine/World.h"
 #include "Afterform.h"
 #include "GameFramework/GameStateBase.h"
@@ -20,6 +21,29 @@ AELGameMode::AELGameMode()
 	PlayerStateClass = AELPlayerState::StaticClass();
 	HUDClass = AELHUD::StaticClass();
 	SoulShellClass = AELSoulShell::StaticClass();
+}
+
+UClass* AELGameMode::GetDefaultPawnClassForController_Implementation(AController* InController)
+{
+	const UELRunSubsystem* Run = UELRunSubsystem::Get(this);
+	UClass* Chosen = Run && InController ? Run->FindHero(InController->PlayerState) : nullptr;
+	return Chosen ? Chosen : Super::GetDefaultPawnClassForController_Implementation(InController);
+}
+
+void AELGameMode::BeginDive(const FString& TargetMap)
+{
+	if (bDiving)
+	{
+		return;
+	}
+	bDiving = true;
+	BroadcastMessage(NSLOCTEXT("Afterform", "DiveStarted", "The Abyss takes you"), DiveDelay + 0.5f);
+
+	FTimerHandle Timer;
+	GetWorldTimerManager().SetTimer(Timer, FTimerDelegate::CreateWeakLambda(this, [this, TargetMap]()
+	{
+		GetWorld()->ServerTravel(TargetMap);
+	}), FMath::Max(DiveDelay, 0.01f), false);
 }
 
 TArray<AELHeroCharacter*> AELGameMode::GetAllHeroes() const
@@ -77,6 +101,10 @@ AELHeroCharacter* AELGameMode::SwitchHero(AELHeroCharacter* Hero, TSubclassOf<AE
 
 	Controller->Possess(NewHero);
 	Controller->SetControlRotation(ViewRotation);
+	if (UELRunSubsystem* Run = UELRunSubsystem::Get(this))
+	{
+		Run->RememberHero(ELPlayerState, NewHeroClass);
+	}
 	if (PlayerController)
 	{
 		const FText Message = FText::Format(NSLOCTEXT("Afterform", "SwitchDone", "You are now {0}."), NewHero->GetDisplayName());

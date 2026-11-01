@@ -673,7 +673,7 @@ void AELCharacterBase::HandlePostureBroken(AActor* DamageInstigator, AActor* Dam
 	AbilitySystem->HandleGameplayEvent(ELGameplayTags::EventPostureBroken, &Payload);
 }
 
-void AELCharacterBase::HandleFallIntoAbyss()
+void AELCharacterBase::HandleFallIntoAbyss(bool bHarmless)
 {
 	if (!HasAuthority() || !AbilitySystem || !IsAlive())
 	{
@@ -702,7 +702,11 @@ void AELCharacterBase::HandleFallIntoAbyss()
 	}
 
 	// Heroes: a fair fall (GDD 15: no arbitrary deaths) - part of the health, back on the last ground, a moment of safety.
-	DealFallDamage(FMath::Min(GetMaxHealth() * FallDamageFraction, FMath::Max(GetHealth() - 1.0f, 0.0f)));
+	// In the Interworld a fall costs only the way back (bHarmless: GDD 8.1, the hub is safe).
+	if (!bHarmless)
+	{
+		DealFallDamage(FMath::Min(GetMaxHealth() * FallDamageFraction, FMath::Max(GetHealth() - 1.0f, 0.0f)));
+	}
 	if (bHasSafeLocation)
 	{
 		SetActorLocation(LastSafeLocation + FVector(0.0f, 0.0f, 30.0f), false, nullptr, ETeleportType::TeleportPhysics);

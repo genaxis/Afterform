@@ -41,6 +41,7 @@
 #include "Tests/AutomationCommon.h"
 #include "Tests/AutomationEditorCommon.h"
 #include "UnrealClient.h"
+#include "World/ELHeroSwitchPoint.h"
 #include "World/ELPingMarker.h"
 #include "World/ELTelegraphActor.h"
 #include "World/ELTerraceField.h"
@@ -1199,6 +1200,78 @@ bool FELVisualForgeLookTest::RunTest(const FString& Parameters)
 		}
 		GEngine->Exec(GetPlayWorld(), TEXT("stat unit"));
 	}));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.3f));
+	ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FELVisualInterworldTest, "Afterform.Visual.Interworld",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FELVisualInterworldTest::RunTest(const FString& Parameters)
+{
+	if (!FApp::CanEverRender())
+	{
+		AddInfo(TEXT("No rendering in this run (-nullrhi): visual check skipped."));
+		return true;
+	}
+
+	ADD_LATENT_AUTOMATION_COMMAND(FEditorLoadMap(TEXT("/Game/Afterform/Maps/L_ELInterworld")));
+	ADD_LATENT_AUTOMATION_COMMAND(FStartPIECommand(false));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(3.0f));
+
+	// The hero's own camera at a shell: the card of that hero shows on the HUD.
+	ADD_LATENT_AUTOMATION_COMMAND(FELVisualStep([]()
+	{
+		AELHeroCharacter* Hero = GetHero();
+		for (TActorIterator<AELHeroSwitchPoint> It(Hero ? Hero->GetWorld() : nullptr); Hero && It; ++It)
+		{
+			if (It->GetHeroName().ToString() == TEXT("Lancer"))
+			{
+				const FVector ToMiddle = (FVector(0.0f, -9500.0f, 0.0f) - It->GetActorLocation()).GetSafeNormal();
+				const FVector Spot = It->GetActorLocation() + ToMiddle * 600.0f + FVector(0.0f, 0.0f, Hero->GetSimpleCollisionHalfHeight() + 20.0f);
+				Hero->SetActorLocationAndRotation(Spot, (-ToMiddle).Rotation(), false, nullptr, ETeleportType::TeleportPhysics);
+				Hero->GetController()->SetControlRotation(FRotator(-12.0f, (-ToMiddle).Rotation().Yaw, 0.0f));
+			}
+		}
+	}));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(1.0f));
+	ADD_LATENT_AUTOMATION_COMMAND(FELGrayShot(TEXT("H01_CircleCard")));
+
+	// Free cameras over the zones of GDD 8.1.
+	auto LookFrom = [](const FVector& Location, const FVector& Target)
+	{
+		AELHeroCharacter* Hero = GetHero();
+		if (!Hero)
+		{
+			return;
+		}
+		APlayerController* PlayerController = Cast<APlayerController>(Hero->GetController());
+		if (ACameraActor* Camera = Hero->GetWorld()->SpawnActor<ACameraActor>(Location, (Target - Location).Rotation()))
+		{
+			Camera->GetCameraComponent()->SetFieldOfView(80.0f);
+			PlayerController->SetViewTarget(Camera);
+		}
+		if (AHUD* Hud = PlayerController->GetHUD())
+		{
+			Hud->bShowHUD = false;
+		}
+	};
+	ADD_LATENT_AUTOMATION_COMMAND(FELVisualStep([LookFrom]() { LookFrom(FVector(0.0f, -16000.0f, 3500.0f), FVector(0.0f, -4000.0f, 0.0f)); }));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(1.0f));
+	ADD_LATENT_AUTOMATION_COMMAND(FELGrayShot(TEXT("H02_Overview")));
+	ADD_LATENT_AUTOMATION_COMMAND(FELVisualStep([LookFrom]() { LookFrom(FVector(0.0f, 1500.0f, 900.0f), FVector(0.0f, 26000.0f, 2500.0f)); }));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(1.0f));
+	ADD_LATENT_AUTOMATION_COMMAND(FELGrayShot(TEXT("H03_TowardTheEdge")));
+	ADD_LATENT_AUTOMATION_COMMAND(FELVisualStep([LookFrom]() { LookFrom(FVector(5000.0f, 2500.0f, 1400.0f), FVector(9500.0f, 0.0f, 2500.0f)); }));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(1.0f));
+	ADD_LATENT_AUTOMATION_COMMAND(FELGrayShot(TEXT("H04_Obelisk")));
+	ADD_LATENT_AUTOMATION_COMMAND(FELVisualStep([LookFrom]() { LookFrom(FVector(-5500.0f, 2500.0f, 1000.0f), FVector(-9500.0f, 0.0f, 300.0f)); }));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(1.0f));
+	ADD_LATENT_AUTOMATION_COMMAND(FELGrayShot(TEXT("H05_TrialGround")));
+	ADD_LATENT_AUTOMATION_COMMAND(FELVisualStep([LookFrom]() { LookFrom(FVector(0.0f, 10500.0f, 900.0f), FVector(0.0f, 26000.0f, -1500.0f)); }));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(1.0f));
+	ADD_LATENT_AUTOMATION_COMMAND(FELGrayShot(TEXT("H06_ImmersionEdge")));
 	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.3f));
 	ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
 	return true;

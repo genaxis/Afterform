@@ -179,7 +179,7 @@ public:
 	 * (never the last point: the fall itself does not kill) and comes back to the last ground it stood on, briefly
 	 * invulnerable. An enemy dies.
 	 */
-	void HandleFallIntoAbyss();
+	void HandleFallIntoAbyss(bool bHarmless = false);
 
 	/**
 	 * Server: adds stacks of Hans's Fracture (GDD 18.2). At FractureForCrack stacks the character gets Carapace Crack
