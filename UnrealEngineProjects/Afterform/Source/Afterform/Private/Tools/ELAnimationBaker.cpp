@@ -305,6 +305,25 @@ namespace ELAnimationBaker
 			return;
 		}
 
+		// A re-imported model can have bones its old skeleton lacks: the clips need them, and Unreal warns about them on every start.
+		USkeleton* Skeleton = Mesh->GetSkeleton();
+		bool bMissingBones = false;
+		for (const FMeshBoneInfo& Bone : Mesh->GetRefSkeleton().GetRefBoneInfo())
+		{
+			bMissingBones |= Skeleton->GetReferenceSkeleton().FindBoneIndex(Bone.Name) == INDEX_NONE;
+		}
+		if (bMissingBones)
+		{
+			// Merging refuses a mesh whose bones hang differently from the skeleton's. Each model has its own skeleton, so build it anew.
+			const bool bRepaired = Skeleton->MergeAllBonesToBoneTree(Mesh, false) || Skeleton->RecreateBoneTree(Mesh);
+			if (bRepaired)
+			{
+				Skeleton->MarkPackageDirty();
+				SavePackage(Skeleton->GetPackage(), Skeleton);
+			}
+			UE_LOG(LogAfterform, Display, TEXT("Afterform.BakeAnimations: %s: bones of %s %s."), Prefix, *Skeleton->GetName(), bRepaired ? TEXT("repaired") : TEXT("could NOT be repaired"));
+		}
+
 		TArray<FQuat> RefComponentRotations;
 		ELVoxelPose::ComputeRefComponentRotations(Mesh->GetRefSkeleton(), RefComponentRotations);
 		const FString Folder = FString::Printf(TEXT("/Game/Afterform/Art/Animations/%s"), Prefix);
