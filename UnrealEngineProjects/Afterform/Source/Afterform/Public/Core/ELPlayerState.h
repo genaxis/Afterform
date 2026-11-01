@@ -4,6 +4,7 @@
 #include "AbilitySystemInterface.h"
 #include "ActiveGameplayEffectHandle.h"
 #include "AbilitySystem/ELAbilitySet.h"
+#include "Core/ELArtifacts.h"
 #include "GameFramework/PlayerState.h"
 #include "ELPlayerState.generated.h"
 
@@ -58,6 +59,27 @@ public:
 	/** Restores the second chance and removes the scar (server only). Called when the hero enters a new dimension (GDD 17.2). */
 	void ResetSecondChance();
 
+	/** Currencies of this attempt (a copy of the run's record, for the HUD on every machine). */
+	const FELWallet& GetWallet() const { return Wallet; }
+
+	/** Artifacts of this attempt. */
+	const TArray<EELArtifact>& GetArtifacts() const { return Artifacts; }
+
+	/** True when this player owns the artifact. */
+	bool HasArtifact(EELArtifact Artifact) const { return Artifacts.Contains(Artifact); }
+
+	/** Server: copies the run's record of this player. */
+	void SetRunRecord(const FELWallet& InWallet, const TArray<EELArtifact>& InArtifacts);
+
+	/** Server: true once per map: the Interworld Boots' free dodge. */
+	bool TakeFreeDodge();
+
+	/** Server: true once per map: the Broken Halo saves the hero. */
+	bool TakeHaloSave();
+
+	/** Server: true when this is a new target for the Weak-Point Seal. */
+	bool TakeSealStrike(const AActor* Target);
+
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
 protected:
@@ -81,6 +103,14 @@ protected:
 	UPROPERTY(Replicated, BlueprintReadOnly, Category = "Afterform|Player")
 	bool bSecondChanceUsed = false;
 
+	/** Currencies of this attempt. */
+	UPROPERTY(Replicated, BlueprintReadOnly, Category = "Afterform|Player")
+	FELWallet Wallet;
+
+	/** Artifacts of this attempt. */
+	UPROPERTY(Replicated, BlueprintReadOnly, Category = "Afterform|Player")
+	TArray<EELArtifact> Artifacts;
+
 private:
 	/** Server-only flag: abilities already granted. */
 	bool bAbilitiesInitialized = false;
@@ -90,4 +120,13 @@ private:
 
 	/** Server-only handle of the Return Protocol scar effect. */
 	FActiveGameplayEffectHandle ReturnScarHandle;
+
+	/** Server: the free dodge of this map is spent. */
+	bool bFreeDodgeUsed = false;
+
+	/** Server: the Halo's save of this map is spent. */
+	bool bHaloUsed = false;
+
+	/** Server: the last target of the Weak-Point Seal. */
+	TWeakObjectPtr<const AActor> LastSealTarget;
 };

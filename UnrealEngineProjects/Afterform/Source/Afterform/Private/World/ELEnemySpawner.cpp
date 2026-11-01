@@ -2,6 +2,7 @@
 
 #include "Characters/ELEnemyCharacter.h"
 #include "Components/SphereComponent.h"
+#include "Core/ELRunSubsystem.h"
 #include "Engine/World.h"
 #include "Afterform.h"
 #include "TimerManager.h"
@@ -81,7 +82,10 @@ void AELEnemySpawner::HandleEnemyDied(AELEnemyCharacter* Enemy)
 		return !Entry.IsValid() || Entry.Get() == Enemy;
 	});
 
-	if (AliveEnemies.Num() == 0 && bRespawnWhenCleared)
+	// During a run the place stays cleared: a respawning elite would turn rewards into a farm (GDD 19: rewards for meaningful acts).
+	const UELRunSubsystem* Run = UELRunSubsystem::Get(this);
+	const bool bInRun = Run && Run->IsAttemptRunning();
+	if (AliveEnemies.Num() == 0 && bRespawnWhenCleared && !bInRun)
 	{
 		GetWorldTimerManager().SetTimer(RespawnTimer, this, &AELEnemySpawner::SpawnWave, FMath::Max(RespawnDelay, 0.1f), false);
 	}

@@ -3,8 +3,11 @@
 #include "AbilitySystemComponent.h"
 #include "AbilitySystem/Attributes/ELCombatSet.h"
 #include "AbilitySystem/Attributes/ELHealthSet.h"
+#include "Characters/ELEnemyCharacter.h"
 #include "Characters/ELStatusEffectsComponent.h"
+#include "Core/ELArtifacts.h"
 #include "Core/ELGameplayTags.h"
+#include "Core/ELPlayerState.h"
 #include "Engine/World.h"
 #include "TimerManager.h"
 
@@ -248,6 +251,22 @@ void UELDamageExecution::Execute_Implementation(const FGameplayEffectCustomExecu
 	if (TargetAbilitySystem->HasMatchingGameplayTag(ELGameplayTags::StateSanctuaryExposed))
 	{
 		FinalPostureDamage *= SanctuaryPostureMultiplier;
+	}
+
+	// Artifacts of the attacker (GDD 16): the Torn Crown against elites, the Weak-Point Seal on a marked target.
+	if (AELPlayerState* AttackerPlayer = ELArtifacts::FindOwner(SourceAbilitySystem))
+	{
+		const AActor* StruckActor = TargetAbilitySystem->GetAvatarActor();
+		if (AttackerPlayer->HasArtifact(EELArtifact::TornCrown) && ELArtifacts::IsElite(Cast<AELEnemyCharacter>(StruckActor)))
+		{
+			FinalDamage *= ELArtifacts::TornCrownDamage;
+		}
+		const bool bMarked = TargetAbilitySystem->HasMatchingGameplayTag(ELGameplayTags::StateMarked) || TargetAbilitySystem->HasMatchingGameplayTag(ELGameplayTags::StateCommandTarget)
+			|| TargetAbilitySystem->HasMatchingGameplayTag(ELGameplayTags::StateToriaMark);
+		if (bMarked && AttackerPlayer->TakeSealStrike(StruckActor))
+		{
+			FinalPostureDamage *= ELArtifacts::SealPostureDamage;
+		}
 	}
 
 	// 7. Defender's own damage reduction.

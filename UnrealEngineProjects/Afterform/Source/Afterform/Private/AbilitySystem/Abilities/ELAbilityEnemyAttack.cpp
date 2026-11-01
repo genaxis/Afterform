@@ -1,5 +1,9 @@
 ﻿#include "AbilitySystem/Abilities/ELAbilityEnemyAttack.h"
 
+#include "Characters/ELHeroCharacter.h"
+#include "Core/ELArtifacts.h"
+#include "EngineUtils.h"
+
 #include "Abilities/Tasks/AbilityTask_WaitDelay.h"
 #include "AbilitySystem/ELAbilitySystemComponent.h"
 #include "AbilitySystem/Effects/ELGameplayEffects.h"
@@ -68,6 +72,19 @@ void UELAbilityEnemyAttack::ActivateAbility(const FGameplayAbilitySpecHandle Han
 	// The cooldown comes from the enemy's data, so one ability class serves every enemy.
 	// Projectiles repeat as a volley along one line (Terrace Needlecaster), other attacks as a rhythm of strikes.
 	CooldownDuration = Attack.Cooldown + CurrentWindup + Attack.RecoveryTime + Attack.RepeatCount * Attack.RepeatInterval;
+
+	// The price of the Torn Crown: elites come back to the attack sooner.
+	if (ELArtifacts::IsElite(Enemy))
+	{
+		for (TActorIterator<AELHeroCharacter> It(Enemy->GetWorld()); It; ++It)
+		{
+			if (ELArtifacts::HeroHas(*It, EELArtifact::TornCrown))
+			{
+				CooldownDuration *= ELArtifacts::TornCrownEliteCooldown;
+				break;
+			}
+		}
+	}
 	if (!CommitAbility(Handle, ActorInfo, ActivationInfo))
 	{
 		EndAbility(Handle, ActorInfo, ActivationInfo, true, true);

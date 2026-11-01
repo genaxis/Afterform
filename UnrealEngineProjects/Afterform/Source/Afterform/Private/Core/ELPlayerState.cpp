@@ -88,8 +88,46 @@ void AELPlayerState::ResetHeroKit()
 	bAbilitiesInitialized = false;
 }
 
+void AELPlayerState::SetRunRecord(const FELWallet& InWallet, const TArray<EELArtifact>& InArtifacts)
+{
+	Wallet = InWallet;
+	Artifacts = InArtifacts;
+}
+
+bool AELPlayerState::TakeFreeDodge()
+{
+	if (bFreeDodgeUsed || !HasArtifact(EELArtifact::InterworldBoots))
+	{
+		return false;
+	}
+	bFreeDodgeUsed = true;
+	return true;
+}
+
+bool AELPlayerState::TakeHaloSave()
+{
+	if (bHaloUsed || !HasArtifact(EELArtifact::BrokenHalo))
+	{
+		return false;
+	}
+	bHaloUsed = true;
+	return true;
+}
+
+bool AELPlayerState::TakeSealStrike(const AActor* Target)
+{
+	if (!HasArtifact(EELArtifact::WeakPointSeal) || LastSealTarget.Get() == Target)
+	{
+		return false;
+	}
+	LastSealTarget = Target;
+	return true;
+}
+
 void AELPlayerState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	DOREPLIFETIME(AELPlayerState, Wallet);
+	DOREPLIFETIME(AELPlayerState, Artifacts);
 	DOREPLIFETIME(AELPlayerState, bSecondChanceUsed);
 }

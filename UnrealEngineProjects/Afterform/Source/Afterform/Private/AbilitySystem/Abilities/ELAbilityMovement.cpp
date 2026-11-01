@@ -1,5 +1,8 @@
 #include "AbilitySystem/Abilities/ELAbilityMovement.h"
 
+#include "AbilitySystemComponent.h"
+#include "Core/ELPlayerState.h"
+
 #include "Abilities/Tasks/AbilityTask_ApplyRootMotionConstantForce.h"
 #include "Abilities/Tasks/AbilityTask_ApplyRootMotionMoveToForce.h"
 #include "Abilities/Tasks/AbilityTask_WaitDelay.h"
@@ -211,6 +214,14 @@ FVector UELAbilityDodge::VeerDirection(const ACharacter* Character, const FVecto
 
 void UELAbilityDodge::OnDodgeFinished()
 {
+	// The Interworld Boots: the first dodge on a map gives its cooldown back.
+	const UAbilitySystemComponent* AbilitySystem = GetAbilitySystemComponentFromActorInfo();
+	AELPlayerState* Player = ELArtifacts::FindOwner(AbilitySystem);
+	if (Player && Player->HasAuthority() && CooldownTag.IsValid() && Player->TakeFreeDodge())
+	{
+		GetAbilitySystemComponentFromActorInfo()->RemoveActiveEffectsWithGrantedTags(FGameplayTagContainer(CooldownTag));
+	}
+
 	if (IsActive())
 	{
 		EndAbility(CurrentSpecHandle, CurrentActorInfo, CurrentActivationInfo, true, false);

@@ -139,6 +139,12 @@ protected:
 	/** Panel with the dimension's number and its goal, during a run. */
 	void DrawGoalPanel();
 
+	/** Card of the reward or offer next to the player. */
+	void DrawOfferCard(const AELHeroCharacter* Hero);
+
+	/** Artifacts of this attempt: icon tiles, details under the Alt cursor (GDD 21.6). */
+	void DrawArtifactRow(const AELHeroCharacter* Hero, float Top);
+
 	/**
 	 * Enemy plates (GDD 21.1, 21.27: the fight stays visible even in a crowd): a plate shows only for an enemy that matters
 	 * now - the one nearest the crosshair, one hurt in the last few seconds, one winding up an attack, an elite, a marked

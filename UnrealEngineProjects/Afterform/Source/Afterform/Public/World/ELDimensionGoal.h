@@ -1,9 +1,12 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Core/ELArtifacts.h"
 #include "GameFramework/Actor.h"
 #include "ELDimensionGoal.generated.h"
 
+class AELPlayerState;
+class AELRewardShard;
 class UELEnemyData;
 
 /** Where a dimension stands in its cycle (GDD 9.2). */
@@ -55,6 +58,15 @@ public:
 	/** True when this dimension is the culmination of the attempt. */
 	bool IsCulmination() const { return bCulmination; }
 
+	/** True when this player has taken one of the goal's free artifacts. */
+	bool HasTakenChoice(const AELPlayerState* Player) const;
+
+	/** Server: this player took one of the free artifacts. */
+	void NoteChoiceTaken(const AELPlayerState* Player);
+
+	/** Server: replaces the artifacts of the shop; true while another reroll stays for sale (GDD 19.6: it gets dearer). */
+	bool RerollShop(AELRewardShard* RerollShard);
+
 	/** Elite of this dimension: the usual goal. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Goal")
 	TObjectPtr<UELEnemyData> EliteEnemy;
@@ -83,6 +95,21 @@ private:
 
 	/** Server: places the exits. */
 	void OpenExits();
+
+	/** Server: places the free choice of one artifact of three. */
+	void OfferChoice();
+
+	/** Server: places the six offers of the shop (ECONOMY 19.10.1). */
+	void OpenShop();
+
+	/** Places one shard, Forward and Side cm from this actor. */
+	AELRewardShard* PlaceShard(const struct FELOffer& Offer, float Forward, float Side);
+
+	/** Server: artifacts nobody has and nothing here offers yet, in the order of a stream. */
+	TArray<EELArtifact> DrawArtifacts(struct FRandomStream& Random) const;
+
+	/** Server: what a shop asks for this artifact. */
+	struct FELOffer MakeArtifactOffer(EELArtifact Artifact) const;
 
 	/** Current phase. */
 	UPROPERTY(Replicated)
@@ -116,4 +143,18 @@ private:
 
 	/** Server: game time when the exits open. */
 	float ExitOpenTime = 0.0f;
+
+	/** Ids of the players who took a free artifact. */
+	UPROPERTY(Replicated)
+	TArray<int32> ChoiceTakenBy;
+
+	/** Server: the two artifact shards of the shop. */
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<AELRewardShard>> ShopArtifacts;
+
+	/** Server: artifacts already standing here. */
+	TArray<EELArtifact> Offered;
+
+	/** Server: rerolls done in this shop. */
+	int32 Rerolls = 0;
 };

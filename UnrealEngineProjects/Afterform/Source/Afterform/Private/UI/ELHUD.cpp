@@ -20,8 +20,10 @@
 #include "GameplayEffect.h"
 #include "World/ELAbyssGenerator.h"
 #include "World/ELAbyssPortal.h"
+#include "Core/ELPlayerState.h"
 #include "Core/ELRunSubsystem.h"
 #include "World/ELDimensionGoal.h"
+#include "World/ELRewardShard.h"
 #include "World/ELHeroSwitchPoint.h"
 #include "World/ELHubLabel.h"
 #include "World/ELPingMarker.h"
@@ -210,6 +212,7 @@ void AELHUD::DrawHUD()
 		DrawHeroCard(Hero);
 		DrawPortalCard(Hero);
 		DrawGoalPanel();
+		DrawOfferCard(Hero);
 		DrawOffscreenThreats(Hero);
 		DrawDamageNumbers();
 		DrawWorldPings(Hero);
@@ -2536,17 +2539,123 @@ void AELHUD::DrawGoalPanel()
 		break;
 	}
 	const FString Head = Goal->IsCulmination() ? FString(TEXT("CULMINATION")) : FString::Printf(TEXT("DIMENSION %d OF %d"), Goal->GetDepth(), UELRunSubsystem::DimensionsPerAttempt);
+	const APawn* Pawn = GetOwningPawn();
+	const AELPlayerState* Player = Pawn ? Pawn->GetPlayerState<AELPlayerState>() : nullptr;
+	const FELWallet Wallet = Player ? Player->GetWallet() : FELWallet();
+	const FString Money = FString::Printf(TEXT("Echoes %d  Memories %d  Sparks %d"), Wallet.Echoes, Wallet.Memories, Wallet.Sparks);
 
 	const float U = Unit;
 	const float LineHeight = 18.0f * TextScale;
-	const float Width = Snap(FMath::Max(MeasurePixelText(Line, TextScale), MeasurePixelText(Head, TextScale)) + 8.0f * U);
+	const float Width = Snap(FMath::Max3(MeasurePixelText(Line, TextScale), MeasurePixelText(Head, TextScale), MeasurePixelText(Money, TextScale)) + 8.0f * U);
 	const float X = Snap(Canvas->ClipX - Width - 6.0f * U);
 	// Beside the compass (160 units wide, in the middle), or under it on a narrow screen.
 	const float CompassRight = (Canvas->ClipX + 160.0f * U) * 0.5f;
 	const float Y = X > CompassRight + 2.0f * U ? 4.0f * U : Snap(20.0f * U);
-	DrawFrame(X, Y, Width, Snap(LineHeight * 2.0f + 6.0f * U), ELHUDStyle::PanelBorder, ELHUDStyle::PanelFill);
+	const float PanelHeight = Snap(LineHeight * 3.0f + 7.0f * U);
+	DrawFrame(X, Y, Width, PanelHeight, ELHUDStyle::PanelBorder, ELHUDStyle::PanelFill);
 	DrawPixelText(Head, X + 4.0f * U, Y + 2.0f * U, ELHUDStyle::Gold, TextScale);
 	DrawPixelText(Line, X + 4.0f * U, Y + 3.0f * U + LineHeight, ELHUDStyle::Text, TextScale);
+	DrawPixelText(Money, X + 4.0f * U, Y + 4.0f * U + LineHeight * 2.0f, ELHUDStyle::Soul, TextScale);
+	if (const AELHeroCharacter* Hero = Cast<AELHeroCharacter>(Pawn))
+	{
+		DrawArtifactRow(Hero, Y + PanelHeight + 3.0f * U);
+	}
+}
+
+void AELHUD::DrawArtifactRow(const AELHeroCharacter* Hero, float Top)
+{
+	const AELPlayerState* Player = Hero->GetPlayerState<AELPlayerState>();
+	if (!Player)
+	{
+		return;
+	}
+	const float U = Unit;
+	const float IconSize = 16.0f * TextScale;
+	const float Tile = Snap(IconSize + 4.0f * U);
+	float X = Snap(Canvas->ClipX - Tile - 6.0f * U);
+	for (const EELArtifact Artifact : Player->GetArtifacts())
+	{
+		const FELArtifactInfo& Info = ELArtifacts::GetInfo(Artifact);
+		const FLinearColor Color = ELArtifacts::GetRarityColor(Info.Rarity);
+		DrawFrame(X, Top, Tile, Tile, Color, ELHUDStyle::PanelFill);
+		DrawIcon(TEXT("Artifact"), X + 2.0f * U, Top + 2.0f * U, IconSize, Color);
+
+		// The cursor on the tile: name, rarity, family, what it does.
+		StatusTileRects.Add(FBox2D(FVector2D(X, Top), FVector2D(X + Tile, Top + Tile)));
+		if (IsCursorOver(X, Top, Tile, Tile))
+		{
+			PendingTooltip.bValid = true;
+			PendingTooltip.Title = Info.Name.ToString();
+			PendingTooltip.TitleColor = Color;
+			PendingTooltip.Subtitle = FString::Printf(TEXT("%s - %s"), *ELArtifacts::GetRarityName(Info.Rarity).ToString(), *Info.Family.ToString());
+			PendingTooltip.Body = Info.Effect.ToString();
+			PendingTooltip.Anchor = FVector2D(X, Top);
+		}
+		X -= Tile + 3.0f * U;
+	}
+}
+
+void AELHUD::DrawOfferCard(const AELHeroCharacter* Hero)
+{
+	const AELPlayerState* Player = Hero->GetPlayerState<AELPlayerState>();
+	const AELRewardShard* Nearest = nullptr;
+	float NearestDistance = TNumericLimits<float>::Max();
+	for (TActorIterator<AELRewardShard> It(GetWorld()); It; ++It)
+	{
+		const float Distance = FVector::Dist2D(It->GetActorLocation(), Hero->GetActorLocation());
+		if (Distance <= It->GetUseRadius() && Distance < NearestDistance && !It->IsTakenBy(Player))
+		{
+			Nearest = *It;
+			NearestDistance = Distance;
+		}
+	}
+	if (!Nearest || !Player)
+	{
+		return;
+	}
+
+	const FELOffer& Offer = Nearest->GetOffer();
+	const bool bArtifact = Offer.Kind == EELOfferKind::Artifact;
+	const FELArtifactInfo& Info = ELArtifacts::GetInfo(Offer.Artifact);
+	const FLinearColor Color = bArtifact ? ELArtifacts::GetRarityColor(Info.Rarity) : ELHUDStyle::Gold;
+	const bool bCanPay = Player->GetWallet().Echoes >= Offer.Echoes && Player->GetWallet().Memories >= Offer.Memories;
+
+	TArray<TPair<FString, FLinearColor>> Lines;
+	if (bArtifact)
+	{
+		Lines.Emplace(FString::Printf(TEXT("%s - %s"), *ELArtifacts::GetRarityName(Info.Rarity).ToString(), *Info.Family.ToString()), Color);
+	}
+	Lines.Emplace(Nearest->GetOfferText().ToString(), ELHUDStyle::Text);
+	if (Offer.bFreeChoice)
+	{
+		Lines.Emplace(TEXT("Hold F to take: one of three"), ELHUDStyle::Gold);
+	}
+	else
+	{
+		const FString Price = Offer.Memories > 0 ? FString::Printf(TEXT("Price: %d Echoes, %d Memories"), Offer.Echoes, Offer.Memories) : FString::Printf(TEXT("Price: %d Echoes"), Offer.Echoes);
+		Lines.Emplace(Price, bCanPay ? ELHUDStyle::Text : ELHUDStyle::Danger);
+		Lines.Emplace(bCanPay ? TEXT("Hold F to buy") : TEXT("Not enough currency"), bCanPay ? ELHUDStyle::Gold : ELHUDStyle::Dim);
+	}
+
+	const float U = Unit;
+	const float LineHeight = 18.0f * TextScale;
+	const FString Title = Nearest->GetOfferName().ToString();
+	float Width = MeasurePixelText(Title, TextScale) + 8.0f * U;
+	for (const TPair<FString, FLinearColor>& Line : Lines)
+	{
+		Width = FMath::Max(Width, MeasurePixelText(Line.Key, TextScale) + 8.0f * U);
+	}
+	Width = Snap(Width);
+	const float X = Snap((Canvas->ClipX - Width) * 0.5f);
+	const float Y = Snap(Canvas->ClipY * 0.56f);
+	DrawFrame(X, Y, Width, Snap(LineHeight * (Lines.Num() + 1) + 8.0f * U), Color, ELHUDStyle::PanelFill);
+	DrawPixelText(Title, X + 4.0f * U, Y + 3.0f * U, Color, TextScale);
+	float LineY = Y + 4.0f * U + LineHeight;
+	for (const TPair<FString, FLinearColor>& Line : Lines)
+	{
+		DrawPixelText(Line.Key, X + 4.0f * U, LineY, Line.Value, TextScale);
+		LineY += LineHeight;
+	}
 }
 
 void AELHUD::DrawCrosshair(const AELHeroCharacter* Hero)

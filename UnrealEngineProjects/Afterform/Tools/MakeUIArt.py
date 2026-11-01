@@ -391,6 +391,19 @@ def icon_soul():
     return icon
 
 
+def icon_artifact():
+    """Any artifact until each has its own art: a faceted shard, tinted by rarity on the HUD."""
+    icon = Icon()
+    for y in range(2, 14):
+        half = (y - 1) * 0.75 if y < 7 else (13 - y) * 0.8
+        for x in range(16):
+            if abs(x + 0.5 - 8.0) <= half:
+                icon.put(x, y, "w")
+    for y in range(7, 13):
+        icon.put(8, y, "d")
+    return icon
+
+
 def icon_stun():
     """Staggered: circling stars."""
     icon = Icon()
@@ -1705,6 +1718,7 @@ ICONS = {
     "Ping": icon_ping,
     "PingEnemy": icon_ping_enemy,
     "Soul": icon_soul,
+    "Artifact": icon_artifact,
     "Stun": icon_stun,
     "Mark": icon_mark,
     "Run": icon_run,

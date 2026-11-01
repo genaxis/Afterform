@@ -23,6 +23,7 @@
 #include "Engine/SkeletalMesh.h"
 #include "Components/StaticMeshComponent.h"
 #include "Core/ELGameplayTags.h"
+#include "Core/ELRunSubsystem.h"
 #include "Engine/StaticMesh.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerController.h"
@@ -1870,6 +1871,12 @@ void AELEnemyCharacter::HandleOutOfHealth(AActor* DamageInstigator, AActor* Dama
 
 	OnEnemyDied.Broadcast(this);
 	SetLifeSpan(FMath::Max(CorpseLifetime, 0.1f));
+
+	// Rewards and the artifacts that listen for kills (they are silent outside a run).
+	if (UELRunSubsystem* Run = HasAuthority() ? UELRunSubsystem::Get(this) : nullptr)
+	{
+		Run->NoteEnemyDefeated(this, DamageInstigator);
+	}
 
 	// A dead Acolyte no longer strengthens anyone (GDD: Support is the priority target).
 	ClearSupportAura();

@@ -1987,7 +1987,7 @@ def create_silicon_map(silicon, hero_blueprints, enemy_blueprint, mode_blueprint
     make_spawner(V(-7000.0, -500.0, 0.0), [(silicon["saint"], 1)], 0.0, "SpawnerSaintParallax", enemy_class)
 
     # During a run: the Cartographer of Mirages is the goal, Saint Parallax the culmination.
-    make_goal(unreal.Vector(0.0, -7000.0, 0.0), -90.0, silicon["cartographer"], silicon["saint"])
+    make_goal(unreal.Vector(0.0, -5000.0, 0.0), -90.0, silicon["cartographer"], silicon["saint"])
 
     abyss = spawn(unreal.ELFallZone, unreal.Vector(0.0, 0.0, -2600.0))
     abyss.set_editor_property("extent", unreal.Vector(60000.0, 60000.0, 2000.0))

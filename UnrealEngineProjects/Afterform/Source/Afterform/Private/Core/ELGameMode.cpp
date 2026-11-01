@@ -2,7 +2,9 @@
 
 #include "AbilitySystem/ELAbilitySystemComponent.h"
 #include "AbilitySystem/Effects/ELGameplayEffects.h"
+#include "AbilitySystem/Attributes/ELHealthSet.h"
 #include "Characters/ELHeroCharacter.h"
+#include "Characters/ELStatusEffectsComponent.h"
 #include "Core/ELGameplayTags.h"
 #include "Core/ELPlayerController.h"
 #include "Core/ELPlayerState.h"
@@ -36,6 +38,15 @@ UClass* AELGameMode::GetDefaultPawnClassForController_Implementation(AController
 	return Chosen ? Chosen : Super::GetDefaultPawnClassForController_Implementation(InController);
 }
 
+void AELGameMode::HandleStartingNewPlayer_Implementation(APlayerController* NewPlayer)
+{
+	Super::HandleStartingNewPlayer_Implementation(NewPlayer);
+	if (UELRunSubsystem* Run = UELRunSubsystem::Get(this))
+	{
+		Run->RestorePlayer(NewPlayer ? NewPlayer->GetPlayerState<AELPlayerState>() : nullptr, NewPlayer ? Cast<AELHeroCharacter>(NewPlayer->GetPawn()) : nullptr);
+	}
+}
+
 void AELGameMode::BeginDive(const FString& TargetMap)
 {
 	TravelSoon(TargetMap, NSLOCTEXT("Afterform", "DiveStarted", "The Abyss takes you"));
@@ -63,6 +74,10 @@ void AELGameMode::TravelSoon(const FString& TargetMap, const FText& Message)
 	FTimerHandle Timer;
 	GetWorldTimerManager().SetTimer(Timer, FTimerDelegate::CreateWeakLambda(this, [this, TargetMap]()
 	{
+		if (UELRunSubsystem* Run = UELRunSubsystem::Get(this))
+		{
+			Run->StoreHeroes(GetAllHeroes());
+		}
 		GetWorld()->ServerTravel(TargetMap);
 	}), FMath::Max(DiveDelay, 0.01f), false);
 }
@@ -139,6 +154,24 @@ void AELGameMode::HandleHeroOutOfHealth(AELHeroCharacter* Hero)
 {
 	if (!Hero || bAttemptOver)
 	{
+		return;
+	}
+
+	// The Broken Halo takes the blow once per dimension: 1 health, a Shock of Return, and no second chance is spent.
+	AELPlayerState* HaloPlayer = Hero->GetPlayerState<AELPlayerState>();
+	if (HaloPlayer && HaloPlayer->TakeHaloSave())
+	{
+		Hero->ReviveAt(Hero->GetActorLocation(), 0.0f);
+		if (UELAbilitySystemComponent* AbilitySystem = Hero->GetELAbilitySystem())
+		{
+			AbilitySystem->SetNumericAttributeBase(UELHealthSet::GetHealthAttribute(), 1.0f);
+			AbilitySystem->ApplyTimedTags(FGameplayTagContainer(ELGameplayTags::StateReturnProtection), ReturnProtectionDuration);
+		}
+		if (Hero->GetStatusEffects())
+		{
+			Hero->GetStatusEffects()->HoldEffect(EELStatusEffect::Shock, 1);
+		}
+		BroadcastMessage(NSLOCTEXT("Afterform", "HaloBroke", "The Broken Halo takes the blow"), 2.0f);
 		return;
 	}
 
@@ -222,6 +255,12 @@ void AELGameMode::FinishReturnProtocol(TWeakObjectPtr<AELHeroCharacter> WeakHero
 		ScarHandle = AbilitySystem->ApplyGameplayEffectSpecToSelf(*ScarSpec.Data.Get());
 	}
 	ELPlayerState->ConsumeSecondChance(ScarHandle);
+
+	// The Ash of the First Return: nothing can stun the hero for a moment.
+	if (ELPlayerState->HasArtifact(EELArtifact::AshOfFirstReturn))
+	{
+		AbilitySystem->ApplyTimedTags(FGameplayTagContainer(ELGameplayTags::StateStandFirst), ELArtifacts::AshSeconds);
+	}
 
 	if (AELPlayerController* PlayerController = Cast<AELPlayerController>(Hero->GetController()))
 	{

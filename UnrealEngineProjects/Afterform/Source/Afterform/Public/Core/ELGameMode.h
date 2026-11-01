@@ -54,6 +54,9 @@ public:
 	/** A player who chose a hero earlier spawns as that hero, on any map. */
 	virtual UClass* GetDefaultPawnClassForController_Implementation(AController* InController) override;
 
+	/** A player arrived: during a run the wallet, the artifacts and the hero's state come back. */
+	virtual void HandleStartingNewPlayer_Implementation(APlayerController* NewPlayer) override;
+
 protected:
 	/** Solo second chance: brings the hero back after ReturnDelay seconds. */
 	void StartReturnProtocol(AELHeroCharacter* Hero);

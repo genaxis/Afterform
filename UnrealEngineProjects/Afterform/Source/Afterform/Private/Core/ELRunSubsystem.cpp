@@ -1,8 +1,14 @@
 #include "Core/ELRunSubsystem.h"
 
+#include "AbilitySystem/Attributes/ELHealthSet.h"
+#include "AbilitySystem/Attributes/ELResourceSet.h"
+#include "AbilitySystem/ELAbilitySystemComponent.h"
+#include "Characters/ELEnemyCharacter.h"
 #include "Characters/ELHeroCharacter.h"
+#include "Core/ELPlayerState.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
+#include "GameFramework/GameStateBase.h"
 #include "GameFramework/PlayerState.h"
 #include "HAL/IConsoleManager.h"
 #include "Math/RandomStream.h"
@@ -68,9 +74,147 @@ int32 UELRunSubsystem::PickNextDimension() const
 
 void UELRunSubsystem::FinishAttempt(EELAttemptOutcome Outcome)
 {
+	// GDD 19.2: all of the rest after a safe return, a quarter after a defeat; Seals are meta and never go.
+	const float Keep = Outcome == EELAttemptOutcome::Defeat ? ELArtifacts::DefeatKeeps : 1.0f;
+	for (const TPair<FString, FELPlayerRun>& Entry : Run.Players)
+	{
+		FELWallet Kept;
+		Kept.Echoes = FMath::FloorToInt(Entry.Value.Wallet.Echoes * Keep);
+		Kept.Memories = FMath::FloorToInt(Entry.Value.Wallet.Memories * Keep);
+		Kept.Sparks = FMath::FloorToInt(Entry.Value.Wallet.Sparks * Keep);
+		Kept.Seals = Entry.Value.Wallet.Seals;
+		Banked.FindOrAdd(Entry.Key) += Kept;
+	}
 	LastOutcome = Outcome;
 	LastDepth = Run.RouteDepth;
 	Run = FELRunState();
+}
+
+void UELRunSubsystem::Earn(AELPlayerState* Player, const FELWallet& Reward)
+{
+	if (Player)
+	{
+		FELPlayerRun& Record = Run.Players.FindOrAdd(MakePlayerKey(Player));
+		Record.Wallet += Reward;
+		Player->SetRunRecord(Record.Wallet, Record.Artifacts);
+	}
+}
+
+void UELRunSubsystem::EarnForEveryone(const UWorld* World, const FELWallet& Reward)
+{
+	const AGameStateBase* GameState = World ? World->GetGameState() : nullptr;
+	if (!GameState)
+	{
+		return;
+	}
+	for (APlayerState* Player : GameState->PlayerArray)
+	{
+		Earn(Cast<AELPlayerState>(Player), Reward);
+	}
+}
+
+bool UELRunSubsystem::Pay(AELPlayerState* Player, int32 Echoes, int32 Memories)
+{
+	if (!Player)
+	{
+		return false;
+	}
+	FELPlayerRun& Record = Run.Players.FindOrAdd(MakePlayerKey(Player));
+	if (Record.Wallet.Echoes < Echoes || Record.Wallet.Memories < Memories)
+	{
+		return false;
+	}
+	Record.Wallet.Echoes -= Echoes;
+	Record.Wallet.Memories -= Memories;
+	Player->SetRunRecord(Record.Wallet, Record.Artifacts);
+	return true;
+}
+
+void UELRunSubsystem::AddArtifact(AELPlayerState* Player, EELArtifact Artifact)
+{
+	if (Player && Artifact != EELArtifact::None)
+	{
+		FELPlayerRun& Record = Run.Players.FindOrAdd(MakePlayerKey(Player));
+		Record.Artifacts.AddUnique(Artifact);
+		Player->SetRunRecord(Record.Wallet, Record.Artifacts);
+	}
+}
+
+void UELRunSubsystem::NoteEnemyDefeated(AELEnemyCharacter* Enemy, AActor* Killer)
+{
+	if (!Enemy || !IsAttemptRunning())
+	{
+		return;
+	}
+	const FELWallet Reward = ELArtifacts::RollEnemyReward(Enemy);
+	EarnForEveryone(Enemy->GetWorld(), Reward);
+
+	// The Mark of the Final Strike answers the hero who finished the enemy; the instigator may be the hero or its player state.
+	const APlayerState* KillerState = Cast<APlayerState>(Killer);
+	AELHeroCharacter* Finisher = KillerState ? KillerState->GetPawn<AELHeroCharacter>() : Cast<AELHeroCharacter>(Killer);
+	if (Finisher && ELArtifacts::HeroHas(Finisher, EELArtifact::MarkOfFinalStrike))
+	{
+		const float Restored = FMath::Min(Finisher->GetResource() + Finisher->GetMaxResource() * ELArtifacts::FinalStrikeResource, Finisher->GetMaxResource());
+		Finisher->GetELAbilitySystem()->SetNumericAttributeBase(UELResourceSet::GetResourceAttribute(), Restored);
+	}
+
+	// The Execution Shard answers every owner: a personal wave from each.
+	if (ELArtifacts::IsElite(Enemy))
+	{
+		if (const AGameStateBase* GameState = Enemy->GetWorld()->GetGameState())
+		{
+			for (APlayerState* Player : GameState->PlayerArray)
+			{
+				AELHeroCharacter* Hero = Player ? Player->GetPawn<AELHeroCharacter>() : nullptr;
+				if (ELArtifacts::HeroHas(Hero, EELArtifact::ExecutionShard))
+				{
+					ELArtifacts::ReleaseExecutionWave(Hero, Enemy->GetActorLocation());
+				}
+			}
+		}
+	}
+}
+
+void UELRunSubsystem::StoreHeroes(const TArray<AELHeroCharacter*>& Heroes)
+{
+	for (const AELHeroCharacter* Hero : Heroes)
+	{
+		const APlayerState* Player = Hero ? Hero->GetPlayerState() : nullptr;
+		if (Player && Hero->GetMaxHealth() > 0.0f && IsAttemptRunning())
+		{
+			FELPlayerRun& Record = Run.Players.FindOrAdd(MakePlayerKey(Player));
+			Record.HealthFraction = FMath::Clamp(Hero->GetHealth() / Hero->GetMaxHealth(), 0.01f, 1.0f);
+			Record.Resource = Hero->GetResource();
+			if (const UELAbilitySystemComponent* AbilitySystem = Hero->GetELAbilitySystem())
+			{
+				Record.UltimateCharge = AbilitySystem->GetNumericAttribute(UELResourceSet::GetUltimateChargeAttribute());
+			}
+		}
+	}
+}
+
+void UELRunSubsystem::RestorePlayer(AELPlayerState* Player, AELHeroCharacter* Hero)
+{
+	const FELPlayerRun* Record = Player ? Run.Players.Find(MakePlayerKey(Player)) : nullptr;
+	if (!Record || !IsAttemptRunning())
+	{
+		return;
+	}
+	Player->SetRunRecord(Record->Wallet, Record->Artifacts);
+
+	UELAbilitySystemComponent* AbilitySystem = Hero ? Hero->GetELAbilitySystem() : nullptr;
+	if (AbilitySystem && Record->HealthFraction >= 0.0f)
+	{
+		AbilitySystem->SetNumericAttributeBase(UELHealthSet::GetHealthAttribute(), Hero->GetMaxHealth() * Record->HealthFraction);
+		AbilitySystem->SetNumericAttributeBase(UELResourceSet::GetResourceAttribute(), Record->Resource);
+		AbilitySystem->SetNumericAttributeBase(UELResourceSet::GetUltimateChargeAttribute(), Record->UltimateCharge);
+	}
+}
+
+FELWallet UELRunSubsystem::GetBanked(const APlayerState* Player) const
+{
+	const FELWallet* Found = Player ? Banked.Find(MakePlayerKey(Player)) : nullptr;
+	return Found ? *Found : FELWallet();
 }
 
 UClass* UELRunSubsystem::FindHero(const APlayerState* Player) const
