@@ -1,6 +1,8 @@
 #include "World/ELTelegraphActor.h"
 
+#include "Characters/ELEnemyCharacter.h"
 #include "Components/StaticMeshComponent.h"
+#include "Core/ELAudioSubsystem.h"
 #include "Core/ELDebugSubsystem.h"
 #include "Engine/StaticMesh.h"
 #include "Materials/MaterialInstanceDynamic.h"
@@ -40,6 +42,9 @@ namespace ELTelegraphStyle
 	/** The edge is drawn this much brighter than its color, to clear the 35% of GDD 5.12 in grayscale. */
 	static constexpr float RealEdgeBrightness = 3.0f;
 	static constexpr float QuietEdgeBrightness = 1.6f;
+
+	/** A boss telegraph this long or longer counts as a big one and ducks the sound mix (GDD 24.3); GDD 5.8: boss windups start at 1.3 s. */
+	static constexpr float BigBossTelegraphTime = 1.0f;
 
 	/** Islands sit this much higher than other markers, so the field under them does not hide them. */
 	static constexpr float IslandLift = 4.0f;
@@ -133,6 +138,29 @@ void AELTelegraphActor::BeginPlay()
 
 	UpdateMeshes(0.0f);
 	SetLifeSpan(Duration + 0.5f);
+
+	// A mirage's false warning is no reason to duck anything.
+	const AELEnemyCharacter* Enemy = Cast<AELEnemyCharacter>(GetOwner());
+	const bool bBig = Enemy && Enemy->IsBoss() && Duration >= ELTelegraphStyle::BigBossTelegraphTime && Style == EELTelegraphStyle::Danger;
+	UELAudioSubsystem* Audio = bBig ? UELAudioSubsystem::Get(this) : nullptr;
+	if (Audio)
+	{
+		Audio->NoteBossTelegraph(true);
+		bHoldsBossMix = true;
+	}
+}
+
+void AELTelegraphActor::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	if (bHoldsBossMix)
+	{
+		if (UELAudioSubsystem* Audio = UELAudioSubsystem::Get(this))
+		{
+			Audio->NoteBossTelegraph(false);
+		}
+		bHoldsBossMix = false;
+	}
+	Super::EndPlay(EndPlayReason);
 }
 
 void AELTelegraphActor::Tick(float DeltaSeconds)

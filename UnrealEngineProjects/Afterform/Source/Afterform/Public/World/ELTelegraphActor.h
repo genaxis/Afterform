@@ -59,6 +59,7 @@ public:
 
 protected:
 	virtual void BeginPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
 	/** Places and scales both meshes for the given fill amount (0..1). */
 	void UpdateMeshes(float FillAlpha);
@@ -86,6 +87,9 @@ protected:
 	/** Seconds from appearance to impact. */
 	UPROPERTY(Replicated)
 	float Duration = 1.0f;
+
+	/** True while this telegraph holds the boss telegraph sound mix on. */
+	bool bHoldsBossMix = false;
 
 	/** Look: real danger, a false warning, a true or a false safe island. */
 	UPROPERTY(Replicated)
