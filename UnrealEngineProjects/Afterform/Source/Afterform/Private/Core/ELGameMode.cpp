@@ -14,6 +14,7 @@
 #include "GameFramework/GameStateBase.h"
 #include "TimerManager.h"
 #include "UI/ELHUD.h"
+#include "World/ELAbyssGenerator.h"
 #include "World/ELSoulShell.h"
 
 namespace ELGameRoutes
@@ -43,7 +44,13 @@ void AELGameMode::HandleStartingNewPlayer_Implementation(APlayerController* NewP
 	Super::HandleStartingNewPlayer_Implementation(NewPlayer);
 	if (UELRunSubsystem* Run = UELRunSubsystem::Get(this))
 	{
-		Run->RestorePlayer(NewPlayer ? NewPlayer->GetPlayerState<AELPlayerState>() : nullptr, NewPlayer ? Cast<AELHeroCharacter>(NewPlayer->GetPawn()) : nullptr);
+		AELPlayerState* ELPlayerState = NewPlayer ? NewPlayer->GetPlayerState<AELPlayerState>() : nullptr;
+		AELHeroCharacter* Hero = NewPlayer ? Cast<AELHeroCharacter>(NewPlayer->GetPawn()) : nullptr;
+		Run->RestorePlayer(ELPlayerState, Hero);
+		if (Hero && Run->IsSecondChanceSpent(ELPlayerState))
+		{
+			SpendSecondChance(Hero);
+		}
 	}
 }
 
@@ -62,6 +69,17 @@ void AELGameMode::BeginReturnHome()
 	TravelSoon(ELGameRoutes::InterworldMap, NSLOCTEXT("Afterform", "ReturnStarted", "The Interworld calls you back"));
 }
 
+void AELGameMode::BeginResume()
+{
+	UELRunSubsystem* Run = UELRunSubsystem::Get(this);
+	if (!bDiving && Run && Run->ResumeAttempt())
+	{
+		// At once, without storing heroes: the heroes of the hub have nothing to do with the attempt.
+		bDiving = true;
+		GetWorld()->ServerTravel(ELAbyssGenerator::GetDimensionMap(Run->GetRun().EnteredPortal.Dimension));
+	}
+}
+
 void AELGameMode::TravelSoon(const FString& TargetMap, const FText& Message)
 {
 	if (bDiving)
@@ -76,7 +94,7 @@ void AELGameMode::TravelSoon(const FString& TargetMap, const FText& Message)
 	{
 		if (UELRunSubsystem* Run = UELRunSubsystem::Get(this))
 		{
-			Run->StoreHeroes(GetAllHeroes());
+			Run->Checkpoint(GetAllHeroes());
 		}
 		GetWorld()->ServerTravel(TargetMap);
 	}), FMath::Max(DiveDelay, 0.01f), false);
@@ -161,6 +179,10 @@ void AELGameMode::HandleHeroOutOfHealth(AELHeroCharacter* Hero)
 	AELPlayerState* HaloPlayer = Hero->GetPlayerState<AELPlayerState>();
 	if (HaloPlayer && HaloPlayer->TakeHaloSave())
 	{
+		if (UELRunSubsystem* Run = UELRunSubsystem::Get(this))
+		{
+			Run->NoteFall(HaloPlayer, true);
+		}
 		Hero->ReviveAt(Hero->GetActorLocation(), 0.0f);
 		if (UELAbilitySystemComponent* AbilitySystem = Hero->GetELAbilitySystem())
 		{
@@ -213,6 +235,10 @@ void AELGameMode::HandleHeroOutOfHealth(AELHeroCharacter* Hero)
 
 void AELGameMode::StartReturnProtocol(AELHeroCharacter* Hero)
 {
+	if (UELRunSubsystem* Run = UELRunSubsystem::Get(this))
+	{
+		Run->NoteFall(Hero->GetPlayerState(), false);
+	}
 	if (AELPlayerController* PlayerController = Cast<AELPlayerController>(Hero->GetController()))
 	{
 		PlayerController->ClientShowMessage(NSLOCTEXT("Afterform", "ReturnProtocolStart", "You fell... The Return Protocol is pulling you back."), ReturnDelay + 1.0f);
@@ -247,14 +273,7 @@ void AELGameMode::FinishReturnProtocol(TWeakObjectPtr<AELHeroCharacter> WeakHero
 		AbilitySystem->ApplyGameplayEffectSpecToSelf(*WeaknessSpec.Data.Get());
 	}
 
-	// Minor scar until the end of the dimension.
-	FGameplayEffectSpecHandle ScarSpec = AbilitySystem->MakeOutgoingSpec(UELReturnScarEffect::StaticClass(), 1.0f, AbilitySystem->MakeEffectContext());
-	FActiveGameplayEffectHandle ScarHandle;
-	if (ScarSpec.IsValid())
-	{
-		ScarHandle = AbilitySystem->ApplyGameplayEffectSpecToSelf(*ScarSpec.Data.Get());
-	}
-	ELPlayerState->ConsumeSecondChance(ScarHandle);
+	SpendSecondChance(Hero);
 
 	// The Ash of the First Return: nothing can stun the hero for a moment.
 	if (ELPlayerState->HasArtifact(EELArtifact::AshOfFirstReturn))
@@ -267,6 +286,25 @@ void AELGameMode::FinishReturnProtocol(TWeakObjectPtr<AELHeroCharacter> WeakHero
 		PlayerController->ClientShowMessage(NSLOCTEXT("Afterform", "ReturnProtocolDone", "Second chance spent. Weakened for a while. The next death ends the attempt."), 5.0f);
 	}
 	UE_LOG(LogAfterform, Log, TEXT("Return Protocol used by %s."), *GetNameSafe(Hero));
+}
+
+void AELGameMode::SpendSecondChance(AELHeroCharacter* Hero)
+{
+	AELPlayerState* ELPlayerState = Hero->GetPlayerState<AELPlayerState>();
+	UELAbilitySystemComponent* AbilitySystem = Hero->GetELAbilitySystem();
+	if (!ELPlayerState || !AbilitySystem)
+	{
+		return;
+	}
+
+	// Minor scar until the end of the dimension.
+	FGameplayEffectSpecHandle ScarSpec = AbilitySystem->MakeOutgoingSpec(UELReturnScarEffect::StaticClass(), 1.0f, AbilitySystem->MakeEffectContext());
+	FActiveGameplayEffectHandle ScarHandle;
+	if (ScarSpec.IsValid())
+	{
+		ScarHandle = AbilitySystem->ApplyGameplayEffectSpecToSelf(*ScarSpec.Data.Get());
+	}
+	ELPlayerState->ConsumeSecondChance(ScarHandle);
 }
 
 void AELGameMode::StartSoulForm(AELHeroCharacter* Hero)

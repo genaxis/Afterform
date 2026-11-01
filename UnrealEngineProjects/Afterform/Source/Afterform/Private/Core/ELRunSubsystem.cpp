@@ -6,18 +6,35 @@
 #include "Characters/ELEnemyCharacter.h"
 #include "Characters/ELHeroCharacter.h"
 #include "Core/ELPlayerState.h"
+#include "Core/ELSaveSubsystem.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "GameFramework/GameStateBase.h"
+#include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerState.h"
 #include "HAL/IConsoleManager.h"
 #include "Math/RandomStream.h"
+#include "Misc/Guid.h"
+#include "UObject/SoftObjectPath.h"
 #include "World/ELAbyssGenerator.h"
 
 namespace ELRunSettings
 {
 	/** Above 0: every attempt uses this seed, so a run can be repeated. */
 	static TAutoConsoleVariable<int32> FixedSeed(TEXT("Afterform.Run.Seed"), 0, TEXT("Above 0: every attempt uses this seed."));
+
+	/** Key of the person at this machine: a name may change between launches, a profile may not lose its owner. */
+	static const TCHAR* LocalKey = TEXT("Local");
+
+	/** Until a menu exists, this console command switches profiles. */
+	static FAutoConsoleCommandWithWorldAndArgs UseProfileCommand(TEXT("Afterform.Save.UseProfile"), TEXT("Opens profile slot 1, 2 or 3."),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic([](const TArray<FString>& Arguments, UWorld* World)
+		{
+			if (UELRunSubsystem* Run = Arguments.Num() > 0 ? UELRunSubsystem::Get(World) : nullptr)
+			{
+				Run->UseProfile(FCString::Atoi(*Arguments[0]));
+			}
+		}));
 }
 
 UELRunSubsystem* UELRunSubsystem::Get(const UObject* WorldContext)
@@ -27,24 +44,104 @@ UELRunSubsystem* UELRunSubsystem::Get(const UObject* WorldContext)
 	return GameInstance ? GameInstance->GetSubsystem<UELRunSubsystem>() : nullptr;
 }
 
+void UELRunSubsystem::Initialize(FSubsystemCollectionBase& Collection)
+{
+	Super::Initialize(Collection);
+	Collection.InitializeDependency<UELSaveSubsystem>();
+	ApplyProfile();
+}
+
+void UELRunSubsystem::ApplyProfile()
+{
+	UELSaveSubsystem* Save = GetGameInstance()->GetSubsystem<UELSaveSubsystem>();
+	const UELProfileSave* Profile = Save ? Save->GetProfile() : nullptr;
+	Banked.Remove(ELRunSettings::LocalKey);
+	ChosenHeroes.Remove(ELRunSettings::LocalKey);
+	Saved = FELRunState();
+	if (!Profile)
+	{
+		return;
+	}
+	Banked.Add(ELRunSettings::LocalKey, Profile->Banked);
+	if (UClass* Hero = Profile->HeroPath.IsEmpty() ? nullptr : FSoftClassPath(Profile->HeroPath).TryLoadClass<AELHeroCharacter>())
+	{
+		ChosenHeroes.Add(ELRunSettings::LocalKey, Hero);
+	}
+	Save->LoadRunSave(Saved);
+}
+
+bool UELRunSubsystem::UseProfile(int32 Slot)
+{
+	UELSaveSubsystem* Save = GetGameInstance()->GetSubsystem<UELSaveSubsystem>();
+	if (!Save || IsAttemptRunning())
+	{
+		return false;
+	}
+	Save->LoadProfile(Slot);
+	ApplyProfile();
+	return true;
+}
+
 FString UELRunSubsystem::MakePlayerKey(const APlayerState* Player)
 {
+	const APlayerController* Controller = Player ? Player->GetPlayerController() : nullptr;
+	if (Controller && Controller->IsLocalController())
+	{
+		return ELRunSettings::LocalKey;
+	}
 	return Player ? Player->GetPlayerName() : FString();
 }
 
 void UELRunSubsystem::RememberHero(const APlayerState* Player, TSubclassOf<AELHeroCharacter> HeroClass)
 {
-	if (Player && HeroClass)
+	if (!Player || !HeroClass)
 	{
-		ChosenHeroes.Add(MakePlayerKey(Player), HeroClass);
+		return;
+	}
+	const FString Key = MakePlayerKey(Player);
+	ChosenHeroes.Add(Key, HeroClass);
+
+	UELSaveSubsystem* Save = GetGameInstance()->GetSubsystem<UELSaveSubsystem>();
+	if (Save && Key == ELRunSettings::LocalKey)
+	{
+		Save->GetProfile()->HeroPath = FSoftClassPath(HeroClass.Get()).ToString();
+		Save->SaveProfileAtomic();
 	}
 }
 
 void UELRunSubsystem::BeginAttempt()
 {
+	// Jumping away from a suspended attempt gives it up: it counts as lost, so leaving a bad run never pays better than losing it.
+	if (HasSavedAttempt())
+	{
+		Run = Saved;
+		Saved = FELRunState();
+		FinishAttempt(EELAttemptOutcome::Defeat);
+	}
+
 	Run = FELRunState();
+	Confirmed = FELRunState();
+	Run.RunId = FGuid::NewGuid().ToString(EGuidFormats::Digits);
 	const int32 Fixed = ELRunSettings::FixedSeed.GetValueOnGameThread();
 	Run.Seed = Fixed > 0 ? Fixed : FMath::RandRange(1, MAX_int32 - 1);
+}
+
+bool UELRunSubsystem::ResumeAttempt()
+{
+	if (!HasSavedAttempt())
+	{
+		return false;
+	}
+	Run = Saved;
+	Confirmed = Saved;
+	Saved = FELRunState();
+
+	const FELPlayerRun* Record = Run.Players.Find(ELRunSettings::LocalKey);
+	if (UClass* Hero = Record && !Record->HeroPath.IsEmpty() ? FSoftClassPath(Record->HeroPath).TryLoadClass<AELHeroCharacter>() : nullptr)
+	{
+		ChosenHeroes.Add(ELRunSettings::LocalKey, Hero);
+	}
+	return true;
 }
 
 void UELRunSubsystem::EnterPortal(const FELPortalSpec& Portal)
@@ -52,6 +149,58 @@ void UELRunSubsystem::EnterPortal(const FELPortalSpec& Portal)
 	Run.EnteredPortal = Portal;
 	Run.VisitedDimensions.AddUnique(Portal.Dimension);
 	++Run.RouteDepth;
+
+	// A new dimension: nothing of the last one counts here, and a new second chance waits (GDD 23.15).
+	Run.Dimension = FELDimensionProgress();
+	for (TPair<FString, FELPlayerRun>& Entry : Run.Players)
+	{
+		Entry.Value.bSecondChanceUsed = false;
+		Entry.Value.bHaloUsed = false;
+	}
+}
+
+void UELRunSubsystem::Checkpoint(const TArray<AELHeroCharacter*>& Heroes)
+{
+	if (!IsAttemptRunning())
+	{
+		return;
+	}
+	StoreHeroes(Heroes);
+	bSoloRun = Heroes.Num() <= 1;
+	Confirmed = Run;
+	WriteConfirmed();
+}
+
+void UELRunSubsystem::WriteConfirmed()
+{
+	UELSaveSubsystem* Save = GetGameInstance()->GetSubsystem<UELSaveSubsystem>();
+	if (Save && bSoloRun)
+	{
+		Save->SaveRunState(Confirmed);
+	}
+}
+
+void UELRunSubsystem::NoteFall(const APlayerState* Player, bool bHalo)
+{
+	if (!Player || !IsAttemptRunning())
+	{
+		return;
+	}
+
+	// Only this mark joins the file: the gains since the last confirmed moment stay unconfirmed, their enemies come back with a crash.
+	const FString Key = MakePlayerKey(Player);
+	for (FELRunState* State : { &Run, &Confirmed })
+	{
+		FELPlayerRun& Record = State->Players.FindOrAdd(Key);
+		(bHalo ? Record.bHaloUsed : Record.bSecondChanceUsed) = true;
+	}
+	WriteConfirmed();
+}
+
+bool UELRunSubsystem::IsSecondChanceSpent(const APlayerState* Player) const
+{
+	const FELPlayerRun* Record = Player ? Run.Players.Find(MakePlayerKey(Player)) : nullptr;
+	return Record && Record->bSecondChanceUsed && IsAttemptRunning();
 }
 
 int32 UELRunSubsystem::PickNextDimension() const
@@ -87,7 +236,25 @@ void UELRunSubsystem::FinishAttempt(EELAttemptOutcome Outcome)
 	}
 	LastOutcome = Outcome;
 	LastDepth = Run.RouteDepth;
+
+	// The profile first: with its mark in place, a crash before the next line can no longer pay this attempt twice.
+	UELSaveSubsystem* Save = GetGameInstance()->GetSubsystem<UELSaveSubsystem>();
+	if (Save && Run.Seed != 0)
+	{
+		UELProfileSave* Profile = Save->GetProfile();
+		const FELWallet* Local = Banked.Find(ELRunSettings::LocalKey);
+		Profile->Banked = Local ? *Local : FELWallet();
+		Profile->LastBankedRunId = Run.RunId;
+		Profile->BestDepth = FMath::Max(Profile->BestDepth, Run.RouteDepth);
+		Profile->Victories += Outcome == EELAttemptOutcome::Victory ? 1 : 0;
+		Profile->Returns += Outcome == EELAttemptOutcome::Returned ? 1 : 0;
+		Profile->Defeats += Outcome == EELAttemptOutcome::Defeat ? 1 : 0;
+		++Profile->AttemptsTotal;
+		Save->SaveProfileAtomic();
+		Save->ClearRunSave();
+	}
 	Run = FELRunState();
+	Confirmed = FELRunState();
 }
 
 void UELRunSubsystem::Earn(AELPlayerState* Player, const FELWallet& Reward)
@@ -183,6 +350,7 @@ void UELRunSubsystem::StoreHeroes(const TArray<AELHeroCharacter*>& Heroes)
 		if (Player && Hero->GetMaxHealth() > 0.0f && IsAttemptRunning())
 		{
 			FELPlayerRun& Record = Run.Players.FindOrAdd(MakePlayerKey(Player));
+			Record.HeroPath = FSoftClassPath(Hero->GetClass()).ToString();
 			Record.HealthFraction = FMath::Clamp(Hero->GetHealth() / Hero->GetMaxHealth(), 0.01f, 1.0f);
 			Record.Resource = Hero->GetResource();
 			if (const UELAbilitySystemComponent* AbilitySystem = Hero->GetELAbilitySystem())
@@ -201,6 +369,10 @@ void UELRunSubsystem::RestorePlayer(AELPlayerState* Player, AELHeroCharacter* He
 		return;
 	}
 	Player->SetRunRecord(Record->Wallet, Record->Artifacts);
+	if (Record->bHaloUsed)
+	{
+		Player->MarkHaloUsed();
+	}
 
 	UELAbilitySystemComponent* AbilitySystem = Hero ? Hero->GetELAbilitySystem() : nullptr;
 	if (AbilitySystem && Record->HealthFraction >= 0.0f)

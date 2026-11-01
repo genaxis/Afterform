@@ -29,7 +29,7 @@ namespace ELPortalLook
 		{
 			return FLinearColor(FColor(0x45, 0xD6, 0xD0));
 		}
-		if (Spec.Action == EELPortalAction::Deeper)
+		if (Spec.Action == EELPortalAction::Deeper || Spec.Action == EELPortalAction::Resume)
 		{
 			return FLinearColor(FColor(0xC8, 0x6A, 0x32));
 		}
@@ -51,7 +51,7 @@ namespace ELPortalLook
 		{
 			return TEXT("Return");
 		}
-		if (Spec.Action == EELPortalAction::Deeper)
+		if (Spec.Action == EELPortalAction::Deeper || Spec.Action == EELPortalAction::Resume)
 		{
 			return TEXT("Deeper");
 		}
@@ -272,11 +272,17 @@ void AELAbyssPortal::UpdateCharge(float DeltaSeconds)
 			}
 			GameMode->BeginReturnHome();
 		}
+		else if (Spec.Action == EELPortalAction::Resume)
+		{
+			GameMode->BeginResume();
+		}
 		else
 		{
+			// A portal cannot be taken back (GDD 23.14.1): the file learns of it now, not at the end of the transition.
 			if (Run)
 			{
 				Run->EnterPortal(Spec);
+				Run->Checkpoint(Heroes);
 			}
 			GameMode->BeginPortalTravel(ELAbyssGenerator::GetDimensionMap(Spec.Dimension));
 		}

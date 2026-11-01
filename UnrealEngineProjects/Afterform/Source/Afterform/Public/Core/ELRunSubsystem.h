@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Core/ELArtifacts.h"
+#include "Core/ELSaveData.h"
 #include "Subsystems/GameInstanceSubsystem.h"
 #include "World/ELAbyssTypes.h"
 #include "ELRunSubsystem.generated.h"
@@ -28,64 +29,6 @@ enum class EELAttemptOutcome : uint8
 	Defeat
 };
 
-/** What one player carries through an attempt (GDD 9.5). */
-USTRUCT(BlueprintType)
-struct FELPlayerRun
-{
-	GENERATED_BODY()
-
-	/** Currencies of the attempt. */
-	UPROPERTY(BlueprintReadOnly, Category = "Afterform|Run")
-	FELWallet Wallet;
-
-	/** Artifacts of the attempt. */
-	UPROPERTY(BlueprintReadOnly, Category = "Afterform|Run")
-	TArray<EELArtifact> Artifacts;
-
-	/** Health when the hero left the last map, 0..1; below zero = nothing stored yet. */
-	UPROPERTY(BlueprintReadOnly, Category = "Afterform|Run")
-	float HealthFraction = -1.0f;
-
-	/** Resource when the hero left the last map. */
-	UPROPERTY(BlueprintReadOnly, Category = "Afterform|Run")
-	float Resource = 0.0f;
-
-	/** Ultimate charge when the hero left the last map. */
-	UPROPERTY(BlueprintReadOnly, Category = "Afterform|Run")
-	float UltimateCharge = 0.0f;
-};
-
-/** The running attempt (GDD 9.5, 10.1): what the server knows about the route. */
-USTRUCT(BlueprintType)
-struct FELRunState
-{
-	GENERATED_BODY()
-
-	/** Seed of the whole attempt, fixed at the jump; 0 = no attempt. */
-	UPROPERTY(BlueprintReadOnly, Category = "Afterform|Run")
-	int32 Seed = 0;
-
-	/** Portals passed so far (RouteDepth of the sheet PORTAL DATA). */
-	UPROPERTY(BlueprintReadOnly, Category = "Afterform|Run")
-	int32 RouteDepth = 0;
-
-	/** The last portal entered. */
-	UPROPERTY(BlueprintReadOnly, Category = "Afterform|Run")
-	FELPortalSpec EnteredPortal;
-
-	/** Dimensions already played in this attempt. */
-	UPROPERTY(BlueprintReadOnly, Category = "Afterform|Run")
-	TArray<int32> VisitedDimensions;
-
-	/** True once the goal of the culmination is done. */
-	UPROPERTY(BlueprintReadOnly, Category = "Afterform|Run")
-	bool bCulminationDone = false;
-
-	/** Each player's part of the attempt, by player key. */
-	UPROPERTY(BlueprintReadOnly, Category = "Afterform|Run")
-	TMap<FString, FELPlayerRun> Players;
-};
-
 /** Each part of an attempt draws its own seed from the attempt's seed (GDD 10.1). */
 namespace ELRunSeeds
 {
@@ -109,14 +52,43 @@ public:
 	/** The subsystem of the running game (null outside one). */
 	static UELRunSubsystem* Get(const UObject* WorldContext);
 
+	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
+
 	/** Remembers the hero this player plays now. */
 	void RememberHero(const APlayerState* Player, TSubclassOf<AELHeroCharacter> HeroClass);
 
 	/** The hero this player chose earlier, or null when the player has not chosen one. */
 	UClass* FindHero(const APlayerState* Player) const;
 
-	/** The jump: fixes a new attempt and its seed (the console value Afterform.Run.Seed fixes it for tests). */
+	/** The jump: fixes a new attempt and its seed (the console value Afterform.Run.Seed fixes it for tests); a suspended attempt counts as lost. */
 	void BeginAttempt();
+
+	/** True when an unfinished attempt waits in the profile (GDD 23.14). */
+	bool HasSavedAttempt() const { return Saved.Seed != 0; }
+
+	/** The unfinished attempt. */
+	const FELRunState& GetSavedAttempt() const { return Saved; }
+
+	/** Takes the unfinished attempt up again; false when there is none. */
+	bool ResumeAttempt();
+
+	/** Opens another profile; refused during an attempt. */
+	bool UseProfile(int32 Slot);
+
+	/** Server: a confirmed moment (GDD 23.14): the attempt as it stands now goes to the file; earlier unconfirmed gains join it. */
+	void Checkpoint(const TArray<AELHeroCharacter*>& Heroes);
+
+	/** Server: a hero spent a life in this dimension: a crash must not give it back, and the file takes only that (GDD 23.14.1). */
+	void NoteFall(const APlayerState* Player, bool bHalo);
+
+	/** True when the hero must arrive with the second chance of this dimension already spent. */
+	bool IsSecondChanceSpent(const APlayerState* Player) const;
+
+	/** True during an attempt when the goal of this dimension is done: the place stays cleared. */
+	bool IsDimensionCleared() const { return IsAttemptRunning() && Run.Dimension.bGoalDone; }
+
+	/** Server: the progress of this dimension, for the goal to fill. */
+	FELDimensionProgress& EditDimension() { return Run.Dimension; }
 
 	/** The team went through a portal. */
 	void EnterPortal(const FELPortalSpec& Portal);
@@ -170,14 +142,31 @@ public:
 	static constexpr int32 DimensionsPerAttempt = 3;
 
 private:
-	/** A key for the player that stays the same on the next map: the player's name. */
+	/** A key for the player that stays the same on the next map and in the next launch: the person at this machine, or a remote player's name. */
 	static FString MakePlayerKey(const APlayerState* Player);
+
+	/** Takes banked currencies, hero and the unfinished attempt from the open profile. */
+	void ApplyProfile();
+
+	/** Writes the last confirmed state of the attempt: solo only (GDD 23.26). */
+	void WriteConfirmed();
 
 	/** The running attempt. */
 	UPROPERTY(Transient)
 	FELRunState Run;
 
-	/** Banked currencies by player key: what the profile will store (task PRG-07). */
+	/** The attempt at its last confirmed moment: what a crash returns to. */
+	UPROPERTY(Transient)
+	FELRunState Confirmed;
+
+	/** An unfinished attempt of the profile, not taken up yet. */
+	UPROPERTY(Transient)
+	FELRunState Saved;
+
+	/** True while one player plays: only such an attempt has a run file. */
+	bool bSoloRun = true;
+
+	/** Banked currencies by player key; the local player's part lives in the profile. */
 	UPROPERTY(Transient)
 	TMap<FString, FELWallet> Banked;
 

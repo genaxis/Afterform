@@ -57,7 +57,10 @@ enum class EELPortalAction : uint8
 	Deeper,
 
 	/** Back to the Interworld: safe, the attempt ends. */
-	Return
+	Return,
+
+	/** From the Interworld back into an unfinished attempt (GDD 23.14). */
+	Resume
 };
 
 /** The states of GDD 11.7 the prototype uses. */
@@ -122,4 +125,8 @@ struct FELPortalSpec
 	/** Seed of the portal: what it looks like. */
 	UPROPERTY(BlueprintReadOnly, Category = "Afterform|Abyss")
 	int32 Seed = 0;
+
+	/** Number in the attempt of the dimension a Resume portal returns to. */
+	UPROPERTY(BlueprintReadOnly, Category = "Afterform|Abyss")
+	int32 Depth = 0;
 };

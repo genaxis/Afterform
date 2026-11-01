@@ -24,7 +24,9 @@ void AELEnemySpawner::BeginPlay()
 	Super::BeginPlay();
 
 	AreaPreview->SetSphereRadius(SpawnRadius);
-	if (HasAuthority() && bSpawnOnBeginPlay)
+	// After a crash an attempt can return to a dimension whose goal is done: its enemies have paid already.
+	const UELRunSubsystem* Run = UELRunSubsystem::Get(this);
+	if (HasAuthority() && bSpawnOnBeginPlay && !(Run && Run->IsDimensionCleared()))
 	{
 		SpawnWave();
 	}

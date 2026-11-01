@@ -77,6 +77,9 @@ public:
 	/** Server: true once per map: the Broken Halo saves the hero. */
 	bool TakeHaloSave();
 
+	/** Server: the Halo has already saved the hero on this map, before a crash. */
+	void MarkHaloUsed() { bHaloUsed = true; }
+
 	/** Server: true when this is a new target for the Weak-Point Seal. */
 	bool TakeSealStrike(const AActor* Target);
 

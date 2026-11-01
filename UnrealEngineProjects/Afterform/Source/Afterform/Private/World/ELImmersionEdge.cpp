@@ -4,9 +4,11 @@
 #include "Core/ELGameMode.h"
 #include "TimerManager.h"
 #include "Core/ELRunSubsystem.h"
+#include "Core/ELSaveSubsystem.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/PlayerController.h"
+#include "World/ELAbyssPortal.h"
 
 AELImmersionEdge::AELImmersionEdge()
 {
@@ -21,6 +23,31 @@ void AELImmersionEdge::BeginPlay()
 	{
 		FTimerHandle Timer;
 		GetWorldTimerManager().SetTimer(Timer, this, &AELImmersionEdge::ShowResult, FMath::Max(ResultDelay, 0.01f), false);
+		OfferResume();
+	}
+}
+
+void AELImmersionEdge::OfferResume()
+{
+	const UELRunSubsystem* Run = UELRunSubsystem::Get(this);
+	if (!Run || !Run->HasSavedAttempt())
+	{
+		return;
+	}
+	const FELRunState& Attempt = Run->GetSavedAttempt();
+	FELPortalSpec Spec;
+	Spec.Action = EELPortalAction::Resume;
+	Spec.bActive = true;
+	Spec.Dimension = Attempt.EnteredPortal.Dimension;
+	Spec.Depth = Attempt.RouteDepth;
+	Spec.Seed = Attempt.Seed;
+
+	// It faces the Circle of Embodiment: the first thing a returning player sees.
+	const FTransform Spot(FRotator(0.0f, -90.0f, 0.0f), ResumeSpot);
+	if (AELAbyssPortal* Portal = GetWorld()->SpawnActorDeferred<AELAbyssPortal>(AELAbyssPortal::StaticClass(), Spot, this, nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn))
+	{
+		Portal->Setup(Spec);
+		Portal->FinishSpawning(Spot);
 	}
 }
 
@@ -50,7 +77,26 @@ void AELImmersionEdge::ShowResult()
 		GameMode->BroadcastMessage(FText::Format(NSLOCTEXT("Afterform", "AttemptDefeat", "The attempt failed at dimension {0}. {1}"), Depth, Stored), 7.0f);
 		break;
 	default:
+		ShowNotes();
 		break;
+	}
+}
+
+void AELImmersionEdge::ShowNotes()
+{
+	const UELRunSubsystem* Run = UELRunSubsystem::Get(this);
+	const UELSaveSubsystem* Save = UELSaveSubsystem::Get(this);
+	const AELGameMode* GameMode = GetWorld()->GetAuthGameMode<AELGameMode>();
+	if (!Run || !Save || !GameMode)
+	{
+		return;
+	}
+	const FText Waiting = NSLOCTEXT("Afterform", "AttemptWaits", "An unfinished attempt waits at the portal. A jump from the Edge gives it up.");
+	const FText& Note = Save->GetLoadNote();
+	if (Run->HasSavedAttempt() || !Note.IsEmpty())
+	{
+		const FText Line = !Run->HasSavedAttempt() ? Note : Note.IsEmpty() ? Waiting : FText::Format(NSLOCTEXT("Afterform", "TwoNotes", "{0} {1}"), Note, Waiting);
+		GameMode->BroadcastMessage(Line, 7.0f);
 	}
 }
 

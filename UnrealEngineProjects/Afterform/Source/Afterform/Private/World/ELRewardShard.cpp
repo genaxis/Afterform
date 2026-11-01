@@ -243,22 +243,26 @@ void AELRewardShard::TryTake(AELHeroCharacter* Hero, AELPlayerState* Player)
 	{
 		PlayerController->ClientShowMessage(FText::Format(NSLOCTEXT("Afterform", "OfferTaken", "{0}"), GetOfferName()), 2.0f);
 	}
-	if (bKeepOnSale)
+	if (!bKeepOnSale)
 	{
-		return;
+		TakenBy.Add(Player->GetPlayerId());
+		if (Offer.bFreeChoice && Goal)
+		{
+			Goal->NoteChoiceTaken(Player);
+		}
+
+		// Gone for everyone once everyone has had it.
+		const AGameStateBase* GameState = GetWorld()->GetGameState();
+		if (GameState && TakenBy.Num() >= GameState->PlayerArray.Num())
+		{
+			Destroy();
+		}
 	}
 
-	TakenBy.Add(Player->GetPlayerId());
-	if (Offer.bFreeChoice && Goal)
+	// A reward taken and a price paid are confirmed: a crash neither takes them back nor repeats them (GDD 23.16).
+	if (Goal)
 	{
-		Goal->NoteChoiceTaken(Player);
-	}
-
-	// Gone for everyone once everyone has had it.
-	const AGameStateBase* GameState = GetWorld()->GetGameState();
-	if (GameState && TakenBy.Num() >= GameState->PlayerArray.Num())
-	{
-		Destroy();
+		Goal->SaveProgress();
 	}
 }
 

@@ -2434,7 +2434,7 @@ void AELHUD::DrawPortalCard(const AELHeroCharacter* Hero)
 		{
 			const EELPortalAction Action = It->GetSpec().Action;
 			const FString Label = Action == EELPortalAction::Return ? FString(TEXT("Return to the Interworld")) : Action == EELPortalAction::Deeper ? FString(TEXT("Deeper"))
-				: FString::Printf(TEXT("%s: %s"), *ELAbyssGenerator::GetWorldName(It->GetSpec().World).ToString(), *ELAbyssGenerator::GetTypeName(It->GetSpec().Type).ToString());
+				: Action == EELPortalAction::Resume ? FString(TEXT("Unfinished attempt")) : FString::Printf(TEXT("%s: %s"), *ELAbyssGenerator::GetWorldName(It->GetSpec().World).ToString(), *ELAbyssGenerator::GetTypeName(It->GetSpec().Type).ToString());
 			DrawPixelText(Label, Screen.X, Screen.Y, It->GetSpec().bActive ? ELHUDStyle::Text : ELHUDStyle::Dim, TextScale, ETextAlign::Center);
 		}
 		if (Distance <= It->GetUseRadius() && Distance < NearestDistance)
@@ -2465,6 +2465,13 @@ void AELHUD::DrawPortalCard(const AELHeroCharacter* Hero)
 		Lines.Emplace(FString::Printf(TEXT("Reward: %d of 5"), Spec.RewardTier), ELHUDStyle::Text);
 		Lines.Emplace(FString::Printf(TEXT("Instability: +%d"), Spec.InstabilityDelta), ELHUDStyle::Danger);
 		Lines.Emplace(TEXT("A new second chance"), ELHUDStyle::Soul);
+	}
+	else if (Spec.Action == EELPortalAction::Resume)
+	{
+		// GDD 23.14: the attempt goes on from its last confirmed moment, and the card names the price of leaving it.
+		Lines.Emplace(FString::Printf(TEXT("Dimension: %s"), *ELAbyssGenerator::GetDimensionName(Spec.Dimension).ToString()), ELHUDStyle::Text);
+		Lines.Emplace(FString::Printf(TEXT("Depth: %d"), Spec.Depth), ELHUDStyle::Text);
+		Lines.Emplace(TEXT("A jump from the Edge gives it up: a quarter is kept"), ELHUDStyle::Danger);
 	}
 	else
 	{
@@ -2500,7 +2507,7 @@ void AELHUD::DrawPortalCard(const AELHeroCharacter* Hero)
 	const float X = Snap(Canvas->ClipX - Width - 6.0f * U);
 	const float Y = Snap(26.0f * U + 2.0f * LineHeight);
 	DrawFrame(X, Y, Width, Height, ELHUDStyle::PanelBorder, ELHUDStyle::PanelFill);
-	DrawPixelText(Spec.Action == EELPortalAction::Enter ? TEXT("PORTAL") : TEXT("EXIT"), X + 4.0f * U, Y + 4.0f * U, ELHUDStyle::Gold, TextScale);
+	DrawPixelText(Spec.Action == EELPortalAction::Enter || Spec.Action == EELPortalAction::Resume ? TEXT("PORTAL") : TEXT("EXIT"), X + 4.0f * U, Y + 4.0f * U, ELHUDStyle::Gold, TextScale);
 	float LineY = Y + 6.0f * U + LineHeight;
 	for (const TPair<FString, FLinearColor>& Line : Lines)
 	{

@@ -31,12 +31,22 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Interworld")
 	FString TargetMap = TEXT("/Game/Afterform/Maps/L_ELAbyss");
 
+	/** Where the portal of an unfinished attempt stands (cm): on the Link of Connection, beside the way to the bridge. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Interworld")
+	FVector ResumeSpot = FVector(-1900.0f, 1500.0f, 0.0f);
+
 protected:
 	virtual void BeginPlay() override;
 
 private:
 	/** Tells the players how the last attempt ended. */
 	void ShowResult();
+
+	/** Places the portal of an unfinished attempt, if there is one. */
+	void OfferResume();
+
+	/** Tells the player about an unfinished attempt and about a profile that needed repair. */
+	void ShowNotes();
 
 	/** True once the attempt has begun. */
 	bool bJumped = false;

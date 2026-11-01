@@ -48,6 +48,9 @@ public:
 	/** The team took the way home: the attempt is over and everyone moves to the Interworld. */
 	void BeginReturnHome();
 
+	/** The team takes an unfinished attempt up again: back to the dimension it stopped in (GDD 23.14). */
+	void BeginResume();
+
 	/** Sends a center-screen message to every player. */
 	void BroadcastMessage(const FText& Message, float Duration) const;
 
@@ -60,6 +63,9 @@ public:
 protected:
 	/** Solo second chance: brings the hero back after ReturnDelay seconds. */
 	void StartReturnProtocol(AELHeroCharacter* Hero);
+
+	/** Marks the second chance as spent and leaves its scar until the end of the dimension. */
+	void SpendSecondChance(AELHeroCharacter* Hero);
 
 	/** Executes the delayed part of the Return Protocol. */
 	void FinishReturnProtocol(TWeakObjectPtr<AELHeroCharacter> WeakHero);

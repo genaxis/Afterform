@@ -67,6 +67,9 @@ public:
 	/** Server: replaces the artifacts of the shop; true while another reroll stays for sale (GDD 19.6: it gets dearer). */
 	bool RerollShop(AELRewardShard* RerollShard);
 
+	/** Server: writes down what stands here and confirms the attempt: a goal, a taken reward and a purchase cannot be lost or repeated. */
+	void SaveProgress();
+
 	/** Elite of this dimension: the usual goal. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Goal")
 	TObjectPtr<UELEnemyData> EliteEnemy;
@@ -93,14 +96,23 @@ private:
 	/** Server: the target fell. */
 	void FinishGoal();
 
+	/** Server: an attempt came back to this dimension after its goal: everything stands as it stood. */
+	void RestoreAfterGoal(const struct FELDimensionProgress& Progress);
+
 	/** Server: places the exits. */
 	void OpenExits();
 
 	/** Server: places the free choice of one artifact of three. */
 	void OfferChoice();
 
+	/** Server: places the free offers. */
+	void PlaceChoice();
+
 	/** Server: places the six offers of the shop (ECONOMY 19.10.1). */
 	void OpenShop();
+
+	/** Server: places the shop's shelves; a sold place stays empty. */
+	void PlaceShop(const TArray<struct FELOffer>& Offers);
 
 	/** Places one shard, Forward and Side cm from this actor. */
 	AELRewardShard* PlaceShard(const struct FELOffer& Offer, float Forward, float Side);
@@ -151,6 +163,16 @@ private:
 	/** Server: the two artifact shards of the shop. */
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<AELRewardShard>> ShopArtifacts;
+
+	/** Server: the shards of the shop by place; a sold place holds a dead shard or null. */
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<AELRewardShard>> ShopShards;
+
+	/** Server: the free offers as they were placed. */
+	TArray<FELOffer> ChoiceOffers;
+
+	/** Server: the shelves of the shop that came back from a save. */
+	TArray<FELOffer> SavedShop;
 
 	/** Server: artifacts already standing here. */
 	TArray<EELArtifact> Offered;

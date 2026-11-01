@@ -11,56 +11,6 @@ class UMaterialInstanceDynamic;
 class UPointLightComponent;
 class UStaticMeshComponent;
 
-/** What a shard gives (ECONOMY 19.10). */
-UENUM(BlueprintType)
-enum class EELOfferKind : uint8
-{
-	/** An artifact. */
-	Artifact,
-
-	/** Restores a quarter of the hero's health. */
-	SmallHeal,
-
-	/** Restores nearly half of the hero's health. */
-	MediumHeal,
-
-	/** Takes the buildup of negative effects away. */
-	Cleanse,
-
-	/** Restores part of the hero's resource. */
-	Resource,
-
-	/** Replaces the artifacts of the shop. */
-	Reroll
-};
-
-/** One offer: a free reward or a shop's goods. */
-USTRUCT(BlueprintType)
-struct FELOffer
-{
-	GENERATED_BODY()
-
-	/** What it gives. */
-	UPROPERTY(BlueprintReadOnly, Category = "Afterform|Economy")
-	EELOfferKind Kind = EELOfferKind::Artifact;
-
-	/** The artifact of an artifact offer. */
-	UPROPERTY(BlueprintReadOnly, Category = "Afterform|Economy")
-	EELArtifact Artifact = EELArtifact::None;
-
-	/** Price in Echoes; a free reward costs nothing. */
-	UPROPERTY(BlueprintReadOnly, Category = "Afterform|Economy")
-	int32 Echoes = 0;
-
-	/** Price in Memories. */
-	UPROPERTY(BlueprintReadOnly, Category = "Afterform|Economy")
-	int32 Memories = 0;
-
-	/** True for the free choice of a goal: one shard of the group per player (GDD 16.1: one of three). */
-	UPROPERTY(BlueprintReadOnly, Category = "Afterform|Economy")
-	bool bFreeChoice = false;
-};
-
 /**
  * A reward or a shop's offer as a thing in the world (ECONOMY 19.10: a shop is a place, not a menu): a floating crystal
  * in the color of its rarity. Stand next to it to read its card, hold F to take it. Rewards are personal (GDD 19.9): a player

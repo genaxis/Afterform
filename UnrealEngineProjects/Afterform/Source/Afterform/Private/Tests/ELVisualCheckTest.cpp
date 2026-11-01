@@ -29,6 +29,7 @@
 #include "Core/ELGameMode.h"
 #include "Core/ELPlayerController.h"
 #include "Core/ELGameplayTags.h"
+#include "Core/ELSaveData.h"
 #include "Engine/Engine.h"
 #include "EngineUtils.h"
 #include "Engine/GameViewportClient.h"
@@ -1490,6 +1491,67 @@ bool FELVisualExitsTest::RunTest(const FString& Parameters)
 		}
 	}));
 	ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FELVisualResumeTest, "Afterform.Visual.Resume",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FELVisualResumeTest::RunTest(const FString& Parameters)
+{
+	if (!FApp::CanEverRender())
+	{
+		AddInfo(TEXT("No rendering in this run (-nullrhi): visual check skipped."));
+		return true;
+	}
+
+	// An unfinished attempt in the test files, as a crash leaves it.
+	IConsoleVariable* TestSlots = IConsoleManager::Get().FindConsoleVariable(TEXT("Afterform.Save.TestSlots"));
+	TestSlots->Set(1);
+	const FString ProfileName = ELSaveFiles::GetProfileName(1);
+	const FString RunName = ELSaveFiles::GetRunName(1);
+	UELProfileSave* Profile = NewObject<UELProfileSave>();
+	Profile->ProfileId = TEXT("Shot");
+	FELSaveHeader ProfileHeader = ELSaveFiles::MakeHeader(TEXT("ProfileSave"), Profile->ProfileId);
+	ELSaveFiles::WriteAtomic(ProfileName, Profile, ProfileHeader);
+	UELRunSave* Attempt = NewObject<UELRunSave>();
+	Attempt->Run.RunId = TEXT("Shot");
+	Attempt->Run.Seed = 5;
+	Attempt->Run.RouteDepth = 2;
+	Attempt->Run.EnteredPortal.Dimension = 1;
+	FELSaveHeader RunHeader = ELSaveFiles::MakeHeader(TEXT("RunSave"), Profile->ProfileId);
+	ELSaveFiles::WriteAtomic(RunName, Attempt, RunHeader);
+
+	ADD_LATENT_AUTOMATION_COMMAND(FEditorLoadMap(TEXT("/Game/Afterform/Maps/L_ELInterworld")));
+	ADD_LATENT_AUTOMATION_COMMAND(FStartPIECommand(false));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(3.0f));
+
+	// What a returning player sees from the Circle of Embodiment.
+	ADD_LATENT_AUTOMATION_COMMAND(FELGrayShot(TEXT("S01_HubAfterCrash")));
+
+	// The card of the portal, in the game's own camera.
+	ADD_LATENT_AUTOMATION_COMMAND(FELVisualStep([]()
+	{
+		AELHeroCharacter* Hero = GetHero();
+		for (TActorIterator<AELAbyssPortal> It(GetPlayWorld()); Hero && It; ++It)
+		{
+			const FVector Spot = It->GetActorLocation() + It->GetActorForwardVector() * 900.0f + FVector(0.0f, 0.0f, Hero->GetSimpleCollisionHalfHeight() + 30.0f);
+			Hero->SetActorLocation(Spot, false, nullptr, ETeleportType::TeleportPhysics);
+			Hero->GetController()->SetControlRotation(FRotator(6.0f, (-It->GetActorForwardVector()).Rotation().Yaw, 0.0f));
+		}
+	}));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(1.0f));
+	ADD_LATENT_AUTOMATION_COMMAND(FELGrayShot(TEXT("S02_ResumePortal")));
+	ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(1.0f));
+	ADD_LATENT_AUTOMATION_COMMAND(FELVisualStep([TestSlots, ProfileName, RunName]()
+	{
+		ELSaveFiles::DeleteAll(ProfileName);
+		ELSaveFiles::DeleteAll(RunName);
+		ELSaveFiles::DeleteAll(ELSaveFiles::GetIndexName());
+		ELSaveFiles::DeleteAll(ELSaveFiles::GetSettingsName());
+		TestSlots->Set(0);
+	}));
 	return true;
 }
 

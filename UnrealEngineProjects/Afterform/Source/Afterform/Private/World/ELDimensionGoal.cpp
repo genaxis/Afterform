@@ -87,6 +87,26 @@ void AELDimensionGoal::BeginPlay()
 		TargetName = Target->DisplayName;
 		Phase = EELGoalPhase::Hunting;
 	}
+	if (Run->IsDimensionCleared())
+	{
+		RestoreAfterGoal(Run->GetRun().Dimension);
+	}
+}
+
+void AELDimensionGoal::RestoreAfterGoal(const FELDimensionProgress& Progress)
+{
+	Phase = EELGoalPhase::Gathering;
+	Offered = Progress.Offered;
+	Rerolls = Progress.Rerolls;
+	SavedShop = Progress.Shop;
+	ChoiceOffers = Progress.Choice;
+
+	// The exit that stood before the crash stands at once; one that was still gathering gathers again.
+	ExitOpenTime = SavedShop.IsEmpty() ? GetWorld()->GetTimeSeconds() + ExitGatherTime : 0.0f;
+	if (!Progress.bChoiceTaken)
+	{
+		PlaceChoice();
+	}
 }
 
 bool AELDimensionGoal::UpdateTarget()
@@ -139,6 +159,7 @@ void AELDimensionGoal::FinishGoal()
 		Run->EarnForEveryone(GetWorld(), ELArtifacts::RollGoalReward());
 	}
 	OfferChoice();
+	SaveProgress();
 	if (const AELGameMode* GameMode = GetWorld()->GetAuthGameMode<AELGameMode>())
 	{
 		GameMode->BroadcastMessage(bCulmination ? NSLOCTEXT("Afterform", "CulminationDone", "The culmination is over. The way home gathers.")
@@ -201,7 +222,17 @@ void AELDimensionGoal::OfferChoice()
 		Offer.Artifact = Pool[Index];
 		Offer.bFreeChoice = true;
 		Offered.Add(Pool[Index]);
-		PlaceShard(Offer, ELGoalRules::ChoiceForward, (Index - (Count - 1) * 0.5f) * ELGoalRules::ChoiceSpacing);
+		ChoiceOffers.Add(Offer);
+	}
+	PlaceChoice();
+}
+
+void AELDimensionGoal::PlaceChoice()
+{
+	const int32 Count = ChoiceOffers.Num();
+	for (int32 Index = 0; Index < Count; ++Index)
+	{
+		PlaceShard(ChoiceOffers[Index], ELGoalRules::ChoiceForward, (Index - (Count - 1) * 0.5f) * ELGoalRules::ChoiceSpacing);
 	}
 }
 
@@ -237,15 +268,56 @@ void AELDimensionGoal::OpenShop()
 	}
 	Offers.Add(MakeService(EELOfferKind::Reroll, ELGoalRules::RerollPrices[0]));
 	Offers.Add(MakeService(EELOfferKind::Resource, ELGoalRules::ResourcePrice));
+	PlaceShop(Offers);
+}
 
+void AELDimensionGoal::PlaceShop(const TArray<FELOffer>& Offers)
+{
 	for (int32 Index = 0; Index < Offers.Num(); ++Index)
 	{
+		if (Offers[Index].bSold)
+		{
+			ShopShards.Add(nullptr);
+			continue;
+		}
 		AELRewardShard* Shard = PlaceShard(Offers[Index], ELGoalRules::ShopForward, (Index - (Offers.Num() - 1) * 0.5f) * ELGoalRules::ShopSpacing);
+		ShopShards.Add(Shard);
 		if (Shard && Offers[Index].Kind == EELOfferKind::Artifact)
 		{
 			ShopArtifacts.Add(Shard);
 		}
 	}
+}
+
+void AELDimensionGoal::SaveProgress()
+{
+	UELRunSubsystem* Run = UELRunSubsystem::Get(this);
+	const AELGameMode* GameMode = GetWorld()->GetAuthGameMode<AELGameMode>();
+	if (!Run || !GameMode || !Run->IsAttemptRunning())
+	{
+		return;
+	}
+
+	FELDimensionProgress& Progress = Run->EditDimension();
+	Progress.bGoalDone = true;
+	Progress.Choice = ChoiceOffers;
+	Progress.bChoiceTaken = Progress.bChoiceTaken || ChoiceTakenBy.Num() > 0;
+	Progress.Offered = Offered;
+	Progress.Rerolls = Rerolls;
+	Progress.Shop.Reset();
+	for (const AELRewardShard* Shard : ShopShards)
+	{
+		FELOffer& Shelf = Progress.Shop.AddDefaulted_GetRef();
+		if (IsValid(Shard))
+		{
+			Shelf = Shard->GetOffer();
+		}
+		else
+		{
+			Shelf.bSold = true;
+		}
+	}
+	Run->Checkpoint(GameMode->GetAllHeroes());
 }
 
 bool AELDimensionGoal::RerollShop(AELRewardShard* RerollShard)
@@ -296,7 +368,15 @@ void AELDimensionGoal::OpenExits()
 	{
 		return;
 	}
-	OpenShop();
+	if (SavedShop.IsEmpty())
+	{
+		OpenShop();
+	}
+	else
+	{
+		PlaceShop(SavedShop);
+	}
+	SaveProgress();
 
 	const auto Place = [this](const FELPortalSpec& Spec, float Side)
 	{
