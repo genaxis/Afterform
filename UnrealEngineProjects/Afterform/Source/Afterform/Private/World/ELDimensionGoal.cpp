@@ -2,6 +2,8 @@
 
 #include "Characters/ELCharacterData.h"
 #include "Characters/ELEnemyCharacter.h"
+#include "Characters/ELHeroCharacter.h"
+#include "Core/ELDebugSubsystem.h"
 #include "Core/ELGameMode.h"
 #include "Core/ELPlayerState.h"
 #include "Core/ELRunSubsystem.h"
@@ -11,6 +13,7 @@
 #include "Math/RandomStream.h"
 #include "Net/UnrealNetwork.h"
 #include "World/ELAbyssPortal.h"
+#include "World/ELEnemySpawner.h"
 #include "World/ELRewardShard.h"
 
 namespace ELGoalRules
@@ -80,6 +83,11 @@ void AELDimensionGoal::BeginPlay()
 	}
 
 	Depth = Run->GetRun().RouteDepth;
+	Tempo = Run->GetRun().Tempo;
+	Instability = Run->GetRun().Instability;
+	ShownLevel = Run->GetInstabilityLevel();
+	ArrivalTime = GetWorld()->GetTimeSeconds();
+	LastRouteTime = ArrivalTime;
 	bCulmination = Depth >= UELRunSubsystem::DimensionsPerAttempt;
 	Target = bCulmination ? BossEnemy.Get() : EliteEnemy.Get();
 	if (Target)
@@ -113,7 +121,8 @@ bool AELDimensionGoal::UpdateTarget()
 {
 	for (TActorIterator<AELEnemyCharacter> It(GetWorld()); It; ++It)
 	{
-		if (It->GetEnemyData() == Target && It->IsAlive() && !It->IsDecoy())
+		// An elite of an invasion may be of the same kind; it is not the goal.
+		if (It->GetEnemyData() == Target && It->IsAlive() && !It->IsDecoy() && !It->ActorHasTag(ELRoute::InvaderTag))
 		{
 			bTargetSeen = true;
 			Marker = It->GetActorLocation();
@@ -133,6 +142,10 @@ void AELDimensionGoal::Tick(float DeltaSeconds)
 		return;
 	}
 	NextCheckTime = Now + ELGoalRules::CheckInterval;
+	if (Phase != EELGoalPhase::Inactive)
+	{
+		UpdateRoute(Now);
+	}
 
 	if (Phase == EELGoalPhase::Hunting && !UpdateTarget() && bTargetSeen)
 	{
@@ -141,6 +154,141 @@ void AELDimensionGoal::Tick(float DeltaSeconds)
 	else if (Phase == EELGoalPhase::Gathering && Now >= ExitOpenTime)
 	{
 		OpenExits();
+	}
+}
+
+void AELDimensionGoal::UpdateRoute(float Now)
+{
+	UELRunSubsystem* Run = UELRunSubsystem::Get(this);
+	const float Elapsed = Now - LastRouteTime;
+	LastRouteTime = Now;
+	if (!Run || !Run->IsAttemptRunning() || UELDebugSubsystem::AreEnemiesFrozen(this))
+	{
+		return;
+	}
+
+	Run->AddInstability(ELRoute::GetGrowthPerMinute(Run->GetTempoLevel(), Phase != EELGoalPhase::Hunting) * Elapsed / 60.0f);
+	if (Phase == EELGoalPhase::Hunting && !bGoalAvoided && Now - ArrivalTime >= ELRoute::AvoidedGoalSeconds)
+	{
+		bGoalAvoided = true;
+		Run->AddTempo(ELRoute::TempoAvoidedGoal);
+	}
+	Tempo = Run->GetRun().Tempo;
+	Instability = Run->GetRun().Instability;
+
+	// A new level is high priority for the eye (GDD 21.27); the numbers stay in the tooltip (9.9).
+	const EELInstabilityLevel Level = Run->GetInstabilityLevel();
+	const AELGameMode* GameMode = GetWorld()->GetAuthGameMode<AELGameMode>();
+	if (Level > ShownLevel && GameMode)
+	{
+		GameMode->BroadcastMessage(FText::Format(NSLOCTEXT("Afterform", "InstabilityRises", "Instability rises: {0}"), ELRoute::GetInstabilityName(Level)), 4.0f);
+	}
+	ShownLevel = Level;
+
+	const FELInvasion Plan = ELRoute::GetInvasion(Level);
+	if (Plan.Interval <= 0.0f)
+	{
+		NextInvasionTime = 0.0f;
+	}
+	else if (NextInvasionTime <= 0.0f)
+	{
+		NextInvasionTime = Now + Plan.Interval * InvasionPace;
+	}
+	else if (Now >= NextInvasionTime)
+	{
+		NextInvasionTime = Now + Plan.Interval * InvasionPace;
+		const TArray<AELHeroCharacter*> Heroes = GameMode ? GameMode->GetAllHeroes() : TArray<AELHeroCharacter*>();
+		if (Heroes.Num() > 0)
+		{
+			SpawnInvasion(Heroes[FMath::RandHelper(Heroes.Num())]->GetActorLocation(), Plan);
+		}
+	}
+}
+
+bool AELDimensionGoal::FindInvasionSpot(const FVector& Center, FVector& OutSpot) const
+{
+	FCollisionQueryParams Query(SCENE_QUERY_STAT(ELInvasionSpot), false);
+	for (TActorIterator<AELHeroCharacter> It(GetWorld()); It; ++It)
+	{
+		Query.AddIgnoredActor(*It);
+	}
+	const int32 Tries = 10;
+	for (int32 Try = 0; Try < Tries; ++Try)
+	{
+		const float Angle = FMath::FRandRange(0.0f, 2.0f * PI);
+		const float Radius = FMath::FRandRange(ELRoute::InvasionMinRadius, ELRoute::InvasionMaxRadius);
+		const FVector Above = Center + FVector(FMath::Cos(Angle) * Radius, FMath::Sin(Angle) * Radius, 1500.0f);
+		FHitResult Hit;
+		if (GetWorld()->LineTraceSingleByChannel(Hit, Above, Above - FVector(0.0f, 0.0f, 3000.0f), ECC_WorldStatic, Query) && Hit.ImpactNormal.Z > 0.7f && FMath::Abs(Hit.ImpactPoint.Z - Center.Z) < ELRoute::InvasionLevelGap)
+		{
+			OutSpot = Hit.ImpactPoint;
+			return true;
+		}
+	}
+	return false;
+}
+
+void AELDimensionGoal::SpawnInvasion(const FVector& Center, const FELInvasion& Plan)
+{
+	// The invaders are the enemies of this place: an invasion changes the composition of a fight, never the health of its enemies (GDD 15.7).
+	TArray<UELEnemyData*> Commons;
+	TArray<UELEnemyData*> Elites;
+	TSubclassOf<AELEnemyCharacter> EnemyClass = AELEnemyCharacter::StaticClass();
+	for (TActorIterator<AELEnemySpawner> It(GetWorld()); It; ++It)
+	{
+		EnemyClass = It->GetEnemyClass() ? It->GetEnemyClass() : EnemyClass;
+		for (const FELSpawnEntry& Entry : It->GetWave())
+		{
+			if (const UELEnemyData* Data = Entry.EnemyData)
+			{
+				const bool bHeavy = Data->Role == EELEnemyRole::MiniBoss || Data->Role == EELEnemyRole::Boss || Data->Role == EELEnemyRole::Guardian;
+				const bool bElite = Data->Role == EELEnemyRole::Elite || Data->EnemyCode.ToString().StartsWith(TEXT("ELITE"));
+				if (!bHeavy && !Data->bEchoDummy)
+				{
+					(bElite ? Elites : Commons).AddUnique(Entry.EnemyData);
+				}
+			}
+		}
+	}
+	if (Commons.IsEmpty())
+	{
+		return;
+	}
+
+	// GDD 15.6: never over the hard limit of an active fight; enemies waiting elsewhere on the map are not in it.
+	int32 Near = 0;
+	for (TActorIterator<AELEnemyCharacter> It(GetWorld()); It; ++It)
+	{
+		Near += It->IsAlive() && It->GetCombatTarget() && FVector::Dist(It->GetActorLocation(), Center) <= ELRoute::InvasionNearRadius ? 1 : 0;
+	}
+	const AGameStateBase* GameState = GetWorld()->GetGameState();
+	const int32 Room = ELRoute::GetEnemyLimit(GameState ? GameState->PlayerArray.Num() : 1) - Near;
+	const bool bElite = !Elites.IsEmpty() && FMath::FRand() < Plan.EliteChance;
+	const int32 Count = FMath::Min(Plan.Commons + (bElite ? 1 : 0), Room);
+
+	int32 Spawned = 0;
+	for (int32 Index = 0; Index < Count; ++Index)
+	{
+		FVector Spot;
+		if (!FindInvasionSpot(Center, Spot))
+		{
+			continue;
+		}
+		const FTransform Place((Center - Spot).GetSafeNormal2D().Rotation(), Spot + FVector(0.0f, 0.0f, 300.0f));
+		AELEnemyCharacter* Enemy = GetWorld()->SpawnActorDeferred<AELEnemyCharacter>(EnemyClass, Place, this, nullptr, ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn);
+		if (Enemy)
+		{
+			const bool bThisElite = bElite && Index == 0;
+			Enemy->SetEnemyData(bThisElite ? Elites[FMath::RandHelper(Elites.Num())] : Commons[FMath::RandHelper(Commons.Num())]);
+			Enemy->Tags.Add(ELRoute::InvaderTag);
+			Enemy->FinishSpawning(Place);
+			++Spawned;
+		}
+	}
+	const AELGameMode* GameMode = GetWorld()->GetAuthGameMode<AELGameMode>();
+	if (Spawned > 0 && GameMode)
+	{
+		GameMode->BroadcastMessage(NSLOCTEXT("Afterform", "InvasionComes", "The route tears: enemies come through"), 3.0f);
 	}
 }
 
@@ -156,7 +304,9 @@ void AELDimensionGoal::FinishGoal()
 		{
 			Run->NoteCulminationDone();
 		}
-		Run->EarnForEveryone(GetWorld(), ELArtifacts::RollGoalReward());
+		Run->NoteGoalDone(GetWorld()->GetTimeSeconds() - ArrivalTime);
+		Tempo = Run->GetRun().Tempo;
+		Run->EarnForEveryone(GetWorld(), Run->ScaleReward(ELArtifacts::RollGoalReward()));
 	}
 	OfferChoice();
 	SaveProgress();
@@ -214,14 +364,25 @@ void AELDimensionGoal::OfferChoice()
 {
 	const UELRunSubsystem* Run = UELRunSubsystem::Get(this);
 	FRandomStream Random(Run ? Run->GetRun().Seed + Depth * 31 : 1);
-	const TArray<EELArtifact> Pool = DrawArtifacts(Random);
-	const int32 Count = FMath::Min(Pool.Num(), 3);
-	for (int32 Index = 0; Index < Count; ++Index)
+	TArray<EELArtifact> Pool = DrawArtifacts(Random);
+
+	// GDD 9.7: Clean improves one option, Strong adds one, Perfect takes the best table; ECONOMY 19.8: Instability moves the odds.
+	const EELTempoLevel TempoLevel = ELRoute::GetTempoLevel(Tempo);
+	const EELInstabilityLevel Level = Run ? Run->GetInstabilityLevel() : EELInstabilityLevel::Stable;
+	const EELPortalType PortalType = Run ? Run->GetRun().EnteredPortal.Type : EELPortalType::Normal;
+	const FELRarityOdds Odds = ELArtifacts::GetGoalOdds(PortalType, bCulmination, TempoLevel == EELTempoLevel::Perfect);
+	const int32 Wanted = TempoLevel >= EELTempoLevel::Strong ? 4 : 3;
+	for (int32 Index = 0; Index < Wanted && !Pool.IsEmpty(); ++Index)
 	{
+		EELRarity Rarity = ELArtifacts::RollRarity(Odds, ELRoute::GetRareBonus(Level), ELRoute::GetCursedBonus(Level), Random);
+		if (Index == 0 && TempoLevel >= EELTempoLevel::Clean)
+		{
+			Rarity = ELArtifacts::RaiseRarity(Rarity);
+		}
 		FELOffer Offer;
-		Offer.Artifact = Pool[Index];
+		Offer.Artifact = ELArtifacts::TakeByRarity(Pool, Rarity, Random);
 		Offer.bFreeChoice = true;
-		Offered.Add(Pool[Index]);
+		Offered.Add(Offer.Artifact);
 		ChoiceOffers.Add(Offer);
 	}
 	PlaceChoice();
@@ -267,7 +428,10 @@ void AELDimensionGoal::OpenShop()
 		}
 	}
 	Offers.Add(MakeService(EELOfferKind::Reroll, ELGoalRules::RerollPrices[0]));
-	Offers.Add(MakeService(EELOfferKind::Resource, ELGoalRules::ResourcePrice));
+
+	// Lowering Instability always costs something (GDD 9.8); a calm route has nothing to pay for.
+	const bool bUnsteady = Run && Run->GetRun().Instability >= ELRoute::StabilizeAmount;
+	Offers.Add(bUnsteady ? MakeService(EELOfferKind::Stabilize, ELRoute::StabilizePrice) : MakeService(EELOfferKind::Resource, ELGoalRules::ResourcePrice));
 	PlaceShop(Offers);
 }
 
@@ -378,6 +542,12 @@ void AELDimensionGoal::OpenExits()
 	}
 	SaveProgress();
 
+	// GDD 15.7: at the top of the scale the way out does not come for free.
+	if (SavedShop.IsEmpty() && Run->GetInstabilityLevel() == EELInstabilityLevel::FormCollapse)
+	{
+		SpawnInvasion(GetActorLocation(), ELRoute::GetInvasion(EELInstabilityLevel::FormCollapse));
+	}
+
 	const auto Place = [this](const FELPortalSpec& Spec, float Side)
 	{
 		const FTransform Spot(GetActorRotation(), GetActorLocation() + GetActorRightVector() * Side);
@@ -406,6 +576,8 @@ void AELDimensionGoal::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out
 	DOREPLIFETIME(AELDimensionGoal, TargetName);
 	DOREPLIFETIME(AELDimensionGoal, Marker);
 	DOREPLIFETIME(AELDimensionGoal, Depth);
+	DOREPLIFETIME(AELDimensionGoal, Tempo);
+	DOREPLIFETIME(AELDimensionGoal, Instability);
 	DOREPLIFETIME(AELDimensionGoal, bCulmination);
 	DOREPLIFETIME(AELDimensionGoal, ChoiceTakenBy);
 }

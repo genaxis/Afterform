@@ -13,6 +13,7 @@
 #include "Characters/ELStatusEffectsComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Core/ELGameplayTags.h"
+#include "Core/ELRunSubsystem.h"
 #include "EngineUtils.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "World/ELProjectile.h"
@@ -481,7 +482,8 @@ float UELAbilityEnemyAttack::GetStatusScale(const AELEnemyCharacter* Enemy)
 {
 	if (!Enemy->HasGameplayTag(ELGameplayTags::StateStabilized))
 	{
-		return 1.0f;
+		const UELRunSubsystem* Run = UELRunSubsystem::Get(Enemy);
+		return Run && Run->IsAttemptRunning() ? ELRoute::GetStatusScale(Run->GetInstabilityLevel()) : 1.0f;
 	}
 	return Enemy->IsBoss() ? 0.5f : 0.0f;
 }

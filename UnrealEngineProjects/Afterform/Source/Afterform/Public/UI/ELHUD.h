@@ -145,6 +145,9 @@ protected:
 	/** Artifacts of this attempt: icon tiles, details under the Alt cursor (GDD 21.6). */
 	void DrawArtifactRow(const AELHeroCharacter* Hero, float Top);
 
+	/** One scale of the route: an icon and a bar; the words and numbers wait under the cursor (GDD 9.9). */
+	void DrawRouteScale(const TCHAR* Icon, float X, float Y, float Width, float Fraction, const FLinearColor& Color, const FString& Title, const FString& Subtitle, const FString& Body);
+
 	/**
 	 * Enemy plates (GDD 21.1, 21.27: the fight stays visible even in a crowd): a plate shows only for an enemy that matters
 	 * now - the one nearest the crosshair, one hurt in the last few seconds, one winding up an attack, an elite, a marked

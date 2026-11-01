@@ -9,6 +9,8 @@
 #include "Core/ELPlayerState.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
+#include "Math/RandomStream.h"
+#include "World/ELAbyssTypes.h"
 #include "World/ELFridaGear.h"
 
 const TArray<EELArtifact>& ELArtifacts::GetAll()
@@ -145,6 +147,124 @@ FELWallet ELArtifacts::RollGoalReward()
 	Reward.Memories = FMath::RandRange(1, 2);
 	Reward.Sparks = FMath::FRand() < 0.15f ? 1 : 0;
 	return Reward;
+}
+
+FELRarityOdds ELArtifacts::GetGoalOdds(EELPortalType Portal, bool bBoss, bool bPerfectTempo)
+{
+	if (bBoss)
+	{
+		return { 0, 10, 45, 35, 10, 10 };
+	}
+	if (bPerfectTempo)
+	{
+		return { 0, 15, 50, 28, 7, 5 };
+	}
+	switch (Portal)
+	{
+	case EELPortalType::Elite:
+		return { 10, 35, 42, 12, 1, 8 };
+	case EELPortalType::Treasure:
+		return { 0, 25, 50, 22, 3, 5 };
+	case EELPortalType::Event:
+		return { 30, 35, 25, 8, 2, 10 };
+	case EELPortalType::Cursed:
+		return { 0, 20, 45, 25, 5, 25 };
+	default:
+		return { 25, 45, 25, 5, 0, 5 };
+	}
+}
+
+EELRarity ELArtifacts::RollRarity(const FELRarityOdds& Odds, int32 RareBonus, int32 CursedBonus, FRandomStream& Random)
+{
+	if (Random.RandHelper(100) < Odds.Cursed + CursedBonus)
+	{
+		return EELRarity::Cursed;
+	}
+
+	const int32 FromCommon = FMath::Min(Odds.Common, RareBonus);
+	const int32 FromUncommon = FMath::Min(Odds.Uncommon, RareBonus - FromCommon);
+	const int32 Weights[] = { Odds.Common - FromCommon, Odds.Uncommon - FromUncommon, Odds.Rare + FromCommon + FromUncommon, Odds.Epic, Odds.Legendary };
+	int32 Total = 0;
+	for (const int32 Weight : Weights)
+	{
+		Total += Weight;
+	}
+
+	// A row of the table need not add up to exactly 100: the cursed portal's gives 95.
+	int32 Roll = Random.RandHelper(Total);
+	for (int32 Index = 0; Index < (int32)UE_ARRAY_COUNT(Weights); ++Index)
+	{
+		Roll -= Weights[Index];
+		if (Roll < 0)
+		{
+			return (EELRarity)Index;
+		}
+	}
+	return EELRarity::Common;
+}
+
+EELRarity ELArtifacts::RaiseRarity(EELRarity Rarity)
+{
+	return Rarity >= EELRarity::Legendary ? Rarity : (EELRarity)((int32)Rarity + 1);
+}
+
+EELArtifact ELArtifacts::TakeByRarity(TArray<EELArtifact>& Pool, EELRarity Rarity, FRandomStream& Random)
+{
+	if (Pool.IsEmpty())
+	{
+		return EELArtifact::None;
+	}
+
+	const auto Take = [&Pool, &Random](EELRarity Wanted)
+	{
+		TArray<int32> Places;
+		for (int32 Index = 0; Index < Pool.Num(); ++Index)
+		{
+			if (GetInfo(Pool[Index]).Rarity == Wanted)
+			{
+				Places.Add(Index);
+			}
+		}
+		if (Places.IsEmpty())
+		{
+			return EELArtifact::None;
+		}
+		const int32 Place = Places[Random.RandHelper(Places.Num())];
+		const EELArtifact Artifact = Pool[Place];
+		Pool.RemoveAt(Place);
+		return Artifact;
+	};
+
+	if (Rarity == EELRarity::Cursed)
+	{
+		const EELArtifact Cursed = Take(EELRarity::Cursed);
+		if (Cursed != EELArtifact::None)
+		{
+			return Cursed;
+		}
+		Rarity = EELRarity::Rare;
+	}
+
+	// The registry has no rarity for every step yet: down first, so a reward never promises more than the roll gave.
+	for (int32 Step = (int32)Rarity; Step >= 0; --Step)
+	{
+		const EELArtifact Found = Take((EELRarity)Step);
+		if (Found != EELArtifact::None)
+		{
+			return Found;
+		}
+	}
+	for (int32 Step = (int32)Rarity + 1; Step <= (int32)EELRarity::Legendary; ++Step)
+	{
+		const EELArtifact Found = Take((EELRarity)Step);
+		if (Found != EELArtifact::None)
+		{
+			return Found;
+		}
+	}
+
+	// Only cursed goods are left.
+	return Take(EELRarity::Cursed);
 }
 
 void ELArtifacts::ReleaseExecutionWave(AELHeroCharacter* Hero, const FVector& Location)

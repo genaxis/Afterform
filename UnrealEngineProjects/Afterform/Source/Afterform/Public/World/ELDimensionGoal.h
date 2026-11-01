@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Core/ELArtifacts.h"
+#include "Core/ELRouteRules.h"
 #include "GameFramework/Actor.h"
 #include "ELDimensionGoal.generated.h"
 
@@ -58,6 +59,12 @@ public:
 	/** True when this dimension is the culmination of the attempt. */
 	bool IsCulmination() const { return bCulmination; }
 
+	/** Transition Tempo of the attempt, for the HUD on every machine. */
+	int32 GetTempo() const { return Tempo; }
+
+	/** Route Instability of the attempt, for the HUD on every machine. */
+	float GetInstability() const { return Instability; }
+
 	/** True when this player has taken one of the goal's free artifacts. */
 	bool HasTakenChoice(const AELPlayerState* Player) const;
 
@@ -86,12 +93,25 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Goal", meta = (ClampMin = "0"))
 	float ExitSpacing = 1800.0f;
 
+	/** Multiplier of the seconds between invasions. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Goal", meta = (ClampMin = "0"))
+	float InvasionPace = 1.0f;
+
 protected:
 	virtual void BeginPlay() override;
 
 private:
 	/** Server: follows the target; true while it lives. */
 	bool UpdateTarget();
+
+	/** Server: the route goes on in this dimension: Instability grows, the Tempo answers an avoided goal, invasions come. */
+	void UpdateRoute(float Now);
+
+	/** Server: brings enemies of this place through around Center; the Combat Director of GDD 14.11 will take this over. */
+	void SpawnInvasion(const FVector& Center, const FELInvasion& Plan);
+
+	/** Server: finds solid ground near Center. */
+	bool FindInvasionSpot(const FVector& Center, FVector& OutSpot) const;
 
 	/** Server: the target fell. */
 	void FinishGoal();
@@ -139,6 +159,14 @@ private:
 	UPROPERTY(Replicated)
 	int32 Depth = 0;
 
+	/** Transition Tempo of the attempt. */
+	UPROPERTY(Replicated)
+	int32 Tempo = 0;
+
+	/** Route Instability of the attempt. */
+	UPROPERTY(Replicated)
+	float Instability = 0.0f;
+
 	/** True when this dimension is the culmination. */
 	UPROPERTY(Replicated)
 	bool bCulmination = false;
@@ -152,6 +180,21 @@ private:
 
 	/** Server: game time of the next look at the target. */
 	float NextCheckTime = 0.0f;
+
+	/** Server: game time of the arrival in this dimension. */
+	float ArrivalTime = 0.0f;
+
+	/** Server: game time of the last step of the route. */
+	float LastRouteTime = 0.0f;
+
+	/** Server: game time of the next invasion; 0 = none planned. */
+	float NextInvasionTime = 0.0f;
+
+	/** Server: true once the avoided goal has cost its Tempo. */
+	bool bGoalAvoided = false;
+
+	/** Server: the level of Instability the players were last told of. */
+	EELInstabilityLevel ShownLevel = EELInstabilityLevel::Stable;
 
 	/** Server: game time when the exits open. */
 	float ExitOpenTime = 0.0f;

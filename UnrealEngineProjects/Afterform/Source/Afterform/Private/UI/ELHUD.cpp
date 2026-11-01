@@ -2558,14 +2558,46 @@ void AELHUD::DrawGoalPanel()
 	// Beside the compass (160 units wide, in the middle), or under it on a narrow screen.
 	const float CompassRight = (Canvas->ClipX + 160.0f * U) * 0.5f;
 	const float Y = X > CompassRight + 2.0f * U ? 4.0f * U : Snap(20.0f * U);
-	const float PanelHeight = Snap(LineHeight * 3.0f + 7.0f * U);
+	const float PanelHeight = Snap(LineHeight * 4.0f + 8.0f * U);
 	DrawFrame(X, Y, Width, PanelHeight, ELHUDStyle::PanelBorder, ELHUDStyle::PanelFill);
 	DrawPixelText(Head, X + 4.0f * U, Y + 2.0f * U, ELHUDStyle::Gold, TextScale);
 	DrawPixelText(Line, X + 4.0f * U, Y + 3.0f * U + LineHeight, ELHUDStyle::Text, TextScale);
 	DrawPixelText(Money, X + 4.0f * U, Y + 4.0f * U + LineHeight * 2.0f, ELHUDStyle::Soul, TextScale);
+
+	// Tempo reads as clarity, Instability as damage (GDD 9.9): two bars; the rest is under Alt.
+	const float ScaleY = Y + 5.0f * U + LineHeight * 3.0f;
+	const float ScaleWidth = Snap((Width - 11.0f * U) * 0.5f);
+	const EELTempoLevel TempoLevel = ELRoute::GetTempoLevel(Goal->GetTempo());
+	const EELInstabilityLevel Level = ELRoute::GetInstabilityLevel(Goal->GetInstability());
+	DrawRouteScale(TEXT("Tempo"), X + 4.0f * U, ScaleY, ScaleWidth, Goal->GetTempo() / (float)ELRoute::MaxTempo, ELHUDStyle::Soul,
+		FString::Printf(TEXT("Tempo: %s"), *ELRoute::GetTempoName(TempoLevel).ToString()), FString::Printf(TEXT("%d of %d"), Goal->GetTempo(), ELRoute::MaxTempo),
+		ELRoute::GetTempoEffect(TempoLevel).ToString());
+	DrawRouteScale(TEXT("Instability"), X + 7.0f * U + ScaleWidth, ScaleY, ScaleWidth, Goal->GetInstability() / ELRoute::MaxInstability, ELHUDStyle::Danger,
+		FString::Printf(TEXT("Instability: %s"), *ELRoute::GetInstabilityName(Level).ToString()), FString::Printf(TEXT("%d of %d"), FMath::FloorToInt(Goal->GetInstability()), FMath::RoundToInt(ELRoute::MaxInstability)),
+		ELRoute::GetInstabilityEffect(Level).ToString());
+
 	if (const AELHeroCharacter* Hero = Cast<AELHeroCharacter>(Pawn))
 	{
 		DrawArtifactRow(Hero, Y + PanelHeight + 3.0f * U);
+	}
+}
+
+void AELHUD::DrawRouteScale(const TCHAR* Icon, float X, float Y, float Width, float Fraction, const FLinearColor& Color, const FString& Title, const FString& Subtitle, const FString& Body)
+{
+	const float U = Unit;
+	const float IconSize = 16.0f * TextScale;
+	DrawIcon(Icon, X, Y, IconSize, Color);
+	DrawShardBar(X + IconSize + 2.0f * U, Y + IconSize * 0.25f, Width - IconSize - 2.0f * U, IconSize * 0.5f, FMath::Clamp(Fraction, 0.0f, 1.0f), Color, 0.0f);
+
+	StatusTileRects.Add(FBox2D(FVector2D(X, Y), FVector2D(X + Width, Y + IconSize)));
+	if (IsCursorOver(X, Y, Width, IconSize))
+	{
+		PendingTooltip.bValid = true;
+		PendingTooltip.Title = Title;
+		PendingTooltip.TitleColor = Color;
+		PendingTooltip.Subtitle = Subtitle;
+		PendingTooltip.Body = Body;
+		PendingTooltip.Anchor = FVector2D(X, Y);
 	}
 }
 
@@ -2635,7 +2667,7 @@ void AELHUD::DrawOfferCard(const AELHeroCharacter* Hero)
 	Lines.Emplace(Nearest->GetOfferText().ToString(), ELHUDStyle::Text);
 	if (Offer.bFreeChoice)
 	{
-		Lines.Emplace(TEXT("Hold F to take: one of three"), ELHUDStyle::Gold);
+		Lines.Emplace(TEXT("Hold F to take: only one of these"), ELHUDStyle::Gold);
 	}
 	else
 	{

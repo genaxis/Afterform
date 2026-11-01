@@ -404,6 +404,28 @@ def icon_artifact():
     return icon
 
 
+def icon_tempo():
+    """Transition Tempo: an even pulse, tinted on the HUD."""
+    icon = Icon()
+    icon.line(1, 8, 4, 8, "w")
+    icon.line(4, 8, 6, 3, "w")
+    icon.line(6, 3, 9, 13, "w")
+    icon.line(9, 13, 11, 8, "w")
+    icon.line(11, 8, 14, 8, "w")
+    return icon
+
+
+def icon_instability():
+    """Route Instability: a broken ring with a crack through it, tinted on the HUD."""
+    icon = Icon()
+    icon.arc(8.0, 8.0, 5.5, 40, 150, "w", 2.0)
+    icon.arc(8.0, 8.0, 5.5, 200, 320, "w", 2.0)
+    icon.line(9, 1, 7, 6, "w")
+    icon.line(7, 6, 10, 9, "w")
+    icon.line(10, 9, 7, 14, "w")
+    return icon
+
+
 def icon_stun():
     """Staggered: circling stars."""
     icon = Icon()
@@ -1719,6 +1741,8 @@ ICONS = {
     "PingEnemy": icon_ping_enemy,
     "Soul": icon_soul,
     "Artifact": icon_artifact,
+    "Tempo": icon_tempo,
+    "Instability": icon_instability,
     "Stun": icon_stun,
     "Mark": icon_mark,
     "Run": icon_run,

@@ -128,6 +128,8 @@ FText AELRewardShard::GetOfferName() const
 		return NSLOCTEXT("Afterform", "OfferResource", "Resource Refill");
 	case EELOfferKind::Reroll:
 		return NSLOCTEXT("Afterform", "OfferReroll", "New Goods");
+	case EELOfferKind::Stabilize:
+		return NSLOCTEXT("Afterform", "OfferStabilize", "Stabilize the Route");
 	default:
 		return ELArtifacts::GetInfo(Offer.Artifact).Name;
 	}
@@ -147,6 +149,8 @@ FText AELRewardShard::GetOfferText() const
 		return NSLOCTEXT("Afterform", "OfferResourceText", "Restores 40% of your resource");
 	case EELOfferKind::Reroll:
 		return NSLOCTEXT("Afterform", "OfferRerollText", "Replaces the artifacts of this shop");
+	case EELOfferKind::Stabilize:
+		return NSLOCTEXT("Afterform", "OfferStabilizeText", "Lowers Instability by 10");
 	default:
 		return ELArtifacts::GetInfo(Offer.Artifact).Effect;
 	}
@@ -233,6 +237,9 @@ void AELRewardShard::TryTake(AELHeroCharacter* Hero, AELPlayerState* Player)
 	case EELOfferKind::Reroll:
 		// The offer itself stays on sale at a higher price, until the third time (GDD 19.6).
 		bKeepOnSale = Goal && Goal->RerollShop(this);
+		break;
+	case EELOfferKind::Stabilize:
+		Run->AddInstability(-ELRoute::StabilizeAmount);
 		break;
 	default:
 		Run->AddArtifact(Player, Offer.Artifact);

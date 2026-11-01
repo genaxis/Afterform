@@ -43,6 +43,12 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Afterform|Spawn")
 	int32 GetAliveCount() const { return AliveEnemies.Num(); }
 
+	/** Composition of one wave. */
+	const TArray<FELSpawnEntry>& GetWave() const { return Wave; }
+
+	/** Enemy class to spawn. */
+	TSubclassOf<AELEnemyCharacter> GetEnemyClass() const { return EnemyClass; }
+
 protected:
 	virtual void BeginPlay() override;
 

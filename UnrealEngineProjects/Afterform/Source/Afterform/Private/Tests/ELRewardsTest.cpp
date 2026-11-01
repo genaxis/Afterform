@@ -207,7 +207,7 @@ bool FELRewardsTest::RunTest(const FString& Parameters)
 		AddInfo(FString::Printf(TEXT("After the goal: %d Echoes, %d Memories, %d Sparks"), Wallet.Echoes, Wallet.Memories, Wallet.Sparks));
 		TestTrue(TEXT("Elite and goal pay Echoes (ECONOMY 19.5, 19.9.4)"), Wallet.Echoes >= 145);
 		TestTrue(TEXT("The goal pays Memories"), Wallet.Memories >= 1);
-		TestEqual(TEXT("One artifact of three"), FindShards(IsChoice).Num(), 3);
+		TestEqual(TEXT("One artifact of three, of four at a strong Tempo"), FindShards(IsChoice).Num(), UELRunSubsystem::Get(GetHero())->GetRun().Tempo >= 60 ? 4 : 3);
 		TestEqual(TEXT("Six offers in the shop (GDD 19.6)"), FindShards([](const FELOffer& Offer) { return !Offer.bFreeChoice; }).Num(), 6);
 
 		// Hurt, so the healing can be seen; a Broken Halo cannot be tested through a full-health hero either.

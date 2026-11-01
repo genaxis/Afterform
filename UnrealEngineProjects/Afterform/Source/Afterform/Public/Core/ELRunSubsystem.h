@@ -12,6 +12,19 @@ class AELHeroCharacter;
 class AELPlayerState;
 class APlayerState;
 
+/** How a hero's fall was caught. */
+enum class EELFall : uint8
+{
+	/** The Broken Halo took it. */
+	Halo,
+
+	/** The solo second chance took it. */
+	SecondChance,
+
+	/** The hero went on as a soul. */
+	Soul
+};
+
 /** How an attempt ended (GDD 9.1). */
 UENUM(BlueprintType)
 enum class EELAttemptOutcome : uint8
@@ -78,8 +91,26 @@ public:
 	/** Server: a confirmed moment (GDD 23.14): the attempt as it stands now goes to the file; earlier unconfirmed gains join it. */
 	void Checkpoint(const TArray<AELHeroCharacter*>& Heroes);
 
-	/** Server: a hero spent a life in this dimension: a crash must not give it back, and the file takes only that (GDD 23.14.1). */
-	void NoteFall(const APlayerState* Player, bool bHalo);
+	/** Server: a hero fell: it costs the route, a crash must not give it back, and the file takes only that (GDD 23.14.1). */
+	void NoteFall(const APlayerState* Player, EELFall Fall);
+
+	/** Server: moves the Tempo; it stays inside its scale. */
+	void AddTempo(int32 Amount);
+
+	/** Server: moves Instability; crossing the dangerous threshold upward costs Tempo. */
+	void AddInstability(float Amount);
+
+	/** Server: the goal is done after this many seconds: pays the Tempo for how cleanly (GDD 9.7). */
+	void NoteGoalDone(float Seconds);
+
+	/** A reward as Instability changes it (ECONOMY 19.8). */
+	FELWallet ScaleReward(const FELWallet& Reward) const;
+
+	/** Level of the Tempo now. */
+	EELTempoLevel GetTempoLevel() const { return ELRoute::GetTempoLevel(Run.Tempo); }
+
+	/** Level of Instability now. */
+	EELInstabilityLevel GetInstabilityLevel() const { return ELRoute::GetInstabilityLevel(Run.Instability); }
 
 	/** True when the hero must arrive with the second chance of this dimension already spent. */
 	bool IsSecondChanceSpent(const APlayerState* Player) const;
@@ -150,6 +181,12 @@ private:
 
 	/** Writes the last confirmed state of the attempt: solo only (GDD 23.26). */
 	void WriteConfirmed();
+
+	/** Moves Instability of one state of the attempt. */
+	static void ChangeInstability(FELRunState& State, float Amount);
+
+	/** Moves the Tempo of one state of the attempt. */
+	static void ChangeTempo(FELRunState& State, int32 Amount);
 
 	/** The running attempt. */
 	UPROPERTY(Transient)

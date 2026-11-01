@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Core/ELArtifacts.h"
+#include "Core/ELRouteRules.h"
 #include "GameFramework/SaveGame.h"
 #include "World/ELAbyssTypes.h"
 #include "ELSaveData.generated.h"
@@ -74,6 +75,10 @@ struct FELDimensionProgress
 	/** Rerolls done in this shop. */
 	UPROPERTY(BlueprintReadOnly, Category = "Afterform|Run")
 	int32 Rerolls = 0;
+
+	/** Heroes who fell here (GDD 9.7: a repeated fall costs Tempo). */
+	UPROPERTY(BlueprintReadOnly, Category = "Afterform|Run")
+	int32 Falls = 0;
 };
 
 /** The running attempt (GDD 9.5, 10.1): what the server knows about the route. */
@@ -105,6 +110,14 @@ struct FELRunState
 	/** True once the goal of the culmination is done. */
 	UPROPERTY(BlueprintReadOnly, Category = "Afterform|Run")
 	bool bCulminationDone = false;
+
+	/** Transition Tempo, 0..100 (GDD 9.7). */
+	UPROPERTY(BlueprintReadOnly, Category = "Afterform|Run")
+	int32 Tempo = ELRoute::StartTempo;
+
+	/** Route Instability, 0..100 (GDD 9.8). */
+	UPROPERTY(BlueprintReadOnly, Category = "Afterform|Run")
+	float Instability = 0.0f;
 
 	/** Progress in the current dimension. */
 	UPROPERTY(BlueprintReadOnly, Category = "Afterform|Run")

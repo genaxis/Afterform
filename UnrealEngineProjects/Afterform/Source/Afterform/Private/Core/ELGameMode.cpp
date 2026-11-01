@@ -181,7 +181,7 @@ void AELGameMode::HandleHeroOutOfHealth(AELHeroCharacter* Hero)
 	{
 		if (UELRunSubsystem* Run = UELRunSubsystem::Get(this))
 		{
-			Run->NoteFall(HaloPlayer, true);
+			Run->NoteFall(HaloPlayer, EELFall::Halo);
 		}
 		Hero->ReviveAt(Hero->GetActorLocation(), 0.0f);
 		if (UELAbilitySystemComponent* AbilitySystem = Hero->GetELAbilitySystem())
@@ -237,7 +237,7 @@ void AELGameMode::StartReturnProtocol(AELHeroCharacter* Hero)
 {
 	if (UELRunSubsystem* Run = UELRunSubsystem::Get(this))
 	{
-		Run->NoteFall(Hero->GetPlayerState(), false);
+		Run->NoteFall(Hero->GetPlayerState(), EELFall::SecondChance);
 	}
 	if (AELPlayerController* PlayerController = Cast<AELPlayerController>(Hero->GetController()))
 	{
@@ -309,6 +309,10 @@ void AELGameMode::SpendSecondChance(AELHeroCharacter* Hero)
 
 void AELGameMode::StartSoulForm(AELHeroCharacter* Hero)
 {
+	if (UELRunSubsystem* Run = UELRunSubsystem::Get(this))
+	{
+		Run->NoteFall(Hero->GetPlayerState(), EELFall::Soul);
+	}
 	Hero->EnterSoulForm();
 
 	if (SoulShellClass)

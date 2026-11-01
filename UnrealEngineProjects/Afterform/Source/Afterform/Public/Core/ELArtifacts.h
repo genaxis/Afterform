@@ -7,6 +7,8 @@ class AELEnemyCharacter;
 class AELHeroCharacter;
 class AELPlayerState;
 class UAbilitySystemComponent;
+struct FRandomStream;
+enum class EELPortalType : uint8;
 
 /** The artifacts built so far, from the registry of GDD 16 (Afterform_GameData, sheet ARTIFACTS). */
 UENUM(BlueprintType)
@@ -102,7 +104,10 @@ enum class EELOfferKind : uint8
 	Resource,
 
 	/** Replaces the artifacts of the shop. */
-	Reroll
+	Reroll,
+
+	/** Lowers Route Instability (ECONOMY 19.11.3). */
+	Stabilize
 };
 
 /** One offer: a free reward or a shop's goods. */
@@ -134,6 +139,20 @@ struct FELOffer
 	/** True for a place of a shop whose goods are gone. */
 	UPROPERTY(BlueprintReadOnly, Category = "Afterform|Economy")
 	bool bSold = false;
+};
+
+/** One row of the rarity table: weights of the five rarities and the chance of the cursed slot, in percent (ECONOMY 19.6). */
+struct FELRarityOdds
+{
+	/** Weights of the rarities. */
+	int32 Common = 0;
+	int32 Uncommon = 0;
+	int32 Rare = 0;
+	int32 Epic = 0;
+	int32 Legendary = 0;
+
+	/** Chance that the option is cursed. */
+	int32 Cursed = 0;
 };
 
 /** What the player sees and pays for one artifact. */
@@ -209,6 +228,18 @@ namespace ELArtifacts
 
 	/** Server: what the goal of a dimension pays (ECONOMY 19.9.4). */
 	AFTERFORM_API FELWallet RollGoalReward();
+
+	/** The row of the rarity table for a goal: the boss, then a perfect Tempo, then the type of the portal (GDD 19.8). */
+	AFTERFORM_API FELRarityOdds GetGoalOdds(EELPortalType Portal, bool bBoss, bool bPerfectTempo);
+
+	/** Rolls a rarity; RareBonus points leave the two lowest rarities for Rare, CursedBonus joins the cursed slot (ECONOMY 19.8). */
+	AFTERFORM_API EELRarity RollRarity(const FELRarityOdds& Odds, int32 RareBonus, int32 CursedBonus, FRandomStream& Random);
+
+	/** One step up the rarities; Legendary and Cursed stay. */
+	AFTERFORM_API EELRarity RaiseRarity(EELRarity Rarity);
+
+	/** Takes an artifact out of Pool: of this rarity, else the nearest below, else the nearest above. Cursed falls back to Rare. */
+	AFTERFORM_API EELArtifact TakeByRarity(TArray<EELArtifact>& Pool, EELRarity Rarity, FRandomStream& Random);
 
 	/** Server: the Execution Shard's wave around Location, from Hero. */
 	AFTERFORM_API void ReleaseExecutionWave(AELHeroCharacter* Hero, const FVector& Location);

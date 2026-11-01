@@ -45,7 +45,7 @@ public:
 	 */
 	static void ApplyStatusBuildup(AActor* Source, AELCharacterBase* Target, EELStatusEffect Effect, float Amount);
 
-	/** How much of an attack's negative effects gets through: 1, or under Zart's stabilization 0 (a boss: 0.5). */
+	/** How much of an attack's negative effects gets through: 1 or more by Instability, or under Zart's stabilization 0 (a boss: 0.5). */
 	static float GetStatusScale(const AELEnemyCharacter* Enemy);
 
 protected:

@@ -388,6 +388,8 @@ bool FELSaveFilesTest::RunTest(const FString& Parameters)
 	RunData->Run.RouteDepth = 2;
 	RunData->Run.EnteredPortal.Dimension = 1;
 	RunData->Run.Dimension.bGoalDone = true;
+	RunData->Run.Tempo = 44;
+	RunData->Run.Instability = 33.5f;
 	FELOffer& Shelf = RunData->Run.Dimension.Shop.AddDefaulted_GetRef();
 	Shelf.Kind = EELOfferKind::Artifact;
 	Shelf.Artifact = EELArtifact::BrokenHalo;
@@ -403,6 +405,8 @@ bool FELSaveFilesTest::RunTest(const FString& Parameters)
 	{
 		const FELPlayerRun* RecordBack = RunBack->Run.Players.Find(TEXT("Local"));
 		TestEqual(TEXT("The route reads back"), RunBack->Run.EnteredPortal.Dimension, 1);
+		TestEqual(TEXT("The Tempo reads back"), RunBack->Run.Tempo, 44);
+		TestEqual(TEXT("Instability reads back"), RunBack->Run.Instability, 33.5f);
 		TestTrue(TEXT("The shelf reads back"), RunBack->Run.Dimension.Shop.Num() == 1 && RunBack->Run.Dimension.Shop[0].bSold && RunBack->Run.Dimension.Shop[0].Artifact == EELArtifact::BrokenHalo);
 		TestTrue(TEXT("The player's part reads back"), RecordBack && RecordBack->Wallet.Echoes == 77 && RecordBack->Artifacts.Contains(EELArtifact::AshOfFirstReturn));
 	}
@@ -455,7 +459,7 @@ bool FELSaveResumeTest::RunTest(const FString& Parameters)
 		AELHeroCharacter* Hero = GetHero();
 		Hero->GetELAbilitySystem()->SetNumericAttributeBase(UELHealthSet::GetHealthAttribute(), Hero->GetMaxHealth() * 0.5f);
 		TArray<AELRewardShard*> Choice = FindShards(IsChoice);
-		if (TestEqual(TEXT("Three free offers"), Choice.Num(), 3))
+		if (TestTrue(TEXT("Free offers stand"), Choice.Num() >= 3))
 		{
 			Take(Choice[0]);
 		}

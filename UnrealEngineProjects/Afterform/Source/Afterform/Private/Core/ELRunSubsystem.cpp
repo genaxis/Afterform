@@ -152,6 +152,7 @@ void UELRunSubsystem::EnterPortal(const FELPortalSpec& Portal)
 
 	// A new dimension: nothing of the last one counts here, and a new second chance waits (GDD 23.15).
 	Run.Dimension = FELDimensionProgress();
+	ChangeInstability(Run, Portal.InstabilityDelta);
 	for (TPair<FString, FELPlayerRun>& Entry : Run.Players)
 	{
 		Entry.Value.bSecondChanceUsed = false;
@@ -180,19 +181,69 @@ void UELRunSubsystem::WriteConfirmed()
 	}
 }
 
-void UELRunSubsystem::NoteFall(const APlayerState* Player, bool bHalo)
+void UELRunSubsystem::ChangeInstability(FELRunState& State, float Amount)
+{
+	const float Before = State.Instability;
+	State.Instability = FMath::Clamp(Before + Amount, 0.0f, ELRoute::MaxInstability);
+	if (Before < ELRoute::DangerThreshold && State.Instability >= ELRoute::DangerThreshold)
+	{
+		ChangeTempo(State, ELRoute::TempoDangerCrossed);
+	}
+}
+
+void UELRunSubsystem::ChangeTempo(FELRunState& State, int32 Amount)
+{
+	State.Tempo = FMath::Clamp(State.Tempo + Amount, 0, ELRoute::MaxTempo);
+}
+
+void UELRunSubsystem::AddInstability(float Amount)
+{
+	ChangeInstability(Run, Amount);
+}
+
+void UELRunSubsystem::AddTempo(int32 Amount)
+{
+	ChangeTempo(Run, Amount);
+}
+
+void UELRunSubsystem::NoteGoalDone(float Seconds)
+{
+	bool bSecondChanceSpent = false;
+	for (const TPair<FString, FELPlayerRun>& Entry : Run.Players)
+	{
+		bSecondChanceSpent |= Entry.Value.bSecondChanceUsed;
+	}
+	AddTempo((Seconds <= ELRoute::FastGoalSeconds ? ELRoute::TempoFastGoal : 0)
+		+ (Run.EnteredPortal.RiskTier >= ELRoute::RiskyPortalTier ? ELRoute::TempoRiskyPortal : 0)
+		+ (Run.Dimension.Falls == 0 ? ELRoute::TempoNoFall : 0)
+		+ (bSecondChanceSpent ? 0 : ELRoute::TempoNoSecondChance));
+}
+
+FELWallet UELRunSubsystem::ScaleReward(const FELWallet& Reward) const
+{
+	FELWallet Scaled = Reward;
+	Scaled.Echoes = FMath::RoundToInt(Reward.Echoes * ELRoute::GetEchoBonus(GetInstabilityLevel()));
+	return Scaled;
+}
+
+void UELRunSubsystem::NoteFall(const APlayerState* Player, EELFall Fall)
 {
 	if (!Player || !IsAttemptRunning())
 	{
 		return;
 	}
 
-	// Only this mark joins the file: the gains since the last confirmed moment stay unconfirmed, their enemies come back with a crash.
+	// Only the fall joins the file: the gains since the last confirmed moment stay unconfirmed, their enemies come back with a crash.
 	const FString Key = MakePlayerKey(Player);
 	for (FELRunState* State : { &Run, &Confirmed })
 	{
 		FELPlayerRun& Record = State->Players.FindOrAdd(Key);
-		(bHalo ? Record.bHaloUsed : Record.bSecondChanceUsed) = true;
+		Record.bHaloUsed |= Fall == EELFall::Halo;
+		Record.bSecondChanceUsed |= Fall == EELFall::SecondChance;
+
+		const bool bRepeated = ++State->Dimension.Falls > 1;
+		ChangeInstability(*State, bRepeated ? ELRoute::RepeatedFallInstability : ELRoute::FallInstability);
+		ChangeTempo(*State, bRepeated ? ELRoute::TempoRepeatedFall : 0);
 	}
 	WriteConfirmed();
 }
@@ -313,7 +364,7 @@ void UELRunSubsystem::NoteEnemyDefeated(AELEnemyCharacter* Enemy, AActor* Killer
 	{
 		return;
 	}
-	const FELWallet Reward = ELArtifacts::RollEnemyReward(Enemy);
+	const FELWallet Reward = ScaleReward(ELArtifacts::RollEnemyReward(Enemy));
 	EarnForEveryone(Enemy->GetWorld(), Reward);
 
 	// The Mark of the Final Strike answers the hero who finished the enemy; the instigator may be the hero or its player state.
