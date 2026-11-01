@@ -1543,6 +1543,15 @@ def create_interworld_map(dummy, hero_blueprints, enemy_blueprint, mode_blueprin
     log("Map " + INTERWORLD_MAP_PATH)
 
 
+def make_goal(location, yaw, elite, boss):
+    """The goal of a dimension (GDD 9.1): the elite, or the boss in the culmination. The exits gather at this place, facing the player start."""
+    goal = spawn(unreal.ELDimensionGoal, location, unreal.Rotator(roll=0.0, pitch=0.0, yaw=yaw))
+    goal.set_editor_property("elite_enemy", elite)
+    goal.set_editor_property("boss_enemy", boss)
+    goal.set_actor_label("DimensionGoal")
+    return goal
+
+
 def create_abyss_map(mode_blueprint):
     """The Abyss of Broken Forms (GDD 8.2): heroes start 300 m above the floor. The floor and the portals come from the seed at run time."""
     level_subsystem = open_clean_map(ABYSS_MAP_PATH)
@@ -1697,6 +1706,9 @@ def create_map(enemies, hero_blueprints, enemy_blueprint, mode_blueprint):
         spawn_block(cylinder, stone_material, V(x, y, 150.0), V(0.5, 0.5, 3.0), "GuardianChainPost" + str(index))
     make_spawner(V(tarvel_center[0], tarvel_center[1], 0.0), [(tarvel, 1)], 0.0, "SpawnerGuardian", enemy_blueprint.generated_class())
 
+    # During a run: the elite is the goal, Talos Varlo the culmination; the exits gather on the open ground north of the start.
+    make_goal(unreal.Vector(3000.0, 4800.0, 0.0), -90.0, chain_herald, talos)
+
     world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
     world.get_world_settings().set_editor_property("default_game_mode", mode_blueprint.generated_class())
 
@@ -1839,6 +1851,9 @@ def create_amber_map(amber, hero_blueprints, enemy_blueprint, mode_blueprint):
         spawn_block(cube, amber_block, V(x, y, 520.0), V(1.0, 1.0, 0.6), "AmberPylonCap" + str(index))
     make_spawner(V(0.0, 5800.0, 0.0), [(amber["lumar"], 1)], 0.0, "SpawnerLumar", enemy_class)
 
+    # During a run: the Terminal Warden is the goal, Mother Traffic Core the culmination.
+    make_goal(unreal.Vector(0.0, -6000.0, 0.0), -90.0, amber["warden"], amber["core"])
+
     abyss = spawn(unreal.ELFallZone, unreal.Vector(0.0, 0.0, -2600.0))
     abyss.set_editor_property("extent", unreal.Vector(60000.0, 60000.0, 2000.0))
     abyss.set_actor_label("Abyss")
@@ -1970,6 +1985,9 @@ def create_silicon_map(silicon, hero_blueprints, enemy_blueprint, mode_blueprint
         spawn_block(cube, mirage, V(x, y, 840.0), V(0.9, 0.9, 0.8), "ParallaxPillarTip" + str(index),
                     unreal.Rotator(roll=0.0, pitch=0.0, yaw=45.0))
     make_spawner(V(-7000.0, -500.0, 0.0), [(silicon["saint"], 1)], 0.0, "SpawnerSaintParallax", enemy_class)
+
+    # During a run: the Cartographer of Mirages is the goal, Saint Parallax the culmination.
+    make_goal(unreal.Vector(0.0, -7000.0, 0.0), -90.0, silicon["cartographer"], silicon["saint"])
 
     abyss = spawn(unreal.ELFallZone, unreal.Vector(0.0, 0.0, -2600.0))
     abyss.set_editor_property("extent", unreal.Vector(60000.0, 60000.0, 2000.0))

@@ -20,6 +20,8 @@
 #include "GameplayEffect.h"
 #include "World/ELAbyssGenerator.h"
 #include "World/ELAbyssPortal.h"
+#include "Core/ELRunSubsystem.h"
+#include "World/ELDimensionGoal.h"
 #include "World/ELHeroSwitchPoint.h"
 #include "World/ELHubLabel.h"
 #include "World/ELPingMarker.h"
@@ -207,6 +209,7 @@ void AELHUD::DrawHUD()
 		DrawWorldMarkers(Hero);
 		DrawHeroCard(Hero);
 		DrawPortalCard(Hero);
+		DrawGoalPanel();
 		DrawOffscreenThreats(Hero);
 		DrawDamageNumbers();
 		DrawWorldPings(Hero);
@@ -1051,6 +1054,22 @@ void AELHUD::DrawCompass(const AELHeroCharacter* Hero)
 		DrawRect(ELHUDStyle::Faded(Color, DrawOpacity), TipX, Y + Height * 0.5f - U, U, 3.0f * U);
 		DrawRect(ELHUDStyle::Faded(Color, DrawOpacity), TipX + Direction * U, Y + Height * 0.5f, U, U);
 	};
+
+	// The goal of the dimension, then its exit: the way never has to be guessed (GDD 11.4: seen from afar, with a marker).
+	for (TActorIterator<AELDimensionGoal> It(GetWorld()); It; ++It)
+	{
+		if (It->GetPhase() != EELGoalPhase::Inactive)
+		{
+			bool bEdge = false;
+			const float PosX = PlaceMarker(It->GetMarker(), bEdge);
+			DrawDiamond(PosX, Y + Height * 0.5f, 3, ELHUDStyle::Gold);
+			if (bEdge)
+			{
+				DrawEdgeArrow(PosX, PosX > CenterX, ELHUDStyle::Gold);
+			}
+			DrawMarkerLabel(FString::Printf(TEXT("%dm"), FMath::RoundToInt(FVector::Dist2D(Origin, It->GetMarker()) / 100.0f)), PosX, ELHUDStyle::Gold);
+		}
+	}
 
 	// Allies: a small diamond in the player's color with their initial (GDD 21.12).
 	if (const AGameStateBase* GameState = GetWorld()->GetGameState())
@@ -2410,7 +2429,9 @@ void AELHUD::DrawPortalCard(const AELHeroCharacter* Hero)
 		const FVector Screen = Project(It->GetActorLocation() + FVector(0.0f, 0.0f, It->OutlineRadius * 2.0f + 500.0f));
 		if (Screen.Z > 0.0f && Distance <= 16000.0f)
 		{
-			const FString Label = FString::Printf(TEXT("%s: %s"), *ELAbyssGenerator::GetWorldName(It->GetSpec().World).ToString(), *ELAbyssGenerator::GetTypeName(It->GetSpec().Type).ToString());
+			const EELPortalAction Action = It->GetSpec().Action;
+			const FString Label = Action == EELPortalAction::Return ? FString(TEXT("Return to the Interworld")) : Action == EELPortalAction::Deeper ? FString(TEXT("Deeper"))
+				: FString::Printf(TEXT("%s: %s"), *ELAbyssGenerator::GetWorldName(It->GetSpec().World).ToString(), *ELAbyssGenerator::GetTypeName(It->GetSpec().Type).ToString());
 			DrawPixelText(Label, Screen.X, Screen.Y, It->GetSpec().bActive ? ELHUDStyle::Text : ELHUDStyle::Dim, TextScale, ETextAlign::Center);
 		}
 		if (Distance <= It->GetUseRadius() && Distance < NearestDistance)
@@ -2428,9 +2449,30 @@ void AELHUD::DrawPortalCard(const AELHeroCharacter* Hero)
 	const float U = Unit;
 	const float LineHeight = 18.0f * TextScale;
 	TArray<TPair<FString, FLinearColor>> Lines;
-	Lines.Emplace(FString::Printf(TEXT("World: %s"), *ELAbyssGenerator::GetWorldName(Spec.World).ToString()), ELHUDStyle::Text);
-	Lines.Emplace(FString::Printf(TEXT("Type: %s"), *ELAbyssGenerator::GetTypeName(Spec.Type).ToString()), ELHUDStyle::Text);
-	if (Spec.bHidden)
+	if (Spec.Action == EELPortalAction::Return)
+	{
+		// GDD 11.5: the safe way, and it ends the attempt: the card says both.
+		Lines.Emplace(TEXT("Back to the Interworld"), ELHUDStyle::Text);
+		Lines.Emplace(TEXT("Safe: the attempt ends here"), ELHUDStyle::Text);
+	}
+	else if (Spec.Action == EELPortalAction::Deeper)
+	{
+		Lines.Emplace(FString::Printf(TEXT("Dimension: %s"), *ELAbyssGenerator::GetDimensionName(Spec.Dimension).ToString()), ELHUDStyle::Text);
+		Lines.Emplace(FString::Printf(TEXT("Risk: %d of 5"), Spec.RiskTier), ELHUDStyle::Danger);
+		Lines.Emplace(FString::Printf(TEXT("Reward: %d of 5"), Spec.RewardTier), ELHUDStyle::Text);
+		Lines.Emplace(FString::Printf(TEXT("Instability: +%d"), Spec.InstabilityDelta), ELHUDStyle::Danger);
+		Lines.Emplace(TEXT("A new second chance"), ELHUDStyle::Soul);
+	}
+	else
+	{
+		Lines.Emplace(FString::Printf(TEXT("World: %s"), *ELAbyssGenerator::GetWorldName(Spec.World).ToString()), ELHUDStyle::Text);
+		Lines.Emplace(FString::Printf(TEXT("Type: %s"), *ELAbyssGenerator::GetTypeName(Spec.Type).ToString()), ELHUDStyle::Text);
+	}
+	if (Spec.Action != EELPortalAction::Enter)
+	{
+		// The lines above are the whole promise of an exit.
+	}
+	else if (Spec.bHidden)
 	{
 		// GDD 11.9: only a broken portal may hide this, and the card says so.
 		Lines.Emplace(TEXT("Damaged: its promise cannot be read"), ELHUDStyle::Danger);
@@ -2455,7 +2497,7 @@ void AELHUD::DrawPortalCard(const AELHeroCharacter* Hero)
 	const float X = Snap(Canvas->ClipX - Width - 6.0f * U);
 	const float Y = Snap(26.0f * U + 2.0f * LineHeight);
 	DrawFrame(X, Y, Width, Height, ELHUDStyle::PanelBorder, ELHUDStyle::PanelFill);
-	DrawPixelText(TEXT("PORTAL"), X + 4.0f * U, Y + 4.0f * U, ELHUDStyle::Gold, TextScale);
+	DrawPixelText(Spec.Action == EELPortalAction::Enter ? TEXT("PORTAL") : TEXT("EXIT"), X + 4.0f * U, Y + 4.0f * U, ELHUDStyle::Gold, TextScale);
 	float LineY = Y + 6.0f * U + LineHeight;
 	for (const TPair<FString, FLinearColor>& Line : Lines)
 	{
@@ -2466,6 +2508,45 @@ void AELHUD::DrawPortalCard(const AELHeroCharacter* Hero)
 	{
 		DrawShardBar(X + 4.0f * U, LineY + 2.0f * U, Width - 8.0f * U, 4.0f * U, Nearest->GetCharge(), ELHUDStyle::Soul, 0.0f);
 	}
+}
+
+void AELHUD::DrawGoalPanel()
+{
+	const AELDimensionGoal* Goal = nullptr;
+	for (TActorIterator<AELDimensionGoal> It(GetWorld()); It; ++It)
+	{
+		Goal = *It;
+	}
+	if (!Goal || Goal->GetPhase() == EELGoalPhase::Inactive)
+	{
+		return;
+	}
+
+	FString Line;
+	switch (Goal->GetPhase())
+	{
+	case EELGoalPhase::Gathering:
+		Line = TEXT("Goal done: the exit gathers");
+		break;
+	case EELGoalPhase::Open:
+		Line = Goal->IsCulmination() ? TEXT("Take the way home") : TEXT("Choose: home or deeper");
+		break;
+	default:
+		Line = FString::Printf(TEXT("Goal: defeat %s"), *Goal->GetTargetName().ToString());
+		break;
+	}
+	const FString Head = Goal->IsCulmination() ? FString(TEXT("CULMINATION")) : FString::Printf(TEXT("DIMENSION %d OF %d"), Goal->GetDepth(), UELRunSubsystem::DimensionsPerAttempt);
+
+	const float U = Unit;
+	const float LineHeight = 18.0f * TextScale;
+	const float Width = Snap(FMath::Max(MeasurePixelText(Line, TextScale), MeasurePixelText(Head, TextScale)) + 8.0f * U);
+	const float X = Snap(Canvas->ClipX - Width - 6.0f * U);
+	// Beside the compass (160 units wide, in the middle), or under it on a narrow screen.
+	const float CompassRight = (Canvas->ClipX + 160.0f * U) * 0.5f;
+	const float Y = X > CompassRight + 2.0f * U ? 4.0f * U : Snap(20.0f * U);
+	DrawFrame(X, Y, Width, Snap(LineHeight * 2.0f + 6.0f * U), ELHUDStyle::PanelBorder, ELHUDStyle::PanelFill);
+	DrawPixelText(Head, X + 4.0f * U, Y + 2.0f * U, ELHUDStyle::Gold, TextScale);
+	DrawPixelText(Line, X + 4.0f * U, Y + 3.0f * U + LineHeight, ELHUDStyle::Text, TextScale);
 }
 
 void AELHUD::DrawCrosshair(const AELHeroCharacter* Hero)

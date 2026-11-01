@@ -45,6 +45,12 @@ public:
 	/** The team opened a portal: everyone moves to TargetMap after DiveDelay seconds. */
 	void BeginPortalTravel(const FString& TargetMap);
 
+	/** The team took the way home: the attempt is over and everyone moves to the Interworld. */
+	void BeginReturnHome();
+
+	/** Sends a center-screen message to every player. */
+	void BroadcastMessage(const FText& Message, float Duration) const;
+
 	/** A player who chose a hero earlier spawns as that hero, on any map. */
 	virtual UClass* GetDefaultPawnClassForController_Implementation(AController* InController) override;
 
@@ -58,11 +64,8 @@ protected:
 	/** Ends the attempt for everybody and restarts the level after RestartDelay seconds. */
 	void EndAttempt();
 
-	/** Reloads the level after the attempt ended. */
+	/** After a defeat: home to the Interworld during a run, a reload of the level on a map opened on its own. */
 	void RestartAttempt();
-
-	/** Sends a center-screen message to every player. */
-	void BroadcastMessage(const FText& Message, float Duration) const;
 
 	/** Seconds between the death and the Return Protocol: lets the player read what killed them. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Afterform|Death")
@@ -105,4 +108,7 @@ private:
 
 	/** True once a dive has started (the Edge may report several heroes). */
 	bool bDiving = false;
+
+	/** True when the attempt that just ended was a real run: the defeat leads home. */
+	bool bDefeatGoesHome = false;
 };

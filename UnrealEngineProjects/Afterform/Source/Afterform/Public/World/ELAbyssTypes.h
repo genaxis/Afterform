@@ -46,6 +46,20 @@ enum class EELPortalType : uint8
 	Unstable
 };
 
+/** What walking through a portal does (GDD 11.1, 11.5). */
+UENUM(BlueprintType)
+enum class EELPortalAction : uint8
+{
+	/** From the Abyss into a dimension. */
+	Enter,
+
+	/** From a dimension into the next one: better rewards, more risk, a new second chance. */
+	Deeper,
+
+	/** Back to the Interworld: safe, the attempt ends. */
+	Return
+};
+
 /** The states of GDD 11.7 the prototype uses. */
 UENUM(BlueprintType)
 enum class EELPortalState : uint8
@@ -68,6 +82,10 @@ USTRUCT(BlueprintType)
 struct FELPortalSpec
 {
 	GENERATED_BODY()
+
+	/** What walking through it does. */
+	UPROPERTY(BlueprintReadOnly, Category = "Afterform|Abyss")
+	EELPortalAction Action = EELPortalAction::Enter;
 
 	/** World the portal leads to. */
 	UPROPERTY(BlueprintReadOnly, Category = "Afterform|Abyss")

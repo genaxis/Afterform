@@ -14,6 +14,12 @@
 #include "UI/ELHUD.h"
 #include "World/ELSoulShell.h"
 
+namespace ELGameRoutes
+{
+	/** Where an attempt ends. */
+	static const TCHAR* InterworldMap = TEXT("/Game/Afterform/Maps/L_ELInterworld");
+}
+
 AELGameMode::AELGameMode()
 {
 	DefaultPawnClass = AELHeroCharacter::StaticClass();
@@ -38,6 +44,11 @@ void AELGameMode::BeginDive(const FString& TargetMap)
 void AELGameMode::BeginPortalTravel(const FString& TargetMap)
 {
 	TravelSoon(TargetMap, NSLOCTEXT("Afterform", "PortalStarted", "The portal opens"));
+}
+
+void AELGameMode::BeginReturnHome()
+{
+	TravelSoon(ELGameRoutes::InterworldMap, NSLOCTEXT("Afterform", "ReturnStarted", "The Interworld calls you back"));
 }
 
 void AELGameMode::TravelSoon(const FString& TargetMap, const FText& Message)
@@ -250,6 +261,13 @@ void AELGameMode::EndAttempt()
 	bAttemptOver = true;
 	BroadcastMessage(NSLOCTEXT("Afterform", "AttemptOver", "The attempt is over. The Interworld calls you back..."), RestartDelay);
 
+	UELRunSubsystem* Run = UELRunSubsystem::Get(this);
+	if (Run && Run->IsAttemptRunning())
+	{
+		bDefeatGoesHome = true;
+		Run->FinishAttempt(EELAttemptOutcome::Defeat);
+	}
+
 	FTimerHandle RestartHandle;
 	GetWorldTimerManager().SetTimer(RestartHandle, this, &AELGameMode::RestartAttempt, FMath::Max(RestartDelay, 0.01f), false);
 	UE_LOG(LogAfterform, Log, TEXT("Attempt over, restarting in %.1f seconds."), RestartDelay);
@@ -257,8 +275,8 @@ void AELGameMode::EndAttempt()
 
 void AELGameMode::RestartAttempt()
 {
-	// Reloads the current map for everybody. Later this will travel back to the Interworld (GDD 8, 9).
-	GetWorld()->ServerTravel(TEXT("?Restart"), false);
+	// A map opened on its own, for level work and tests, simply starts over.
+	GetWorld()->ServerTravel(bDefeatGoesHome ? FString(ELGameRoutes::InterworldMap) : FString(TEXT("?Restart")), false);
 }
 
 void AELGameMode::BroadcastMessage(const FText& Message, float Duration) const

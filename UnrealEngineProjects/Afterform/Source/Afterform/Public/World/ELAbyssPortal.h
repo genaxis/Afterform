@@ -73,6 +73,10 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Afterform|Portal")
 	TObjectPtr<UPointLightComponent> Glow;
 
+	/** Pillar of light over an exit: it is seen from anywhere in the dimension (GDD 11.4). */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Afterform|Portal")
+	TObjectPtr<UStaticMeshComponent> Beacon;
+
 private:
 	/** Builds the outline and paints the portal, on every machine. */
 	void BuildLook();

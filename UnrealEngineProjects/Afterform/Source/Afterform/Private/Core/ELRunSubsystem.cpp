@@ -5,6 +5,8 @@
 #include "Engine/World.h"
 #include "GameFramework/PlayerState.h"
 #include "HAL/IConsoleManager.h"
+#include "Math/RandomStream.h"
+#include "World/ELAbyssGenerator.h"
 
 namespace ELRunSettings
 {
@@ -42,7 +44,33 @@ void UELRunSubsystem::BeginAttempt()
 void UELRunSubsystem::EnterPortal(const FELPortalSpec& Portal)
 {
 	Run.EnteredPortal = Portal;
+	Run.VisitedDimensions.AddUnique(Portal.Dimension);
 	++Run.RouteDepth;
+}
+
+int32 UELRunSubsystem::PickNextDimension() const
+{
+	TArray<int32> Left;
+	for (int32 Dimension = 0; Dimension < ELAbyssGenerator::DimensionCount; ++Dimension)
+	{
+		if (!Run.VisitedDimensions.Contains(Dimension))
+		{
+			Left.Add(Dimension);
+		}
+	}
+	if (Left.IsEmpty())
+	{
+		return 0;
+	}
+	FRandomStream Random(Run.Seed + Run.RouteDepth);
+	return Left[Random.RandHelper(Left.Num())];
+}
+
+void UELRunSubsystem::FinishAttempt(EELAttemptOutcome Outcome)
+{
+	LastOutcome = Outcome;
+	LastDepth = Run.RouteDepth;
+	Run = FELRunState();
 }
 
 UClass* UELRunSubsystem::FindHero(const APlayerState* Player) const

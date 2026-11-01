@@ -6,6 +6,7 @@
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Core/ELGameMode.h"
+#include "Core/ELRunSubsystem.h"
 #include "Engine/SkeletalMesh.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
@@ -61,6 +62,14 @@ AELHeroSwitchPoint::AELHeroSwitchPoint()
 void AELHeroSwitchPoint::BeginPlay()
 {
 	Super::BeginPlay();
+
+	// The crystals of the test maps are a tester's tool: during a run the hero stays the one chosen in the Interworld.
+	const UELRunSubsystem* Run = UELRunSubsystem::Get(this);
+	if (!bShowShell && Run && Run->IsAttemptRunning())
+	{
+		Destroy();
+		return;
+	}
 
 	if (UMaterialInterface* Material = BaseMesh->GetMaterial(0))
 	{

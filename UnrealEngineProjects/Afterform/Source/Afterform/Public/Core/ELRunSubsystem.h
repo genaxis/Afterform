@@ -8,6 +8,23 @@
 class AELHeroCharacter;
 class APlayerState;
 
+/** How an attempt ended (GDD 9.1). */
+UENUM(BlueprintType)
+enum class EELAttemptOutcome : uint8
+{
+	/** No attempt has ended since the game started. */
+	None,
+
+	/** The team came back on its own: a controlled return. */
+	Returned,
+
+	/** The culmination was won. */
+	Victory,
+
+	/** Everyone fell. */
+	Defeat
+};
+
 /** The running attempt (GDD 9.5, 10.1): what the server knows about the route. */
 USTRUCT(BlueprintType)
 struct FELRunState
@@ -25,6 +42,14 @@ struct FELRunState
 	/** The last portal entered. */
 	UPROPERTY(BlueprintReadOnly, Category = "Afterform|Run")
 	FELPortalSpec EnteredPortal;
+
+	/** Dimensions already played in this attempt. */
+	UPROPERTY(BlueprintReadOnly, Category = "Afterform|Run")
+	TArray<int32> VisitedDimensions;
+
+	/** True once the goal of the culmination is done. */
+	UPROPERTY(BlueprintReadOnly, Category = "Afterform|Run")
+	bool bCulminationDone = false;
 };
 
 /** Each part of an attempt draws its own seed from the attempt's seed (GDD 10.1). */
@@ -65,6 +90,27 @@ public:
 	/** The running attempt. */
 	const FELRunState& GetRun() const { return Run; }
 
+	/** True between the first portal and the end of the attempt. */
+	bool IsAttemptRunning() const { return Run.Seed != 0 && Run.RouteDepth > 0; }
+
+	/** The next dimension of this attempt: one it has not played, drawn from its seed. */
+	int32 PickNextDimension() const;
+
+	/** The goal of the culmination is done. */
+	void NoteCulminationDone() { Run.bCulminationDone = true; }
+
+	/** The attempt is over: forgets it and remembers how it ended (GDD 9.1: a return to the Interworld always ends it). */
+	void FinishAttempt(EELAttemptOutcome Outcome);
+
+	/** How the last attempt ended. */
+	EELAttemptOutcome GetLastOutcome() const { return LastOutcome; }
+
+	/** Dimensions the last attempt reached. */
+	int32 GetLastDepth() const { return LastDepth; }
+
+	/** Dimensions in one attempt: the third is the culmination (GDD 9.1). */
+	static constexpr int32 DimensionsPerAttempt = 3;
+
 private:
 	/** A key for the player that stays the same on the next map: the player's name. */
 	static FString MakePlayerKey(const APlayerState* Player);
@@ -72,6 +118,12 @@ private:
 	/** The running attempt. */
 	UPROPERTY(Transient)
 	FELRunState Run;
+
+	/** How the last attempt ended. */
+	EELAttemptOutcome LastOutcome = EELAttemptOutcome::None;
+
+	/** Dimensions the last attempt reached. */
+	int32 LastDepth = 0;
 
 	/** Chosen heroes by player key. */
 	UPROPERTY(Transient)

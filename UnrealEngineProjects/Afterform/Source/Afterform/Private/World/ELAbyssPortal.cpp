@@ -22,10 +22,18 @@ namespace ELPortalLook
 	/** Glow of a closed outline; an open one has 0.9. */
 	static constexpr float ClosedGlow = 0.16f;
 
-	/** Light of a portal by world (ArtData PALETTES 5.3.3: the trace of each world). */
-	static FLinearColor GetWorldColor(EELPortalWorld World)
+	/** Light of a portal: the trace of its world (ArtData PALETTES 5.3.3); exits have their own colors. */
+	static FLinearColor GetColor(const FELPortalSpec& Spec)
 	{
-		switch (World)
+		if (Spec.Action == EELPortalAction::Return)
+		{
+			return FLinearColor(FColor(0x45, 0xD6, 0xD0));
+		}
+		if (Spec.Action == EELPortalAction::Deeper)
+		{
+			return FLinearColor(FColor(0xC8, 0x6A, 0x32));
+		}
+		switch (Spec.World)
 		{
 		case EELPortalWorld::Mnemora:
 			return FLinearColor(FColor(0x91, 0xB7, 0xE8));
@@ -36,10 +44,18 @@ namespace ELPortalLook
 		}
 	}
 
-	/** Name part of the world's materials. */
-	static const TCHAR* GetWorldKey(EELPortalWorld World)
+	/** Name part of the portal's materials. */
+	static const TCHAR* GetMaterialKey(const FELPortalSpec& Spec)
 	{
-		switch (World)
+		if (Spec.Action == EELPortalAction::Return)
+		{
+			return TEXT("Return");
+		}
+		if (Spec.Action == EELPortalAction::Deeper)
+		{
+			return TEXT("Deeper");
+		}
+		switch (Spec.World)
 		{
 		case EELPortalWorld::Mnemora:
 			return TEXT("Mnemora");
@@ -87,6 +103,17 @@ AELAbyssPortal::AELAbyssPortal()
 	Glow->SetupAttachment(RootComponent);
 	Glow->SetMobility(EComponentMobility::Movable);
 	Glow->SetCastShadows(false);
+
+	Beacon = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Beacon"));
+	Beacon->SetupAttachment(RootComponent);
+	Beacon->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Beacon->SetCanEverAffectNavigation(false);
+	Beacon->SetCastShadow(false);
+	Beacon->SetVisibility(false);
+	if (CubeMesh.Succeeded())
+	{
+		Beacon->SetStaticMesh(CubeMesh.Object);
+	}
 }
 
 void AELAbyssPortal::Setup(const FELPortalSpec& InSpec)
@@ -135,7 +162,7 @@ void AELAbyssPortal::BuildLook()
 		Outline->AddInstance(FTransform(Turn, Place, Scale));
 	}
 
-	const FString Key = ELPortalLook::GetWorldKey(Spec.World);
+	const FString Key = ELPortalLook::GetMaterialKey(Spec);
 	const FString RingPath = FString::Printf(TEXT("/Game/Afterform/Materials/MI_ELPortal%s.MI_ELPortal%s"), *Key, *Key);
 	if (UMaterialInterface* RingMaterial = LoadObject<UMaterialInterface>(nullptr, *RingPath))
 	{
@@ -146,11 +173,24 @@ void AELAbyssPortal::BuildLook()
 	}
 
 	// A silhouette keeps only a dim hint of its world; an open portal has a surface and a strong light.
-	const FLinearColor Color = ELPortalLook::GetWorldColor(Spec.World);
+	const FLinearColor Color = ELPortalLook::GetColor(Spec);
 	Glow->SetRelativeLocation(Middle + FVector(500.0f, 0.0f, 0.0f));
 	Glow->SetLightColor(Color);
 	Glow->SetAttenuationRadius(Spec.bActive ? 3600.0f : 1800.0f);
 	Glow->SetIntensity(Spec.bActive ? 9000.0f : 900.0f);
+
+	if (Spec.Action != EELPortalAction::Enter)
+	{
+		// 400 m of light: it stands over everything in a dimension.
+		Beacon->SetVisibility(true);
+		Beacon->SetRelativeLocation(FVector(0.0f, 0.0f, 20000.0f));
+		Beacon->SetRelativeScale3D(FVector(1.6f, 1.6f, 400.0f));
+		const FString BeamPath = FString::Printf(TEXT("/Game/Afterform/Materials/MI_ELBeam%s.MI_ELBeam%s"), *Key, *Key);
+		if (UMaterialInterface* BeamMaterial = LoadObject<UMaterialInterface>(nullptr, *BeamPath))
+		{
+			Beacon->SetMaterial(0, BeamMaterial);
+		}
+	}
 
 	Surface->SetVisibility(Spec.bActive);
 	if (Spec.bActive)
@@ -223,11 +263,23 @@ void AELAbyssPortal::UpdateCharge(float DeltaSeconds)
 	if (Charge >= 1.0f)
 	{
 		State = EELPortalState::Transition;
-		if (UELRunSubsystem* Run = UELRunSubsystem::Get(this))
+		UELRunSubsystem* Run = UELRunSubsystem::Get(this);
+		if (Spec.Action == EELPortalAction::Return)
 		{
-			Run->EnterPortal(Spec);
+			if (Run)
+			{
+				Run->FinishAttempt(Run->GetRun().bCulminationDone ? EELAttemptOutcome::Victory : EELAttemptOutcome::Returned);
+			}
+			GameMode->BeginReturnHome();
 		}
-		GameMode->BeginPortalTravel(ELAbyssGenerator::GetDimensionMap(Spec.Dimension));
+		else
+		{
+			if (Run)
+			{
+				Run->EnterPortal(Spec);
+			}
+			GameMode->BeginPortalTravel(ELAbyssGenerator::GetDimensionMap(Spec.Dimension));
+		}
 	}
 }
 

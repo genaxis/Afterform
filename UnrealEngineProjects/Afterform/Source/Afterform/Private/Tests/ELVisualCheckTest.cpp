@@ -44,6 +44,7 @@
 #include "HAL/IConsoleManager.h"
 #include "World/ELAbyssDirector.h"
 #include "World/ELAbyssPortal.h"
+#include "World/ELDimensionGoal.h"
 #include "World/ELHeroSwitchPoint.h"
 #include "World/ELPingMarker.h"
 #include "World/ELTelegraphActor.h"
@@ -1408,6 +1409,79 @@ bool FELVisualAbyssTest::RunTest(const FString& Parameters)
 	}));
 	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(1.0f));
 	ADD_LATENT_AUTOMATION_COMMAND(FELGrayShot(TEXT("A05_PortalShapes")));
+	ADD_LATENT_AUTOMATION_COMMAND(FELVisualStep([SeedVariable]()
+	{
+		if (SeedVariable)
+		{
+			SeedVariable->Set(0);
+		}
+	}));
+	ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FELVisualExitsTest, "Afterform.Visual.Exits",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FELVisualExitsTest::RunTest(const FString& Parameters)
+{
+	if (!FApp::CanEverRender())
+	{
+		AddInfo(TEXT("No rendering in this run (-nullrhi): visual check skipped."));
+		return true;
+	}
+
+	IConsoleVariable* SeedVariable = IConsoleManager::Get().FindConsoleVariable(TEXT("Afterform.Run.Seed"));
+	if (SeedVariable)
+	{
+		SeedVariable->Set(77);
+	}
+	ADD_LATENT_AUTOMATION_COMMAND(FEditorLoadMap(TEXT("/Game/Afterform/Maps/L_ELAbyss")));
+	ADD_LATENT_AUTOMATION_COMMAND(FStartPIECommand(false));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(9.0f));
+
+	// Through the open portal of the Abyss into a dimension.
+	ADD_LATENT_AUTOMATION_COMMAND(FELVisualStep([]()
+	{
+		AELHeroCharacter* Hero = GetHero();
+		for (TActorIterator<AELAbyssPortal> It(Hero ? Hero->GetWorld() : nullptr); Hero && It; ++It)
+		{
+			if (It->GetState() == EELPortalState::Active)
+			{
+				It->bHeldByTest = true;
+				Hero->SetActorLocation(It->GetActorLocation() + It->GetActorForwardVector() * 500.0f + FVector(0.0f, 0.0f, Hero->GetSimpleCollisionHalfHeight() + 30.0f), false, nullptr, ETeleportType::TeleportPhysics);
+				break;
+			}
+		}
+	}));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(7.0f));
+	ADD_LATENT_AUTOMATION_COMMAND(FELGrayShot(TEXT("R01_GoalPanel")));
+	ADD_LATENT_AUTOMATION_COMMAND(FELVisualStep([]()
+	{
+		for (TActorIterator<AELDimensionGoal> It(GetPlayWorld()); It; ++It)
+		{
+			It->ExitGatherTime = 0.5f;
+		}
+		if (UELDebugSubsystem* Debug = UELDebugSubsystem::Get(GetPlayWorld()))
+		{
+			Debug->KillAllEnemies();
+		}
+	}));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(2.0f));
+
+	// The hero in front of the two exits, in the game's own camera.
+	ADD_LATENT_AUTOMATION_COMMAND(FELVisualStep([]()
+	{
+		AELHeroCharacter* Hero = GetHero();
+		for (TActorIterator<AELDimensionGoal> It(GetPlayWorld()); Hero && It; ++It)
+		{
+			const FVector Spot = It->GetActorLocation() + It->GetActorForwardVector() * 2400.0f + FVector(0.0f, 0.0f, Hero->GetSimpleCollisionHalfHeight() + 30.0f);
+			Hero->SetActorLocation(Spot, false, nullptr, ETeleportType::TeleportPhysics);
+			Hero->GetController()->SetControlRotation(FRotator(6.0f, (-It->GetActorForwardVector()).Rotation().Yaw, 0.0f));
+		}
+	}));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(1.0f));
+	ADD_LATENT_AUTOMATION_COMMAND(FELGrayShot(TEXT("R02_Exits")));
 	ADD_LATENT_AUTOMATION_COMMAND(FELVisualStep([SeedVariable]()
 	{
 		if (SeedVariable)

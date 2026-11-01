@@ -415,6 +415,10 @@ def create_abyss_set(surface_master, glass_master, sky_master):
         surface("MI_ELTrace" + key, surface_master, "#101018", "#181820", color, FlatGlow=0.5, PulseSpeed=0.9)
         surface("MI_ELPortal" + key, surface_master, "#1A1B26", "#2C2E3C", color, FlatGlow=0.9, PlateAmount=0.3, PulseSpeed=1.6, CrackWidth=0.0)
         make_instance("MI_ELPortalSurface" + key, glass_master, {"Glow": 0.14, "OpacityInner": 0.22, "OpacityEdge": 0.6}, {"InnerColor": linear(color), "EdgeColor": linear(color)})
+    for key, color in (("Return", "#45D6D0"), ("Deeper", "#C86A32")):
+        surface("MI_ELPortal" + key, surface_master, "#1A1B26", "#2C2E3C", color, FlatGlow=0.9, PlateAmount=0.3, PulseSpeed=1.6, CrackWidth=0.0)
+        make_instance("MI_ELPortalSurface" + key, glass_master, {"Glow": 0.14, "OpacityInner": 0.22, "OpacityEdge": 0.6}, {"InnerColor": linear(color), "EdgeColor": linear(color)})
+        surface("MI_ELBeam" + key, surface_master, "#101018", "#181820", color, FlatGlow=1.1, PulseSpeed=1.0)
     make_instance("MI_ELSkyAbyss", sky_master, {"SmokeScale": 0.7},
                   {"ZenithColor": linear("#03040A"), "HorizonColor": linear("#120B1F"), "SmokeColor": linear("#1C0F30")})
 

@@ -19,6 +19,10 @@ public:
 
 	virtual void Tick(float DeltaSeconds) override;
 
+	/** Seconds after arriving in the hub before the result of the attempt is shown. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Interworld", meta = (ClampMin = "0"))
+	float ResultDelay = 1.5f;
+
 	/** Half sizes of the box (cm). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Interworld")
 	FVector Extent = FVector(7000.0f, 6400.0f, 1300.0f);
@@ -27,7 +31,13 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Interworld")
 	FString TargetMap = TEXT("/Game/Afterform/Maps/L_ELAbyss");
 
+protected:
+	virtual void BeginPlay() override;
+
 private:
+	/** Tells the players how the last attempt ended. */
+	void ShowResult();
+
 	/** True once the attempt has begun. */
 	bool bJumped = false;
 };
