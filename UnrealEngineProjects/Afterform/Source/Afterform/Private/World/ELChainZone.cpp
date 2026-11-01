@@ -15,7 +15,7 @@
 namespace ELChainZoneStyle
 {
 	/** Dark chain-gold of the disc and the warm light over it. */
-	static const FLinearColor DiscColor(0.32f, 0.22f, 0.08f);
+	static const FLinearColor DiscColor(0.13f, 0.09f, 0.035f);
 	static const FLinearColor LightColor(1.0f, 0.72f, 0.35f);
 }
 

@@ -27,6 +27,35 @@ namespace ELCharacterVisuals
 
 	/** Name of the color parameter inside BasicShapeMaterial. */
 	static const FName ColorParameter(TEXT("Color"));
+
+	/** Seconds between checks of the status glow. */
+	static constexpr float StatusOverlayInterval = 0.25f;
+
+	/** Glow strength for each tier; a player's own body gets less (GDD 5.9: less dense on the player). */
+	static constexpr float StatusOverlayPerTier = 0.25f;
+	static constexpr float StatusOverlayPlayerScale = 0.6f;
+
+	/** Glow color of an effect, the colors of ArtData, sheet TELEGRAPHS. */
+	static FLinearColor GetStatusColor(EELStatusEffect Effect)
+	{
+		switch (Effect)
+		{
+		case EELStatusEffect::Burning:
+			return FLinearColor(FColor(0xFF, 0x8A, 0x24));
+		case EELStatusEffect::Poison:
+			return FLinearColor(FColor(0xB8, 0xE6, 0x35));
+		case EELStatusEffect::Weakening:
+			return FLinearColor(FColor(0x8E, 0x6E, 0xD8));
+		case EELStatusEffect::Bleeding:
+			return FLinearColor(FColor(0x9B, 0x1D, 0x2A));
+		case EELStatusEffect::Shock:
+			return FLinearColor(FColor(0xFF, 0xE1, 0x4D));
+		case EELStatusEffect::Distortion:
+			return FLinearColor(FColor(0xC1, 0x3B, 0xFF));
+		default:
+			return FLinearColor::White;
+		}
+	}
 }
 
 AELCharacterBase::AELCharacterBase()
@@ -762,9 +791,57 @@ void AELCharacterBase::AddFracture(int32 Stacks)
 	}
 }
 
+void AELCharacterBase::UpdateStatusOverlay()
+{
+	const float Now = GetWorld()->GetTimeSeconds();
+	if (Now < NextStatusOverlayTime)
+	{
+		return;
+	}
+	NextStatusOverlayTime = Now + ELCharacterVisuals::StatusOverlayInterval;
+
+	UMeshComponent* Body = GetBodyMeshForEffects();
+	if (!Body || !StatusEffects)
+	{
+		return;
+	}
+
+	EELStatusEffect Effect = EELStatusEffect::None;
+	if (!IsAlive() || !StatusEffects->FindStrongestEffect(Effect))
+	{
+		if (Body->GetOverlayMaterial())
+		{
+			Body->SetOverlayMaterial(nullptr);
+		}
+		return;
+	}
+
+	if (!StatusOverlayMaterial)
+	{
+		UMaterialInterface* Material = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Afterform/Materials/M_ELStatusOverlay.M_ELStatusOverlay"));
+		if (!Material)
+		{
+			return;
+		}
+		StatusOverlayMaterial = UMaterialInstanceDynamic::Create(Material, this);
+	}
+	const float Strength = StatusEffects->GetEffectTier(Effect) * ELCharacterVisuals::StatusOverlayPerTier * (IsPlayerControlled() ? ELCharacterVisuals::StatusOverlayPlayerScale : 1.0f);
+	StatusOverlayMaterial->SetVectorParameterValue(TEXT("Color"), ELCharacterVisuals::GetStatusColor(Effect));
+	StatusOverlayMaterial->SetScalarParameterValue(TEXT("Strength"), Strength);
+	if (Body->GetOverlayMaterial() != StatusOverlayMaterial)
+	{
+		Body->SetOverlayMaterial(StatusOverlayMaterial);
+	}
+}
+
 void AELCharacterBase::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
+
+	if (GetNetMode() != NM_DedicatedServer)
+	{
+		UpdateStatusOverlay();
+	}
 
 	if (!HasAuthority() || !AbilitySystem || !HealthSet || !IsAlive())
 	{

@@ -1677,6 +1677,9 @@ void AELEnemyCharacter::ApplyLook()
 			UpdateAttackPose();
 			VoxelBody->SetVisibility(true);
 			VoxelMaterial = VoxelBody->CreateDynamicMaterialInstance(0);
+			// Enemies get a warm, stronger edge of light than the heroes' cold one: the figure stays apart from the floor (GDD 5.5).
+			VoxelMaterial->SetVectorParameterValue(TEXT("RimColor"), FLinearColor(1.0f, 0.6f, 0.35f));
+			VoxelMaterial->SetScalarParameterValue(TEXT("RimAmount"), 0.32f);
 			BodyMesh->SetVisibility(false);
 			FacingMesh->SetVisibility(false);
 		}

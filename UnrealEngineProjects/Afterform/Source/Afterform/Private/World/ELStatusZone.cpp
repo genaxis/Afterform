@@ -30,14 +30,9 @@ AELStatusZone::AELStatusZone()
 	Light->SetCastShadows(false);
 
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> CylinderMesh(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
-	static ConstructorHelpers::FObjectFinder<UMaterialInterface> BasicMaterial(TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
 	if (CylinderMesh.Succeeded())
 	{
 		DiscMesh->SetStaticMesh(CylinderMesh.Object);
-	}
-	if (BasicMaterial.Succeeded())
-	{
-		DiscMesh->SetMaterial(0, BasicMaterial.Object);
 	}
 }
 
@@ -89,10 +84,19 @@ void AELStatusZone::BeginPlay()
 	Super::BeginPlay();
 	// Values may have been changed after construction (by scripts): size the visuals again.
 	ApplyLook();
-	if (UMaterialInterface* Material = DiscMesh->GetMaterial(0))
+	// GDD 5.5: danger zones have their own outline material; it ignores the scene's light, so the zone reads anywhere.
+	if (UMaterialInterface* Material = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Afterform/Materials/M_ELTelegraph.M_ELTelegraph")))
 	{
+		// A helpful rod keeps a quiet edge; a hazard's edge is as bright as a telegraph's.
 		DiscMaterial = UMaterialInstanceDynamic::Create(Material, this);
-		DiscMaterial->SetVectorParameterValue(TEXT("Color"), GetZoneColor() * 0.6f);
+		DiscMaterial->SetVectorParameterValue(TEXT("Color"), GetZoneColor());
+		DiscMaterial->SetVectorParameterValue(TEXT("EdgeColor"), GetZoneColor());
+		DiscMaterial->SetScalarParameterValue(TEXT("Brightness"), bDrains ? 1.2f : 2.4f);
+		DiscMaterial->SetScalarParameterValue(TEXT("FillOpacity"), 0.28f);
+		DiscMaterial->SetScalarParameterValue(TEXT("EdgeWidth"), 60.0f);
+		DiscMaterial->SetScalarParameterValue(TEXT("Round"), 1.0f);
+		DiscMaterial->SetScalarParameterValue(TEXT("HalfX"), Radius);
+		DiscMaterial->SetScalarParameterValue(TEXT("HalfY"), Radius);
 		DiscMesh->SetMaterial(0, DiscMaterial);
 	}
 }

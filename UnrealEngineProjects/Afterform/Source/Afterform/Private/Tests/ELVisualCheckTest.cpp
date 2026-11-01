@@ -16,6 +16,9 @@
 #include "Engine/DirectionalLight.h"
 #include "Engine/PointLight.h"
 #include "Engine/SkeletalMesh.h"
+#include "Engine/StaticMesh.h"
+#include "Engine/StaticMeshActor.h"
+#include "Components/StaticMeshComponent.h"
 #include "Materials/MaterialInterface.h"
 #include "Characters/ELCharacterData.h"
 #include "Characters/ELEnemyCharacter.h"
@@ -39,6 +42,7 @@
 #include "Tests/AutomationEditorCommon.h"
 #include "UnrealClient.h"
 #include "World/ELPingMarker.h"
+#include "World/ELTelegraphActor.h"
 #include "World/ELTerraceField.h"
 
 namespace ELVisualTestUtils
@@ -160,6 +164,151 @@ bool FELVisualShot::Update()
 	TArray64<uint8> Png;
 	FImageUtils::PNGCompressImageArray(Size.X, Size.Y, Pixels, Png);
 	FFileHelper::SaveArrayToFile(Png, *(FPaths::ProjectSavedDir() / TEXT("Screenshots/Afterform") / Name + TEXT(".png")));
+	return true;
+}
+
+/** One line of the grayscale check (GDD 5.13): two spots of the world and how far apart their gray must be. */
+struct FELGrayProbe
+{
+	/** What is compared, for the report. */
+	FString Label;
+
+	/** The thing that must read. */
+	FVector Subject = FVector::ZeroVector;
+
+	/** What it stands on or next to. */
+	FVector Background = FVector::ZeroVector;
+
+	/** Lowest allowed difference, 0..1 of the gray scale. */
+	float MinDifference = 0.0f;
+
+	/** Above zero: Subject is the middle of a body this many cm high. The check then measures how far the body's pixels
+	 *  stand from the background on average, lighter or darker, so edges and glowing parts count, not one spot of armor. */
+	float BodyHeight = 0.0f;
+};
+
+namespace ELVisualTestUtils
+{
+	/** The spots the next FELGrayCheck measures. */
+	static TArray<FELGrayProbe> GrayProbes;
+
+	/** Report of the whole test, written next to the screenshots. */
+	static FString GrayReport;
+
+	/** Gray of a pixel as a grayscale screenshot shows it, 0..1. */
+	static float GrayOf(const FColor& Pixel)
+	{
+		return (0.2126f * Pixel.R + 0.7152f * Pixel.G + 0.0722f * Pixel.B) / 255.0f;
+	}
+
+	/** Average gray of a small square around a screen point, or -1 outside the picture. */
+	static float AverageGray(const TArray<FColor>& Pixels, const FIntPoint& Size, const FVector2D& Center, int32 Radius)
+	{
+		float Sum = 0.0f;
+		int32 Count = 0;
+		for (int32 Y = FMath::RoundToInt(Center.Y) - Radius; Y <= FMath::RoundToInt(Center.Y) + Radius; ++Y)
+		{
+			for (int32 X = FMath::RoundToInt(Center.X) - Radius; X <= FMath::RoundToInt(Center.X) + Radius; ++X)
+			{
+				if (X >= 0 && Y >= 0 && X < Size.X && Y < Size.Y)
+				{
+					Sum += GrayOf(Pixels[Y * Size.X + X]);
+					++Count;
+				}
+			}
+		}
+		return Count > 0 ? Sum / Count : -1.0f;
+	}
+}
+
+/** Saves a screenshot and its grayscale copy (Name_Gray), the picture of the GDD 5.13 color check. */
+DEFINE_LATENT_AUTOMATION_COMMAND_ONE_PARAMETER(FELGrayShot, FString, Name);
+bool FELGrayShot::Update()
+{
+	FViewport* Viewport = GEngine->GameViewport ? GEngine->GameViewport->Viewport : nullptr;
+	TArray<FColor> Pixels;
+	if (!Viewport || !Viewport->ReadPixels(Pixels))
+	{
+		return true;
+	}
+	const FIntPoint Size = Viewport->GetSizeXY();
+	const FString Folder = FPaths::ProjectSavedDir() / TEXT("Screenshots/Afterform");
+	TArray<FColor> GrayPixels = Pixels;
+	for (int32 Index = 0; Index < Pixels.Num(); ++Index)
+	{
+		Pixels[Index].A = 255;
+		const uint8 Gray = (uint8)FMath::RoundToInt(GrayOf(Pixels[Index]) * 255.0f);
+		GrayPixels[Index] = FColor(Gray, Gray, Gray, 255);
+	}
+	TArray64<uint8> Png;
+	FImageUtils::PNGCompressImageArray(Size.X, Size.Y, Pixels, Png);
+	FFileHelper::SaveArrayToFile(Png, *(Folder / Name + TEXT(".png")));
+	TArray64<uint8> GrayPng;
+	FImageUtils::PNGCompressImageArray(Size.X, Size.Y, GrayPixels, GrayPng);
+	FFileHelper::SaveArrayToFile(GrayPng, *(Folder / Name + TEXT("_Gray.png")));
+	return true;
+}
+
+/** Measures GrayProbes on the picture on screen; a pair that is too close in gray fails the test. */
+DEFINE_LATENT_AUTOMATION_COMMAND_ONE_PARAMETER(FELGrayCheck, FAutomationTestBase*, Test);
+bool FELGrayCheck::Update()
+{
+	UWorld* World = GetPlayWorld();
+	APlayerController* PlayerController = World ? World->GetFirstPlayerController() : nullptr;
+	FViewport* Viewport = GEngine->GameViewport ? GEngine->GameViewport->Viewport : nullptr;
+	TArray<FColor> Pixels;
+	if (!PlayerController || !Viewport || !Viewport->ReadPixels(Pixels))
+	{
+		Test->AddError(TEXT("Grayscale check: no picture to measure"));
+		return true;
+	}
+	const FIntPoint Size = Viewport->GetSizeXY();
+	for (const FELGrayProbe& Probe : GrayProbes)
+	{
+		FVector2D SubjectSpot;
+		FVector2D BackgroundSpot;
+		const bool bOnScreen = PlayerController->ProjectWorldLocationToScreen(Probe.Subject, SubjectSpot)
+			&& PlayerController->ProjectWorldLocationToScreen(Probe.Background, BackgroundSpot);
+		const float SubjectGray = bOnScreen ? AverageGray(Pixels, Size, SubjectSpot, 2) : -1.0f;
+		// The background is averaged over a wider square: the floor's plates must not decide the result.
+		const float BackgroundGray = bOnScreen ? AverageGray(Pixels, Size, BackgroundSpot, 10) : -1.0f;
+		if (SubjectGray < 0.0f || BackgroundGray < 0.0f)
+		{
+			Test->AddError(FString::Printf(TEXT("Grayscale check: %s is outside the picture"), *Probe.Label));
+			continue;
+		}
+		float Difference = FMath::Abs(SubjectGray - BackgroundGray);
+		FVector2D BodyTop;
+		if (Probe.BodyHeight > 0.0f && PlayerController->ProjectWorldLocationToScreen(Probe.Subject + FVector(0.0f, 0.0f, Probe.BodyHeight * 0.5f), BodyTop))
+		{
+			// The middle of the figure: a quarter of its height to each side, the width of an ordinary voxel body.
+			const int32 HalfHeight = FMath::Max(FMath::RoundToInt(FMath::Abs(SubjectSpot.Y - BodyTop.Y)), 2);
+			const int32 HalfWidth = FMath::Max(HalfHeight / 4, 2);
+			float Sum = 0.0f;
+			int32 Count = 0;
+			for (int32 Y = FMath::RoundToInt(SubjectSpot.Y) - HalfHeight; Y <= FMath::RoundToInt(SubjectSpot.Y) + HalfHeight; ++Y)
+			{
+				for (int32 X = FMath::RoundToInt(SubjectSpot.X) - HalfWidth; X <= FMath::RoundToInt(SubjectSpot.X) + HalfWidth; ++X)
+				{
+					if (X >= 0 && Y >= 0 && X < Size.X && Y < Size.Y)
+					{
+						Sum += FMath::Abs(GrayOf(Pixels[Y * Size.X + X]) - BackgroundGray);
+						++Count;
+					}
+				}
+			}
+			Difference = Count > 0 ? Sum / Count : 0.0f;
+		}
+		const FString Line = FString::Printf(TEXT("%s: %.0f%% against %.0f%%, difference %.0f%% (needed %.0f%%)"), *Probe.Label,
+			SubjectGray * 100.0f, BackgroundGray * 100.0f, Difference * 100.0f, Probe.MinDifference * 100.0f);
+		GrayReport += Line + LINE_TERMINATOR;
+		Test->AddInfo(Line);
+		if (Difference < Probe.MinDifference)
+		{
+			Test->AddError(TEXT("Grayscale check failed: ") + Line);
+		}
+	}
+	FFileHelper::SaveStringToFile(GrayReport, *(FPaths::ProjectSavedDir() / TEXT("Screenshots/Afterform/GrayCheck.txt")));
 	return true;
 }
 
@@ -844,6 +993,212 @@ bool FELVisualAbilitiesTest::RunTest(const FString& Parameters)
 	}));
 	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(1.0f));
 	ADD_LATENT_AUTOMATION_COMMAND(FELVisualShot(TEXT("22_GwilConstellation")));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.3f));
+	ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FELVisualForgeLookTest, "Afterform.Visual.ForgeLook",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FELVisualForgeLookTest::RunTest(const FString& Parameters)
+{
+	if (!FApp::CanEverRender())
+	{
+		AddInfo(TEXT("No rendering in this run (-nullrhi): visual check skipped."));
+		return true;
+	}
+	GrayReport.Reset();
+
+	ADD_LATENT_AUTOMATION_COMMAND(FEditorLoadMap(TEXT("/Game/Afterform/Maps/L_ELTestArena")));
+	ADD_LATENT_AUTOMATION_COMMAND(FStartPIECommand(false));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(3.0f));
+
+	// Free ground of the Forge, the same spot as the ability shots: the hero in the game's own camera, the enemies 25 m
+	// ahead (GDD 5.12: role and contour read at 10-25 m), two telegraphs and a hazard's worth of color between them.
+	static const FVector Center(2000.0f, -8000.0f, 0.0f);
+	static const float TelegraphRadius = 600.0f;
+	ADD_LATENT_AUTOMATION_COMMAND(FELVisualStep([this]()
+	{
+		AELHeroCharacter* Hero = GetHero();
+		if (!Hero)
+		{
+			AddError(TEXT("No hero"));
+			return;
+		}
+		UWorld* World = Hero->GetWorld();
+		Hero->SetActorLocationAndRotation(Center + FVector(0.0f, 0.0f, Hero->GetSimpleCollisionHalfHeight() + 20.0f), FRotator::ZeroRotator, false, nullptr, ETeleportType::TeleportPhysics);
+		Hero->GetController()->SetControlRotation(FRotator(-16.0f, 0.0f, 0.0f));
+
+		TMap<FString, AELEnemyCharacter*> ByKind;
+		for (TActorIterator<AELEnemyCharacter> It(World); It; ++It)
+		{
+			if (AController* AIController = It->GetController())
+			{
+				AIController->UnPossess();
+			}
+			if (It->IsAlive() && !It->IsBoss() && !ByKind.Contains(It->GetDisplayName().ToString()))
+			{
+				ByKind.Add(It->GetDisplayName().ToString(), *It);
+			}
+		}
+		GrayProbes.Reset();
+		const FVector Side(0.0f, 1.0f, 0.0f);
+		static const EELStatusEffect Effects[] = { EELStatusEffect::Burning, EELStatusEffect::Poison, EELStatusEffect::Shock };
+		int32 Index = 0;
+		for (const TPair<FString, AELEnemyCharacter*>& Kind : ByKind)
+		{
+			if (Index >= 5)
+			{
+				break;
+			}
+			AELEnemyCharacter* Enemy = Kind.Value;
+			const FVector Feet = Center + FVector(2500.0f, (Index - 2) * 1000.0f, 0.0f);
+			Enemy->SetActorLocationAndRotation(Feet + FVector(0.0f, 0.0f, Enemy->GetSimpleCollisionHalfHeight() + 5.0f), FRotator(0.0f, 180.0f, 0.0f), false, nullptr, ETeleportType::TeleportPhysics);
+			Enemy->GetCharacterMovement()->DisableMovement();
+			if (Index < 3 && Enemy->GetStatusEffects())
+			{
+				Enemy->GetStatusEffects()->HoldEffect(Effects[Index], Index + 1);
+			}
+			// The chest against the floor beside the feet: what the eye compares when picking out a body.
+			FELGrayProbe Probe;
+			Probe.Label = FString::Printf(TEXT("Enemy %s against the floor"), *Kind.Key);
+			Probe.Subject = Feet + FVector(0.0f, 0.0f, Enemy->GetSimpleCollisionHalfHeight());
+			Probe.Background = Feet + Side * 400.0f;
+			Probe.MinDifference = 0.1f;
+			Probe.BodyHeight = Enemy->GetSimpleCollisionHalfHeight() * 2.0f;
+			GrayProbes.Add(Probe);
+			++Index;
+		}
+
+		FTransform CircleSpot(FRotator::ZeroRotator, Center + FVector(1300.0f, -500.0f, 0.0f));
+		if (AELTelegraphActor* Circle = World->SpawnActorDeferred<AELTelegraphActor>(AELTelegraphActor::StaticClass(), CircleSpot))
+		{
+			Circle->Configure(EELTelegraphShape::Circle, TelegraphRadius, 0.0f, 30.0f);
+			Circle->FinishSpawning(CircleSpot);
+		}
+		FTransform LineSpot(FRotator(0.0f, 20.0f, 0.0f), Center + FVector(900.0f, 700.0f, 0.0f));
+		if (AELTelegraphActor* Line = World->SpawnActorDeferred<AELTelegraphActor>(AELTelegraphActor::StaticClass(), LineSpot))
+		{
+			Line->Configure(EELTelegraphShape::Line, 220.0f, 1600.0f, 30.0f);
+			Line->FinishSpawning(LineSpot);
+		}
+		FELGrayProbe Edge;
+		Edge.Label = TEXT("Danger outline against the floor (GDD 5.12)");
+		Edge.Subject = CircleSpot.GetLocation() + Side * (TelegraphRadius - 30.0f);
+		Edge.Background = CircleSpot.GetLocation() + Side * (TelegraphRadius + 240.0f);
+		Edge.MinDifference = 0.35f;
+		GrayProbes.Add(Edge);
+	}));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(1.5f));
+	ADD_LATENT_AUTOMATION_COMMAND(FELGrayShot(TEXT("F01_Fight")));
+	// The check measures the world: a HUD panel in front of a figure would change its numbers.
+	ADD_LATENT_AUTOMATION_COMMAND(FELVisualStep([]()
+	{
+		AELHeroCharacter* Hero = GetHero();
+		APlayerController* PlayerController = Hero ? Cast<APlayerController>(Hero->GetController()) : nullptr;
+		if (AHUD* Hud = PlayerController ? PlayerController->GetHUD() : nullptr)
+		{
+			Hud->bShowHUD = false;
+		}
+	}));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.3f));
+	ADD_LATENT_AUTOMATION_COMMAND(FELGrayCheck(this));
+
+	// Looks at the Forge from three places with a free camera, no HUD.
+	auto LookFrom = [](const FVector& Location, const FVector& Target)
+	{
+		AELHeroCharacter* Hero = GetHero();
+		if (!Hero)
+		{
+			return;
+		}
+		APlayerController* PlayerController = Cast<APlayerController>(Hero->GetController());
+		if (ACameraActor* Camera = Hero->GetWorld()->SpawnActor<ACameraActor>(Location, (Target - Location).Rotation()))
+		{
+			Camera->GetCameraComponent()->SetFieldOfView(75.0f);
+			PlayerController->SetViewTarget(Camera);
+		}
+		if (AHUD* Hud = PlayerController->GetHUD())
+		{
+			Hud->bShowHUD = false;
+		}
+	};
+	ADD_LATENT_AUTOMATION_COMMAND(FELVisualStep([LookFrom]()
+	{
+		LookFrom(FVector(0.0f, -6000.0f, 900.0f), FVector(0.0f, 9000.0f, 1800.0f));
+		// The obelisk, the goal of the area in this prototype, against what stands behind it (GDD 5.13: goal reads in gray).
+		GrayProbes.Reset();
+		FELGrayProbe Goal;
+		Goal.Label = TEXT("Goal: the rune of the obelisk against the distance");
+		Goal.Subject = FVector(0.0f, 2700.0f, 3750.0f);
+		Goal.Background = FVector(1500.0f, 2700.0f, 3750.0f);
+		Goal.MinDifference = 0.35f;
+		GrayProbes.Add(Goal);
+	}));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(1.0f));
+	ADD_LATENT_AUTOMATION_COMMAND(FELGrayShot(TEXT("F02_Vista")));
+	ADD_LATENT_AUTOMATION_COMMAND(FELGrayCheck(this));
+	ADD_LATENT_AUTOMATION_COMMAND(FELVisualStep([LookFrom]() { LookFrom(FVector(-6000.0f, -4000.0f, 1800.0f), FVector(-8550.0f, -8550.0f, 300.0f)); }));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(1.0f));
+	ADD_LATENT_AUTOMATION_COMMAND(FELGrayShot(TEXT("F03_TalosArena")));
+	ADD_LATENT_AUTOMATION_COMMAND(FELVisualStep([LookFrom]() { LookFrom(FVector(-4000.0f, 8000.0f, 1000.0f), FVector(4000.0f, 1000.0f, 400.0f)); }));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(1.0f));
+	ADD_LATENT_AUTOMATION_COMMAND(FELGrayShot(TEXT("F04_Furnaces")));
+
+	// The whole Art Bible set on one board, under the Forge's light (GDD 5.5).
+	ADD_LATENT_AUTOMATION_COMMAND(FELVisualStep([this, LookFrom]()
+	{
+		AELHeroCharacter* Hero = GetHero();
+		UStaticMesh* Cube = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"));
+		if (!Hero || !Cube)
+		{
+			return;
+		}
+		static const TCHAR* Names[] = { TEXT("MI_ELBetweenStone"), TEXT("MI_ELMemoryGold"), TEXT("MI_ELSoulGlass"), TEXT("MI_ELRunicSeam"), TEXT("MI_ELLivingRoot"),
+			TEXT("MI_ELLivingCrystal"), TEXT("MI_ELChainIron"), TEXT("MI_ELMoltenCore"), TEXT("MI_ELAshBone"), TEXT("MI_ELArchiveInk"), TEXT("MI_ELBellBronze"),
+			TEXT("MI_ELFuneralIce"), TEXT("MI_ELChaosFracture"), TEXT("MI_ELGlitchEdge") };
+		const FVector Corner(-3000.0f, -7800.0f, 0.0f);
+		int32 Index = 0;
+		for (const TCHAR* Name : Names)
+		{
+			UMaterialInterface* Material = LoadObject<UMaterialInterface>(nullptr, *FString::Printf(TEXT("/Game/Afterform/Materials/%s.%s"), Name, Name));
+			TestNotNull(*FString::Printf(TEXT("Material %s"), Name), Material);
+			const FVector Spot = Corner + FVector((Index % 7) * 500.0f, (Index / 7) * -700.0f, 200.0f);
+			if (AStaticMeshActor* Block = Hero->GetWorld()->SpawnActor<AStaticMeshActor>(Spot, FRotator::ZeroRotator))
+			{
+				Block->SetMobility(EComponentMobility::Movable);
+				Block->GetStaticMeshComponent()->SetStaticMesh(Cube);
+				Block->GetStaticMeshComponent()->SetMaterial(0, Material);
+				Block->SetActorScale3D(FVector(4.0f));
+			}
+			++Index;
+		}
+		LookFrom(Corner + FVector(1500.0f, 2000.0f, 1300.0f), Corner + FVector(1500.0f, -300.0f, 200.0f));
+	}));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(1.0f));
+	ADD_LATENT_AUTOMATION_COMMAND(FELGrayShot(TEXT("F05_MaterialBoard")));
+
+	// Frame time over the whole Forge in view (chapter 25: GPU up to 12 ms). An editor run, so it only shows the order of size.
+	ADD_LATENT_AUTOMATION_COMMAND(FELVisualStep([LookFrom]()
+	{
+		LookFrom(FVector(0.0f, -6000.0f, 900.0f), FVector(0.0f, 9000.0f, 1800.0f));
+		GEngine->Exec(GetPlayWorld(), TEXT("stat unit"));
+	}));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(4.0f));
+	ADD_LATENT_AUTOMATION_COMMAND(FELVisualStep([this]()
+	{
+		const FStatUnitData* Stats = GEngine->GameViewport ? GEngine->GameViewport->GetStatUnitData() : nullptr;
+		if (Stats)
+		{
+			const FIntPoint Size = GEngine->GameViewport->Viewport->GetSizeXY();
+			const FString Line = FString::Printf(TEXT("Frame at %d x %d: GPU %.1f ms, whole frame %.1f ms"), Size.X, Size.Y, Stats->GPUFrameTime[0], Stats->FrameTime);
+			GrayReport += Line + LINE_TERMINATOR;
+			AddInfo(Line);
+			FFileHelper::SaveStringToFile(GrayReport, *(FPaths::ProjectSavedDir() / TEXT("Screenshots/Afterform/GrayCheck.txt")));
+		}
+		GEngine->Exec(GetPlayWorld(), TEXT("stat unit"));
+	}));
 	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.3f));
 	ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
 	return true;

@@ -3,8 +3,9 @@ Creates (or recreates) the Afterform prototype content:
   - enemy and hero data assets (numbers from the old DTEL* tables and the GDD), enemy weak points,
   - example Return Tree nodes (RT_HANS_A01, RT_GWIL_A01) as ability sets,
   - Blueprint children of the C++ heroes (Hans, Gwil) and game mode,
-  - simple colored materials for the greybox,
-  - the test arena map L_ELTestArena with lights, landmarks, a player start, hero pedestals and enemy spawners.
+  - simple colored materials for the second and third dimension,
+  - the test arena map L_ELTestArena (the Forge of Heavenly Chains) with landmarks, a player start, hero pedestals and enemy
+    spawners; its materials come from Tools/CreateMaterials.py, its light and dressing from Tools/ForgeLook.py.
 
 Run it from the command line (the editor must be closed):
   UnrealEditor-Cmd.exe Afterform.uproject -run=pythonscript -script="<path>/Tools/CreateTestContent.py" -unattended -nosplash
@@ -13,8 +14,13 @@ Running it again overwrites the assets it created.
 """
 
 import math
+import os
+import sys
 
 import unreal
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import ForgeLook  # noqa: E402
 
 # GDD 5.6: 1 voxel = 10 cm, heroes are ~5.8 m tall. Distances below are written at human scale and multiplied by S.
 S = 3.0
@@ -78,6 +84,14 @@ def make_color_material(name, color):
     material.set_editor_property("parent", base)
     unreal.MaterialEditingLibrary.set_material_instance_vector_parameter_value(material, "Color", color)
     asset_library.save_loaded_asset(material)
+    return material
+
+
+def load_material(name):
+    """A material made by Tools/CreateMaterials.py."""
+    material = unreal.load_asset(MATERIALS + "/" + name)
+    if material is None:
+        raise RuntimeError("Missing material " + name + ": run Tools/CreateMaterials.py first")
     return material
 
 
@@ -1452,10 +1466,10 @@ def create_map(enemies, hero_blueprints, enemy_blueprint, mode_blueprint):
 
     cube = unreal.load_asset("/Engine/BasicShapes/Cube.Cube")
     cylinder = unreal.load_asset("/Engine/BasicShapes/Cylinder.Cylinder")
-    floor_material = make_color_material("MI_ELGreyboxFloor", unreal.LinearColor(0.09, 0.09, 0.1, 1.0))
-    stone_material = make_color_material("MI_ELGreyboxStone", unreal.LinearColor(0.18, 0.18, 0.2, 1.0))
-    rune_material = make_color_material("MI_ELGreyboxRune", unreal.LinearColor(0.1, 0.55, 0.55, 1.0))
-    rift_material = make_color_material("MI_ELGreyboxRift", unreal.LinearColor(0.45, 0.04, 0.06, 1.0))
+    floor_material = load_material("MI_ELForgeFloor")
+    stone_material = load_material("MI_ELChainIron")
+    rune_material = load_material("MI_ELMemoryGold")
+    rift_material = load_material("MI_ELForgeHotIron")
 
     def V(x, y, z):
         """Human-scale position or size, converted to the GDD scale."""
@@ -1484,7 +1498,7 @@ def create_map(enemies, hero_blueprints, enemy_blueprint, mode_blueprint):
     # Climbing course next to the start (Space in front of an obstacle climbs it, every hero can):
     # a low crate (2.4 m), a tall crate (4.5 m), a thin fence (4 m high, 0.6 m thick: vaulted over)
     # and a wall that is too high to climb (8 m), so the limit is easy to see.
-    crate_material = make_color_material("MI_ELGreyboxCrate", unreal.LinearColor(0.24, 0.14, 0.07, 1.0))
+    crate_material = load_material("MI_ELForgeRust")
     spawn_block(cube, crate_material, V(300.0, 250.0, 40.0), V(1.0, 1.0, 0.8), "CrateLow")
     spawn_block(cube, crate_material, V(650.0, 300.0, 75.0), V(1.2, 1.2, 1.5), "CrateTall")
     spawn_block(cube, stone_material, V(-500.0, 300.0, 200.0 / 3.0), V(5.0, 0.2, 4.0 / 3.0), "Fence")
@@ -1497,19 +1511,8 @@ def create_map(enemies, hero_blueprints, enemy_blueprint, mode_blueprint):
     vent.set_editor_property("radius", 300.0 * S)
     vent.set_actor_label("ToxicVent")
 
-    # Cold, dark lighting (GDD 4.5: the Interworld is cold stone and turquoise traces).
-    sun = spawn(unreal.DirectionalLight, unreal.Vector(0.0, 0.0, 6000.0), unreal.Rotator(roll=0.0, pitch=-35.0, yaw=-40.0))
-    sun.light_component.set_editor_property("intensity", 4.0)
-    sun.light_component.set_editor_property("light_color", unreal.Color(170, 190, 220, 255))
-    sun.light_component.set_editor_property("atmosphere_sun_light", True)
-    sky_light = spawn(unreal.SkyLight, unreal.Vector(0.0, 0.0, 1000.0))
-    sky_light.light_component.set_editor_property("real_time_capture", True)
-    sky_light.light_component.set_editor_property("intensity", 0.8)
-    spawn(unreal.SkyAtmosphere, unreal.Vector(0.0, 0.0, 0.0))
-    fog = spawn(unreal.ExponentialHeightFog, unreal.Vector(0.0, 0.0, 0.0))
-    # Distances are three times larger, so the fog is thinner to keep the same look.
-    fog.component.set_editor_property("fog_density", 0.012)
-    fog.component.set_editor_property("fog_inscattering_luminance", unreal.LinearColor(0.04, 0.06, 0.09, 1.0))
+    # Light, sky, furnaces, fire seams and chains of the Forge.
+    ForgeLook.dress_forge()
 
     start = spawn(unreal.PlayerStart, V(0.0, -300.0, 120.0), unreal.Rotator(roll=0.0, pitch=0.0, yaw=90.0))
     start.set_actor_label("PlayerStart")
@@ -1538,7 +1541,7 @@ def create_map(enemies, hero_blueprints, enemy_blueprint, mode_blueprint):
     # a dark round floor 66 m across, standing stones on its edge, and three platforms (2.4 m) near the Warden -
     # islands that stay safe when the middle of the arena catches fire in the last phase.
     boss_center = (2800.0, -2800.0)
-    boss_floor = make_color_material("MI_ELGreyboxBossFloor", unreal.LinearColor(0.05, 0.045, 0.06, 1.0))
+    boss_floor = load_material("MI_ELForgeArenaFloor")
     spawn_block(cylinder, boss_floor, V(boss_center[0], boss_center[1], 1.0), V(22.0, 22.0, 0.02), "BossArenaFloor")
     for index in range(12):
         angle = math.radians(index * 30.0 + 15.0)
@@ -1556,7 +1559,7 @@ def create_map(enemies, hero_blueprints, enemy_blueprint, mode_blueprint):
     # Arena of the dimension boss Talos Varlo in the opposite corner: a scorched floor 66 m across ringed by
     # forge stones. One of the old pillars stands inside it - cover against the chain grabs.
     talos_center = (-2850.0, -2850.0)
-    forge_floor = make_color_material("MI_ELGreyboxForgeFloor", unreal.LinearColor(0.09, 0.04, 0.03, 1.0))
+    forge_floor = load_material("MI_ELForgeArenaFloor")
     spawn_block(cylinder, forge_floor, V(talos_center[0], talos_center[1], 1.0), V(22.0, 22.0, 0.02), "TalosArenaFloor")
     for index in range(10):
         angle = math.radians(index * 36.0)
@@ -1571,7 +1574,7 @@ def create_map(enemies, hero_blueprints, enemy_blueprint, mode_blueprint):
     # chain posts on its edge. Its pillar of light is seen from the start, straight ahead.
     tarvel_center = (0.0, 5500.0)
     spawn_block(cube, floor_material, V(0.0, 5450.0, -50.0 / S), unreal.Vector(44.0 * S, 31.0 * S, 1.0), "GuardianGround")
-    chain_floor = make_color_material("MI_ELGreyboxChainFloor", unreal.LinearColor(0.11, 0.1, 0.08, 1.0))
+    chain_floor = load_material("MI_ELForgeChainGold")
     spawn_block(cylinder, chain_floor, V(tarvel_center[0], tarvel_center[1], 1.0), V(22.0, 22.0, 0.02), "GuardianArenaFloor")
     for index in range(16):
         angle = math.radians(index * 22.5)

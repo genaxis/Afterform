@@ -6,7 +6,6 @@
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
 #include "Net/UnrealNetwork.h"
-#include "UObject/ConstructorHelpers.h"
 
 namespace ELTelegraphStyle
 {
@@ -16,8 +15,8 @@ namespace ELTelegraphStyle
 	/** Engine basic shapes are 100 cm wide. */
 	static constexpr float ShapeUnit = 100.0f;
 
-	/** Dark red outline: the danger area. */
-	static const FLinearColor OutlineColor(0.25f, 0.02f, 0.02f);
+	/** The danger area: its edge stays bright on any ground (GDD 5.12), physical danger #FF5A32 (ArtData, TELEGRAPHS). */
+	static const FLinearColor OutlineColor(1.0f, 0.1f, 0.03f);
 
 	/** Bright fill: the timing. Enemy danger is always brighter than allied effects (GDD 14.9). */
 	static const FLinearColor FillColor(1.0f, 0.18f, 0.04f);
@@ -29,6 +28,18 @@ namespace ELTelegraphStyle
 	/** Safe islands of a mirage field: cold cyan (GDD 5: Silicon Terraces), drawn above the danger. */
 	static const FLinearColor IslandOutlineColor(0.2f, 0.9f, 1.0f);
 	static const FLinearColor IslandFillColor(0.04f, 0.22f, 0.26f);
+
+	/** Width of the bright edge in cm: the same on a small circle and on a whole arena (6 voxels at the game's scale). */
+	static constexpr float EdgeWidth = 60.0f;
+
+	/** How much of the ground shows through: the area, the growing fill, and the dark floor of an island. */
+	static constexpr float AreaOpacity = 0.16f;
+	static constexpr float FillOpacity = 0.45f;
+	static constexpr float IslandFillOpacity = 0.6f;
+
+	/** The edge is drawn this much brighter than its color, to clear the 35% of GDD 5.12 in grayscale. */
+	static constexpr float RealEdgeBrightness = 3.0f;
+	static constexpr float QuietEdgeBrightness = 1.6f;
 
 	/** Islands sit this much higher than other markers, so the field under them does not hide them. */
 	static constexpr float IslandLift = 4.0f;
@@ -53,12 +64,6 @@ AELTelegraphActor::AELTelegraphActor()
 	FillMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	FillMesh->SetCastShadow(false);
 
-	static ConstructorHelpers::FObjectFinder<UMaterialInterface> BasicMaterial(TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
-	if (BasicMaterial.Succeeded())
-	{
-		OutlineMesh->SetMaterial(0, BasicMaterial.Object);
-		FillMesh->SetMaterial(0, BasicMaterial.Object);
-	}
 }
 
 void AELTelegraphActor::Configure(EELTelegraphShape InShape, float InSize, float InReach, float InDuration, EELTelegraphStyle InStyle)
@@ -99,16 +104,30 @@ void AELTelegraphActor::BeginPlay()
 	OutlineMesh->SetStaticMesh(Mesh);
 	FillMesh->SetStaticMesh(Mesh);
 
-	if (UMaterialInterface* Material = OutlineMesh->GetMaterial(0))
+	// Loaded here, not in the constructor: a material found by a constructor stays locked and Tools/CreateMaterials.py cannot rebuild it.
+	if (UMaterialInterface* Material = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Afterform/Materials/M_ELTelegraph.M_ELTelegraph")))
 	{
 		const bool bIsland = Style == EELTelegraphStyle::SafeIsland || Style == EELTelegraphStyle::FalseIsland;
 		const bool bFalse = Style == EELTelegraphStyle::FalseDanger;
+		const FLinearColor EdgeColor = bIsland ? ELTelegraphStyle::IslandOutlineColor : bFalse ? ELTelegraphStyle::FalseOutlineColor : ELTelegraphStyle::OutlineColor;
+		const bool bCircle = Shape == EELTelegraphShape::Circle;
 		OutlineMaterial = UMaterialInstanceDynamic::Create(Material, this);
-		OutlineMaterial->SetVectorParameterValue(TEXT("Color"), bIsland ? ELTelegraphStyle::IslandOutlineColor : bFalse ? ELTelegraphStyle::FalseOutlineColor : ELTelegraphStyle::OutlineColor);
+		OutlineMaterial->SetVectorParameterValue(TEXT("Color"), EdgeColor);
+		OutlineMaterial->SetVectorParameterValue(TEXT("EdgeColor"), EdgeColor);
+		OutlineMaterial->SetScalarParameterValue(TEXT("Brightness"), bIsland || !bFalse ? ELTelegraphStyle::RealEdgeBrightness : ELTelegraphStyle::QuietEdgeBrightness);
+		OutlineMaterial->SetScalarParameterValue(TEXT("FillOpacity"), ELTelegraphStyle::AreaOpacity);
+		OutlineMaterial->SetScalarParameterValue(TEXT("EdgeWidth"), ELTelegraphStyle::EdgeWidth);
+		OutlineMaterial->SetScalarParameterValue(TEXT("Round"), bCircle ? 1.0f : 0.0f);
+		OutlineMaterial->SetScalarParameterValue(TEXT("HalfX"), bCircle ? Size : Reach * 0.5f);
+		OutlineMaterial->SetScalarParameterValue(TEXT("HalfY"), Size);
 		OutlineMesh->SetMaterial(0, OutlineMaterial);
 
+		// The fill has no edge of its own (a width below zero): it only shows how much time is left.
 		FillMaterial = UMaterialInstanceDynamic::Create(Material, this);
 		FillMaterial->SetVectorParameterValue(TEXT("Color"), bIsland ? ELTelegraphStyle::IslandFillColor : bFalse ? ELTelegraphStyle::FalseFillColor : ELTelegraphStyle::FillColor);
+		FillMaterial->SetScalarParameterValue(TEXT("Brightness"), 1.0f);
+		FillMaterial->SetScalarParameterValue(TEXT("FillOpacity"), bIsland ? ELTelegraphStyle::IslandFillOpacity : ELTelegraphStyle::FillOpacity);
+		FillMaterial->SetScalarParameterValue(TEXT("EdgeWidth"), -1.0f);
 		FillMesh->SetMaterial(0, FillMaterial);
 	}
 

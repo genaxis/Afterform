@@ -261,6 +261,9 @@ protected:
 	/** Re-applies the body color, taking states (Open, dead, Soul) into account. */
 	virtual void RefreshBodyColor();
 
+	/** Shows the strongest negative effect as a glow over the body, or removes the glow. Cosmetic: runs on every machine. */
+	void UpdateStatusOverlay();
+
 
 	/** Ends the freeze frames and the hit flash (timers). */
 	void EndHitStop();
@@ -343,6 +346,13 @@ protected:
 	/** Dynamic material of the body, used to change its color. */
 	UPROPERTY(Transient)
 	TObjectPtr<UMaterialInstanceDynamic> BodyMaterial;
+
+	/** Glow over the body while a negative effect is active (GDD 5.9); made when first needed. */
+	UPROPERTY(Transient)
+	TObjectPtr<UMaterialInstanceDynamic> StatusOverlayMaterial;
+
+	/** Game time of the next check of the status glow. */
+	float NextStatusOverlayTime = 0.0f;
 
 	/** Server time of the last posture damage, for posture recovery. */
 	float LastPostureDamageTime = -100.0f;
