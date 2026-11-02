@@ -1,4 +1,4 @@
-﻿#include "UI/ELHUD.h"
+#include "UI/ELHUD.h"
 
 #include "AbilitySystem/Abilities/ELAbilityRanged.h"
 #include "AbilitySystem/Abilities/ELGameplayAbility.h"
@@ -17,6 +17,7 @@
 #include "Engine/Texture2D.h"
 #include "EngineUtils.h"
 #include "GameFramework/GameStateBase.h"
+#include "GeneralProjectSettings.h"
 #include "GameplayEffect.h"
 #include "World/ELAbyssGenerator.h"
 #include "World/ELAbyssPortal.h"
@@ -31,10 +32,91 @@
 #include "World/ELSoulShell.h"
 #include "Core/ELDebugSubsystem.h"
 #include "DrawDebugHelpers.h"
+#include "UI/ELAbilityTexts.h"
 #include "UI/ELControlsReference.h"
 #include "UI/ELStatusCatalog.h"
 #include "World/ELTelegraphActor.h"
 #include "World/ELTerraceField.h"
+
+#define LOCTEXT_NAMESPACE "AfterformHUD"
+
+namespace ELHudText
+{
+	/** A whole number without group separators: the pixel font has no narrow space, which some languages put between thousands. */
+	static FText Num(int32 Value)
+	{
+		static const FNumberFormattingOptions NoGrouping = FNumberFormattingOptions::DefaultNoGrouping();
+		return FText::AsNumber(Value, &NoGrouping);
+	}
+
+	/** A key cap in the player's language. Inside the game keys keep their English names: hints are matched by them. */
+	static FString KeyCap(const FString& Keys)
+	{
+		static const TCHAR* const Words[] = { TEXT("LMB"), TEXT("RMB"), TEXT("MMB"), TEXT("HOLD"), TEXT("Hold"), TEXT("Space"), TEXT("Mouse"),
+			TEXT("Left"), TEXT("Right"), TEXT("stick"), TEXT("D-pad"), TEXT("up"), TEXT("Menu"), TEXT("View") };
+		const FText Caps[] = { LOCTEXT("CapLMB", "LMB"), LOCTEXT("CapRMB", "RMB"), LOCTEXT("CapMMB", "MMB"), LOCTEXT("CapHOLD", "HOLD"), LOCTEXT("CapHold", "Hold"),
+			LOCTEXT("CapSpace", "Space"), LOCTEXT("CapMouse", "Mouse"), LOCTEXT("CapLeft", "Left"), LOCTEXT("CapRight", "Right"), LOCTEXT("CapStick", "stick"),
+			LOCTEXT("CapDPad", "D-pad"), LOCTEXT("CapUp", "up"), LOCTEXT("CapMenu", "Menu"), LOCTEXT("CapView", "View") };
+		TArray<FString> Parts;
+		Keys.ParseIntoArray(Parts, TEXT(" "));
+		for (FString& Part : Parts)
+		{
+			for (int32 Index = 0; Index < (int32)UE_ARRAY_COUNT(Words); ++Index)
+			{
+				if (Part == Words[Index])
+				{
+					Part = Caps[Index].ToString();
+					break;
+				}
+			}
+		}
+		return FString::Join(Parts, TEXT(" "));
+	}
+
+	/**
+	 * Marked words of a description (item 4 of 2026-11-02): <k>key term</>, <d>damage</>, <p>protection or healing</>,
+	 * <c>control</>, <n>number or time</>. A mark may span several words; the text without marks is what gets measured.
+	 */
+	static FString StripRich(const FString& Text)
+	{
+		FString Plain;
+		Plain.Reserve(Text.Len());
+		for (int32 Index = 0; Index < Text.Len(); ++Index)
+		{
+			if (Text[Index] == TEXT('<'))
+			{
+				const int32 Close = Text.Find(TEXT(">"), ESearchCase::CaseSensitive, ESearchDir::FromStart, Index);
+				if (Close != INDEX_NONE && Close - Index <= 2)
+				{
+					Index = Close;
+					continue;
+				}
+			}
+			Plain.AppendChar(Text[Index]);
+		}
+		return Plain;
+	}
+
+	/** The color of a mark letter (k, d, p, c, n); anything else is the plain text color. */
+	static FLinearColor MarkColor(TCHAR Mark, const FLinearColor& Plain)
+	{
+		switch (Mark)
+		{
+		case TEXT('k'): return FLinearColor(0.95f, 0.72f, 0.28f);
+		case TEXT('d'): return FLinearColor(1.0f, 0.38f, 0.24f);
+		case TEXT('p'): return FLinearColor(0.42f, 0.92f, 0.56f);
+		case TEXT('c'): return FLinearColor(0.74f, 0.52f, 1.0f);
+		case TEXT('n'): return FLinearColor(0.5f, 0.92f, 0.95f);
+		default: return Plain;
+		}
+	}
+
+	/** The key under an ability slot: the slot is narrow, so the hold of the attack key has its own short word. */
+	static FString SlotCap(const FString& Keys)
+	{
+		return Keys == TEXT("HOLD") ? LOCTEXT("SlotHold", "HOLD").ToString() : KeyCap(Keys);
+	}
+}
 
 namespace ELHUDStyle
 {
@@ -108,6 +190,36 @@ namespace ELHUDStyle
 		default:
 			return { TEXT("Curse"), TEXT("WEAKENED"), FLinearColor(0.68f, 0.45f, 0.95f) };
 		}
+	}
+
+	/** How one hero shows health (decision of 2026-11-02): its emblem (T_ELIcon_Vital<Hero>), the color and cut of its shards. */
+	struct FVitalLook
+	{
+		/** The emblem's name and what it is. */
+		FText Name;
+
+		/** Color of the health shards. */
+		FLinearColor Color;
+
+		/** True for straight segments (machines and seals) instead of slanted blades. */
+		bool bStraight = false;
+	};
+
+	/** The look of a hero's health by the hero's English name; heroes without one of their own use Hans's. */
+	static FVitalLook GetVitalLook(const FString& Hero)
+	{
+		if (Hero == TEXT("Gwil")) return { LOCTEXT("VitalGwil", "Coral Heart"), FLinearColor(0.95f, 0.42f, 0.32f) };
+		if (Hero == TEXT("Gark")) return { LOCTEXT("VitalGark", "Iron Verdict"), FLinearColor(0.62f, 0.06f, 0.1f) };
+		if (Hero == TEXT("Lancer")) return { LOCTEXT("VitalLancer", "Dragon Scale"), FLinearColor(0.92f, 0.38f, 0.1f) };
+		if (Hero == TEXT("Nemo")) return { LOCTEXT("VitalNemo", "Power Core"), FLinearColor(0.25f, 0.82f, 0.95f), true };
+		if (Hero == TEXT("Rice")) return { LOCTEXT("VitalRice", "Cylinder"), FLinearColor(0.86f, 0.2f, 0.16f) };
+		if (Hero == TEXT("Spite")) return { LOCTEXT("VitalSpite", "Card Heart"), FLinearColor(0.88f, 0.16f, 0.42f) };
+		if (Hero == TEXT("Umas")) return { LOCTEXT("VitalUmas", "Lungs"), FLinearColor(0.92f, 0.48f, 0.56f) };
+		if (Hero == TEXT("Zart")) return { LOCTEXT("VitalZart", "Seal of Stability"), FLinearColor(0.22f, 0.78f, 0.64f), true };
+		if (Hero == TEXT("Callisto")) return { LOCTEXT("VitalCallisto", "Crown of Command"), FLinearColor(0.8f, 0.12f, 0.22f) };
+		if (Hero == TEXT("Okin")) return { LOCTEXT("VitalOkin", "Gear Heart"), FLinearColor(0.72f, 0.2f, 0.2f), true };
+		if (Hero == TEXT("Frida")) return { LOCTEXT("VitalFrida", "Lamp"), FLinearColor(0.98f, 0.78f, 0.36f) };
+		return { LOCTEXT("VitalHans", "Knight's Heart"), Health };
 	}
 
 	/** Roman numeral of a tier (the GDD names tiers I, II, III). */
@@ -205,8 +317,11 @@ void AELHUD::DrawHUD()
 	PendingTooltip = FELHudTooltip();
 	StatusTileRects.Reset();
 
+	// Under the main menu the world is a backdrop: no hero interface.
+	const AELPlayerController* MenuOwner = Cast<AELPlayerController>(GetOwningPlayerController());
+	const bool bTitle = MenuOwner && MenuOwner->GetMenu().GetPage() == EELMenuPage::Title;
 	const AELHeroCharacter* Hero = Cast<AELHeroCharacter>(GetOwningPawn());
-	if (Hero)
+	if (Hero && !bTitle)
 	{
 		DrawScreenEdges(Hero);
 		DrawWorldMarkers(Hero);
@@ -219,6 +334,7 @@ void AELHUD::DrawHUD()
 		DrawDamageNumbers();
 		DrawWorldPings(Hero);
 		DrawCrosshair(Hero);
+		DrawStamina(Hero);
 		DrawCompass(Hero);
 		DrawBossBar(Hero);
 		if (Hero->IsInSoulForm())
@@ -242,6 +358,8 @@ void AELHUD::DrawHUD()
 	DrawCollisionOverlay();
 	DrawDebugPanel();
 #endif
+	DrawMenu();
+	DrawBuildLabel();
 	// The controls reference covers everything else while it is open.
 	DrawControlsReference(Hero);
 }
@@ -343,7 +461,7 @@ TArray<FString> AELHUD::WrapPixelText(const FString& Text, float MaxWidth, int32
 	for (const FString& Word : Words)
 	{
 		const FString Candidate = Line.IsEmpty() ? Word : Line + TEXT(" ") + Word;
-		if (!Line.IsEmpty() && MeasurePixelText(Candidate, Scale) > MaxWidth)
+		if (!Line.IsEmpty() && MeasurePixelText(ELHudText::StripRich(Candidate), Scale) > MaxWidth)
 		{
 			Lines.Add(Line);
 			Line = Word;
@@ -389,7 +507,7 @@ void AELHUD::DrawControlsReference(const AELHeroCharacter* Hero)
 	{
 		for (const FELControlsRow& Row : Each.Rows)
 		{
-			KeyColumn = FMath::Max(KeyColumn, MeasurePixelText(Row.Keys, TextScale));
+			KeyColumn = FMath::Max(KeyColumn, MeasurePixelText(ELHudText::KeyCap(Row.Keys), TextScale));
 		}
 	}
 	const float KeyWidth = Snap(KeyColumn + 10.0f * U);
@@ -399,7 +517,7 @@ void AELHUD::DrawControlsReference(const AELHeroCharacter* Hero)
 
 	// The frame around the rows (title, tabs, footer) is the same for every page.
 	// The footer hints go on one line separated by "|"; a hint that does not fit starts a new line.
-	const TArray<FString> FooterParts = { TEXT("Left / Right or A / D: pages"), TEXT("1-5: a page"), TEXT("F2 / Esc: close") };
+	const TArray<FString> FooterParts = { LOCTEXT("LeftRightOrADPages", "Left / Right or A / D: pages").ToString(), LOCTEXT("15APage", "1-5: a page").ToString(), LOCTEXT("F2EscClose", "F2 / Esc: close").ToString() };
 	TArray<FString> FooterLines;
 	for (const FString& Part : FooterParts)
 	{
@@ -460,10 +578,10 @@ void AELHUD::DrawControlsReference(const AELHeroCharacter* Hero)
 
 	// Title, and PAUSED when the reference paused the game.
 	Y += Margin;
-	DrawPixelText(TEXT("CONTROLS"), X + Margin, Y, ELHUDStyle::Gold, TextScale);
+	DrawPixelText(LOCTEXT("Controls", "CONTROLS").ToString(), X + Margin, Y, ELHUDStyle::Gold, TextScale);
 	if (PlayerController->IsPaused())
 	{
-		DrawPixelText(TEXT("PAUSED"), X + Width - Margin, Y, ELHUDStyle::Dim, TextScale, ETextAlign::Right);
+		DrawPixelText(LOCTEXT("Paused", "PAUSED").ToString(), X + Width - Margin, Y, ELHUDStyle::Dim, TextScale, ETextAlign::Right);
 	}
 	Y += LineHeight + 8.0f * U;
 
@@ -504,7 +622,7 @@ void AELHUD::DrawControlsReference(const AELHeroCharacter* Hero)
 		if (!Row.Keys.IsEmpty())
 		{
 			DrawFrame(ColumnX, Y, KeyWidth, CapHeight, ELHUDStyle::Shaded(ELHUDStyle::SlotBorder, Row.bPlanned ? 0.5f : 0.9f), FLinearColor(0.1f, 0.09f, 0.13f, 0.95f));
-			DrawPixelText(Row.Keys, ColumnX + KeyWidth * 0.5f, Y + TextOffset, TextColor, TextScale, ETextAlign::Center, false);
+			DrawPixelText(ELHudText::KeyCap(Row.Keys), ColumnX + KeyWidth * 0.5f, Y + TextOffset, TextColor, TextScale, ETextAlign::Center, false);
 		}
 		if (!Row.Icon.IsNone())
 		{
@@ -567,7 +685,7 @@ void AELHUD::DrawDebugPanel()
 	if (!Debug->IsPanelOpen())
 	{
 		// A quiet reminder that the panel exists (development builds only).
-		DrawPixelText(TEXT("F1 DEBUG    F2 CONTROLS"), X, Y, ELHUDStyle::Shaded(ELHUDStyle::Dim, 0.6f), TextScale);
+		DrawPixelText(LOCTEXT("CornerKeys", "F1 DEBUG    F2 CONTROLS").ToString(), X, Y, ELHUDStyle::Shaded(ELHUDStyle::Dim, 0.6f), TextScale);
 		return;
 	}
 
@@ -791,7 +909,7 @@ void AELHUD::DrawDiamond(float CenterX, float CenterY, int32 Radius, const FLine
 	}
 }
 
-void AELHUD::DrawShardBar(float X, float Y, float Width, float Height, float Fraction, const FLinearColor& Color, float GhostFraction)
+void AELHUD::DrawShardBar(float X, float Y, float Width, float Height, float Fraction, const FLinearColor& Color, float GhostFraction, bool bStraight)
 {
 	const float U = Unit;
 	X = Snap(X);
@@ -802,7 +920,7 @@ void AELHUD::DrawShardBar(float X, float Y, float Width, float Height, float Fra
 	GhostFraction = FMath::Clamp(GhostFraction, Fraction, 1.0f);
 
 	// Every row leans one UI pixel further right for every two rows up: a slanted shard, "/" like a blade.
-	auto RowShift = [Rows, U](int32 Row) { return FMath::FloorToFloat((Rows - 1 - FMath::Clamp(Row, 0, Rows - 1)) / 2.0f) * U; };
+	auto RowShift = [Rows, U, bStraight](int32 Row) { return bStraight ? 0.0f : FMath::FloorToFloat((Rows - 1 - FMath::Clamp(Row, 0, Rows - 1)) / 2.0f) * U; };
 	const FLinearColor Ink = ELHUDStyle::Faded(ELHUDStyle::Ink, DrawOpacity);
 	for (int32 Row = -1; Row <= Rows; ++Row)
 	{
@@ -832,7 +950,7 @@ void AELHUD::DrawShardBar(float X, float Y, float Width, float Height, float Fra
 	}
 }
 
-void AELHUD::DrawShardRow(float X, float Y, float Width, float Height, float Value, float Max, float Step, const FLinearColor& Color, float Ghost)
+void AELHUD::DrawShardRow(float X, float Y, float Width, float Height, float Value, float Max, float Step, const FLinearColor& Color, float Ghost, bool bStraight)
 {
 	const float U = Unit;
 	const int32 Count = FMath::Clamp(FMath::CeilToInt(Max / FMath::Max(Step, 1.0f)), 1, 30);
@@ -844,7 +962,7 @@ void AELHUD::DrawShardRow(float X, float Y, float Width, float Height, float Val
 		const float To = FMath::Min(From + Step, Max);
 		const float Span = FMath::Max(To - From, 0.01f);
 		DrawShardBar(X + Index * (ShardWidth + Gap), Y, ShardWidth, Height,
-			(Value - From) / Span, Color, (Ghost - From) / Span);
+			(Value - From) / Span, Color, (Ghost - From) / Span, bStraight);
 	}
 }
 
@@ -941,7 +1059,7 @@ void AELHUD::DrawTooltip()
 	float ContentWidth = FMath::Max(MeasurePixelText(PendingTooltip.Title, TextScale), MeasurePixelText(PendingTooltip.Subtitle, TextScale));
 	for (const FString& Line : BodyLines)
 	{
-		ContentWidth = FMath::Max(ContentWidth, MeasurePixelText(Line, TextScale));
+		ContentWidth = FMath::Max(ContentWidth, MeasurePixelText(ELHudText::StripRich(Line), TextScale));
 	}
 	const int32 LineCount = 1 + (PendingTooltip.Subtitle.IsEmpty() ? 0 : 1) + BodyLines.Num();
 	const float Width = Snap(ContentWidth + 2.0f * Margin + U);
@@ -960,11 +1078,238 @@ void AELHUD::DrawTooltip()
 		LineY += LineHeight;
 	}
 	LineY += 2.0f * U;
-	for (const FString& Line : BodyLines)
+	DrawRichLines(BodyLines, X + Margin, LineY, LineHeight, ELHUDStyle::Text);
+}
+
+void AELHUD::DrawRichLines(const TArray<FString>& Lines, float X, float Y, float LineHeight, const FLinearColor& Plain)
+{
+	// The mark open at the end of a line goes on in the next one (a marked phrase may wrap).
+	TCHAR Mark = 0;
+	for (const FString& Line : Lines)
 	{
-		DrawPixelText(Line, X + Margin, LineY, ELHUDStyle::Text, TextScale);
-		LineY += LineHeight;
+		float CursorX = X;
+		FString Run;
+		auto Flush = [&]()
+		{
+			if (!Run.IsEmpty())
+			{
+				DrawPixelText(Run, CursorX, Y, ELHudText::MarkColor(Mark, Plain), TextScale);
+				CursorX += MeasurePixelText(Run, TextScale) + ELHUDStyle::LetterSpacing * TextScale;
+				Run.Reset();
+			}
+		};
+		for (int32 Index = 0; Index < Line.Len(); ++Index)
+		{
+			const int32 Close = Line[Index] == TEXT('<') ? Line.Find(TEXT(">"), ESearchCase::CaseSensitive, ESearchDir::FromStart, Index) : INDEX_NONE;
+			if (Close != INDEX_NONE && Close - Index <= 2)
+			{
+				Flush();
+				Mark = Close - Index == 2 && Line[Index + 1] != TEXT('/') ? Line[Index + 1] : 0;
+				Index = Close;
+				continue;
+			}
+			Run.AppendChar(Line[Index]);
+		}
+		Flush();
+		Y += LineHeight;
 	}
+}
+
+void AELHUD::DrawStamina(const AELHeroCharacter* Hero)
+{
+	const float Stamina = Hero->GetStamina();
+	const float MaxStamina = AELHeroCharacter::MaxStamina;
+	const double Now = FPlatformTime::Seconds();
+	if (Stamina < MaxStamina - 0.001f)
+	{
+		StaminaShownTime = Now;
+	}
+	// Full stamina says nothing: the charges fade out half a second after the last one came back.
+	const float Alpha = FMath::Clamp(1.0f - (float)(Now - StaminaShownTime - 0.5) / 0.4f, 0.0f, 1.0f);
+	if (Alpha <= 0.0f || Hero->IsInSoulForm())
+	{
+		return;
+	}
+	const float U = Unit;
+	const int32 Count = FMath::RoundToInt(MaxStamina);
+	const float ChargeWidth = 9.0f * U;
+	const float Gap = 2.0f * U;
+	const float Total = Count * ChargeWidth + (Count - 1) * Gap;
+	const float X = Snap(Canvas->ClipX * 0.5f - Total * 0.5f);
+	const float Y = Snap(Canvas->ClipY * 0.5f + 22.0f * U);
+	const float SavedOpacity = DrawOpacity;
+	DrawOpacity = Alpha;
+	const FLinearColor Charge(0.82f, 0.95f, 1.0f);
+	for (int32 Index = 0; Index < Count; ++Index)
+	{
+		// A whole charge is bright; the one refilling grows dim from the left.
+		const float Fill = FMath::Clamp(Stamina - Index, 0.0f, 1.0f);
+		DrawShardBar(X + Index * (ChargeWidth + Gap), Y, ChargeWidth, 2.0f * U, Fill, Fill >= 1.0f ? Charge : ELHUDStyle::Shaded(Charge, 0.55f));
+	}
+	DrawOpacity = SavedOpacity;
+}
+
+void AELHUD::DrawMenu()
+{
+	AELPlayerController* PlayerController = Cast<AELPlayerController>(GetOwningPlayerController());
+	if (!PlayerController || !PlayerController->GetMenu().IsOpen())
+	{
+		return;
+	}
+	FELMenu& Menu = PlayerController->GetMenu();
+	const EELMenuPage Page = Menu.GetPage();
+	const bool bTitle = Page == EELMenuPage::Title;
+	const float U = Unit;
+	const float SmallLine = 18.0f * TextScale;
+	const float Margin = 8.0f * U;
+	const TArray<FELMenuItem>& Items = Menu.GetItems();
+	const bool bScroll = Items.Num() > FELMenu::VisibleLines;
+	const int32 First = bScroll ? Menu.GetFirstVisible() : 0;
+	const int32 Last = bScroll ? FMath::Min(First + FELMenu::VisibleLines, Items.Num()) : Items.Num();
+
+	// Large lines and a large name when the screen has room; on a small screen (or a small window) both shrink so the
+	// whole menu always fits: the name of the game first, then the lines.
+	int32 LogoScale = bTitle ? TextScale * 5 : 0;
+	int32 BigScale = TextScale * 2;
+	auto NeededHeight = [&]()
+	{
+		float Rows = 0.0f;
+		for (int32 Index = First; Index < Last; ++Index)
+		{
+			Rows += 18.0f * BigScale + (Items[Index].Detail.IsEmpty() ? 0.0f : SmallLine) + 6.0f * U;
+		}
+		const float Logo = bTitle ? Canvas->ClipY * 0.06f + 18.0f * LogoScale + 10.0f * U : 0.0f;
+		return Logo + Rows + 2.0f * Margin + 18.0f * BigScale + 3.0f * SmallLine + 12.0f * U;
+	};
+	if (bTitle && NeededHeight() > Canvas->ClipY)
+	{
+		LogoScale = TextScale * 3;
+	}
+	if (NeededHeight() > Canvas->ClipY)
+	{
+		BigScale = TextScale;
+	}
+	const float BigLine = 18.0f * BigScale;
+
+	// The world stays visible behind, dimmed: the main menu stands over the Interworld itself.
+	DrawRect(FLinearColor(0.0f, 0.0f, 0.0f, bTitle ? 0.45f : 0.6f), 0.0f, 0.0f, Canvas->ClipX, Canvas->ClipY);
+
+	float Top = 0.0f;
+	if (bTitle)
+	{
+		// The name of the game, large, over the menu.
+		const float LogoY = Snap(FMath::Min(Canvas->ClipY * 0.14f, Canvas->ClipY - NeededHeight() + Canvas->ClipY * 0.06f));
+		DrawPixelText(TEXT("AFTERFORM"), Canvas->ClipX * 0.5f, FMath::Max(LogoY, 4.0f * U), ELHUDStyle::Gold, LogoScale, ETextAlign::Center);
+		Top = FMath::Max(LogoY, 4.0f * U) + 18.0f * LogoScale + 6.0f * U;
+	}
+
+	// Rows: the label (large) and, for saves, a detail line under it. A long list shows a window of it.
+	auto RowHeight = [&](const FELMenuItem& Item) { return Snap(BigLine + (Item.Detail.IsEmpty() ? 0.0f : SmallLine) + 6.0f * U); };
+
+	// The window keeps one width on every page of a kind, so nothing jumps while moving between lines.
+	float Width = FMath::Clamp(Canvas->ClipX * 0.42f, FMath::Min(300.0f * U, Canvas->ClipX - 16.0f * U), Canvas->ClipX - 16.0f * U);
+	for (int32 Index = First; Index < Last; ++Index)
+	{
+		const FELMenuItem& Item = Items[Index];
+		const float LabelWidth = MeasurePixelText(Item.Label.ToString(), BigScale) + (Item.Value.IsEmpty() ? 0.0f : MeasurePixelText(Item.Value.ToString(), BigScale) + 40.0f * U);
+		Width = FMath::Max(Width, FMath::Max(LabelWidth, MeasurePixelText(Item.Detail.ToString(), TextScale)) + 2.0f * Margin + 16.0f * U);
+	}
+	Width = Snap(FMath::Min(Width, Canvas->ClipX - 8.0f * U));
+	const FText Title = Menu.GetTitle();
+	const FString Hint = Menu.GetHint().ToString();
+	// The hint keeps its wide gaps when it fits on one line; only a hint too long for the window is wrapped.
+	const TArray<FString> HintLines = MeasurePixelText(Hint, TextScale) <= Width - 2.0f * Margin ? TArray<FString>{ Hint } : WrapPixelText(Hint, Width - 2.0f * Margin, TextScale);
+	float RowsHeight = 0.0f;
+	for (int32 Index = First; Index < Last; ++Index)
+	{
+		RowsHeight += RowHeight(Items[Index]);
+	}
+	const float TitleHeight = Title.IsEmpty() ? 0.0f : BigLine + 8.0f * U;
+	const float Height = Snap(Margin + TitleHeight + RowsHeight + 6.0f * U + HintLines.Num() * SmallLine + Margin);
+	const float X = Snap((Canvas->ClipX - Width) * 0.5f);
+	float Y = Snap(bTitle ? FMath::Max(Top, (Canvas->ClipY - Height) * 0.5f) : FMath::Max((Canvas->ClipY - Height) * 0.5f, 4.0f * U));
+	DrawFrame(X, Y, Width, Height, ELHUDStyle::Gold, FLinearColor(0.03f, 0.025f, 0.045f, bTitle ? 0.85f : 0.95f));
+	Y += Margin;
+	if (!Title.IsEmpty())
+	{
+		DrawPixelText(Title.ToString(), X + Width * 0.5f, Y, ELHUDStyle::Gold, BigScale, ETextAlign::Center);
+		Y += TitleHeight;
+	}
+
+	// The mouse picks the line under it, but only when it moves: the keys keep their pick otherwise.
+	float MouseX = -1.0f;
+	float MouseY = -1.0f;
+	const bool bMouse = PlayerController->GetMousePosition(MouseX, MouseY);
+	const bool bMouseMoved = bMouse && !FVector2D(MouseX, MouseY).Equals(LastMenuMouse, 0.5f);
+	LastMenuMouse = FVector2D(MouseX, MouseY);
+
+	Menu.ItemBoxes.Init(FBox2D(ForceInit), Items.Num());
+	for (int32 Index = First; Index < Last; ++Index)
+	{
+		const FELMenuItem& Item = Items[Index];
+		const float RowTop = Y;
+		const float Row = RowHeight(Item);
+		const FBox2D Box(FVector2D(X + U, RowTop), FVector2D(X + Width - U, RowTop + Row));
+		Menu.ItemBoxes[Index] = Box;
+		if (bMouseMoved && Item.bEnabled && Box.IsInside(FVector2D(MouseX, MouseY)))
+		{
+			Menu.Select(Index);
+		}
+		const bool bPicked = Index == Menu.GetSelected();
+		const FLinearColor Color = !Item.bEnabled ? ELHUDStyle::Shaded(ELHUDStyle::Dim, 0.7f) : bPicked ? ELHUDStyle::Gold : ELHUDStyle::Text;
+		if (bPicked && Item.bEnabled)
+		{
+			DrawFrame(X + Margin * 0.5f, RowTop, Width - Margin, Row - 2.0f * U, ELHUDStyle::SlotBorder, FLinearColor(0.12f, 0.1f, 0.16f, 0.95f));
+		}
+		const float TextTop = RowTop + 3.0f * U;
+		if (Item.Value.IsEmpty())
+		{
+			DrawPixelText(Item.Label.ToString(), X + Width * 0.5f, TextTop, Color, BigScale, ETextAlign::Center);
+		}
+		else
+		{
+			// A setting: its name on the left, the value between arrows on the right.
+			DrawPixelText(Item.Label.ToString(), X + Margin + 4.0f * U, TextTop, Color, BigScale);
+			const FString Value = Item.bAdjustable ? FString::Printf(TEXT("<  %s  >"), *Item.Value.ToString()) : Item.Value.ToString();
+			DrawPixelText(Value, X + Width - Margin - 4.0f * U, TextTop, bPicked ? ELHUDStyle::Gold : ELHUDStyle::Soul, BigScale, ETextAlign::Right);
+		}
+		if (!Item.Detail.IsEmpty())
+		{
+			DrawPixelText(Item.Detail.ToString(), X + Width * 0.5f, TextTop + BigLine, ELHUDStyle::Dim, TextScale, ETextAlign::Center);
+		}
+		Y += Row;
+	}
+
+	// More saves above or below the window.
+	if (bScroll)
+	{
+		if (First > 0)
+		{
+			DrawPixelText(TEXT("^"), X + Width - Margin, Y - RowsHeight, ELHUDStyle::Dim, TextScale, ETextAlign::Right);
+		}
+		if (Last < Items.Num())
+		{
+			DrawPixelText(TEXT("v"), X + Width - Margin, Y - SmallLine, ELHUDStyle::Dim, TextScale, ETextAlign::Right);
+		}
+	}
+
+	Y += 6.0f * U;
+	for (const FString& Line : HintLines)
+	{
+		DrawPixelText(Line, X + Width * 0.5f, Y, ELHUDStyle::Dim, TextScale, ETextAlign::Center);
+		Y += SmallLine;
+	}
+}
+
+void AELHUD::DrawBuildLabel()
+{
+	// ProjectVersion is "0.1.N" (DefaultGame.ini), its last number is the build.
+	FString Version = GetDefault<UGeneralProjectSettings>()->ProjectVersion;
+	FString Build = Version;
+	Version.Split(TEXT("."), nullptr, &Build, ESearchCase::IgnoreCase, ESearchDir::FromEnd);
+	const FString Label = FText::Format(LOCTEXT("BuildLabel", "Build {0}"), FText::FromString(Build)).ToString();
+	const float Margin = 2.0f * Unit;
+	DrawPixelText(Label, Canvas->ClipX - Margin, Canvas->ClipY - Margin - 14.0f * TextScale, ELHUDStyle::Faded(ELHUDStyle::Dim, 0.7f), TextScale, ETextAlign::Right, false);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -993,7 +1338,10 @@ void AELHUD::DrawCompass(const AELHeroCharacter* Hero)
 	DrawFrame(X, Y, Width, Height, ELHUDStyle::PanelBorder, ELHUDStyle::PanelFill);
 
 	// Headings every 15 degrees: letters for the 8 directions, short ticks between. North is world +X.
-	static const TCHAR* DirectionNames[] = { TEXT("N"), TEXT("NE"), TEXT("E"), TEXT("SE"), TEXT("S"), TEXT("SW"), TEXT("W"), TEXT("NW") };
+	// Translated letters (Russian С, СВ, В...); built each frame so a language switch shows at once.
+	const FText DirectionNames[] = {
+		LOCTEXT("CompassN", "N"), LOCTEXT("CompassNE", "NE"), LOCTEXT("CompassE", "E"), LOCTEXT("CompassSE", "SE"),
+		LOCTEXT("CompassS", "S"), LOCTEXT("CompassSW", "SW"), LOCTEXT("CompassW", "W"), LOCTEXT("CompassNW", "NW") };
 	const int32 FirstStep = FMath::CeilToInt((Heading - CompassSpan * 0.5f) / 15.0f);
 	const int32 LastStep = FMath::FloorToInt((Heading + CompassSpan * 0.5f) / 15.0f);
 	for (int32 Step = FirstStep; Step <= LastStep; ++Step)
@@ -1004,7 +1352,7 @@ void AELHUD::DrawCompass(const AELHeroCharacter* Hero)
 		if (Normalized % 45 == 0)
 		{
 			const bool bCardinal = Normalized % 90 == 0;
-			DrawPixelText(DirectionNames[Normalized / 45], PosX, TextY, bCardinal ? ELHUDStyle::Gold : ELHUDStyle::Dim, TextScale, ETextAlign::Center);
+			DrawPixelText(DirectionNames[Normalized / 45].ToString(), PosX, TextY, bCardinal ? ELHUDStyle::Gold : ELHUDStyle::Dim, TextScale, ETextAlign::Center);
 		}
 		else
 		{
@@ -1072,7 +1420,7 @@ void AELHUD::DrawCompass(const AELHeroCharacter* Hero)
 			{
 				DrawEdgeArrow(PosX, PosX > CenterX, ELHUDStyle::Gold);
 			}
-			DrawMarkerLabel(FString::Printf(TEXT("%dm"), FMath::RoundToInt(FVector::Dist2D(Origin, It->GetMarker()) / 100.0f)), PosX, ELHUDStyle::Gold);
+			DrawMarkerLabel(FText::Format(LOCTEXT("Meters", "{0}m"), ELHudText::Num(FMath::RoundToInt(FVector::Dist2D(Origin, It->GetMarker()) / 100.0f))).ToString(), PosX, ELHUDStyle::Gold);
 		}
 	}
 
@@ -1105,7 +1453,7 @@ void AELHUD::DrawCompass(const AELHeroCharacter* Hero)
 		const float PosX = PlaceMarker(It->GetActorLocation(), bEdge);
 		DrawIcon(TEXT("Soul"), PosX - IconSize * 0.5f, Y + (Height - IconSize) * 0.5f, IconSize);
 		const int32 Meters = FMath::RoundToInt(FVector::Dist2D(Origin, It->GetActorLocation()) / 100.0f);
-		DrawMarkerLabel(FString::Printf(TEXT("%dm"), Meters), PosX, ELHUDStyle::Soul);
+		DrawMarkerLabel(FText::Format(LOCTEXT("Meters", "{0}m"), ELHudText::Num(Meters)).ToString(), PosX, ELHUDStyle::Soul);
 	}
 
 	// Pings: far = direction and type only, medium = plus distance, close = bright (GDD 21.8).
@@ -1126,7 +1474,7 @@ void AELHUD::DrawCompass(const AELHeroCharacter* Hero)
 		}
 		if (!bFar)
 		{
-			DrawMarkerLabel(FString::Printf(TEXT("%dm"), FMath::RoundToInt(Distance / 100.0f)), PosX, Color);
+			DrawMarkerLabel(FText::Format(LOCTEXT("Meters", "{0}m"), ELHudText::Num(FMath::RoundToInt(Distance / 100.0f))).ToString(), PosX, Color);
 		}
 	}
 }
@@ -1162,11 +1510,11 @@ void AELHUD::DrawBossBar(const AELHeroCharacter* Hero)
 	// A Dimension Guardian says what it is above its name (GDD 15.12: not just a strong enemy, a law of the world).
 	if (Boss->IsGuardian())
 	{
-		DrawPixelText(TEXT("DIMENSION GUARDIAN"), Canvas->ClipX * 0.5f, Y - LineHeight, ELHUDStyle::Dim, TextScale, ETextAlign::Center);
+		DrawPixelText(LOCTEXT("DimensionGuardian", "DIMENSION GUARDIAN").ToString(), Canvas->ClipX * 0.5f, Y - LineHeight, ELHUDStyle::Dim, TextScale, ETextAlign::Center);
 	}
 
 	// Name between two gold seals.
-	const FString Name = Boss->GetDisplayName().ToString().ToUpper();
+	const FString Name = Boss->GetDisplayName().ToUpper().ToString();
 	const float HalfName = MeasurePixelText(Name, TextScale) * 0.5f;
 	DrawPixelText(Name, Canvas->ClipX * 0.5f, Y, ELHUDStyle::Gold, TextScale, ETextAlign::Center);
 	DrawDiamond(Canvas->ClipX * 0.5f - HalfName - 6.0f * U, Y + 7.0f * TextScale, 2, ELHUDStyle::Gold);
@@ -1188,7 +1536,7 @@ void AELHUD::DrawBossBar(const AELHeroCharacter* Hero)
 	// Phase and what to do now.
 	if (const FELBossPhase* Phase = Boss->GetPhase(Boss->GetCurrentPhase()))
 	{
-		const FString PhaseText = FString::Printf(TEXT("%d / %d  %s"), Boss->GetCurrentPhase() + 1, Boss->GetPhaseCount(), *Phase->Name.ToString().ToUpper());
+		const FString PhaseText = FString::Printf(TEXT("%d / %d  %s"), Boss->GetCurrentPhase() + 1, Boss->GetPhaseCount(), *Phase->Name.ToUpper().ToString());
 		DrawPixelText(PhaseText, X, Y, ELHUDStyle::Text, TextScale);
 	}
 	// What to do now, on its own line under the phase (centered).
@@ -1199,27 +1547,27 @@ void AELHUD::DrawBossBar(const AELHeroCharacter* Hero)
 	{
 		const FLinearColor HeatColor(1.0f, 0.45f, 0.08f);
 		const float BarWidth = 80.0f * U;
-		const float LabelWidth = MeasurePixelText(TEXT("FURNACES"), TextScale) + 4.0f * U;
+		const float LabelWidth = MeasurePixelText(LOCTEXT("Furnaces", "FURNACES").ToString(), TextScale) + 4.0f * U;
 		const float StartX = Snap((Canvas->ClipX - BarWidth - LabelWidth) * 0.5f);
-		DrawPixelText(TEXT("FURNACES"), StartX, Y, HeatColor, TextScale);
+		DrawPixelText(LOCTEXT("Furnaces", "FURNACES").ToString(), StartX, Y, HeatColor, TextScale);
 		DrawPixelBar(StartX + LabelWidth, Y + 3.0f * TextScale, BarWidth, 3.0f * U, Boss->GetHeat() / 100.0f, HeatColor, 0.0f, 1.0f / 3.0f);
 		Y += LineHeight;
 	}
 	if (Boss->IsOverheated())
 	{
 		const bool bBright = FMath::Fmod(GetWorld()->GetTimeSeconds(), 0.5f) < 0.3f;
-		DrawPixelText(TEXT("OVERHEATED - STRIKE THE FURNACE"), Canvas->ClipX * 0.5f, Y, bBright ? ELHUDStyle::Gold : FLinearColor(1.0f, 0.45f, 0.08f), TextScale, ETextAlign::Center);
+		DrawPixelText(LOCTEXT("OverheatedStrikeTheFurnace", "OVERHEATED - STRIKE THE FURNACE").ToString(), Canvas->ClipX * 0.5f, Y, bBright ? ELHUDStyle::Gold : FLinearColor(1.0f, 0.45f, 0.08f), TextScale, ETextAlign::Center);
 	}
 	else if (Boss->HasOverheatingArmor())
 	{
-		DrawPixelText(TEXT("ARMORED: EVERY STRIKE HEATS THE FURNACES"), Canvas->ClipX * 0.5f, Y, ELHUDStyle::Dim, TextScale, ETextAlign::Center);
+		DrawPixelText(LOCTEXT("ArmoredEveryStrikeHeatsTheFurnaces", "ARMORED: EVERY STRIKE HEATS THE FURNACES").ToString(), Canvas->ClipX * 0.5f, Y, ELHUDStyle::Dim, TextScale, ETextAlign::Center);
 	}
 	else if (bAnchored)
 	{
 		// Named after the anchors of the phase ("Chain Anchor", "Chain Link").
 		const FELBossPhase* Phase = Boss->GetPhase(Boss->GetCurrentPhase());
-		const FString AnchorName = Phase && Phase->AnchorData ? Phase->AnchorData->DisplayName.ToString().ToUpper() : FString(TEXT("ANCHOR"));
-		const FString AnchorText = FString::Printf(TEXT("ANCHORED: BREAK %d %sS"), Boss->GetAnchorsAlive(), *AnchorName);
+		const FString AnchorName = Phase && Phase->AnchorData ? Phase->AnchorData->DisplayName.ToUpper().ToString() : FString(LOCTEXT("Anchor", "ANCHOR").ToString());
+		const FString AnchorText = FText::Format(LOCTEXT("AnchoredBreak", "ANCHORED: BREAK {0} {1}S"), Boss->GetAnchorsAlive(), FText::FromString(AnchorName)).ToString();
 		const bool bBright = FMath::Fmod(GetWorld()->GetTimeSeconds(), 0.8f) < 0.55f;
 		const float HalfText = MeasurePixelText(AnchorText, TextScale) * 0.5f;
 		DrawPixelText(AnchorText, Canvas->ClipX * 0.5f, Y, bBright ? Chain : ELHUDStyle::Shaded(Chain, 0.6f), TextScale, ETextAlign::Center);
@@ -1228,7 +1576,7 @@ void AELHUD::DrawBossBar(const AELHeroCharacter* Hero)
 	else if (Boss->HasGameplayTag(ELGameplayTags::StateOpen))
 	{
 		// The Unbreakable Chain re-forges its links: the window is the only chance to push the phase on.
-		DrawPixelText(Boss->DoesPhaseReforge() ? TEXT("EXPOSED - STRIKE BEFORE THE CHAIN RE-FORGES") : TEXT("EXPOSED - STRIKE NOW"),
+		DrawPixelText(Boss->DoesPhaseReforge() ? LOCTEXT("ExposedStrikeBeforeTheChainReForges", "EXPOSED - STRIKE BEFORE THE CHAIN RE-FORGES").ToString() : LOCTEXT("ExposedStrikeNow", "EXPOSED - STRIKE NOW").ToString(),
 			Canvas->ClipX * 0.5f, Y, ELHUDStyle::Gold, TextScale, ETextAlign::Center);
 	}
 
@@ -1236,11 +1584,11 @@ void AELHUD::DrawBossBar(const AELHeroCharacter* Hero)
 	if (const uint8 Signals = Boss->GetActiveSignals())
 	{
 		Y += LineHeight + 2.0f * U;
-		struct FSignalLook { EELTrafficSignal Signal; const TCHAR* Text; FLinearColor Color; };
-		static const FSignalLook Looks[] = {
-			{ EELTrafficSignal::Red, TEXT("RED: WALK"), FLinearColor(1.0f, 0.2f, 0.15f) },
-			{ EELTrafficSignal::Yellow, TEXT("YELLOW: LINES"), FLinearColor(1.0f, 0.78f, 0.15f) },
-			{ EELTrafficSignal::Green, TEXT("GREEN: SPEED"), FLinearColor(0.3f, 1.0f, 0.4f) },
+		struct FSignalLook { EELTrafficSignal Signal; FText Text; FLinearColor Color; };
+		const FSignalLook Looks[] = {
+			{ EELTrafficSignal::Red, LOCTEXT("SignalRed", "RED: WALK"), FLinearColor(1.0f, 0.2f, 0.15f) },
+			{ EELTrafficSignal::Yellow, LOCTEXT("SignalYellow", "YELLOW: LINES"), FLinearColor(1.0f, 0.78f, 0.15f) },
+			{ EELTrafficSignal::Green, LOCTEXT("SignalGreen", "GREEN: SPEED"), FLinearColor(0.3f, 1.0f, 0.4f) },
 		};
 		TArray<const FSignalLook*> Lit;
 		float SignalsWidth = 0.0f;
@@ -1249,20 +1597,20 @@ void AELHUD::DrawBossBar(const AELHeroCharacter* Hero)
 			if (Signals & ELSignalBit(Look.Signal))
 			{
 				Lit.Add(&Look);
-				SignalsWidth += MeasurePixelText(Look.Text, TextScale) + 8.0f * U;
+				SignalsWidth += MeasurePixelText(Look.Text.ToString(), TextScale) + 8.0f * U;
 			}
 		}
 		float SignalX = Snap((Canvas->ClipX - SignalsWidth) * 0.5f);
 		for (const FSignalLook* Look : Lit)
 		{
-			DrawPixelText(Look->Text, SignalX, Y, Look->Color, TextScale);
-			SignalX += MeasurePixelText(Look->Text, TextScale) + 8.0f * U;
+			DrawPixelText(Look->Text.ToString(), SignalX, Y, Look->Color, TextScale);
+			SignalX += MeasurePixelText(Look->Text.ToString(), TextScale) + 8.0f * U;
 		}
 		if (Boss->DoesPhaseExposeOnSignal() && !Boss->HasGameplayTag(ELGameplayTags::StateOpen))
 		{
 			Y += LineHeight;
 			const bool bBroken = Boss->IsSignalViolated();
-			DrawPixelText(bBroken ? TEXT("SIGNAL BROKEN - THE CORE STAYS SEALED") : TEXT("SEALED: COMPLETE THE SIGNAL CLEANLY"),
+			DrawPixelText(bBroken ? LOCTEXT("SignalBrokenTheCoreStaysSealed", "SIGNAL BROKEN - THE CORE STAYS SEALED").ToString() : LOCTEXT("SealedCompleteTheSignalCleanly", "SEALED: COMPLETE THE SIGNAL CLEANLY").ToString(),
 				Canvas->ClipX * 0.5f, Y, bBroken ? ELHUDStyle::Danger : ELHUDStyle::Dim, TextScale, ETextAlign::Center);
 		}
 	}
@@ -1272,21 +1620,21 @@ void AELHUD::DrawBossBar(const AELHeroCharacter* Hero)
 	{
 		const FLinearColor Amber(1.0f, 0.62f, 0.12f);
 		Y += LineHeight + 2.0f * U;
-		DrawPixelText(TEXT("AMBER DOMAIN: A REPEATED ACTION OVERLOADS ITS KEY"), Canvas->ClipX * 0.5f, Y, ELHUDStyle::Shaded(Amber, 0.85f), TextScale, ETextAlign::Center);
+		DrawPixelText(LOCTEXT("AmberDomainARepeatedActionOverloadsItsKe", "AMBER DOMAIN: A REPEATED ACTION OVERLOADS ITS KEY").ToString(), Canvas->ClipX * 0.5f, Y, ELHUDStyle::Shaded(Amber, 0.85f), TextScale, ETextAlign::Center);
 		if (Boss->HasCascade())
 		{
 			Y += LineHeight;
 			if (Boss->IsCascadeFiring())
 			{
 				const bool bBright = FMath::Fmod(GetWorld()->GetTimeSeconds(), 0.4f) < 0.25f;
-				DrawPixelText(TEXT("AMBER CASCADE - DODGE NOW"), Canvas->ClipX * 0.5f, Y, bBright ? ELHUDStyle::Danger : Amber, TextScale, ETextAlign::Center);
+				DrawPixelText(LOCTEXT("AmberCascadeDodgeNow", "AMBER CASCADE - DODGE NOW").ToString(), Canvas->ClipX * 0.5f, Y, bBright ? ELHUDStyle::Danger : Amber, TextScale, ETextAlign::Center);
 			}
 			else
 			{
 				const float BarWidth = 80.0f * U;
-				const float LabelWidth = MeasurePixelText(TEXT("CASCADE"), TextScale) + 4.0f * U;
+				const float LabelWidth = MeasurePixelText(LOCTEXT("Cascade", "CASCADE").ToString(), TextScale) + 4.0f * U;
 				const float StartX = Snap((Canvas->ClipX - BarWidth - LabelWidth) * 0.5f);
-				DrawPixelText(TEXT("CASCADE"), StartX, Y, Amber, TextScale);
+				DrawPixelText(LOCTEXT("Cascade", "CASCADE").ToString(), StartX, Y, Amber, TextScale);
 				DrawPixelBar(StartX + LabelWidth, Y + 3.0f * TextScale, BarWidth, 3.0f * U, Boss->GetCascadeCharge() / 100.0f, Amber, 0.0f, 0.25f);
 			}
 		}
@@ -1296,22 +1644,22 @@ void AELHUD::DrawBossBar(const AELHeroCharacter* Hero)
 	if (const AELTerraceField* Field = Boss->GetTerraceField())
 	{
 		const FLinearColor Cyan(0.3f, 0.9f, 1.0f);
-		const TCHAR* FieldText = TEXT("");
+		FString FieldText;
 		switch (Field->GetMode())
 		{
 		case EELTerraceMode::FalseStairs:
-			FieldText = TEXT("FALSE STEPS FLICKER - STAND ON STEADY CYAN");
+			FieldText = LOCTEXT("FalseStepsFlickerStandOnSteadyCyan", "FALSE STEPS FLICKER - STAND ON STEADY CYAN").ToString();
 			break;
 		case EELTerraceMode::Fracture:
-			FieldText = TEXT("AMBER PLATFORMS MOVE - FALSE STEPS FLICKER");
+			FieldText = LOCTEXT("AmberPlatformsMoveFalseStepsFlicker", "AMBER PLATFORMS MOVE - FALSE STEPS FLICKER").ToString();
 			break;
 		case EELTerraceMode::TruePath:
-			FieldText = Boss->HasGameplayTag(ELGameplayTags::StateOpen) ? TEXT("") : TEXT("SEALED: STAND AT THE END OF THE STEADY PATH");
+			FieldText = Boss->HasGameplayTag(ELGameplayTags::StateOpen) ? FString() : LOCTEXT("SealedStandAtTheEndOfTheSteadyPath", "SEALED: STAND AT THE END OF THE STEADY PATH").ToString();
 			break;
 		default:
 			break;
 		}
-		if (FieldText[0] != TEXT('\0'))
+		if (!FieldText.IsEmpty())
 		{
 			Y += LineHeight + 2.0f * U;
 			DrawPixelText(FieldText, Canvas->ClipX * 0.5f, Y, ELHUDStyle::Shaded(Cyan, 0.9f), TextScale, ETextAlign::Center);
@@ -1325,7 +1673,7 @@ void AELHUD::DrawBossBar(const AELHeroCharacter* Hero)
 		{
 			const FLinearColor Mirage(0.72f, 0.5f, 1.0f);
 			Y += LineHeight + 2.0f * U;
-			DrawPixelText(Phase->bProjectionsLookReal ? TEXT("PROJECTIONS: FIND THE SHADOW AND THE LIT LENS") : TEXT("PROJECTIONS: PALE WARNINGS ARE FALSE"),
+			DrawPixelText(Phase->bProjectionsLookReal ? LOCTEXT("ProjectionsFindTheShadowAndTheLitLens", "PROJECTIONS: FIND THE SHADOW AND THE LIT LENS").ToString() : LOCTEXT("ProjectionsPaleWarningsAreFalse", "PROJECTIONS: PALE WARNINGS ARE FALSE").ToString(),
 				Canvas->ClipX * 0.5f, Y, ELHUDStyle::Shaded(Mirage, 0.9f), TextScale, ETextAlign::Center);
 		}
 	}
@@ -1334,7 +1682,7 @@ void AELHUD::DrawBossBar(const AELHeroCharacter* Hero)
 	if (Hero->HasGameplayTag(ELGameplayTags::StateChainWeight))
 	{
 		Y += LineHeight + 2.0f * U;
-		DrawPixelText(TEXT("CHAIN WEIGHT: POSTURE RECOVERS SLOWLY"), Canvas->ClipX * 0.5f, Y, ELHUDStyle::Shaded(Chain, 0.8f), TextScale, ETextAlign::Center);
+		DrawPixelText(LOCTEXT("ChainWeightPostureRecoversSlowly", "CHAIN WEIGHT: POSTURE RECOVERS SLOWLY").ToString(), Canvas->ClipX * 0.5f, Y, ELHUDStyle::Shaded(Chain, 0.8f), TextScale, ETextAlign::Center);
 	}
 }
 
@@ -1362,7 +1710,7 @@ void AELHUD::DrawWorldPings(const AELHeroCharacter* Hero)
 		const float Fade = FMath::Clamp((Ping->GetLifetime() - Ping->GetAge()) / 1.5f, 0.0f, 1.0f);
 		const FLinearColor Color = ELHUDStyle::Faded(Ping->GetPingColor(), Fade * (bFar ? 0.65f : 1.0f));
 		const FName IconName = Ping->GetTarget() ? TEXT("PingEnemy") : TEXT("Ping");
-		const FString DistanceText = FString::Printf(TEXT("%dm"), FMath::RoundToInt(Distance / 100.0f));
+		const FString DistanceText = FText::Format(LOCTEXT("Meters", "{0}m"), ELHudText::Num(FMath::RoundToInt(Distance / 100.0f))).ToString();
 
 		// In front of the camera and inside the screen: mark the spot itself.
 		const FVector Local = CameraRotation.UnrotateVector(Location - CameraLocation);
@@ -1461,9 +1809,11 @@ void AELHUD::DrawHeroBlock(const AELHeroCharacter* Hero)
 	const bool bDanger = HealthFraction < 0.25f;
 	const float Pulse = 0.5f + 0.5f * FMath::Sin(Now * (bDanger ? 9.0f : 5.0f));
 
-	const float Width = 140.0f * U;
+	const float Width = HeroBlockWidth * U;
 	const float Height = 31.0f * U + 2.0f * LineHeight;
 	float X = 8.0f * U;
+	const FString HeroKey = Hero->GetDisplayName().BuildSourceString();
+	const ELHUDStyle::FVitalLook Vital = ELHUDStyle::GetVitalLook(HeroKey);
 	const float Y = Snap(Canvas->ClipY - 8.0f * U - Height);
 	if (Now - LastDamageTime < 0.3f)
 	{
@@ -1496,19 +1846,28 @@ void AELHUD::DrawHeroBlock(const AELHeroCharacter* Hero)
 		}
 	}
 
-	// Heart: beats faster the lower the health.
+	// The hero's own emblem of health (32 x 32, one texel per UI pixel): it beats faster the lower the health.
 	const float HeartPeriod = bDanger ? 0.45f : (bWarning ? 0.9f : 0.0f);
 	const bool bBeat = HeartPeriod > 0.0f && FMath::Fmod(Now, HeartPeriod) < 0.12f;
-	const float HeartSize = (bBeat ? 18.0f : 16.0f) * U;
-	const float HeartX = X + 3.0f * U + (16.0f * U - HeartSize) * 0.5f;
-	const float HeartY = Y + Snap((Height - HeartSize) * 0.5f);
-	if (!DrawIcon(TEXT("Heart"), HeartX, HeartY, HeartSize))
+	const float HeartSize = (bBeat ? 34.0f : 32.0f) * U;
+	const float HeartX = X + 3.0f * U + (32.0f * U - HeartSize) * 0.5f;
+	const float HeartY = Y + Snap((Height - 32.0f * U) * 0.5f) + (32.0f * U - HeartSize) * 0.5f;
+	if (!DrawIcon(FName(TEXT("Vital") + HeroKey), HeartX, HeartY, HeartSize) && !DrawIcon(TEXT("Heart"), HeartX, HeartY, HeartSize))
 	{
-		DrawDiamond(HeartX + HeartSize * 0.5f, HeartY + HeartSize * 0.5f, 7, ELHUDStyle::Health);
+		DrawDiamond(HeartX + HeartSize * 0.5f, HeartY + HeartSize * 0.5f, 7, Vital.Color);
+	}
+	if (IsCursorOver(HeartX, HeartY, HeartSize, HeartSize))
+	{
+		PendingTooltip.bValid = true;
+		PendingTooltip.Title = Vital.Name.ToString();
+		PendingTooltip.TitleColor = Vital.Color;
+		PendingTooltip.Subtitle = LOCTEXT("VitalSubtitle", "Health").ToString();
+		PendingTooltip.Body = LOCTEXT("VitalBody", "The emblem of this hero's <k>health</>. Below half it <d>beats</>, below a quarter it beats fast and the frame <d>cracks</>. At zero the hero falls: alone the <p>second chance</> may catch it, in co-op the hero becomes a <p>soul</> an ally can restore.").ToString();
+		PendingTooltip.Anchor = FVector2D(HeartX, HeartY - 2.0f * U);
 	}
 
-	const float ContentX = X + 22.0f * U;
-	const float ContentWidth = Width - 26.0f * U;
+	const float ContentX = X + 38.0f * U;
+	const float ContentWidth = Width - 42.0f * U;
 	const float ContentRight = ContentX + ContentWidth;
 
 	// Row 1: name and health numbers.
@@ -1520,8 +1879,8 @@ void AELHUD::DrawHeroBlock(const AELHeroCharacter* Hero)
 	// Row 2: health as a row of blood-crystal shards, 10 points each (GDD 21: shards and crystals): lost shards turn
 	// pale and drain away after a moment; at low health the shards pulse.
 	RowY += LineHeight + 3.0f * U;
-	const FLinearColor HealthColor = bDanger ? FLinearColor::LerpUsingHSV(ELHUDStyle::Health, FLinearColor(1.0f, 0.45f, 0.35f), Pulse) : ELHUDStyle::Health;
-	DrawShardRow(ContentX, RowY, ContentWidth - 3.0f * U, 6.0f * U, Health, MaxHealth, 10.0f, HealthColor, GhostHealth);
+	const FLinearColor HealthColor = bDanger ? FLinearColor::LerpUsingHSV(Vital.Color, FLinearColor(1.0f, 0.45f, 0.35f), Pulse) : Vital.Color;
+	DrawShardRow(ContentX, RowY, ContentWidth - 3.0f * U, 6.0f * U, Health, MaxHealth, 10.0f, HealthColor, GhostHealth, Vital.bStraight);
 
 	// A shield: a pale band over the top of the health shards, as long as the shield is big.
 	const float Shield = Hero->GetShield();
@@ -1560,8 +1919,8 @@ void AELHUD::DrawHeroBlock(const AELHeroCharacter* Hero)
 	// A rising resource (Rice's Heat) is "cool" at zero and turns red near its top, where it overheats.
 	const bool bHeat = Hero->GetResourcePip() == EELResourcePip::Flame;
 	const FString ResourceText = Resource < 1.0f
-		? FString::Printf(TEXT("%s %s"), *Hero->GetResourceName().ToString().ToUpper(), bHeat ? TEXT("COOL") : TEXT("EMPTY"))
-		: FString::Printf(TEXT("%s %d / %d"), *Hero->GetResourceName().ToString().ToUpper(), FMath::FloorToInt(Resource), FMath::RoundToInt(MaxResource));
+		? FText::Format(bHeat ? LOCTEXT("ResourceCool", "{0} COOL") : LOCTEXT("ResourceEmpty", "{0} EMPTY"), Hero->GetResourceName().ToUpper()).ToString()
+		: FString::Printf(TEXT("%s %d / %d"), *Hero->GetResourceName().ToUpper().ToString(), FMath::FloorToInt(Resource), FMath::RoundToInt(MaxResource));
 	const FLinearColor ResourceTextColor = Resource < 1.0f ? ELHUDStyle::Dim : (bHeat && Resource >= MaxResource * 0.7f ? ELHUDStyle::Danger : Hero->GetResourceColor());
 	DrawPixelText(ResourceText, ContentX, RowY, ResourceTextColor, TextScale);
 
@@ -1649,14 +2008,14 @@ void AELHUD::DrawStatusRow(const AELHeroCharacter* Hero, float Bottom)
 				PendingTooltip.Title += FString(TEXT(" ")) + ELStatusCatalog::TierNumeral(Status.Tier);
 			}
 			PendingTooltip.TitleColor = Status.Kind == EELStatusKind::Buff ? ELHUDStyle::Gold : Status.Color;
-			PendingTooltip.Subtitle = Status.Kind == EELStatusKind::Buff ? TEXT("Buff") : Status.Kind == EELStatusKind::Debuff ? TEXT("Debuff") : TEXT("Mode");
+			PendingTooltip.Subtitle = Status.Kind == EELStatusKind::Buff ? LOCTEXT("Buff", "Buff").ToString() : Status.Kind == EELStatusKind::Debuff ? LOCTEXT("Debuff", "Debuff").ToString() : LOCTEXT("Mode", "Mode").ToString();
 			if (Status.Duration > 0.0f)
 			{
-				PendingTooltip.Subtitle += FString::Printf(TEXT(" - %d s left"), FMath::CeilToInt(Status.TimeLeft));
+				PendingTooltip.Subtitle += FText::Format(LOCTEXT("SecondsLeft", " - {0} s left"), FMath::CeilToInt(Status.TimeLeft)).ToString();
 			}
 			if (Status.bSynergy)
 			{
-				PendingTooltip.Subtitle += TEXT(" - strengthened");
+				PendingTooltip.Subtitle += LOCTEXT("Strengthened", " - strengthened").ToString();
 			}
 			PendingTooltip.Body = Status.Description.ToString();
 			PendingTooltip.Anchor = FVector2D(X, Y - 2.0f * U);
@@ -1700,7 +2059,7 @@ void AELHUD::DrawAbilityBar(const AELHeroCharacter* Hero)
 	TotalWidth += 6.0f * U + (2.0f * SealRadius + 1.0f) * U;
 
 	// Centered, but never on top of the hero block on narrow screens.
-	const float HeroBlockRight = 8.0f * U + 140.0f * U + 6.0f * U;
+	const float HeroBlockRight = 8.0f * U + HeroBlockWidth * U + 6.0f * U;
 	float X = Snap(FMath::Max((Canvas->ClipX - TotalWidth) * 0.5f, HeroBlockRight));
 	const float Y = Snap(Canvas->ClipY - 8.0f * U - LineHeight - 2.0f * U - SlotSize);
 
@@ -1724,20 +2083,22 @@ void AELHUD::DrawAbilityBar(const AELHeroCharacter* Hero)
 		PendingTooltip.bValid = true;
 		PendingTooltip.Title = Ability->GetDisplayName().ToString();
 		PendingTooltip.TitleColor = ELHUDStyle::Gold;
-		PendingTooltip.Subtitle = FString::Printf(TEXT("Key %s"), *KeyLabel);
+		PendingTooltip.Subtitle = FText::Format(LOCTEXT("TooltipKey", "Key {0}"), FText::FromString(ELHudText::KeyCap(KeyLabel))).ToString();
 		if (Ability->GetCooldownDuration() > 0.0f)
 		{
-			PendingTooltip.Subtitle += FString::Printf(TEXT(" - cooldown %g s"), Ability->GetCooldownDuration());
+			PendingTooltip.Subtitle += FText::Format(LOCTEXT("CooldownSeconds", " - cooldown {0} s"), FText::AsNumber(Ability->GetCooldownDuration())).ToString();
 		}
 		if (Ability->GetResourceCost() > 0.0f)
 		{
 			PendingTooltip.Subtitle += FString::Printf(TEXT(" - %d %s"), FMath::RoundToInt(Ability->GetResourceCost()), *Hero->GetResourceName().ToString());
 		}
+		// What the ability is for, with its key words marked; the short controls hint when it has no description yet.
+		PendingTooltip.Body = ELAbilityTexts::Find(Ability->GetClass()).ToString();
 		for (const FString& Hint : Hints)
 		{
 			FString Key;
 			FString Text;
-			if (Hint.Split(TEXT("|"), &Key, &Text) && Key == HintKey)
+			if (PendingTooltip.Body.IsEmpty() && Hint.Split(TEXT("|"), &Key, &Text) && Key == HintKey)
 			{
 				PendingTooltip.Body = Text;
 			}
@@ -1760,7 +2121,7 @@ void AELHUD::DrawAbilityBar(const AELHeroCharacter* Hero)
 			// Empty slot: nothing learned on this key yet.
 			DrawFrame(X, Y, SlotSize, SlotSize, ELHUDStyle::Shaded(ELHUDStyle::PanelBorder, 0.6f), FLinearColor(0.02f, 0.02f, 0.03f, 0.6f));
 			DrawIcon(TEXT("Lock"), X + 3.0f * U, Y + 3.0f * U, 16.0f * U, FLinearColor(1.0f, 1.0f, 1.0f, 0.22f));
-			DrawPixelText(Slot.KeyLabel, X + SlotSize * 0.5f, Y + SlotSize + 2.0f * U, ELHUDStyle::Shaded(ELHUDStyle::Dim, 0.7f), TextScale, ETextAlign::Center);
+			DrawPixelText(ELHudText::SlotCap(Slot.KeyLabel), X + SlotSize * 0.5f, Y + SlotSize + 2.0f * U, ELHUDStyle::Shaded(ELHUDStyle::Dim, 0.7f), TextScale, ETextAlign::Center);
 			X += SlotSize + 2.0f * U;
 			continue;
 		}
@@ -1853,7 +2214,7 @@ void AELHUD::DrawAbilityBar(const AELHeroCharacter* Hero)
 		}
 
 		const bool bReady = !bSlotBlocked && bAffordable && Cooldown <= 0.0f;
-		DrawPixelText(Slot.KeyLabel, X + SlotSize * 0.5f, Y + SlotSize + 2.0f * U, bReady ? ELHUDStyle::Text : ELHUDStyle::Dim, TextScale, ETextAlign::Center);
+		DrawPixelText(ELHudText::SlotCap(Slot.KeyLabel), X + SlotSize * 0.5f, Y + SlotSize + 2.0f * U, bReady ? ELHUDStyle::Text : ELHUDStyle::Dim, TextScale, ETextAlign::Center);
 		const FString KeyLabel = Slot.KeyLabel;
 		PointAtSlot(Ability, KeyLabel == TEXT("HOLD") ? TEXT("Hold LMB") : KeyLabel, KeyLabel == TEXT("HOLD") ? TEXT("Hold LMB") : KeyLabel, X, Y, SlotSize);
 		X += SlotSize + 2.0f * U;
@@ -1909,7 +2270,7 @@ void AELHUD::DrawAbilityBar(const AELHeroCharacter* Hero)
 	PointAtSlot(Ultimate, TEXT("Z"), TEXT("Z"), SealCenterX - SealRadius * U, SealCenterY - SealRadius * U, (2.0f * SealRadius + 1.0f) * U);
 	if (PendingTooltip.bValid && Ultimate && PendingTooltip.Title == Ultimate->GetDisplayName().ToString())
 	{
-		PendingTooltip.Subtitle = FString::Printf(TEXT("Key Z - Awakening %d%%"), FMath::FloorToInt(Charge * 100.0f));
+		PendingTooltip.Subtitle = FText::Format(LOCTEXT("AwakeningCharge", "Key {0} - Awakening {1}%"), FText::FromString(TEXT("Z")), FMath::FloorToInt(Charge * 100.0f)).ToString();
 	}
 
 	if (bFeedbackShown && Feedback.InputTag == ELGameplayTags::InputTagUltimate)
@@ -1948,7 +2309,7 @@ void AELHUD::DrawSoulBlock(const AELHeroCharacter* Hero)
 	const float ContentX = X + 22.0f * U;
 	const float ContentRight = X + Width - 4.0f * U;
 	float RowY = Y + 4.0f * U;
-	DrawPixelText(TEXT("SOUL FORM"), ContentX, RowY, ELHUDStyle::Soul, TextScale);
+	DrawPixelText(LOCTEXT("SoulForm", "SOUL FORM").ToString(), ContentX, RowY, ELHUDStyle::Soul, TextScale);
 	DrawPixelText(Hero->GetDisplayName().ToString(), ContentRight, RowY, ELHUDStyle::Dim, TextScale, ETextAlign::Right);
 
 	// Own shell: distance and how far the allies got with the restoration.
@@ -1966,22 +2327,22 @@ void AELHUD::DrawSoulBlock(const AELHeroCharacter* Hero)
 	if (OwnShell)
 	{
 		const int32 Meters = FMath::RoundToInt(FVector::Dist2D(Hero->GetActorLocation(), OwnShell->GetActorLocation()) / 100.0f);
-		DrawPixelText(FString::Printf(TEXT("SHELL %dm"), Meters), ContentX, RowY, ELHUDStyle::Text, TextScale);
-		DrawPixelText(FString::Printf(TEXT("RETURN %d%%"), FMath::RoundToInt(OwnShell->GetRestoreProgress() * 100.0f)), ContentRight, RowY, ELHUDStyle::Soul, TextScale, ETextAlign::Right);
+		DrawPixelText(FText::Format(LOCTEXT("ShellMeters", "SHELL {0}m"), ELHudText::Num(Meters)).ToString(), ContentX, RowY, ELHUDStyle::Text, TextScale);
+		DrawPixelText(FText::Format(LOCTEXT("ReturnPercent", "RETURN {0}%"), FMath::RoundToInt(OwnShell->GetRestoreProgress() * 100.0f)).ToString(), ContentRight, RowY, ELHUDStyle::Soul, TextScale, ETextAlign::Right);
 		RowY += LineHeight + U;
 		DrawPixelBar(ContentX, RowY, ContentRight - ContentX, 4.0f * U, OwnShell->GetRestoreProgress(), ELHUDStyle::Soul, 0.0f, 0.25f);
 	}
 	else
 	{
-		DrawPixelText(TEXT("SHELL LOST"), ContentX, RowY, ELHUDStyle::Danger, TextScale);
+		DrawPixelText(LOCTEXT("ShellLost", "SHELL LOST").ToString(), ContentX, RowY, ELHUDStyle::Danger, TextScale);
 		RowY += LineHeight + U;
 	}
 
 	// What the soul cannot do, so the player is not left guessing.
 	RowY += 7.0f * U;
-	DrawPixelText(TEXT("No attacks. Ally holds F at your shell"), ContentX, RowY, ELHUDStyle::Dim, TextScale);
+	DrawPixelText(LOCTEXT("NoAttacksAllyHoldsFAtYourShell", "No attacks. Ally holds F at your shell").ToString(), ContentX, RowY, ELHUDStyle::Dim, TextScale);
 	RowY += LineHeight;
-	DrawPixelText(TEXT("to bring you back."), ContentX, RowY, ELHUDStyle::Dim, TextScale);
+	DrawPixelText(LOCTEXT("ToBringYouBack", "to bring you back.").ToString(), ContentX, RowY, ELHUDStyle::Dim, TextScale);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -2021,7 +2382,7 @@ void AELHUD::DrawAllies(const AELHeroCharacter* Hero)
 		DrawPixelText(Other->GetPlayerName(), ContentX, Y + 3.0f * U, PlayerColor, TextScale);
 
 		const float Distance = FVector::Dist2D(Hero->GetActorLocation(), Ally->GetActorLocation());
-		const FString Right = bSoul ? TEXT("SOUL") : (Distance > 6000.0f ? FString::Printf(TEXT("%dm"), FMath::RoundToInt(Distance / 100.0f)) : Ally->GetDisplayName().ToString());
+		const FString Right = bSoul ? LOCTEXT("Soul", "SOUL").ToString() : (Distance > 6000.0f ? FText::Format(LOCTEXT("Meters", "{0}m"), ELHudText::Num(FMath::RoundToInt(Distance / 100.0f))).ToString() : Ally->GetDisplayName().ToString());
 		DrawPixelText(Right, ContentRight, Y + 3.0f * U, bSoul ? ELHUDStyle::Soul : ELHUDStyle::Dim, TextScale, ETextAlign::Right);
 		DrawPixelBar(ContentX, Y + 5.0f * U + LineHeight, ContentRight - ContentX, 2.0f * U, bSoul ? 0.0f : HealthFraction, ELHUDStyle::Health);
 		Y += Height + 3.0f * U;
@@ -2221,7 +2582,7 @@ void AELHUD::DrawEnemyPlates(const AELHeroCharacter* Hero)
 		if (bFocused || bElite)
 		{
 			// A Mirror Seed's copy says so (a decoy does not: telling it apart is the player's job).
-			const FString Name = Enemy->IsMirrorCopy() ? TEXT("Mirror ") + Enemy->GetDisplayName().ToString() : Enemy->GetDisplayName().ToString();
+			const FString Name = Enemy->IsMirrorCopy() ? LOCTEXT("Mirror", "Mirror ").ToString() + Enemy->GetDisplayName().ToString() : Enemy->GetDisplayName().ToString();
 			DrawPixelText(Name, CenterX, Y - (bElite ? 11.0f : 7.0f) * U - 14.0f * TextScale, bElite ? ELHUDStyle::Gold : FLinearColor::White, TextScale, ETextAlign::Center);
 		}
 
@@ -2229,7 +2590,7 @@ void AELHUD::DrawEnemyPlates(const AELHeroCharacter* Hero)
 		DrawOpacity = Memory.Fade;
 		if (Enemy->HasGameplayTag(ELGameplayTags::StateOpen))
 		{
-			DrawPixelText(TEXT("OPEN"), CenterX, Y + 4.0f * U, ELHUDStyle::Gold, TextScale * 2, ETextAlign::Center);
+			DrawPixelText(LOCTEXT("Open", "OPEN").ToString(), CenterX, Y + 4.0f * U, ELHUDStyle::Gold, TextScale * 2, ETextAlign::Center);
 		}
 		else if (Enemy->HasGameplayTag(ELGameplayTags::StateTelegraphing))
 		{
@@ -2279,7 +2640,8 @@ void AELHUD::DrawWorldMarkers(const AELHeroCharacter* Hero)
 	// Enemies: health plates laid out so they never cover each other.
 	DrawEnemyPlates(Hero);
 
-	// Hero pedestals of the test arena.
+	// Hero pedestals of the test arena. Russian names are longer: a label that would cover an earlier one rises a line.
+	TArray<FBox2D> UsedPedestalLabels;
 	for (TActorIterator<AELHeroSwitchPoint> It(World); It; ++It)
 	{
 		const AELHeroSwitchPoint* Point = *It;
@@ -2299,13 +2661,26 @@ void AELHUD::DrawWorldMarkers(const AELHeroCharacter* Hero)
 		FString Label = Point->GetHeroName().ToString();
 		if (bCurrent)
 		{
-			Label += TEXT(" (current)");
+			Label += LOCTEXT("Current", " (current)").ToString();
 		}
 		else if (bInRange)
 		{
-			Label += TEXT(" - press F");
+			Label += LOCTEXT("PressF", " - press F").ToString();
 		}
-		DrawPixelText(Label, Screen.X, Screen.Y, bCurrent ? ELHUDStyle::Dim : ELHUDStyle::Gold, TextScale, ETextAlign::Center);
+		const float HalfWidth = MeasurePixelText(Label, TextScale) * 0.5f + Unit;
+		const float LineHeight = 16.0f * TextScale;
+		float LabelY = Screen.Y;
+		for (int32 Try = 0; Try < 4; ++Try)
+		{
+			const FBox2D Box(FVector2D(Screen.X - HalfWidth, LabelY), FVector2D(Screen.X + HalfWidth, LabelY + LineHeight));
+			if (!UsedPedestalLabels.ContainsByPredicate([&Box](const FBox2D& Used) { return Used.Intersect(Box); }))
+			{
+				break;
+			}
+			LabelY -= LineHeight;
+		}
+		UsedPedestalLabels.Add(FBox2D(FVector2D(Screen.X - HalfWidth, LabelY), FVector2D(Screen.X + HalfWidth, LabelY + LineHeight)));
+		DrawPixelText(Label, Screen.X, LabelY, bCurrent ? ELHUDStyle::Dim : ELHUDStyle::Gold, TextScale, ETextAlign::Center);
 	}
 
 	// Names of the zones of the Interworld.
@@ -2337,7 +2712,7 @@ void AELHUD::DrawWorldMarkers(const AELHeroCharacter* Hero)
 			continue;
 		}
 
-		const FString Label = FString::Printf(TEXT("%s - hold F to restore %d%%"), *Shell->GetOwnerHero()->GetDisplayName().ToString(), FMath::RoundToInt(Shell->GetRestoreProgress() * 100.0f));
+		const FString Label = FText::Format(LOCTEXT("HoldToRestore", "{0} - hold F to restore {1}%"), Shell->GetOwnerHero()->GetDisplayName(), FMath::RoundToInt(Shell->GetRestoreProgress() * 100.0f)).ToString();
 		DrawPixelText(Label, Screen.X, Screen.Y, ELHUDStyle::Soul, TextScale, ETextAlign::Center);
 	}
 }
@@ -2398,22 +2773,22 @@ void AELHUD::DrawHeroCard(const AELHeroCharacter* Hero)
 			Lines.Add({ Line, Color });
 		}
 	};
-	const auto AddRow = [&](const TCHAR* Name, const FText& Value)
+	const auto AddRow = [&](const FText& Name, const FText& Value)
 	{
-		AddWrapped(FString::Printf(TEXT("%s: %s"), Name, *Value.ToString()), ELHUDStyle::Text);
+		AddWrapped(FText::Format(LOCTEXT("CardRow", "{0}: {1}"), Name, Value).ToString(), ELHUDStyle::Text);
 	};
 	AddWrapped(Data->Role.ToString(), ELHUDStyle::Dim);
-	AddRow(TEXT("Weapons"), Data->WeaponNames);
-	AddRow(TEXT("Resource"), Data->ResourceName);
-	AddRow(TEXT("Style"), Data->Style);
-	AddRow(TEXT("Home"), Data->NativeDimension);
-	AddRow(TEXT("Soul Form"), Data->SoulFeature);
+	AddRow(LOCTEXT("Weapons", "Weapons"), Data->WeaponNames);
+	AddRow(LOCTEXT("Resource", "Resource"), Data->ResourceName);
+	AddRow(LOCTEXT("Style", "Style"), Data->Style);
+	AddRow(LOCTEXT("Home", "Home"), Data->NativeDimension);
+	AddRow(LOCTEXT("SoulForm547", "Soul Form"), Data->SoulFeature);
 
 	const float Height = Snap(LineHeight * (Lines.Num() + 1) + 10.0f * U);
 	const float X = Snap(Canvas->ClipX - Width - 6.0f * U);
 	const float Y = Snap(26.0f * U + 2.0f * LineHeight);
 	DrawFrame(X, Y, Width, Height, ELHUDStyle::PanelBorder, ELHUDStyle::PanelFill);
-	DrawPixelText(Data->DisplayName.ToString().ToUpper(), X + 4.0f * U, Y + 4.0f * U, ELHUDStyle::Gold, TextScale);
+	DrawPixelText(Data->DisplayName.ToUpper().ToString(), X + 4.0f * U, Y + 4.0f * U, ELHUDStyle::Gold, TextScale);
 	float LineY = Y + 6.0f * U + LineHeight;
 	for (const FCardLine& Line : Lines)
 	{
@@ -2435,8 +2810,8 @@ void AELHUD::DrawPortalCard(const AELHeroCharacter* Hero)
 		if (Screen.Z > 0.0f && Distance <= 16000.0f)
 		{
 			const EELPortalAction Action = It->GetSpec().Action;
-			const FString Label = Action == EELPortalAction::Return ? FString(TEXT("Return to the Interworld")) : Action == EELPortalAction::Deeper ? FString(TEXT("Deeper"))
-				: Action == EELPortalAction::Resume ? FString(TEXT("Unfinished attempt")) : FString::Printf(TEXT("%s: %s"), *ELAbyssGenerator::GetWorldName(It->GetSpec().World).ToString(), *ELAbyssGenerator::GetTypeName(It->GetSpec().Type).ToString());
+			const FString Label = Action == EELPortalAction::Return ? FString(LOCTEXT("ReturnToTheInterworld", "Return to the Interworld").ToString()) : Action == EELPortalAction::Deeper ? FString(LOCTEXT("Deeper", "Deeper").ToString())
+				: Action == EELPortalAction::Resume ? FString(LOCTEXT("UnfinishedAttempt", "Unfinished attempt").ToString()) : FText::Format(LOCTEXT("WorldAndType", "{0}: {1}"), ELAbyssGenerator::GetWorldName(It->GetSpec().World), ELAbyssGenerator::GetTypeName(It->GetSpec().Type)).ToString();
 			DrawPixelText(Label, Screen.X, Screen.Y, It->GetSpec().bActive ? ELHUDStyle::Text : ELHUDStyle::Dim, TextScale, ETextAlign::Center);
 		}
 		if (Distance <= It->GetUseRadius() && Distance < NearestDistance)
@@ -2457,28 +2832,28 @@ void AELHUD::DrawPortalCard(const AELHeroCharacter* Hero)
 	if (Spec.Action == EELPortalAction::Return)
 	{
 		// GDD 11.5: the safe way, and it ends the attempt: the card says both.
-		Lines.Emplace(TEXT("Back to the Interworld"), ELHUDStyle::Text);
-		Lines.Emplace(TEXT("Safe: the attempt ends here"), ELHUDStyle::Text);
+		Lines.Emplace(LOCTEXT("BackToTheInterworld", "Back to the Interworld").ToString(), ELHUDStyle::Text);
+		Lines.Emplace(LOCTEXT("SafeTheAttemptEndsHere", "Safe: the attempt ends here").ToString(), ELHUDStyle::Text);
 	}
 	else if (Spec.Action == EELPortalAction::Deeper)
 	{
-		Lines.Emplace(FString::Printf(TEXT("Dimension: %s"), *ELAbyssGenerator::GetDimensionName(Spec.Dimension).ToString()), ELHUDStyle::Text);
-		Lines.Emplace(FString::Printf(TEXT("Risk: %d of 5"), Spec.RiskTier), ELHUDStyle::Danger);
-		Lines.Emplace(FString::Printf(TEXT("Reward: %d of 5"), Spec.RewardTier), ELHUDStyle::Text);
-		Lines.Emplace(FString::Printf(TEXT("Instability: +%d"), Spec.InstabilityDelta), ELHUDStyle::Danger);
-		Lines.Emplace(TEXT("A new second chance"), ELHUDStyle::Soul);
+		Lines.Emplace(FText::Format(LOCTEXT("CardDimension", "Dimension: {0}"), ELAbyssGenerator::GetDimensionName(Spec.Dimension)).ToString(), ELHUDStyle::Text);
+		Lines.Emplace(FText::Format(LOCTEXT("CardRisk", "Risk: {0} of 5"), Spec.RiskTier).ToString(), ELHUDStyle::Danger);
+		Lines.Emplace(FText::Format(LOCTEXT("CardReward", "Reward: {0} of 5"), Spec.RewardTier).ToString(), ELHUDStyle::Text);
+		Lines.Emplace(FText::Format(LOCTEXT("CardInstability", "Instability: +{0}"), Spec.InstabilityDelta).ToString(), ELHUDStyle::Danger);
+		Lines.Emplace(LOCTEXT("ANewSecondChance", "A new second chance").ToString(), ELHUDStyle::Soul);
 	}
 	else if (Spec.Action == EELPortalAction::Resume)
 	{
 		// GDD 23.14: the attempt goes on from its last confirmed moment, and the card names the price of leaving it.
-		Lines.Emplace(FString::Printf(TEXT("Dimension: %s"), *ELAbyssGenerator::GetDimensionName(Spec.Dimension).ToString()), ELHUDStyle::Text);
-		Lines.Emplace(FString::Printf(TEXT("Depth: %d"), Spec.Depth), ELHUDStyle::Text);
-		Lines.Emplace(TEXT("A jump from the Edge gives it up: a quarter is kept"), ELHUDStyle::Danger);
+		Lines.Emplace(FText::Format(LOCTEXT("CardDimension", "Dimension: {0}"), ELAbyssGenerator::GetDimensionName(Spec.Dimension)).ToString(), ELHUDStyle::Text);
+		Lines.Emplace(FText::Format(LOCTEXT("CardDepth", "Depth: {0}"), Spec.Depth).ToString(), ELHUDStyle::Text);
+		Lines.Emplace(LOCTEXT("AJumpFromTheEdgeGivesItUpAQuarterIsKept", "A jump from the Edge gives it up: a quarter is kept").ToString(), ELHUDStyle::Danger);
 	}
 	else
 	{
-		Lines.Emplace(FString::Printf(TEXT("World: %s"), *ELAbyssGenerator::GetWorldName(Spec.World).ToString()), ELHUDStyle::Text);
-		Lines.Emplace(FString::Printf(TEXT("Type: %s"), *ELAbyssGenerator::GetTypeName(Spec.Type).ToString()), ELHUDStyle::Text);
+		Lines.Emplace(FText::Format(LOCTEXT("CardWorld", "World: {0}"), ELAbyssGenerator::GetWorldName(Spec.World)).ToString(), ELHUDStyle::Text);
+		Lines.Emplace(FText::Format(LOCTEXT("CardType", "Type: {0}"), ELAbyssGenerator::GetTypeName(Spec.Type)).ToString(), ELHUDStyle::Text);
 	}
 	if (Spec.Action != EELPortalAction::Enter)
 	{
@@ -2487,16 +2862,16 @@ void AELHUD::DrawPortalCard(const AELHeroCharacter* Hero)
 	else if (Spec.bHidden)
 	{
 		// GDD 11.9: only a broken portal may hide this, and the card says so.
-		Lines.Emplace(TEXT("Damaged: its promise cannot be read"), ELHUDStyle::Danger);
+		Lines.Emplace(LOCTEXT("DamagedItsPromiseCannotBeRead", "Damaged: its promise cannot be read").ToString(), ELHUDStyle::Danger);
 	}
 	else
 	{
-		Lines.Emplace(FString::Printf(TEXT("Dimension: %s"), *ELAbyssGenerator::GetDimensionName(Spec.Dimension).ToString()), ELHUDStyle::Text);
-		Lines.Emplace(FString::Printf(TEXT("Risk: %d of 5"), Spec.RiskTier), Spec.RiskTier >= 3 ? ELHUDStyle::Danger : ELHUDStyle::Text);
-		Lines.Emplace(FString::Printf(TEXT("Reward: %d of 5"), Spec.RewardTier), ELHUDStyle::Text);
-		Lines.Emplace(FString::Printf(TEXT("Instability: +%d"), Spec.InstabilityDelta), Spec.InstabilityDelta > 0 ? ELHUDStyle::Danger : ELHUDStyle::Dim);
+		Lines.Emplace(FText::Format(LOCTEXT("CardDimension", "Dimension: {0}"), ELAbyssGenerator::GetDimensionName(Spec.Dimension)).ToString(), ELHUDStyle::Text);
+		Lines.Emplace(FText::Format(LOCTEXT("CardRisk", "Risk: {0} of 5"), Spec.RiskTier).ToString(), Spec.RiskTier >= 3 ? ELHUDStyle::Danger : ELHUDStyle::Text);
+		Lines.Emplace(FText::Format(LOCTEXT("CardReward", "Reward: {0} of 5"), Spec.RewardTier).ToString(), ELHUDStyle::Text);
+		Lines.Emplace(FText::Format(LOCTEXT("CardInstability", "Instability: +{0}"), Spec.InstabilityDelta).ToString(), Spec.InstabilityDelta > 0 ? ELHUDStyle::Danger : ELHUDStyle::Dim);
 	}
-	Lines.Emplace(Spec.bActive ? TEXT("Hold F to enter") : TEXT("Closed: this world is not open yet"), Spec.bActive ? ELHUDStyle::Gold : ELHUDStyle::Dim);
+	Lines.Emplace(Spec.bActive ? LOCTEXT("HoldFToEnter", "Hold F to enter").ToString() : LOCTEXT("ClosedThisWorldIsNotOpenYet", "Closed: this world is not open yet").ToString(), Spec.bActive ? ELHUDStyle::Gold : ELHUDStyle::Dim);
 
 	float Width = 150.0f * U;
 	for (const TPair<FString, FLinearColor>& Line : Lines)
@@ -2509,7 +2884,7 @@ void AELHUD::DrawPortalCard(const AELHeroCharacter* Hero)
 	const float X = Snap(Canvas->ClipX - Width - 6.0f * U);
 	const float Y = Snap(26.0f * U + 2.0f * LineHeight);
 	DrawFrame(X, Y, Width, Height, ELHUDStyle::PanelBorder, ELHUDStyle::PanelFill);
-	DrawPixelText(Spec.Action == EELPortalAction::Enter || Spec.Action == EELPortalAction::Resume ? TEXT("PORTAL") : TEXT("EXIT"), X + 4.0f * U, Y + 4.0f * U, ELHUDStyle::Gold, TextScale);
+	DrawPixelText(Spec.Action == EELPortalAction::Enter || Spec.Action == EELPortalAction::Resume ? LOCTEXT("Portal", "PORTAL").ToString() : LOCTEXT("Exit", "EXIT").ToString(), X + 4.0f * U, Y + 4.0f * U, ELHUDStyle::Gold, TextScale);
 	float LineY = Y + 6.0f * U + LineHeight;
 	for (const TPair<FString, FLinearColor>& Line : Lines)
 	{
@@ -2538,20 +2913,20 @@ void AELHUD::DrawGoalPanel()
 	switch (Goal->GetPhase())
 	{
 	case EELGoalPhase::Gathering:
-		Line = TEXT("Goal done: the exit gathers");
+		Line = LOCTEXT("GoalDoneTheExitGathers", "Goal done: the exit gathers").ToString();
 		break;
 	case EELGoalPhase::Open:
-		Line = Goal->IsCulmination() ? TEXT("Take the way home") : TEXT("Choose: home or deeper");
+		Line = Goal->IsCulmination() ? LOCTEXT("TakeTheWayHome", "Take the way home").ToString() : LOCTEXT("ChooseHomeOrDeeper", "Choose: home or deeper").ToString();
 		break;
 	default:
-		Line = FString::Printf(TEXT("Goal: defeat %s"), *Goal->GetTargetName().ToString());
+		Line = FText::Format(LOCTEXT("GoalDefeat", "Goal: defeat {0}"), Goal->GetTargetName()).ToString();
 		break;
 	}
-	const FString Head = Goal->IsCulmination() ? FString(TEXT("CULMINATION")) : FString::Printf(TEXT("DIMENSION %d OF %d"), Goal->GetDepth(), UELRunSubsystem::DimensionsPerAttempt);
+	const FString Head = Goal->IsCulmination() ? FString(LOCTEXT("Culmination", "CULMINATION").ToString()) : FText::Format(LOCTEXT("DimensionOf", "DIMENSION {0} OF {1}"), Goal->GetDepth(), UELRunSubsystem::DimensionsPerAttempt).ToString();
 	const APawn* Pawn = GetOwningPawn();
 	const AELPlayerState* Player = Pawn ? Pawn->GetPlayerState<AELPlayerState>() : nullptr;
 	const FELWallet Wallet = Player ? Player->GetWallet() : FELWallet();
-	const FString Money = FString::Printf(TEXT("Echoes %d  Memories %d  Sparks %d"), Wallet.Echoes, Wallet.Memories, Wallet.Sparks);
+	const FString Money = FText::Format(LOCTEXT("WalletLine", "Echoes {0}  Memories {1}  Sparks {2}"), ELHudText::Num(Wallet.Echoes), ELHudText::Num(Wallet.Memories), ELHudText::Num(Wallet.Sparks)).ToString();
 
 	const float U = Unit;
 	const float LineHeight = 18.0f * TextScale;
@@ -2572,10 +2947,10 @@ void AELHUD::DrawGoalPanel()
 	const EELTempoLevel TempoLevel = ELRoute::GetTempoLevel(Goal->GetTempo());
 	const EELInstabilityLevel Level = ELRoute::GetInstabilityLevel(Goal->GetInstability());
 	DrawRouteScale(TEXT("Tempo"), X + 4.0f * U, ScaleY, ScaleWidth, Goal->GetTempo() / (float)ELRoute::MaxTempo, ELHUDStyle::Soul,
-		FString::Printf(TEXT("Tempo: %s"), *ELRoute::GetTempoName(TempoLevel).ToString()), FString::Printf(TEXT("%d of %d"), Goal->GetTempo(), ELRoute::MaxTempo),
+		FText::Format(LOCTEXT("TempoTitle", "Tempo: {0}"), ELRoute::GetTempoName(TempoLevel)).ToString(), FText::Format(LOCTEXT("ScaleOf", "{0} of {1}"), Goal->GetTempo(), ELRoute::MaxTempo).ToString(),
 		ELRoute::GetTempoEffect(TempoLevel).ToString());
 	DrawRouteScale(TEXT("Instability"), X + 7.0f * U + ScaleWidth, ScaleY, ScaleWidth, Goal->GetInstability() / ELRoute::MaxInstability, ELHUDStyle::Danger,
-		FString::Printf(TEXT("Instability: %s"), *ELRoute::GetInstabilityName(Level).ToString()), FString::Printf(TEXT("%d of %d"), FMath::FloorToInt(Goal->GetInstability()), FMath::RoundToInt(ELRoute::MaxInstability)),
+		FText::Format(LOCTEXT("InstabilityTitle", "Instability: {0}"), ELRoute::GetInstabilityName(Level)).ToString(), FText::Format(LOCTEXT("ScaleOf", "{0} of {1}"), FMath::FloorToInt(Goal->GetInstability()), FMath::RoundToInt(ELRoute::MaxInstability)).ToString(),
 		ELRoute::GetInstabilityEffect(Level).ToString());
 
 	if (const AELHeroCharacter* Hero = Cast<AELHeroCharacter>(Pawn))
@@ -2655,9 +3030,9 @@ void AELHUD::DrawTreeCard(const AELHeroCharacter* Hero)
 	const FELWallet Bank = Run->GetBanked(GetOwningPlayerController() ? GetOwningPlayerController()->PlayerState : nullptr);
 	const auto Money = [](const FELWallet& Wallet)
 	{
-		FString Text = FString::Printf(TEXT("%d Echoes"), Wallet.Echoes);
-		Text += Wallet.Memories > 0 ? FString::Printf(TEXT(", %d Memories"), Wallet.Memories) : FString();
-		Text += Wallet.Sparks > 0 ? FString::Printf(TEXT(", %d Sparks"), Wallet.Sparks) : FString();
+		FString Text = FText::Format(LOCTEXT("MoneyEchoes", "{0} Echoes"), ELHudText::Num(Wallet.Echoes)).ToString();
+		Text += Wallet.Memories > 0 ? FText::Format(LOCTEXT("MoneyMemories", ", {0} Memories"), ELHudText::Num(Wallet.Memories)).ToString() : FString();
+		Text += Wallet.Sparks > 0 ? FText::Format(LOCTEXT("MoneySparks", ", {0} Sparks"), ELHudText::Num(Wallet.Sparks)).ToString() : FString();
 		return Text;
 	};
 
@@ -2665,33 +3040,33 @@ void AELHUD::DrawTreeCard(const AELHeroCharacter* Hero)
 	const float LineHeight = 18.0f * TextScale;
 	const FLinearColor Color = State == EELTreeNodeState::Owned ? ELHUDStyle::Gold : State == EELTreeNodeState::Available ? ELHUDStyle::Soul : ELHUDStyle::Dim;
 	TArray<TPair<FString, FLinearColor>> Lines;
-	Lines.Emplace(FString::Printf(TEXT("%s - %s, %s"), Node->Hero, *ELReturnTree::GetBranchName(Node->Branch).ToString(), *ELReturnTree::GetTierName(Node->Tier).ToString()), Color);
-	for (const FString& Line : WrapPixelText(Node->Effect, 230.0f * U, TextScale))
+	Lines.Emplace(FText::Format(LOCTEXT("TreeNodeLine", "{0} - {1}, {2}"), Node->HeroName, ELReturnTree::GetBranchName(Node->Branch), ELReturnTree::GetTierName(Node->Tier)).ToString(), Color);
+	for (const FString& Line : WrapPixelText(Node->Effect.ToString(), 230.0f * U, TextScale))
 	{
 		Lines.Emplace(Line, ELHUDStyle::Text);
 	}
 	switch (State)
 	{
 	case EELTreeNodeState::Owned:
-		Lines.Emplace(TEXT("Returned"), ELHUDStyle::Gold);
+		Lines.Emplace(LOCTEXT("Returned", "Returned").ToString(), ELHUDStyle::Gold);
 		break;
 	case EELTreeNodeState::NotBuilt:
-		Lines.Emplace(TEXT("Not in the game yet"), ELHUDStyle::Dim);
+		Lines.Emplace(LOCTEXT("NotInTheGameYet", "Not in the game yet").ToString(), ELHUDStyle::Dim);
 		break;
 	case EELTreeNodeState::Locked:
 	{
 		const FELTreeNode* Need = ELReturnTree::Find(Node->FirstNeed);
-		Lines.Emplace(FString::Printf(TEXT("Needs: %s"), Need ? Need->Name : Node->FirstNeed), ELHUDStyle::Danger);
+		Lines.Emplace(FText::Format(LOCTEXT("TreeNeeds", "Needs: {0}"), Need ? Need->Name : FText::FromString(Node->FirstNeed)).ToString(), ELHUDStyle::Danger);
 		break;
 	}
 	default:
-		Lines.Emplace(TEXT("Price: ") + Money(Price), State == EELTreeNodeState::TooDear ? ELHUDStyle::Danger : ELHUDStyle::Text);
-		Lines.Emplace(State == EELTreeNodeState::TooDear ? TEXT("Not enough in the bank") : TEXT("Hold F to return it"), State == EELTreeNodeState::TooDear ? ELHUDStyle::Dim : ELHUDStyle::Gold);
+		Lines.Emplace(FText::Format(LOCTEXT("TreePrice", "Price: {0}"), FText::FromString(Money(Price))).ToString(), State == EELTreeNodeState::TooDear ? ELHUDStyle::Danger : ELHUDStyle::Text);
+		Lines.Emplace(State == EELTreeNodeState::TooDear ? LOCTEXT("NotEnoughInTheBank", "Not enough in the bank").ToString() : LOCTEXT("HoldFToReturnIt", "Hold F to return it").ToString(), State == EELTreeNodeState::TooDear ? ELHUDStyle::Dim : ELHUDStyle::Gold);
 		break;
 	}
-	Lines.Emplace(TEXT("Bank: ") + Money(Bank), ELHUDStyle::Soul);
+	Lines.Emplace(FText::Format(LOCTEXT("TreeBank", "Bank: {0}"), FText::FromString(Money(Bank))).ToString(), ELHUDStyle::Soul);
 
-	const FString Title = Node->Name;
+	const FString Title = Node->Name.ToString();
 	float Width = MeasurePixelText(Title, TextScale) + 8.0f * U;
 	for (const TPair<FString, FLinearColor>& Line : Lines)
 	{
@@ -2748,13 +3123,14 @@ void AELHUD::DrawOfferCard(const AELHeroCharacter* Hero)
 	Lines.Emplace(Nearest->GetOfferText().ToString(), ELHUDStyle::Text);
 	if (Offer.bFreeChoice)
 	{
-		Lines.Emplace(TEXT("Hold F to take: only one of these"), ELHUDStyle::Gold);
+		Lines.Emplace(LOCTEXT("HoldFToTakeOnlyOneOfThese", "Hold F to take: only one of these").ToString(), ELHUDStyle::Gold);
 	}
 	else
 	{
-		const FString Price = Offer.Memories > 0 ? FString::Printf(TEXT("Price: %d Echoes, %d Memories"), Offer.Echoes, Offer.Memories) : FString::Printf(TEXT("Price: %d Echoes"), Offer.Echoes);
+		const FString Price = Offer.Memories > 0 ? FText::Format(LOCTEXT("OfferPriceMemories", "Price: {0} Echoes, {1} Memories"), ELHudText::Num(Offer.Echoes), ELHudText::Num(Offer.Memories)).ToString()
+			: FText::Format(LOCTEXT("OfferPrice", "Price: {0} Echoes"), ELHudText::Num(Offer.Echoes)).ToString();
 		Lines.Emplace(Price, bCanPay ? ELHUDStyle::Text : ELHUDStyle::Danger);
-		Lines.Emplace(bCanPay ? TEXT("Hold F to buy") : TEXT("Not enough currency"), bCanPay ? ELHUDStyle::Gold : ELHUDStyle::Dim);
+		Lines.Emplace(bCanPay ? LOCTEXT("HoldFToBuy", "Hold F to buy").ToString() : LOCTEXT("NotEnoughCurrency", "Not enough currency").ToString(), bCanPay ? ELHUDStyle::Gold : ELHUDStyle::Dim);
 	}
 
 	const float U = Unit;
@@ -2817,7 +3193,7 @@ void AELHUD::DrawCrosshair(const AELHeroCharacter* Hero)
 			DrawPixelBar(CenterX - 20.0f * Unit, CenterY + 12.0f * Unit, 40.0f * Unit, 2.0f * Unit, Charge, MeterColor);
 			if (bFocused)
 			{
-				DrawPixelText(TEXT("FOCUSED"), CenterX, CenterY + 17.0f * Unit, MeterColor, TextScale, ETextAlign::Center);
+				DrawPixelText(LOCTEXT("Focused", "FOCUSED").ToString(), CenterX, CenterY + 17.0f * Unit, MeterColor, TextScale, ETextAlign::Center);
 			}
 		}
 	}
@@ -2840,7 +3216,7 @@ void AELHUD::DrawCrosshair(const AELHeroCharacter* Hero)
 		}
 		if (bWeakPoint)
 		{
-			DrawPixelText(TEXT("WEAK POINT"), CenterX, CenterY - 22.0f * Unit / 2.0f - 14.0f * TextScale, MarkerColor, TextScale, ETextAlign::Center);
+			DrawPixelText(LOCTEXT("WeakPoint", "WEAK POINT").ToString(), CenterX, CenterY - 22.0f * Unit / 2.0f - 14.0f * TextScale, MarkerColor, TextScale, ETextAlign::Center);
 		}
 	}
 }
@@ -2981,8 +3357,8 @@ void AELHUD::DrawControlsHint(const AELHeroCharacter* Hero)
 			Lines.Add(Line);
 		}
 	}
-	Lines.Add(TEXT("F2|All controls"));
-	Lines.Add(TEXT("Alt|Cursor: point at an icon to read it"));
+	Lines.Add(LOCTEXT("F2AllControls", "F2|All controls").ToString());
+	Lines.Add(LOCTEXT("AltCursorPointAtAnIconToReadIt", "Alt|Cursor: point at an icon to read it").ToString());
 	for (const FString& Line : Lines)
 	{
 		FString Key;
@@ -2991,6 +3367,7 @@ void AELHUD::DrawControlsHint(const AELHeroCharacter* Hero)
 		{
 			Action = Line;
 		}
+		Key = ELHudText::KeyCap(Key);
 		KeyColumn = FMath::Max(KeyColumn, MeasurePixelText(Key, TextScale));
 		ActionColumn = FMath::Max(ActionColumn, MeasurePixelText(Action, TextScale));
 		Rows.Emplace(Key, Action);
@@ -3007,7 +3384,7 @@ void AELHUD::DrawControlsHint(const AELHeroCharacter* Hero)
 	const float Y = Snap(26.0f * U + 2.0f * LineHeight);
 
 	DrawFrame(X, Y, Width, Height, ELHUDStyle::PanelBorder, FLinearColor(0.035f, 0.03f, 0.05f, 0.6f));
-	DrawPixelText(Hero->GetDisplayName().ToString().ToUpper(), X + 4.0f * U, Y + 4.0f * U, ELHUDStyle::Gold, TextScale);
+	DrawPixelText(Hero->GetDisplayName().ToUpper().ToString(), X + 4.0f * U, Y + 4.0f * U, ELHUDStyle::Gold, TextScale);
 
 	float RowY = Y + 5.0f * U + LineHeight;
 	for (const TPair<FString, FString>& Row : Rows)
@@ -3023,3 +3400,5 @@ void AELHUD::DrawControlsHint(const AELHeroCharacter* Hero)
 	}
 	DrawOpacity = 1.0f;
 }
+
+#undef LOCTEXT_NAMESPACE

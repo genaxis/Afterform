@@ -46,20 +46,20 @@ AELGarkCharacter::AELGarkCharacter()
 TArray<FString> AELGarkCharacter::GetControlsHint() const
 {
 	return {
-		TEXT("WASD|Move (jog)"),
-		TEXT("Shift|Hold to run"),
-		TEXT("N|Walk on / off"),
-		TEXT("Space|Jump, climb a box or fence"),
-		TEXT("LMB|Trion sweeps, press again to chain"),
-		TEXT("Hold LMB|Executioner's Blow"),
-		TEXT("RMB|Guard with the haft"),
-		TEXT("E|Dodge"),
-		TEXT("Q|Executioner's Step: cross to the wounded, execute"),
-		TEXT("X|Mask of the Condemned: sentence a foe"),
-		TEXT("C|Verdict: all Sentence into a sweep (30+)"),
-		TEXT("Z|Awakening: Final Sentence"),
-		TEXT("MMB|Ping a place or an enemy"),
-		TEXT("F|Interact, restore ally, switch hero"),
+		FString(TEXT("WASD|")) + NSLOCTEXT("AfterformControls", "MoveJog", "Move (jog)").ToString(),
+		FString(TEXT("Shift|")) + NSLOCTEXT("AfterformControls", "HoldToRun", "Hold to run").ToString(),
+		FString(TEXT("N|")) + NSLOCTEXT("AfterformControls", "WalkOnOff", "Walk on / off").ToString(),
+		FString(TEXT("Space|")) + NSLOCTEXT("AfterformControls", "JumpClimbABoxOrFence", "Jump, climb a box or fence").ToString(),
+		FString(TEXT("LMB|")) + NSLOCTEXT("AfterformControls", "TrionSweepsPressAgainToChain", "Trion sweeps, press again to chain").ToString(),
+		FString(TEXT("Hold LMB|")) + NSLOCTEXT("AfterformControls", "ExecutionerSBlow", "Executioner's Blow").ToString(),
+		FString(TEXT("RMB|")) + NSLOCTEXT("AfterformControls", "GuardWithTheHaft", "Guard with the haft").ToString(),
+		FString(TEXT("E|")) + NSLOCTEXT("AfterformControls", "Dodge", "Dodge").ToString(),
+		FString(TEXT("Q|")) + NSLOCTEXT("AfterformControls", "ExecutionerSStepCrossToTheWoundedExecute", "Executioner's Step: cross to the wounded, execute").ToString(),
+		FString(TEXT("X|")) + NSLOCTEXT("AfterformControls", "MaskOfTheCondemnedSentenceAFoe", "Mask of the Condemned: sentence a foe").ToString(),
+		FString(TEXT("C|")) + NSLOCTEXT("AfterformControls", "VerdictAllSentenceIntoASweep30", "Verdict: all Sentence into a sweep (30+)").ToString(),
+		FString(TEXT("Z|")) + NSLOCTEXT("AfterformControls", "AwakeningFinalSentence", "Awakening: Final Sentence").ToString(),
+		FString(TEXT("MMB|")) + NSLOCTEXT("AfterformControls", "PingAPlaceOrAnEnemy", "Ping a place or an enemy").ToString(),
+		FString(TEXT("F|")) + NSLOCTEXT("AfterformControls", "InteractRestoreAllySwitchHero", "Interact, restore ally, switch hero").ToString(),
 	};
 }
 

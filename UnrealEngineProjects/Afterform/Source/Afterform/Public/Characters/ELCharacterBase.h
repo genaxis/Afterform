@@ -243,6 +243,9 @@ protected:
 	 */
 	void GrantAbilities(const TArray<UELAbilitySet*>& AbilitySets, FELAbilitySetGrantedHandles* OutGrantedHandles = nullptr);
 
+	/** Abilities every character of a kind has besides its own kit (heroes: dash and slide); granted with DefaultAbilities. */
+	virtual TArray<FELAbilitySetAbility> GetSharedAbilities() const { return {}; }
+
 	/** Called on the server when health reaches zero. */
 	virtual void HandleOutOfHealth(AActor* DamageInstigator, AActor* DamageCauser, const FGameplayEffectSpec* DamageSpec, float DamageMagnitude);
 

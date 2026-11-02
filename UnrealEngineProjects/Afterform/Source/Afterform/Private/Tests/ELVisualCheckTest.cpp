@@ -1,4 +1,4 @@
-﻿// Visual check of the voxel heroes: runs the arena in Play In Editor and saves screenshots of Hans and Gwil
+// Visual check of the voxel heroes: runs the arena in Play In Editor and saves screenshots of Hans and Gwil
 // in several poses to Saved/Screenshots. Needs rendering: in a -nullrhi run it is skipped.
 // Run it alone: -ExecCmds="Automation RunTests Afterform.Visual; Quit"
 
@@ -30,6 +30,7 @@
 #include "Core/ELPlayerController.h"
 #include "Core/ELGameplayTags.h"
 #include "Core/ELSaveData.h"
+#include "Core/ELSaveSubsystem.h"
 #include "Core/ELRunSubsystem.h"
 #include "Engine/Engine.h"
 #include "EngineUtils.h"
@@ -44,6 +45,7 @@
 #include "Tests/AutomationEditorCommon.h"
 #include "UnrealClient.h"
 #include "HAL/IConsoleManager.h"
+#include "Internationalization/TextLocalizationManager.h"
 #include "World/ELAbyssDirector.h"
 #include "World/ELAbyssPortal.h"
 #include "World/ELDimensionGoal.h"
@@ -1558,6 +1560,123 @@ bool FELVisualResumeTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FELVisualMenuTest, "Afterform.Visual.Menu",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+// Task PRG-11 and the heroes' health of 2026-11-02: the menu pages in both languages (M0*) and the hero block of several
+// heroes, each with its own emblem of health (V0*). The build number sits in the bottom right corner of every shot.
+bool FELVisualMenuTest::RunTest(const FString& Parameters)
+{
+	if (!FApp::CanEverRender())
+	{
+		AddInfo(TEXT("No rendering in this run (-nullrhi): visual check skipped."));
+		return true;
+	}
+	IConsoleVariable* TestSlots = IConsoleManager::Get().FindConsoleVariable(TEXT("Afterform.Save.TestSlots"));
+	TestSlots->Set(1);
+	auto ClearSaves = []()
+	{
+		for (int32 Slot = 1; Slot <= 10; ++Slot)
+		{
+			ELSaveFiles::DeleteAll(ELSaveFiles::GetProfileName(Slot));
+			ELSaveFiles::DeleteAll(ELSaveFiles::GetRunName(Slot));
+		}
+		ELSaveFiles::DeleteAll(ELSaveFiles::GetIndexName());
+		ELSaveFiles::DeleteAll(ELSaveFiles::GetSettingsName());
+	};
+	ClearSaves();
+
+	ADD_LATENT_AUTOMATION_COMMAND(FEditorLoadMap(TEXT("/Game/Afterform/Maps/L_ELInterworld")));
+	ADD_LATENT_AUTOMATION_COMMAND(FStartPIECommand(false));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(2.0f));
+
+	auto Menu = [](EELMenuPage Page)
+	{
+		AELHeroCharacter* Hero = GetHero();
+		AELPlayerController* Controller = Hero ? Cast<AELPlayerController>(Hero->GetController()) : nullptr;
+		if (Controller)
+		{
+			Controller->OpenMenu(EELMenuPage::None);
+			Controller->OpenMenu(Page == EELMenuPage::Saves || Page == EELMenuPage::Settings ? EELMenuPage::Title : Page);
+			if (Page == EELMenuPage::Saves || Page == EELMenuPage::Settings)
+			{
+				Controller->RunMenuLine(Page == EELMenuPage::Saves ? 2 : 4);
+			}
+		}
+	};
+	auto Shots = [Menu](const TCHAR* Prefix)
+	{
+		ADD_LATENT_AUTOMATION_COMMAND(FELVisualStep([Menu]() { Menu(EELMenuPage::Title); }));
+		ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.4f));
+		ADD_LATENT_AUTOMATION_COMMAND(FELVisualShot(FString(Prefix) + TEXT("1_Title")));
+		ADD_LATENT_AUTOMATION_COMMAND(FELVisualStep([Menu]() { Menu(EELMenuPage::Saves); }));
+		ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.4f));
+		ADD_LATENT_AUTOMATION_COMMAND(FELVisualShot(FString(Prefix) + TEXT("2_Saves")));
+		ADD_LATENT_AUTOMATION_COMMAND(FELVisualStep([Menu]() { Menu(EELMenuPage::Settings); }));
+		ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.4f));
+		ADD_LATENT_AUTOMATION_COMMAND(FELVisualShot(FString(Prefix) + TEXT("3_Settings")));
+		ADD_LATENT_AUTOMATION_COMMAND(FELVisualStep([Menu]() { Menu(EELMenuPage::Pause); }));
+		ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.4f));
+		ADD_LATENT_AUTOMATION_COMMAND(FELVisualShot(FString(Prefix) + TEXT("4_Pause")));
+		ADD_LATENT_AUTOMATION_COMMAND(FELVisualStep([Menu]() { Menu(EELMenuPage::None); }));
+	};
+
+	// Three saves, so the list and Continue have something to show.
+	ADD_LATENT_AUTOMATION_COMMAND(FELVisualStep([]()
+	{
+		if (UELSaveSubsystem* Save = UELSaveSubsystem::Get(GetHero()))
+		{
+			for (int32 Index = 0; Index < 3; ++Index)
+			{
+				Save->CreateProfile();
+			}
+		}
+	}));
+	Shots(TEXT("M0"));
+	ADD_LATENT_AUTOMATION_COMMAND(FELVisualStep([]() { FTextLocalizationManager::Get().EnableGameLocalizationPreview(TEXT("ru")); }));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.5f));
+	Shots(TEXT("M1"));
+	ADD_LATENT_AUTOMATION_COMMAND(FELVisualStep([]() { FTextLocalizationManager::Get().DisableGameLocalizationPreview(); }));
+	ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
+
+	// The hero block of heroes with different emblems and shards: slanted blades, straight segments.
+	ADD_LATENT_AUTOMATION_COMMAND(FEditorLoadMap(TEXT("/Game/Afterform/Maps/L_ELTestArena")));
+	ADD_LATENT_AUTOMATION_COMMAND(FStartPIECommand(false));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(2.0f));
+	int32 Shot = 1;
+	for (const TCHAR* Hero : { TEXT("Hans"), TEXT("Gwil"), TEXT("Nemo"), TEXT("Callisto"), TEXT("Rice"), TEXT("Frida") })
+	{
+		const FString Name = Hero;
+		ADD_LATENT_AUTOMATION_COMMAND(FELVisualStep([Name]()
+		{
+			AELHeroCharacter* Current = GetHero();
+			UWorld* World = GetPlayWorld();
+			AELGameMode* GameMode = World ? World->GetAuthGameMode<AELGameMode>() : nullptr;
+			const FString Path = FString::Printf(TEXT("/Game/Afterform/Blueprints/Characters/BP_ELHero%s.BP_ELHero%s_C"), *Name, *Name);
+			UClass* HeroClass = LoadClass<AELHeroCharacter>(nullptr, *Path);
+			if (GameMode && HeroClass && Current && Name != TEXT("Hans"))
+			{
+				Current = GameMode->SwitchHero(Current, HeroClass, true);
+			}
+			// A little damage, so the shards show a lost part and the emblem its warning beat.
+			if (Current && Current->GetAbilitySystemComponent())
+			{
+				Current->GetAbilitySystemComponent()->SetNumericAttributeBase(UELHealthSet::GetHealthAttribute(), Current->GetMaxHealth() * 0.45f);
+			}
+		}));
+		ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(1.0f));
+		ADD_LATENT_AUTOMATION_COMMAND(FELVisualShot(FString::Printf(TEXT("V%02d_Health%s"), Shot++, Hero)));
+	}
+	ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(1.0f));
+	ADD_LATENT_AUTOMATION_COMMAND(FELVisualStep([TestSlots, ClearSaves]()
+	{
+		ClearSaves();
+		TestSlots->Set(0);
+	}));
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FELVisualReturnTreeTest, "Afterform.Visual.ReturnTree",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
@@ -2274,6 +2393,116 @@ bool FELVisualSiliconTest::RunTest(const FString& Parameters)
 	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.8f));
 	ADD_LATENT_AUTOMATION_COMMAND(FELVisualShot(TEXT("34_BossCamera")));
 	ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FELVisualRussianTest, "Afterform.Visual.Russian",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+// LOC-03: the HUD in Russian, to see that the longer texts fit their panels (shots L0*).
+bool FELVisualRussianTest::RunTest(const FString& Parameters)
+{
+	if (!FApp::CanEverRender())
+	{
+		AddInfo(TEXT("No rendering in this run (-nullrhi): visual check skipped."));
+		return true;
+	}
+
+	// Play In Editor sets the preview language from the editor's settings when it starts: switch after that.
+	ADD_LATENT_AUTOMATION_COMMAND(FEditorLoadMap(TEXT("/Game/Afterform/Maps/L_ELInterworld")));
+	ADD_LATENT_AUTOMATION_COMMAND(FStartPIECommand(false));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(2.0f));
+	ADD_LATENT_AUTOMATION_COMMAND(FELVisualStep([]() { FTextLocalizationManager::Get().EnableGameLocalizationPreview(TEXT("ru")); }));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(1.0f));
+
+	// The hero card at Lancer's shell, with the controls reminder of a new hero.
+	ADD_LATENT_AUTOMATION_COMMAND(FELVisualStep([]()
+	{
+		AELHeroCharacter* Hero = GetHero();
+		for (TActorIterator<AELHeroSwitchPoint> It(Hero ? Hero->GetWorld() : nullptr); Hero && It; ++It)
+		{
+			if (It->GetHeroName().BuildSourceString() == TEXT("Lancer"))
+			{
+				const FVector ToMiddle = (FVector(0.0f, -9500.0f, 0.0f) - It->GetActorLocation()).GetSafeNormal();
+				const FVector Spot = It->GetActorLocation() + ToMiddle * 600.0f + FVector(0.0f, 0.0f, Hero->GetSimpleCollisionHalfHeight() + 20.0f);
+				Hero->SetActorLocationAndRotation(Spot, (-ToMiddle).Rotation(), false, nullptr, ETeleportType::TeleportPhysics);
+				Hero->GetController()->SetControlRotation(FRotator(-12.0f, (-ToMiddle).Rotation().Yaw, 0.0f));
+			}
+		}
+	}));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(1.0f));
+	ADD_LATENT_AUTOMATION_COMMAND(FELVisualShot(TEXT("L01_HeroCard")));
+
+	// The controls reference: the hero's page and the page of the team and the world.
+	auto ShowControls = [](int32 Page)
+	{
+		AELHeroCharacter* Hero = GetHero();
+		if (AELPlayerController* Controller = Hero ? Cast<AELPlayerController>(Hero->GetController()) : nullptr)
+		{
+			Controller->SetControlsOpen(Page >= 0);
+			Controller->SetControlsPage(FMath::Max(Page, 0));
+		}
+	};
+	ADD_LATENT_AUTOMATION_COMMAND(FELVisualStep([ShowControls]() { ShowControls(0); }));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.5f));
+	ADD_LATENT_AUTOMATION_COMMAND(FELVisualShot(TEXT("L02_ControlsHero")));
+	ADD_LATENT_AUTOMATION_COMMAND(FELVisualStep([ShowControls]() { ShowControls(2); }));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.5f));
+	ADD_LATENT_AUTOMATION_COMMAND(FELVisualShot(TEXT("L03_ControlsTeam")));
+	ADD_LATENT_AUTOMATION_COMMAND(FELVisualStep([ShowControls]() { ShowControls(-1); }));
+
+	// A card of the Return Tree with its price.
+	ADD_LATENT_AUTOMATION_COMMAND(FELVisualStep([]()
+	{
+		AELHeroCharacter* Hero = GetHero();
+		for (TActorIterator<AELObelisk> It(GetPlayWorld()); Hero && It; ++It)
+		{
+			const FVector Spot = It->GetNodeSpot(TEXT("RT_HANS_A02"));
+			Hero->SetActorLocation(Spot + FVector(0.0f, 0.0f, Hero->GetSimpleCollisionHalfHeight() + 30.0f), false, nullptr, ETeleportType::TeleportPhysics);
+			Hero->GetController()->SetControlRotation(FRotator(-10.0f, 0.0f, 0.0f));
+		}
+	}));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(1.0f));
+	ADD_LATENT_AUTOMATION_COMMAND(FELVisualShot(TEXT("L04_TreeCard")));
+	ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
+
+	// A fight in the Forge: ability slots, enemy plates, effect icons.
+	ADD_LATENT_AUTOMATION_COMMAND(FEditorLoadMap(TEXT("/Game/Afterform/Maps/L_ELTestArena")));
+	ADD_LATENT_AUTOMATION_COMMAND(FStartPIECommand(false));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(2.0f));
+	ADD_LATENT_AUTOMATION_COMMAND(FELVisualStep([]() { FTextLocalizationManager::Get().EnableGameLocalizationPreview(TEXT("ru")); }));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(1.0f));
+	ADD_LATENT_AUTOMATION_COMMAND(FELVisualStep([]()
+	{
+		AELHeroCharacter* Hero = GetHero();
+		AELEnemyCharacter* Nearest = nullptr;
+		for (TActorIterator<AELEnemyCharacter> It(GetPlayWorld()); Hero && It; ++It)
+		{
+			if (!Nearest || FVector::Dist(It->GetActorLocation(), Hero->GetActorLocation()) < FVector::Dist(Nearest->GetActorLocation(), Hero->GetActorLocation()))
+			{
+				Nearest = *It;
+			}
+		}
+		if (Nearest)
+		{
+			const FVector Toward = (Nearest->GetActorLocation() - Hero->GetActorLocation()).GetSafeNormal2D();
+			Hero->SetActorLocation(Nearest->GetActorLocation() - Toward * 900.0f + FVector(0.0f, 0.0f, 100.0f), false, nullptr, ETeleportType::TeleportPhysics);
+			Hero->GetController()->SetControlRotation(FRotator(-10.0f, Toward.Rotation().Yaw, 0.0f));
+		}
+		// The controls reminder would cover the fight: this shot is about the plates and slots.
+		APlayerController* PlayerController = Hero ? Cast<APlayerController>(Hero->GetController()) : nullptr;
+		if (AHUD* Hud = PlayerController ? PlayerController->GetHUD() : nullptr)
+		{
+			if (FFloatProperty* Duration = FindFProperty<FFloatProperty>(Hud->GetClass(), TEXT("ControlsHintDuration")))
+			{
+				Duration->SetPropertyValue_InContainer(Hud, 0.0f);
+			}
+		}
+	}));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(1.5f));
+	ADD_LATENT_AUTOMATION_COMMAND(FELVisualShot(TEXT("L05_Fight")));
+	ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
+	ADD_LATENT_AUTOMATION_COMMAND(FELVisualStep([]() { FTextLocalizationManager::Get().DisableGameLocalizationPreview(); }));
 	return true;
 }
 

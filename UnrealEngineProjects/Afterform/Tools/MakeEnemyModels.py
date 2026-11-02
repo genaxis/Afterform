@@ -3,8 +3,8 @@ Builds the voxel models of the four enemies of the Forge of Heavenly Chains (GDD
   python -I Tools/MakeEnemyModels.py
 
 For each enemy it writes, like the hero files:
-  Asset/Source/MagicaVoxel/Enemies/<Name>/Source/Enemy<Name>_Source.vox  - named body parts (Head_0, Arm_L_0/Forearm_L_0 ...)
-  Asset/Source/MagicaVoxel/Enemies/<Name>/Merge/Enemy<Name>_Merge.vox    - the same voxels as one model
+  Assets/Source/MagicaVoxel/Enemies/<Name>/Source/Enemy<Name>_Source.vox  - named body parts (Head_0, Arm_L_0/Forearm_L_0 ...)
+  Assets/Source/MagicaVoxel/Enemies/<Name>/Merge/Enemy<Name>_Merge.vox    - the same voxels as one model
 Both open in MagicaVoxel. Tools/VoxToGltf.py turns them into rigged meshes (one bone per body part).
 
 Rules: 1 voxel = 10 cm (GDD 5.6), Z up, the model faces -Y, +X is the character's left, T-pose (the poses of
@@ -19,8 +19,8 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from VoxWriter import write_vox  # noqa: E402
 
-ASSET_ROOT = r"D:\Gamedev\Asset\Source\MagicaVoxel\Enemies"
-HERO_ROOT = r"D:\Gamedev\Asset\Source\MagicaVoxel\Characters"
+ASSET_ROOT = r"D:\Gamedev\Assets\Source\MagicaVoxel\Enemies"
+HERO_ROOT = r"D:\Gamedev\Assets\Source\MagicaVoxel\Characters"
 
 # Palette: name -> sRGB color. Glow colors are used only by Glow parts.
 COLORS = {

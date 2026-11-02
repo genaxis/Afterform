@@ -5,7 +5,11 @@
 #include "Characters/ELCharacterBase.h"
 #include "ELAbilityMovement.generated.h"
 
-/** Jump (GDD 14.6). An ability so that death, stun and Soul Form can block it through tags. */
+/**
+ * Jump (GDD 14.6). An ability so that death, stun and Soul Form can block it through tags.
+ * Movement of 2026-11-02 (the Deadlock way, prototype): in the air it is a second jump for one stamina (once per flight);
+ * during a dash it becomes a dash jump, a long low leap that keeps the dash's speed; during a slide it keeps the slide's speed.
+ */
 UCLASS()
 class AFTERFORM_API UELAbilityJump : public UELGameplayAbility
 {
@@ -16,6 +20,81 @@ public:
 
 	virtual bool CanActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayTagContainer* SourceTags = nullptr, const FGameplayTagContainer* TargetTags = nullptr, FGameplayTagContainer* OptionalRelevantTags = nullptr) const override;
 	virtual void ActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo, const FGameplayEventData* TriggerEventData) override;
+
+	/** Upward speed of the second jump, cm/s (the first jump has 1860 at gravity x3). */
+	static constexpr float AirJumpSpeed = 1700.0f;
+
+	/** Horizontal speed a dash jump carries, cm/s. */
+	static constexpr float DashJumpSpeed = 3400.0f;
+
+	/** Upward speed of a dash jump: lower than a jump, so it flies long and flat. */
+	static constexpr float DashJumpLift = 1250.0f;
+
+protected:
+	/** The second jump or the dash jump ends here. */
+	UFUNCTION()
+	void OnBoostFinished();
+};
+
+/**
+ * Dash (Left Shift, the Deadlock way): a quick burst of speed in the direction the player steers, on the ground or in the
+ * air, for one stamina. Unlike the dodge (E) it gives no invulnerability: it is for moving, the dodge is for surviving.
+ * Holding Shift after it keeps the sprint pace. A jump during a dash turns it into a dash jump.
+ */
+UCLASS()
+class AFTERFORM_API UELAbilityDash : public UELGameplayAbility
+{
+	GENERATED_BODY()
+
+public:
+	UELAbilityDash();
+
+	virtual bool CanActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayTagContainer* SourceTags = nullptr, const FGameplayTagContainer* TargetTags = nullptr, FGameplayTagContainer* OptionalRelevantTags = nullptr) const override;
+	virtual void ActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo, const FGameplayEventData* TriggerEventData) override;
+
+	/** Dash distance, cm (about 7 m of a person, the world is x3). */
+	static constexpr float Distance = 2100.0f;
+
+	/** Dash time, s. */
+	static constexpr float Duration = 0.22f;
+
+protected:
+	/** The burst is over. */
+	UFUNCTION()
+	void OnDashFinished();
+};
+
+/**
+ * Slide (Left Ctrl): from a run the hero drops low and slides on, keeping the speed for a moment and losing it slowly;
+ * a jump out of a slide keeps that speed. Free, but needs a run: from a stand it does nothing.
+ */
+UCLASS()
+class AFTERFORM_API UELAbilitySlide : public UELGameplayAbility
+{
+	GENERATED_BODY()
+
+public:
+	UELAbilitySlide();
+
+	virtual bool CanActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayTagContainer* SourceTags = nullptr, const FGameplayTagContainer* TargetTags = nullptr, FGameplayTagContainer* OptionalRelevantTags = nullptr) const override;
+	virtual void ActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo, const FGameplayEventData* TriggerEventData) override;
+
+	/** Slide time, s. */
+	static constexpr float Duration = 0.75f;
+
+	/** Speed at the start, as a share of the hero's run speed. */
+	static constexpr float StartSpeedScale = 1.35f;
+
+	/** Speed at the end, as a share of the hero's run speed. */
+	static constexpr float EndSpeedScale = 0.8f;
+
+	/** Seconds before the next slide. */
+	static constexpr float Cooldown = 0.6f;
+
+protected:
+	/** The slide is over. */
+	UFUNCTION()
+	void OnSlideFinished();
 };
 
 /**

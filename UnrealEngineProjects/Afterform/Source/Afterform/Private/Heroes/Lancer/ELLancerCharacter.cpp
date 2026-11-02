@@ -46,19 +46,19 @@ AELLancerCharacter::AELLancerCharacter()
 TArray<FString> AELLancerCharacter::GetControlsHint() const
 {
 	return {
-		TEXT("WASD|Move (jog)"),
-		TEXT("Shift|Hold to run"),
-		TEXT("N|Walk on / off"),
-		TEXT("Space|Jump, climb a box or fence"),
-		TEXT("LMB|Raito thrusts, strike with the tip for Impulse"),
-		TEXT("Hold LMB|Piercing Thrust"),
-		TEXT("RMB|Brace"),
-		TEXT("E|Dodge"),
-		TEXT("Q|Thrust Through Ash: rush 12 m along the spear"),
-		TEXT("X|Hold the Line: a barrier line (20 Impulse)"),
-		TEXT("C|Thrown Raito: pierce, follow the spear (30 Impulse)"),
-		TEXT("Z|Awakening: Skyward Pierce"),
-		TEXT("MMB|Ping a place or an enemy"),
-		TEXT("F|Interact, restore ally, switch hero"),
+		FString(TEXT("WASD|")) + NSLOCTEXT("AfterformControls", "MoveJog", "Move (jog)").ToString(),
+		FString(TEXT("Shift|")) + NSLOCTEXT("AfterformControls", "HoldToRun", "Hold to run").ToString(),
+		FString(TEXT("N|")) + NSLOCTEXT("AfterformControls", "WalkOnOff", "Walk on / off").ToString(),
+		FString(TEXT("Space|")) + NSLOCTEXT("AfterformControls", "JumpClimbABoxOrFence", "Jump, climb a box or fence").ToString(),
+		FString(TEXT("LMB|")) + NSLOCTEXT("AfterformControls", "RaitoThrustsStrikeWithTheTipForImpulse", "Raito thrusts, strike with the tip for Impulse").ToString(),
+		FString(TEXT("Hold LMB|")) + NSLOCTEXT("AfterformControls", "PiercingThrust", "Piercing Thrust").ToString(),
+		FString(TEXT("RMB|")) + NSLOCTEXT("AfterformControls", "Brace", "Brace").ToString(),
+		FString(TEXT("E|")) + NSLOCTEXT("AfterformControls", "Dodge", "Dodge").ToString(),
+		FString(TEXT("Q|")) + NSLOCTEXT("AfterformControls", "ThrustThroughAshRush12MAlongTheSpear", "Thrust Through Ash: rush 12 m along the spear").ToString(),
+		FString(TEXT("X|")) + NSLOCTEXT("AfterformControls", "HoldTheLineABarrierLine20Impulse", "Hold the Line: a barrier line (20 Impulse)").ToString(),
+		FString(TEXT("C|")) + NSLOCTEXT("AfterformControls", "ThrownRaitoPierceFollowTheSpear30Impulse", "Thrown Raito: pierce, follow the spear (30 Impulse)").ToString(),
+		FString(TEXT("Z|")) + NSLOCTEXT("AfterformControls", "AwakeningSkywardPierce", "Awakening: Skyward Pierce").ToString(),
+		FString(TEXT("MMB|")) + NSLOCTEXT("AfterformControls", "PingAPlaceOrAnEnemy", "Ping a place or an enemy").ToString(),
+		FString(TEXT("F|")) + NSLOCTEXT("AfterformControls", "InteractRestoreAllySwitchHero", "Interact, restore ally, switch hero").ToString(),
 	};
 }

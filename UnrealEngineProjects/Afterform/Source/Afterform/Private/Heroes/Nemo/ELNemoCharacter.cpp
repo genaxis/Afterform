@@ -60,19 +60,19 @@ bool AELNemoCharacter::HitWithin(float Seconds) const
 TArray<FString> AELNemoCharacter::GetControlsHint() const
 {
 	return {
-		TEXT("WASD|Move (jog)"),
-		TEXT("Shift|Hold to run"),
-		TEXT("N|Walk on / off"),
-		TEXT("Space|Jump, climb a box or fence"),
-		TEXT("C|Protocol: switch Vex / Spek"),
-		TEXT("LMB|Vex bolts / Spek combo"),
-		TEXT("Hold LMB|Vex beam / Spek arc cut (1 cell)"),
-		TEXT("RMB|Vex aim / Spek parry"),
-		TEXT("E|Dodge"),
-		TEXT("Q|Servo Step: blink, leave a false copy"),
-		TEXT("X|True Line: break decoys (1 cell)"),
-		TEXT("Z|Awakening: Shell Overload"),
-		TEXT("MMB|Ping a place or an enemy"),
-		TEXT("F|Interact, restore ally, switch hero"),
+		FString(TEXT("WASD|")) + NSLOCTEXT("AfterformControls", "MoveJog", "Move (jog)").ToString(),
+		FString(TEXT("Shift|")) + NSLOCTEXT("AfterformControls", "HoldToRun", "Hold to run").ToString(),
+		FString(TEXT("N|")) + NSLOCTEXT("AfterformControls", "WalkOnOff", "Walk on / off").ToString(),
+		FString(TEXT("Space|")) + NSLOCTEXT("AfterformControls", "JumpClimbABoxOrFence", "Jump, climb a box or fence").ToString(),
+		FString(TEXT("C|")) + NSLOCTEXT("AfterformControls", "ProtocolSwitchVexSpek", "Protocol: switch Vex / Spek").ToString(),
+		FString(TEXT("LMB|")) + NSLOCTEXT("AfterformControls", "VexBoltsSpekCombo", "Vex bolts / Spek combo").ToString(),
+		FString(TEXT("Hold LMB|")) + NSLOCTEXT("AfterformControls", "VexBeamSpekArcCut1Cell", "Vex beam / Spek arc cut (1 cell)").ToString(),
+		FString(TEXT("RMB|")) + NSLOCTEXT("AfterformControls", "VexAimSpekParry", "Vex aim / Spek parry").ToString(),
+		FString(TEXT("E|")) + NSLOCTEXT("AfterformControls", "Dodge", "Dodge").ToString(),
+		FString(TEXT("Q|")) + NSLOCTEXT("AfterformControls", "ServoStepBlinkLeaveAFalseCopy", "Servo Step: blink, leave a false copy").ToString(),
+		FString(TEXT("X|")) + NSLOCTEXT("AfterformControls", "TrueLineBreakDecoys1Cell", "True Line: break decoys (1 cell)").ToString(),
+		FString(TEXT("Z|")) + NSLOCTEXT("AfterformControls", "AwakeningShellOverload", "Awakening: Shell Overload").ToString(),
+		FString(TEXT("MMB|")) + NSLOCTEXT("AfterformControls", "PingAPlaceOrAnEnemy", "Ping a place or an enemy").ToString(),
+		FString(TEXT("F|")) + NSLOCTEXT("AfterformControls", "InteractRestoreAllySwitchHero", "Interact, restore ally, switch hero").ToString(),
 	};
 }

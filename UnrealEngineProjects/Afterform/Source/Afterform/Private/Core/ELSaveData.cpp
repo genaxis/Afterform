@@ -97,6 +97,31 @@ FString ELSaveFiles::GetRunName(int32 Slot)
 	return FString::Printf(TEXT("AfterformRunSlot%02d"), Slot);
 }
 
+TArray<int32> ELSaveFiles::FindProfileSlots()
+{
+	// Main files only: AfterformProfileSlot07.sav, never its Backup / Temp / MigrationBackup copies.
+	const FString Prefix = TEXT("AfterformProfileSlot");
+	TArray<FString> Files;
+	IFileManager::Get().FindFiles(Files, *GetPath(Prefix + TEXT("*")), true, false);
+	const FString TestPrefix = UsesTestSlots() ? TEXT("Test") : TEXT("");
+	TArray<int32> Slots;
+	for (const FString& File : Files)
+	{
+		FString Digits = FPaths::GetBaseFilename(File);
+		if (!Digits.RemoveFromStart(TestPrefix + Prefix) || Digits.IsEmpty() || !Digits.IsNumeric() || Digits.Contains(TEXT(".")))
+		{
+			continue;
+		}
+		const int32 Slot = FCString::Atoi(*Digits);
+		if (Slot >= 1 && Slot <= MaxProfileSlot)
+		{
+			Slots.AddUnique(Slot);
+		}
+	}
+	Slots.Sort();
+	return Slots;
+}
+
 FString ELSaveFiles::GetIndexName()
 {
 	return TEXT("AfterformSaveIndex");

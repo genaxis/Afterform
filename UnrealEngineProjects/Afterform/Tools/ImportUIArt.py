@@ -11,7 +11,7 @@ import os
 
 import unreal
 
-SOURCE = r"D:\Gamedev\Asset\Export\Aseprite\UI_HUD"
+SOURCE = r"D:\Gamedev\Assets\Export\Aseprite\UI_HUD"
 ROOT = "/Game/Afterform/UI"
 
 

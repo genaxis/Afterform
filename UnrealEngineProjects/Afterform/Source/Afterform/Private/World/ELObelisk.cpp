@@ -129,7 +129,8 @@ void AELObelisk::Tick(float DeltaSeconds)
 	// Only the player at this machine: the tree and the bank are this machine's profile.
 	const APlayerController* Controller = GetWorld()->GetFirstPlayerController();
 	AELHeroCharacter* Hero = Controller && Controller->IsLocalController() ? Cast<AELHeroCharacter>(Controller->GetPawn()) : nullptr;
-	const FString HeroName = Hero && Hero->GetHeroData() ? Hero->GetHeroData()->DisplayName.ToString() : FString();
+	// The English source name: the tree is keyed by it, the shown name changes with the language.
+	const FString HeroName = Hero && Hero->GetHeroData() ? Hero->GetHeroData()->DisplayName.BuildSourceString() : FString();
 	if (HeroName != ShownHero)
 	{
 		Rebuild(HeroName);
@@ -187,6 +188,6 @@ void AELObelisk::Buy(AELHeroCharacter* Hero)
 	{
 		Controller->ShareReturnTree();
 		Controller->ClientShowMessage_Implementation(FText::Format(NSLOCTEXT("Afterform", "NodeReturned", "{0} returns to {1}"),
-			FText::FromString(Focus->Name), FText::FromString(Focus->Hero)), 3.0f);
+			Focus->Name, Focus->HeroName), 3.0f);
 	}
 }

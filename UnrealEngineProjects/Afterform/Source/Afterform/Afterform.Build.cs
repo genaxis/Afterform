@@ -1,4 +1,4 @@
-using UnrealBuildTool;
+﻿using UnrealBuildTool;
 
 public class Afterform : ModuleRules
 {
@@ -26,7 +26,8 @@ public class Afterform : ModuleRules
 		{
 			"Slate",
 			"SlateCore",
-			"CoreOnline"
+			"CoreOnline",
+			"EngineSettings"
 		});
 
 		// Editor-only: Play In Editor automation tests and imported art checks (Private/Tests).

@@ -195,19 +195,19 @@ void AELOkinCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out
 TArray<FString> AELOkinCharacter::GetControlsHint() const
 {
 	return {
-		TEXT("WASD|Move (jog)"),
-		TEXT("Shift|Hold to run"),
-		TEXT("N|Walk on / off"),
-		TEXT("Space|Jump, climb a box or fence"),
-		TEXT("LMB|Toria: two punches and a palm"),
-		TEXT("Hold LMB|Leader's Grip: pull and mark an enemy"),
-		TEXT("RMB|Guard with Toria"),
-		TEXT("E|Dodge"),
-		TEXT("Q|Command Dash: rush at the enemy"),
-		TEXT("X|Pointing Arm: protect the team"),
-		TEXT("C|Rift Palm: spend Authority on the mark"),
-		TEXT("Z|Awakening: Rift Command (again: strike)"),
-		TEXT("MMB|Ping a place or an enemy"),
-		TEXT("F|Interact, restore ally, switch hero"),
+		FString(TEXT("WASD|")) + NSLOCTEXT("AfterformControls", "MoveJog", "Move (jog)").ToString(),
+		FString(TEXT("Shift|")) + NSLOCTEXT("AfterformControls", "HoldToRun", "Hold to run").ToString(),
+		FString(TEXT("N|")) + NSLOCTEXT("AfterformControls", "WalkOnOff", "Walk on / off").ToString(),
+		FString(TEXT("Space|")) + NSLOCTEXT("AfterformControls", "JumpClimbABoxOrFence", "Jump, climb a box or fence").ToString(),
+		FString(TEXT("LMB|")) + NSLOCTEXT("AfterformControls", "ToriaTwoPunchesAndAPalm", "Toria: two punches and a palm").ToString(),
+		FString(TEXT("Hold LMB|")) + NSLOCTEXT("AfterformControls", "LeaderSGripPullAndMarkAnEnemy", "Leader's Grip: pull and mark an enemy").ToString(),
+		FString(TEXT("RMB|")) + NSLOCTEXT("AfterformControls", "GuardWithToria", "Guard with Toria").ToString(),
+		FString(TEXT("E|")) + NSLOCTEXT("AfterformControls", "Dodge", "Dodge").ToString(),
+		FString(TEXT("Q|")) + NSLOCTEXT("AfterformControls", "CommandDashRushAtTheEnemy", "Command Dash: rush at the enemy").ToString(),
+		FString(TEXT("X|")) + NSLOCTEXT("AfterformControls", "PointingArmProtectTheTeam", "Pointing Arm: protect the team").ToString(),
+		FString(TEXT("C|")) + NSLOCTEXT("AfterformControls", "RiftPalmSpendAuthorityOnTheMark", "Rift Palm: spend Authority on the mark").ToString(),
+		FString(TEXT("Z|")) + NSLOCTEXT("AfterformControls", "AwakeningRiftCommandAgainStrike", "Awakening: Rift Command (again: strike)").ToString(),
+		FString(TEXT("MMB|")) + NSLOCTEXT("AfterformControls", "PingAPlaceOrAnEnemy", "Ping a place or an enemy").ToString(),
+		FString(TEXT("F|")) + NSLOCTEXT("AfterformControls", "InteractRestoreAllySwitchHero", "Interact, restore ally, switch hero").ToString(),
 	};
 }

@@ -46,19 +46,19 @@ AELFridaCharacter::AELFridaCharacter()
 TArray<FString> AELFridaCharacter::GetControlsHint() const
 {
 	return {
-		TEXT("WASD|Move (jog)"),
-		TEXT("Shift|Hold to run"),
-		TEXT("N|Walk on / off"),
-		TEXT("Space|Jump, climb a box or fence"),
-		TEXT("LMB|Oriss: the third swing sends a wave of light"),
-		TEXT("Hold LMB|Ashen Mark: strikers gain a shield"),
-		TEXT("RMB|Vela: guard, effects build up slower"),
-		TEXT("E|Dodge (leaves a trail of light)"),
-		TEXT("Q|Ashen Toll: lowers effects on everyone"),
-		TEXT("X|Prayer Veil: a shield on an ally (1 Grace)"),
-		TEXT("C|Living Filter: take the effects in (2 Grace)"),
-		TEXT("Z|Awakening: Sanctuary of the Last Bell"),
-		TEXT("MMB|Ping a place or an enemy"),
-		TEXT("F|Interact, restore ally, switch hero"),
+		FString(TEXT("WASD|")) + NSLOCTEXT("AfterformControls", "MoveJog", "Move (jog)").ToString(),
+		FString(TEXT("Shift|")) + NSLOCTEXT("AfterformControls", "HoldToRun", "Hold to run").ToString(),
+		FString(TEXT("N|")) + NSLOCTEXT("AfterformControls", "WalkOnOff", "Walk on / off").ToString(),
+		FString(TEXT("Space|")) + NSLOCTEXT("AfterformControls", "JumpClimbABoxOrFence", "Jump, climb a box or fence").ToString(),
+		FString(TEXT("LMB|")) + NSLOCTEXT("AfterformControls", "OrissTheThirdSwingSendsAWaveOfLight", "Oriss: the third swing sends a wave of light").ToString(),
+		FString(TEXT("Hold LMB|")) + NSLOCTEXT("AfterformControls", "AshenMarkStrikersGainAShield", "Ashen Mark: strikers gain a shield").ToString(),
+		FString(TEXT("RMB|")) + NSLOCTEXT("AfterformControls", "VelaGuardEffectsBuildUpSlower", "Vela: guard, effects build up slower").ToString(),
+		FString(TEXT("E|")) + NSLOCTEXT("AfterformControls", "DodgeLeavesATrailOfLight", "Dodge (leaves a trail of light)").ToString(),
+		FString(TEXT("Q|")) + NSLOCTEXT("AfterformControls", "AshenTollLowersEffectsOnEveryone", "Ashen Toll: lowers effects on everyone").ToString(),
+		FString(TEXT("X|")) + NSLOCTEXT("AfterformControls", "PrayerVeilAShieldOnAnAlly1Grace", "Prayer Veil: a shield on an ally (1 Grace)").ToString(),
+		FString(TEXT("C|")) + NSLOCTEXT("AfterformControls", "LivingFilterTakeTheEffectsIn2Grace", "Living Filter: take the effects in (2 Grace)").ToString(),
+		FString(TEXT("Z|")) + NSLOCTEXT("AfterformControls", "AwakeningSanctuaryOfTheLastBell", "Awakening: Sanctuary of the Last Bell").ToString(),
+		FString(TEXT("MMB|")) + NSLOCTEXT("AfterformControls", "PingAPlaceOrAnEnemy", "Ping a place or an enemy").ToString(),
+		FString(TEXT("F|")) + NSLOCTEXT("AfterformControls", "InteractRestoreAllySwitchHero", "Interact, restore ally, switch hero").ToString(),
 	};
 }

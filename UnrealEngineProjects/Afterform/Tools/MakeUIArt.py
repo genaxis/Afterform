@@ -1,10 +1,10 @@
 """Builds the pixel-art HUD textures (run with: python -I Tools/MakeUIArt.py).
 
-1. Font: turns the Omegapixel glyph sheet (Asset/Source/Aseprite/Fonts) into a white-on-transparent atlas and
+1. Font: turns the Omegapixel glyph sheet (Assets/Source/Aseprite/Fonts) into a white-on-transparent atlas and
    writes the glyph table Source/Afterform/Private/UI/ELPixelFontGlyphs.inl (cell and width of every letter).
 2. Icons: draws the 16x16 ability and status icons below (shapes + automatic dark outline).
 
-Output PNGs go to Asset/Export/Aseprite/UI_HUD; Tools/ImportUIArt.py brings them into /Game/Afterform/UI.
+Output PNGs go to Assets/Export/Aseprite/UI_HUD; Tools/ImportUIArt.py brings them into /Game/Afterform/UI.
 """
 
 import math
@@ -15,7 +15,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from PngFile import read_png, write_png  # noqa: E402
 
 PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ASSET = r"D:\Gamedev\Asset"
+ASSET = r"D:\Gamedev\Assets"
 FONT_SHEET = os.path.join(ASSET, r"Source\Aseprite\Fonts\Omegapixel\Regular\Face_Omegapixel_Regular.png")
 FONT_GLYPHS = [
     "АаБбВвГгДдЕеЁёЖжЗзИи",

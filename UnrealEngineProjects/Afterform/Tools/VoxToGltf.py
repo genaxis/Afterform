@@ -24,7 +24,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from VoxReader import read_vox  # noqa: E402
 
 PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ASSET_ROOT = r"D:\Gamedev\Asset\Source\MagicaVoxel"
+ASSET_ROOT = r"D:\Gamedev\Assets\Source\MagicaVoxel"
 OUTPUT = os.path.join(PROJECT, "Intermediate", "VoxelExport")
 
 # One voxel in glTF meters.

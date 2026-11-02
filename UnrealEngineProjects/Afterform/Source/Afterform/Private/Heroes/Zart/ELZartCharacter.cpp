@@ -46,19 +46,19 @@ AELZartCharacter::AELZartCharacter()
 TArray<FString> AELZartCharacter::GetControlsHint() const
 {
 	return {
-		TEXT("WASD|Move (jog)"),
-		TEXT("Shift|Hold to run"),
-		TEXT("N|Walk on / off"),
-		TEXT("Space|Jump, climb a box or fence"),
-		TEXT("LMB|Nori: the third blow stabilizes the enemy"),
-		TEXT("Hold LMB|Slam: cleanses you and nearby allies"),
-		TEXT("RMB|Guard"),
-		TEXT("E|Dodge (across a zone edge: a brief shield)"),
-		TEXT("Q|Musta's Carpet: a safe passage"),
-		TEXT("X|Seal: stops hazard zones"),
-		TEXT("C|Cancel: stop an attack (2 Stability)"),
-		TEXT("Z|Awakening: Closed Protocol"),
-		TEXT("MMB|Ping a place or an enemy"),
-		TEXT("F|Interact, restore ally, switch hero"),
+		FString(TEXT("WASD|")) + NSLOCTEXT("AfterformControls", "MoveJog", "Move (jog)").ToString(),
+		FString(TEXT("Shift|")) + NSLOCTEXT("AfterformControls", "HoldToRun", "Hold to run").ToString(),
+		FString(TEXT("N|")) + NSLOCTEXT("AfterformControls", "WalkOnOff", "Walk on / off").ToString(),
+		FString(TEXT("Space|")) + NSLOCTEXT("AfterformControls", "JumpClimbABoxOrFence", "Jump, climb a box or fence").ToString(),
+		FString(TEXT("LMB|")) + NSLOCTEXT("AfterformControls", "NoriTheThirdBlowStabilizesTheEnemy", "Nori: the third blow stabilizes the enemy").ToString(),
+		FString(TEXT("Hold LMB|")) + NSLOCTEXT("AfterformControls", "SlamCleansesYouAndNearbyAllies", "Slam: cleanses you and nearby allies").ToString(),
+		FString(TEXT("RMB|")) + NSLOCTEXT("AfterformControls", "Guard", "Guard").ToString(),
+		FString(TEXT("E|")) + NSLOCTEXT("AfterformControls", "DodgeAcrossAZoneEdgeABriefShield", "Dodge (across a zone edge: a brief shield)").ToString(),
+		FString(TEXT("Q|")) + NSLOCTEXT("AfterformControls", "MustaSCarpetASafePassage", "Musta's Carpet: a safe passage").ToString(),
+		FString(TEXT("X|")) + NSLOCTEXT("AfterformControls", "SealStopsHazardZones", "Seal: stops hazard zones").ToString(),
+		FString(TEXT("C|")) + NSLOCTEXT("AfterformControls", "CancelStopAnAttack2Stability", "Cancel: stop an attack (2 Stability)").ToString(),
+		FString(TEXT("Z|")) + NSLOCTEXT("AfterformControls", "AwakeningClosedProtocol", "Awakening: Closed Protocol").ToString(),
+		FString(TEXT("MMB|")) + NSLOCTEXT("AfterformControls", "PingAPlaceOrAnEnemy", "Ping a place or an enemy").ToString(),
+		FString(TEXT("F|")) + NSLOCTEXT("AfterformControls", "InteractRestoreAllySwitchHero", "Interact, restore ally, switch hero").ToString(),
 	};
 }

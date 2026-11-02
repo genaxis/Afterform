@@ -85,6 +85,23 @@ class GddDocument:
         self.xml = self.xml[:anchor.end()] + self._build(template, new_text, False) + self.xml[anchor.end():]
         self.changes.append("inserted: " + new_text)
 
+    def replace_next(self, anchor_text, old_text, new_text):
+        """Replaces the first paragraph reading old_text after the anchor (a table cell whose words repeat elsewhere)."""
+        anchor = self._find(anchor_text)
+        for match in PARAGRAPH.finditer(self.xml, anchor.end()):
+            if paragraph_text(match.group(0)).strip() == old_text.strip():
+                self.xml = self.xml[:match.start()] + self._build(match.group(0), new_text, True) + self.xml[match.end():]
+                self.changes.append("replaced: " + new_text)
+                return
+            if paragraph_text(match.group(0)).strip() == new_text.strip():
+                return
+
+    def remove(self, text):
+        """Removes the one paragraph whose text is exactly `text`."""
+        match = self._find(text)
+        self.xml = self.xml[:match.start()] + self.xml[match.end():]
+        self.changes.append("removed: " + text)
+
     def save(self):
         """Writes the document back (other parts of the file are copied unchanged)."""
         if not self.changes:

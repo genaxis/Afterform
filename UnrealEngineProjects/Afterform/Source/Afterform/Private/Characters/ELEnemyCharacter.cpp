@@ -582,15 +582,15 @@ void AELEnemyCharacter::AdvanceSignal()
 	TArray<FString> Parts;
 	if (IsSignalLit(EELTrafficSignal::Red))
 	{
-		Parts.Add(TEXT("RED - walk, do not run"));
+		Parts.Add(NSLOCTEXT("Afterform", "SignalRedText", "RED - walk, do not run").ToString());
 	}
 	if (IsSignalLit(EELTrafficSignal::Yellow))
 	{
-		Parts.Add(TEXT("YELLOW - targeting lines"));
+		Parts.Add(NSLOCTEXT("Afterform", "SignalYellowText", "YELLOW - targeting lines").ToString());
 	}
 	if (IsSignalLit(EELTrafficSignal::Green))
 	{
-		Parts.Add(TEXT("GREEN - speed and dash enemies"));
+		Parts.Add(NSLOCTEXT("Afterform", "SignalGreenText", "GREEN - speed and dash enemies").ToString());
 	}
 	// Only the heroes near the core hear it (the rest of the city is not under its signals).
 	const FText Message = FText::FromString(FString::Join(Parts, TEXT("  +  ")));

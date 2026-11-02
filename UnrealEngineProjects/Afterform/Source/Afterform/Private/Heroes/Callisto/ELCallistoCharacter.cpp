@@ -122,19 +122,19 @@ void AELCallistoCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>&
 TArray<FString> AELCallistoCharacter::GetControlsHint() const
 {
 	return {
-		TEXT("WASD|Move (jog)"),
-		TEXT("Shift|Hold to run"),
-		TEXT("N|Walk on / off"),
-		TEXT("Space|Jump, climb a box or fence"),
-		TEXT("LMB|Lasta: the first thrust names the Target"),
-		TEXT("Hold LMB|Jata: lunge, opens a window on the Target"),
-		TEXT("RMB|Dirp: block"),
-		TEXT("E|Dodge (free right after a block)"),
-		TEXT("Q|Order Target: name the enemy (1 charge)"),
-		TEXT("X|Morf: plant the banner"),
-		TEXT("C|Order Assault, with RMB: Order Shield"),
-		TEXT("Z|Awakening: Archive of War"),
-		TEXT("MMB|Ping a place or an enemy"),
-		TEXT("F|Interact, restore ally, switch hero"),
+		FString(TEXT("WASD|")) + NSLOCTEXT("AfterformControls", "MoveJog", "Move (jog)").ToString(),
+		FString(TEXT("Shift|")) + NSLOCTEXT("AfterformControls", "HoldToRun", "Hold to run").ToString(),
+		FString(TEXT("N|")) + NSLOCTEXT("AfterformControls", "WalkOnOff", "Walk on / off").ToString(),
+		FString(TEXT("Space|")) + NSLOCTEXT("AfterformControls", "JumpClimbABoxOrFence", "Jump, climb a box or fence").ToString(),
+		FString(TEXT("LMB|")) + NSLOCTEXT("AfterformControls", "LastaTheFirstThrustNamesTheTarget", "Lasta: the first thrust names the Target").ToString(),
+		FString(TEXT("Hold LMB|")) + NSLOCTEXT("AfterformControls", "JataLungeOpensAWindowOnTheTarget", "Jata: lunge, opens a window on the Target").ToString(),
+		FString(TEXT("RMB|")) + NSLOCTEXT("AfterformControls", "DirpBlock", "Dirp: block").ToString(),
+		FString(TEXT("E|")) + NSLOCTEXT("AfterformControls", "DodgeFreeRightAfterABlock", "Dodge (free right after a block)").ToString(),
+		FString(TEXT("Q|")) + NSLOCTEXT("AfterformControls", "OrderTargetNameTheEnemy1Charge", "Order Target: name the enemy (1 charge)").ToString(),
+		FString(TEXT("X|")) + NSLOCTEXT("AfterformControls", "MorfPlantTheBanner", "Morf: plant the banner").ToString(),
+		FString(TEXT("C|")) + NSLOCTEXT("AfterformControls", "OrderAssaultWithRmbOrderShield", "Order Assault, with RMB: Order Shield").ToString(),
+		FString(TEXT("Z|")) + NSLOCTEXT("AfterformControls", "AwakeningArchiveOfWar", "Awakening: Archive of War").ToString(),
+		FString(TEXT("MMB|")) + NSLOCTEXT("AfterformControls", "PingAPlaceOrAnEnemy", "Ping a place or an enemy").ToString(),
+		FString(TEXT("F|")) + NSLOCTEXT("AfterformControls", "InteractRestoreAllySwitchHero", "Interact, restore ally, switch hero").ToString(),
 	};
 }

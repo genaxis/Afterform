@@ -5,6 +5,8 @@ namespace ELGameplayTags
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(InputTagMove, "InputTag.Move", "Movement input (WASD / left stick).");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(InputTagLook, "InputTag.Look", "Camera input (mouse / right stick).");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(InputTagJump, "InputTag.Jump", "Jump (Space / A).");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(InputTagDash, "InputTag.Dash", "Dash (Left Shift press / left stick click).");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(InputTagSlide, "InputTag.Slide", "Slide (Left Ctrl / right stick click).");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(InputTagDodge, "InputTag.Dodge", "Legacy dodge input. Dodge now lives on InputTag.Ability.One (E / RB / B); Shift is sprint.");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(InputTagAttackPrimary, "InputTag.Attack.Primary", "Basic attack (LMB / RT).");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(InputTagAttackHeavy, "InputTag.Attack.Heavy", "Heavy attack (hold LMB / hold RT).");
@@ -23,6 +25,8 @@ namespace ELGameplayTags
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(AbilityBlock, "Ability.Block", "Block / guard ability.");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(AbilityAim, "Ability.Aim", "Aiming stance of ranged heroes.");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(AbilityJump,"Ability.Jump", "Jump ability.");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(AbilityDash, "Ability.Dash", "Dash: a burst of speed that spends stamina.");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(AbilitySlide, "Ability.Slide", "Slide along the ground, keeping the speed of a run.");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(AbilityRevive, "Ability.Revive", "Restoring a fallen ally's shell.");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(AbilityEnemyAttack, "Ability.Enemy.Attack", "Any enemy attack ability.");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(AbilitySkill, "Ability.Skill", "A hero's active ability on Q, X or C (interrupted by a posture break or a stun).");
@@ -32,6 +36,8 @@ namespace ELGameplayTags
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(StateSoul, "State.Soul", "Hero is in Soul Form (co-op death).");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(StateAttacking, "State.Attacking", "Actor is performing an attack.");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(StateDodging, "State.Dodging", "Actor is dodging.");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(StateDashing, "State.Dashing", "Hero is dashing (not invulnerable, unlike a dodge).");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(StateSliding, "State.Sliding", "Hero is sliding along the ground.");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(StateBlocking, "State.Blocking", "Actor is holding a block.");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(StatePerfectBlockWindow, "State.PerfectBlockWindow", "First moments of a block: a hit now is a perfect block.");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(StateInvulnerable, "State.Invulnerable", "Actor ignores incoming damage.");
@@ -162,6 +168,8 @@ namespace ELGameplayTags
 
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Cooldown, "Cooldown", "Parent of every cooldown tag.");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(CooldownDodge, "Cooldown.Dodge", "Dodge is recovering.");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(CooldownDash, "Cooldown.Dash", "A short pause between two dashes.");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(CooldownSlide, "Cooldown.Slide", "A short pause between two slides.");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(CooldownHeavy, "Cooldown.Heavy", "Heavy attack is recovering.");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(CooldownBlock, "Cooldown.Block", "Block cannot be raised again yet.");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(CooldownMelee, "Cooldown.Melee", "Melee attack of a ranged hero is recovering.");

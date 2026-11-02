@@ -58,12 +58,117 @@ void UELSaveSubsystem::LoadSaveIndex()
 		Index = NewObject<UELSaveIndex>(this);
 		IndexHeader = ELSaveFiles::MakeHeader(ELSaveKinds::Index, FString());
 	}
-	Index->ActiveSlot = FMath::Clamp(Index->ActiveSlot, 1, ELSaveFiles::ProfileSlots);
+	Index->ActiveSlot = FMath::Clamp(Index->ActiveSlot, 1, ELSaveFiles::MaxProfileSlot);
+	RescanProfiles();
+}
+
+void UELSaveSubsystem::RescanProfiles()
+{
+	if (!IsEnabled())
+	{
+		return;
+	}
+	const TArray<int32> Slots = ELSaveFiles::FindProfileSlots();
+	const int32 Before = Index->Profiles.Num();
+	Index->Profiles.RemoveAll([&Slots](const FELProfileEntry& Entry) { return !Slots.Contains(Entry.Slot); });
+	bool bChanged = Index->Profiles.Num() != Before;
+	for (const int32 Slot : Slots)
+	{
+		if (Index->Profiles.ContainsByPredicate([Slot](const FELProfileEntry& Entry) { return Entry.Slot == Slot; }))
+		{
+			continue;
+		}
+		// A save the list forgot: its own file tells what the line needs.
+		const FELSaveRead Read = ELSaveFiles::ReadBest(ELSaveFiles::GetProfileName(Slot), ELSaveKinds::Profile);
+		FELProfileEntry& Entry = Index->Profiles.AddDefaulted_GetRef();
+		Entry.Slot = Slot;
+		Entry.LastSavedUtc = Read.Header.LastSavedUtc;
+		if (const UELProfileSave* Found = Cast<UELProfileSave>(Read.Data))
+		{
+			Entry.ProfileId = Found->ProfileId;
+			Entry.BestDepth = Found->BestDepth;
+			Entry.HeroPath = Found->HeroPath;
+			Entry.AttemptsTotal = Found->AttemptsTotal;
+			Entry.Echoes = Found->Banked.Echoes;
+		}
+		bChanged = true;
+	}
+	if (bChanged)
+	{
+		SaveIndex();
+	}
+}
+
+TArray<FELProfileEntry> UELSaveSubsystem::GetProfiles() const
+{
+	TArray<FELProfileEntry> Profiles = Index ? Index->Profiles : TArray<FELProfileEntry>();
+	// Times are ISO strings, so the text order is the time order; equal times fall back to the higher slot (the later one).
+	Profiles.Sort([](const FELProfileEntry& A, const FELProfileEntry& B)
+	{
+		return A.LastSavedUtc != B.LastSavedUtc ? A.LastSavedUtc > B.LastSavedUtc : A.Slot > B.Slot;
+	});
+	return Profiles;
+}
+
+bool UELSaveSubsystem::IsProfileSaved() const
+{
+	return Index && Index->Profiles.ContainsByPredicate([this](const FELProfileEntry& Entry) { return Entry.Slot == Index->ActiveSlot; });
+}
+
+void UELSaveSubsystem::OpenProfile(int32 Slot)
+{
+	LoadProfile(Slot);
+	if (IsEnabled())
+	{
+		SaveIndex();
+	}
+}
+
+int32 UELSaveSubsystem::CreateProfile()
+{
+	// The next number after every save there is or was in the list: a removed save's number is not reused at once.
+	int32 Slot = 1;
+	for (const FELProfileEntry& Entry : Index->Profiles)
+	{
+		Slot = FMath::Max(Slot, Entry.Slot + 1);
+	}
+	for (const int32 Existing : IsEnabled() ? ELSaveFiles::FindProfileSlots() : TArray<int32>())
+	{
+		Slot = FMath::Max(Slot, Existing + 1);
+	}
+	Slot = FMath::Min(Slot, ELSaveFiles::MaxProfileSlot);
+	if (IsEnabled())
+	{
+		ELSaveFiles::DeleteAll(ELSaveFiles::GetProfileName(Slot));
+		ELSaveFiles::DeleteAll(ELSaveFiles::GetRunName(Slot));
+	}
+	LoadProfile(Slot);
+	SaveProfileAtomic();
+	return Slot;
+}
+
+void UELSaveSubsystem::DeleteProfile(int32 Slot)
+{
+	if (IsEnabled())
+	{
+		ELSaveFiles::DeleteAll(ELSaveFiles::GetProfileName(Slot));
+		ELSaveFiles::DeleteAll(ELSaveFiles::GetRunName(Slot));
+	}
+	Index->Profiles.RemoveAll([Slot](const FELProfileEntry& Entry) { return Entry.Slot == Slot; });
+	if (Index->ActiveSlot == Slot)
+	{
+		const TArray<FELProfileEntry> Left = GetProfiles();
+		LoadProfile(Left.Num() > 0 ? Left[0].Slot : 1);
+	}
+	if (IsEnabled())
+	{
+		SaveIndex();
+	}
 }
 
 void UELSaveSubsystem::LoadProfile(int32 Slot)
 {
-	Index->ActiveSlot = FMath::Clamp(Slot, 1, ELSaveFiles::ProfileSlots);
+	Index->ActiveSlot = FMath::Clamp(Slot, 1, ELSaveFiles::MaxProfileSlot);
 	bProfileLocked = false;
 	LoadNote = FText::GetEmpty();
 	Profile = nullptr;
@@ -122,6 +227,9 @@ bool UELSaveSubsystem::SaveProfileAtomic()
 	Entry->ProfileId = Profile->ProfileId;
 	Entry->LastSavedUtc = ProfileHeader.LastSavedUtc;
 	Entry->BestDepth = Profile->BestDepth;
+	Entry->HeroPath = Profile->HeroPath;
+	Entry->AttemptsTotal = Profile->AttemptsTotal;
+	Entry->Echoes = Profile->Banked.Echoes;
 	SaveIndex();
 	return true;
 }

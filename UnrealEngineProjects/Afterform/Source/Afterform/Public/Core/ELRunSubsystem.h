@@ -89,6 +89,12 @@ public:
 	/** Opens another profile; refused during an attempt. */
 	bool UseProfile(int32 Slot);
 
+	/** The player left for the main menu: the running attempt is forgotten here and waits in its file at the last checkpoint. */
+	void LeaveAttempt();
+
+	/** Takes banked currencies, hero and the unfinished attempt from the open profile (after the menu opened another save). */
+	void ReloadProfile() { ApplyProfile(); }
+
 	/** Server: a confirmed moment (GDD 23.14): the attempt as it stands now goes to the file; earlier unconfirmed gains join it. */
 	void Checkpoint(const TArray<AELHeroCharacter*>& Heroes);
 

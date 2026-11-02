@@ -7,7 +7,10 @@
 #include "Abilities/Tasks/AbilityTask_ApplyRootMotionMoveToForce.h"
 #include "Abilities/Tasks/AbilityTask_WaitDelay.h"
 #include "Characters/ELCharacterBase.h"
+#include "Characters/ELHeroCharacter.h"
 #include "Characters/ELStatusEffectsComponent.h"
+#include "Curves/CurveFloat.h"
+#include "GameFramework/Controller.h"
 #include "Core/ELGameplayTags.h"
 #include "GameFramework/CharacterMovementComponent.h"
 
@@ -21,14 +24,29 @@ UELAbilityJump::UELAbilityJump()
 bool UELAbilityJump::CanActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayTagContainer* SourceTags, const FGameplayTagContainer* TargetTags, FGameplayTagContainer* OptionalRelevantTags) const
 {
 	const AELCharacterBase* Character = ActorInfo ? Cast<AELCharacterBase>(ActorInfo->AvatarActor.Get()) : nullptr;
-	if (!Character || !Character->CanJump() || !Super::CanActivateAbility(Handle, ActorInfo, SourceTags, TargetTags, OptionalRelevantTags))
+	if (!Character || !Super::CanActivateAbility(Handle, ActorInfo, SourceTags, TargetTags, OptionalRelevantTags))
 	{
 		return false;
 	}
 
 	// An obstacle to climb takes the jump button (UELAbilityMantle).
 	FELMantleTarget Unused;
-	return !Character->FindMantleTarget(UELAbilityMantle::MaxClimbHeight, Unused);
+	if (Character->FindMantleTarget(UELAbilityMantle::MaxClimbHeight, Unused))
+	{
+		return false;
+	}
+
+	// A dash or a slide always jumps out; in the air a hero has one second jump, paid with stamina.
+	const AELHeroCharacter* Hero = Cast<AELHeroCharacter>(Character);
+	if (Hero && (Hero->HasGameplayTag(ELGameplayTags::StateDashing) || Hero->HasGameplayTag(ELGameplayTags::StateSliding)))
+	{
+		return true;
+	}
+	if (Hero && Character->GetCharacterMovement()->IsFalling())
+	{
+		return Hero->CanAirJump();
+	}
+	return Character->CanJump();
 }
 
 UELAbilityMantle::UELAbilityMantle()
@@ -112,11 +130,187 @@ void UELAbilityJump::ActivateAbility(const FGameplayAbilitySpecHandle Handle, co
 		return;
 	}
 
-	if (ACharacter* Character = Cast<ACharacter>(ActorInfo->AvatarActor.Get()))
+	ACharacter* Character = Cast<ACharacter>(ActorInfo->AvatarActor.Get());
+	AELHeroCharacter* Hero = Cast<AELHeroCharacter>(Character);
+	const bool bDashing = Hero && Hero->HasGameplayTag(ELGameplayTags::StateDashing);
+	const bool bSliding = Hero && Hero->HasGameplayTag(ELGameplayTags::StateSliding);
+	const bool bInAir = Character && Character->GetCharacterMovement()->IsFalling();
+	if (!Hero || (!bDashing && !bSliding && !bInAir))
 	{
-		Character->Jump();
+		if (Character)
+		{
+			Character->Jump();
+		}
+		EndAbility(Handle, ActorInfo, ActivationInfo, true, false);
+		return;
 	}
-	EndAbility(Handle, ActorInfo, ActivationInfo, true, false);
+
+	// The boost is a short push of root motion (predicted like the dodge); after it the hero flies on with its speed.
+	FVector Flat = Character->GetVelocity().GetSafeNormal2D();
+	float Speed = Character->GetVelocity().Size2D();
+	float Lift = Character->GetCharacterMovement()->JumpZVelocity;
+	if (bDashing)
+	{
+		// Dash jump: long and flat, faster than the dash itself.
+		Flat = Flat.IsNearlyZero() ? Character->GetActorForwardVector().GetSafeNormal2D() : Flat;
+		Speed = DashJumpSpeed;
+		Lift = DashJumpLift;
+	}
+	else if (bSliding)
+	{
+		// Slide jump: the slide's speed goes on in the air.
+		Speed = FMath::Max(Speed, Hero->GetBaseMoveSpeed());
+	}
+	else
+	{
+		// Second jump: it turns toward where the player steers now, keeping the speed, and costs one stamina.
+		const FVector Steer = Character->GetCharacterMovement()->GetCurrentAcceleration().GetSafeNormal2D();
+		Flat = Steer.IsNearlyZero() ? Flat : Steer;
+		Speed = FMath::Max(Speed, Hero->GetBaseMoveSpeed() * 0.6f);
+		Lift = AirJumpSpeed;
+		Hero->SpendAirJump();
+	}
+	if (bDashing || bSliding)
+	{
+		FGameplayTagContainer Moves;
+		Moves.AddTag(ELGameplayTags::AbilityDash);
+		Moves.AddTag(ELGameplayTags::AbilitySlide);
+		Hero->GetAbilitySystemComponent()->CancelAbilities(&Moves, nullptr, this);
+	}
+
+	const FVector Velocity = Flat * Speed + FVector(0.0f, 0.0f, Lift);
+	UAbilityTask_ApplyRootMotionConstantForce* BoostTask = UAbilityTask_ApplyRootMotionConstantForce::ApplyRootMotionConstantForce(
+		this, TEXT("JumpBoost"), Velocity.GetSafeNormal(), Velocity.Size(), 0.08f,
+		false, nullptr, ERootMotionFinishVelocityMode::MaintainLastRootMotionVelocity, FVector::ZeroVector, 0.0f, false);
+	BoostTask->OnFinish.AddDynamic(this, &UELAbilityJump::OnBoostFinished);
+	BoostTask->ReadyForActivation();
+}
+
+void UELAbilityJump::OnBoostFinished()
+{
+	if (IsActive())
+	{
+		EndAbility(CurrentSpecHandle, CurrentActorInfo, CurrentActivationInfo, true, false);
+	}
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Dash and slide (movement of 2026-11-02)
+// ---------------------------------------------------------------------------------------------------------------------
+
+UELAbilityDash::UELAbilityDash()
+{
+	DisplayName = NSLOCTEXT("Afterform", "AbilityDash", "Dash");
+	HudIcon = TEXT("Dodge");
+	SetAssetTags(FGameplayTagContainer(ELGameplayTags::AbilityDash));
+	ActivationOwnedTags.AddTag(ELGameplayTags::StateDashing);
+	ActivationBlockedTags.AddTag(ELGameplayTags::StateMantling);
+	ActivationBlockedTags.AddTag(ELGameplayTags::StateDodging);
+	ActivationBlockedTags.AddTag(ELGameplayTags::StateDashing);
+	CancelAbilitiesWithTag.AddTag(ELGameplayTags::AbilityAttackLight);
+	CancelAbilitiesWithTag.AddTag(ELGameplayTags::AbilityBlock);
+	CancelAbilitiesWithTag.AddTag(ELGameplayTags::AbilitySlide);
+	CooldownDuration = 0.25f;
+	CooldownTag = ELGameplayTags::CooldownDash;
+}
+
+bool UELAbilityDash::CanActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayTagContainer* SourceTags, const FGameplayTagContainer* TargetTags, FGameplayTagContainer* OptionalRelevantTags) const
+{
+	const AELHeroCharacter* Hero = ActorInfo ? Cast<AELHeroCharacter>(ActorInfo->AvatarActor.Get()) : nullptr;
+	return Hero && Hero->GetStamina() >= 1.0f && Super::CanActivateAbility(Handle, ActorInfo, SourceTags, TargetTags, OptionalRelevantTags);
+}
+
+void UELAbilityDash::ActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo, const FGameplayEventData* TriggerEventData)
+{
+	AELHeroCharacter* Hero = Cast<AELHeroCharacter>(ActorInfo->AvatarActor.Get());
+	if (!Hero || !Hero->SpendStamina(1.0f) || !CommitAbility(Handle, ActorInfo, ActivationInfo))
+	{
+		EndAbility(Handle, ActorInfo, ActivationInfo, true, true);
+		return;
+	}
+
+	// Where the player steers; without input straight ahead of the camera (a dash is for going somewhere, not back).
+	FVector Direction = Hero->GetCharacterMovement()->GetCurrentAcceleration().GetSafeNormal2D();
+	if (Direction.IsNearlyZero() && Hero->GetController())
+	{
+		Direction = FRotator(0.0f, Hero->GetController()->GetControlRotation().Yaw, 0.0f).Vector();
+	}
+
+	// It ends at a hard sprint, so the run goes on from it; in the air the hero keeps its height while it lasts.
+	UAbilityTask_ApplyRootMotionConstantForce* DashTask = UAbilityTask_ApplyRootMotionConstantForce::ApplyRootMotionConstantForce(
+		this, TEXT("Dash"), Direction, Distance / Duration, Duration,
+		false, nullptr, ERootMotionFinishVelocityMode::ClampVelocity, FVector::ZeroVector, Hero->GetBaseMoveSpeed() * 1.5f, false);
+	DashTask->OnFinish.AddDynamic(this, &UELAbilityDash::OnDashFinished);
+	DashTask->ReadyForActivation();
+
+	// Safety net in case the movement task is interrupted without finishing.
+	UAbilityTask_WaitDelay* SafetyTask = UAbilityTask_WaitDelay::WaitDelay(this, Duration + 0.1f);
+	SafetyTask->OnFinish.AddDynamic(this, &UELAbilityDash::OnDashFinished);
+	SafetyTask->ReadyForActivation();
+}
+
+void UELAbilityDash::OnDashFinished()
+{
+	if (IsActive())
+	{
+		EndAbility(CurrentSpecHandle, CurrentActorInfo, CurrentActivationInfo, true, false);
+	}
+}
+
+UELAbilitySlide::UELAbilitySlide()
+{
+	DisplayName = NSLOCTEXT("Afterform", "AbilitySlide", "Slide");
+	HudIcon = TEXT("Roll");
+	SetAssetTags(FGameplayTagContainer(ELGameplayTags::AbilitySlide));
+	ActivationOwnedTags.AddTag(ELGameplayTags::StateSliding);
+	ActivationBlockedTags.AddTag(ELGameplayTags::StateMantling);
+	ActivationBlockedTags.AddTag(ELGameplayTags::StateDodging);
+	ActivationBlockedTags.AddTag(ELGameplayTags::StateDashing);
+	ActivationBlockedTags.AddTag(ELGameplayTags::StateAttacking);
+	CancelAbilitiesWithTag.AddTag(ELGameplayTags::AbilityBlock);
+	CooldownDuration = Cooldown;
+	CooldownTag = ELGameplayTags::CooldownSlide;
+}
+
+bool UELAbilitySlide::CanActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayTagContainer* SourceTags, const FGameplayTagContainer* TargetTags, FGameplayTagContainer* OptionalRelevantTags) const
+{
+	// Only from a run on the ground: a slide spends speed, it does not make it.
+	const AELHeroCharacter* Hero = ActorInfo ? Cast<AELHeroCharacter>(ActorInfo->AvatarActor.Get()) : nullptr;
+	return Hero && Hero->GetCharacterMovement()->IsMovingOnGround() && Hero->GetVelocity().Size2D() >= Hero->GetBaseMoveSpeed() * 0.75f
+		&& Super::CanActivateAbility(Handle, ActorInfo, SourceTags, TargetTags, OptionalRelevantTags);
+}
+
+void UELAbilitySlide::ActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo, const FGameplayEventData* TriggerEventData)
+{
+	AELHeroCharacter* Hero = Cast<AELHeroCharacter>(ActorInfo->AvatarActor.Get());
+	if (!Hero || !CommitAbility(Handle, ActorInfo, ActivationInfo))
+	{
+		EndAbility(Handle, ActorInfo, ActivationInfo, true, true);
+		return;
+	}
+
+	// The speed falls from StartSpeedScale to EndSpeedScale of the run over the slide (a curve made once per slide).
+	UCurveFloat* Fade = NewObject<UCurveFloat>(this);
+	Fade->FloatCurve.AddKey(0.0f, 1.0f);
+	Fade->FloatCurve.AddKey(1.0f, EndSpeedScale / StartSpeedScale);
+	const FVector Direction = Hero->GetVelocity().GetSafeNormal2D();
+	UAbilityTask_ApplyRootMotionConstantForce* SlideTask = UAbilityTask_ApplyRootMotionConstantForce::ApplyRootMotionConstantForce(
+		this, TEXT("Slide"), Direction, Hero->GetBaseMoveSpeed() * StartSpeedScale, Duration,
+		false, Fade, ERootMotionFinishVelocityMode::ClampVelocity, FVector::ZeroVector, Hero->GetBaseMoveSpeed(), true);
+	SlideTask->OnFinish.AddDynamic(this, &UELAbilitySlide::OnSlideFinished);
+	SlideTask->ReadyForActivation();
+
+	UAbilityTask_WaitDelay* SafetyTask = UAbilityTask_WaitDelay::WaitDelay(this, Duration + 0.1f);
+	SafetyTask->OnFinish.AddDynamic(this, &UELAbilitySlide::OnSlideFinished);
+	SafetyTask->ReadyForActivation();
+}
+
+void UELAbilitySlide::OnSlideFinished()
+{
+	if (IsActive())
+	{
+		EndAbility(CurrentSpecHandle, CurrentActorInfo, CurrentActivationInfo, true, false);
+	}
 }
 
 UELAbilityDodge::UELAbilityDodge()

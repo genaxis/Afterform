@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "Core/ELArtifacts.h"
 #include "GameFramework/PlayerController.h"
+#include "UI/ELMenu.h"
 #include "ELPlayerController.generated.h"
 
 class UELAbilitySystemComponent;
@@ -92,9 +93,9 @@ public:
 	bool WasLastHitWeakPoint() const { return bLastHitWeakPoint; }
 
 	/**
-	 * Menu keys before the game sees them: F2 / Esc open and close the controls reference (while it is open its keys turn
-	 * the pages and nothing reaches the hero); Left Alt shows the cursor; F1 and the digits drive the debug panel
-	 * (development builds).
+	 * Menu keys before the game sees them: Esc opens the pause menu and goes back in menus, F2 opens the controls reference
+	 * (while a menu or the reference is open its keys work there and nothing reaches the hero); Left Alt shows the cursor;
+	 * F1 and the digits drive the debug panel (development builds).
 	 */
 	virtual bool InputKey(const FInputKeyEventArgs& Params) override;
 
@@ -121,6 +122,16 @@ public:
 
 	/** A Left Alt press shorter than this (seconds) keeps the cursor out until the next press; a longer one only while held. */
 	static constexpr float FreeCursorTapTime = 0.25f;
+
+	/** The menu of this player (main menu, pause, saves, settings); the HUD draws it. */
+	FELMenu& GetMenu() { return Menu; }
+	const FELMenu& GetMenu() const { return Menu; }
+
+	/** Opens a menu page (None closes it); in single player the game pauses while a menu is open. */
+	void OpenMenu(EELMenuPage Page);
+
+	/** Runs a menu line as if it were chosen; Step is -1 / +1 for a setting changed with the arrows. */
+	void RunMenuLine(int32 Index, int32 Step = 1);
 
 	/** How far the camera may look down and up (degrees): it never dives under the floor or straight down on the hero. */
 	static constexpr float CameraPitchMin = -70.0f;
@@ -165,4 +176,25 @@ private:
 
 	/** Real time Left Alt went down (negative = not held). */
 	double FreeCursorPressTime = -1.0;
+
+	/** The menu of this player. */
+	FELMenu Menu;
+
+	/** True when opening the menu paused the game. */
+	bool bPausedByMenu = false;
+
+	/** True when the main menu should greet the player on this map: the first hub of a launch, not a test, not the smoke run. */
+	bool ShouldShowTitle() const;
+
+	/** Keys of the open menu; true if the key was used by it. */
+	bool HandleMenuKey(const FKey& Key);
+
+	/** Plays a save: opens it and starts the Interworld (or just closes the menu when that save is already in play). */
+	void StartGame(int32 Slot);
+
+	/** Leaves a running game for the main menu: the attempt waits at its last checkpoint. */
+	void LeaveToTitle();
+
+	/** The map of the Interworld, where every game starts. */
+	static const TCHAR* HubMap;
 };

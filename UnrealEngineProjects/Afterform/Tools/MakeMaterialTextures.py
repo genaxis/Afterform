@@ -1,6 +1,6 @@
 """
 Makes the one shared texture of the world materials (run with plain Python: python -I Tools/MakeMaterialTextures.py).
-Output: Asset/Export/Materials/T_ELVoxelNoise.png, 512 x 512, one pixel = one voxel (GDD 5.6: 10 cm), tiles in both axes.
+Output: Assets/Export/Materials/T_ELVoxelNoise.png, 512 x 512, one pixel = one voxel (GDD 5.6: 10 cm), tiles in both axes.
 
 The four channels hold masks, not colors; the colors come from the material instances (Tools/CreateMaterials.py):
   R = one random value per voxel,
@@ -17,7 +17,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from PngFile import write_png  # noqa: E402
 
-OUTPUT = r"D:\Gamedev\Asset\Export\Materials\T_ELVoxelNoise.png"
+OUTPUT = r"D:\Gamedev\Assets\Export\Materials\T_ELVoxelNoise.png"
 
 # Texture size in pixels (voxels).
 SIZE = 512

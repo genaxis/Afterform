@@ -41,8 +41,11 @@ struct FELTreeNode
 	/** Id of the sheet, RT_HERO_XNN. */
 	const TCHAR* Id;
 
-	/** Hero, by the name of the hero's data. */
+	/** Hero, by the English name of the hero's data. */
 	const TCHAR* Hero;
+
+	/** Hero's name in the player's language. */
+	FText HeroName;
 
 	/** Branch. */
 	EELTreeBranch Branch;
@@ -51,10 +54,10 @@ struct FELTreeNode
 	EELTreeTier Tier;
 
 	/** Name on the card. */
-	const TCHAR* Name;
+	FText Name;
 
 	/** What it does. */
-	const TCHAR* Effect;
+	FText Effect;
 
 	/** Nodes it needs first; empty when none. */
 	const TCHAR* FirstNeed;

@@ -6,8 +6,23 @@
 #include "AbilitySystem/ELAbilitySystemComponent.h"
 #include "Core/ELDebugSubsystem.h"
 #include "Core/ELPlayerState.h"
+#include "Core/ELSaveSubsystem.h"
 #include "UI/ELControlsReference.h"
 #include "Engine/World.h"
+#include "HAL/IConsoleManager.h"
+#include "Kismet/GameplayStatics.h"
+#include "Kismet/KismetSystemLibrary.h"
+#include "Misc/CommandLine.h"
+#include "Misc/PackageName.h"
+
+const TCHAR* AELPlayerController::HubMap = TEXT("/Game/Afterform/Maps/L_ELInterworld");
+
+namespace ELMenuRules
+{
+	/** 0 skips the main menu at the start (quick checks in the editor); the game always shows it. */
+	static TAutoConsoleVariable<int32> CVarTitle(TEXT("Afterform.Menu.Title"), 1,
+		TEXT("1 = the main menu greets the player at the start of the game, 0 = the game starts in the Interworld at once."));
+}
 
 void AELPlayerController::ClientShowMessage_Implementation(const FText& Message, float Duration)
 {
@@ -110,6 +125,320 @@ void AELPlayerController::BeginPlay()
 		PlayerCameraManager->ViewPitchMin = CameraPitchMin;
 		PlayerCameraManager->ViewPitchMax = CameraPitchMax;
 	}
+
+	if (ShouldShowTitle())
+	{
+		OpenMenu(EELMenuPage::Title);
+	}
+	else if (UELSaveSubsystem* Save = IsLocalController() ? UELSaveSubsystem::Get(this) : nullptr)
+	{
+		// A game that started anywhere else (a map opened on its own, a test, a guest) has passed the main menu.
+		Save->SetTitleDone(true);
+	}
+}
+
+bool AELPlayerController::ShouldShowTitle() const
+{
+	const UELSaveSubsystem* Save = UELSaveSubsystem::Get(this);
+	const UWorld* World = GetWorld();
+	return IsLocalController() && Save && !Save->IsTitleDone() && !GIsAutomationTesting && World && GetNetMode() == NM_Standalone
+		&& World->GetMapName().Contains(FPackageName::GetShortName(HubMap)) && ELMenuRules::CVarTitle.GetValueOnGameThread() != 0
+		&& !FString(FCommandLine::Get()).Contains(TEXT("SmokeRun"));
+}
+
+void AELPlayerController::OpenMenu(EELMenuPage Page)
+{
+	const bool bWasOpen = Menu.IsOpen();
+	if (Page == EELMenuPage::Title || Page == EELMenuPage::Pause)
+	{
+		Menu.SetInGame(Page == EELMenuPage::Pause);
+	}
+	Menu.Open(Page, this);
+	if (Menu.IsOpen() && !bWasOpen)
+	{
+		SetFreeCursor(true);
+		// Single player: a menu pauses the fight (GDD 21.15: Esc - pause). In co-op the game goes on.
+		if (GetNetMode() == NM_Standalone && !IsPaused())
+		{
+			bPausedByMenu = SetPause(true);
+		}
+	}
+	else if (!Menu.IsOpen() && bWasOpen)
+	{
+		bFreeCursorPinned = false;
+		SetFreeCursor(false);
+		if (bPausedByMenu)
+		{
+			SetPause(false);
+			bPausedByMenu = false;
+		}
+	}
+}
+
+void AELPlayerController::RunMenuLine(int32 Index, int32 Step)
+{
+	if (!Menu.GetItems().IsValidIndex(Index) || !Menu.GetItems()[Index].bEnabled)
+	{
+		return;
+	}
+	Menu.Select(Index);
+	const FELMenuItem Item = Menu.GetItems()[Index];
+	UELSaveSubsystem* Save = UELSaveSubsystem::Get(this);
+	UELRunSubsystem* Run = UELRunSubsystem::Get(this);
+	if (Item.bAdjustable)
+	{
+		ELMenuSettings::Change(Item.Command, Step, this);
+		Menu.Refresh(this);
+		return;
+	}
+	switch (Item.Command)
+	{
+	case EELMenuCommand::Continue:
+	{
+		if (!Save)
+		{
+			return;
+		}
+		const TArray<FELProfileEntry> Profiles = Save->GetProfiles();
+		StartGame(Save->IsProfileSaved() ? Save->GetActiveSlot() : Profiles.Num() > 0 ? Profiles[0].Slot : 1);
+		break;
+	}
+	case EELMenuCommand::NewGame:
+		if (Save)
+		{
+			if (Run && Run->IsAttemptRunning())
+			{
+				Run->LeaveAttempt();
+			}
+			const int32 Slot = Save->CreateProfile();
+			Save->SetTitleDone(true);
+			if (Run)
+			{
+				Run->UseProfile(Slot);
+			}
+			UGameplayStatics::OpenLevel(this, FName(HubMap));
+		}
+		break;
+	case EELMenuCommand::LoadSave:
+		StartGame(Item.Slot);
+		break;
+	case EELMenuCommand::OpenSaves:
+		Menu.Open(EELMenuPage::Saves, this);
+		break;
+	case EELMenuCommand::DeleteSave:
+		Menu.SetPendingSlot(Item.Slot);
+		Menu.Open(EELMenuPage::ConfirmDelete, this);
+		break;
+	case EELMenuCommand::OpenCoop:
+		Menu.Open(EELMenuPage::Coop, this);
+		break;
+	case EELMenuCommand::OpenJoin:
+		Menu.Open(EELMenuPage::Join, this);
+		break;
+	case EELMenuCommand::Host:
+	case EELMenuCommand::Join:
+		if (Save)
+		{
+			// Each player's progress lives on their own machine (GDD 23.3): playing together needs a save here too.
+			if (!Save->IsProfileSaved())
+			{
+				Save->CreateProfile();
+			}
+			Save->SetTitleDone(true);
+			if (Run)
+			{
+				Run->UseProfile(Save->GetActiveSlot());
+			}
+			if (Item.Command == EELMenuCommand::Host)
+			{
+				UGameplayStatics::OpenLevel(this, FName(HubMap), true, TEXT("listen"));
+			}
+			else if (!Menu.GetAddress().IsEmpty())
+			{
+				ClientTravel(Menu.GetAddress(), TRAVEL_Absolute);
+			}
+		}
+		break;
+	case EELMenuCommand::OpenSettings:
+		Menu.Open(EELMenuPage::Settings, this);
+		break;
+	case EELMenuCommand::OpenControls:
+		SetControlsOpen(true);
+		break;
+	case EELMenuCommand::Resume:
+		OpenMenu(EELMenuPage::None);
+		break;
+	case EELMenuCommand::LeaveToTitle:
+		Menu.Open(EELMenuPage::ConfirmLeave, this);
+		break;
+	case EELMenuCommand::Quit:
+		UKismetSystemLibrary::QuitGame(this, this, EQuitPreference::Quit, false);
+		break;
+	case EELMenuCommand::Yes:
+		if (Menu.GetPage() == EELMenuPage::ConfirmDelete && Save)
+		{
+			Save->DeleteProfile(Menu.GetPendingSlot());
+			if (Run && !Run->IsAttemptRunning())
+			{
+				Run->ReloadProfile();
+			}
+			Menu.Open(Save->HasProfiles() ? EELMenuPage::Saves : EELMenuPage::Title, this);
+		}
+		else if (Menu.GetPage() == EELMenuPage::ConfirmLeave)
+		{
+			LeaveToTitle();
+		}
+		break;
+	case EELMenuCommand::Back:
+		OpenMenu(Menu.GetParentPage());
+		break;
+	default:
+		break;
+	}
+}
+
+void AELPlayerController::StartGame(int32 Slot)
+{
+	UELSaveSubsystem* Save = UELSaveSubsystem::Get(this);
+	UELRunSubsystem* Run = UELRunSubsystem::Get(this);
+	if (!Save || !Run)
+	{
+		return;
+	}
+	Save->SetTitleDone(true);
+	// The hub around the menu was built from the open save: playing that one needs no new map.
+	if (Slot == Save->GetActiveSlot() && Save->IsProfileSaved() && !Run->IsAttemptRunning())
+	{
+		OpenMenu(EELMenuPage::None);
+		return;
+	}
+	if (Run->IsAttemptRunning())
+	{
+		Run->LeaveAttempt();
+	}
+	Run->UseProfile(Slot);
+	UGameplayStatics::OpenLevel(this, FName(HubMap));
+}
+
+void AELPlayerController::LeaveToTitle()
+{
+	if (UELRunSubsystem* Run = UELRunSubsystem::Get(this))
+	{
+		if (Run->IsAttemptRunning())
+		{
+			Run->LeaveAttempt();
+		}
+	}
+	if (UELSaveSubsystem* Save = UELSaveSubsystem::Get(this))
+	{
+		Save->SetTitleDone(false);
+	}
+	// A host takes the others with it, a guest leaves the host: either way the next map is this machine's own hub.
+	UGameplayStatics::OpenLevel(this, FName(HubMap));
+}
+
+bool AELPlayerController::HandleMenuKey(const FKey& Key)
+{
+	if (Menu.GetPage() == EELMenuPage::Join)
+	{
+		static const FKey DigitKeys[] = { EKeys::Zero, EKeys::One, EKeys::Two, EKeys::Three, EKeys::Four, EKeys::Five, EKeys::Six, EKeys::Seven, EKeys::Eight, EKeys::Nine };
+		static const FKey PadKeys[] = { EKeys::NumPadZero, EKeys::NumPadOne, EKeys::NumPadTwo, EKeys::NumPadThree, EKeys::NumPadFour, EKeys::NumPadFive,
+			EKeys::NumPadSix, EKeys::NumPadSeven, EKeys::NumPadEight, EKeys::NumPadNine };
+		for (int32 Digit = 0; Digit < 10; ++Digit)
+		{
+			if (Key == DigitKeys[Digit] || Key == PadKeys[Digit])
+			{
+				Menu.TypeAddress(TEXT('0') + Digit);
+				Menu.Refresh(this);
+				return true;
+			}
+		}
+		if (Key == EKeys::Period || Key == EKeys::Decimal || Key == EKeys::Semicolon)
+		{
+			Menu.TypeAddress(Key == EKeys::Semicolon ? TEXT(':') : TEXT('.'));
+			Menu.Refresh(this);
+			return true;
+		}
+		if (Key == EKeys::BackSpace)
+		{
+			Menu.EraseAddress();
+			Menu.Refresh(this);
+			return true;
+		}
+	}
+	if (Key == EKeys::Up || Key == EKeys::W || Key == EKeys::Gamepad_DPad_Up || Key == EKeys::Gamepad_LeftStick_Up || Key == EKeys::MouseScrollUp)
+	{
+		Menu.Move(-1);
+		return true;
+	}
+	if (Key == EKeys::Down || Key == EKeys::S || Key == EKeys::Gamepad_DPad_Down || Key == EKeys::Gamepad_LeftStick_Down || Key == EKeys::MouseScrollDown)
+	{
+		Menu.Move(1);
+		return true;
+	}
+	const bool bLeft = Key == EKeys::Left || Key == EKeys::A || Key == EKeys::Gamepad_DPad_Left;
+	const bool bRight = Key == EKeys::Right || Key == EKeys::D || Key == EKeys::Gamepad_DPad_Right;
+	if ((bLeft || bRight) && Menu.GetItems().IsValidIndex(Menu.GetSelected()) && Menu.GetItems()[Menu.GetSelected()].bAdjustable)
+	{
+		RunMenuLine(Menu.GetSelected(), bLeft ? -1 : 1);
+		return true;
+	}
+	if (Key == EKeys::Enter || Key == EKeys::SpaceBar || Key == EKeys::Gamepad_FaceButton_Bottom)
+	{
+		RunMenuLine(Menu.GetSelected());
+		return true;
+	}
+	if (Key == EKeys::Delete && Menu.GetPage() == EELMenuPage::Saves && Menu.GetItems().IsValidIndex(Menu.GetSelected()))
+	{
+		const FELMenuItem& Item = Menu.GetItems()[Menu.GetSelected()];
+		if (Item.Command == EELMenuCommand::LoadSave)
+		{
+			Menu.SetPendingSlot(Item.Slot);
+			Menu.Open(EELMenuPage::ConfirmDelete, this);
+		}
+		return true;
+	}
+	if (Key == EKeys::LeftMouseButton || Key == EKeys::RightMouseButton)
+	{
+		float MouseX = 0.0f;
+		float MouseY = 0.0f;
+		if (!GetMousePosition(MouseX, MouseY))
+		{
+			return true;
+		}
+		for (int32 Index = 0; Index < Menu.ItemBoxes.Num(); ++Index)
+		{
+			if (!Menu.ItemBoxes[Index].IsInside(FVector2D(MouseX, MouseY)))
+			{
+				continue;
+			}
+			const FELMenuItem& Item = Menu.GetItems()[Index];
+			if (Key == EKeys::RightMouseButton)
+			{
+				if (Item.Command == EELMenuCommand::LoadSave)
+				{
+					Menu.SetPendingSlot(Item.Slot);
+					Menu.Open(EELMenuPage::ConfirmDelete, this);
+				}
+				else if (Item.bAdjustable)
+				{
+					RunMenuLine(Index, -1);
+				}
+			}
+			else
+			{
+				RunMenuLine(Index, 1);
+			}
+			break;
+		}
+		return true;
+	}
+	if (Key == EKeys::Gamepad_FaceButton_Right || (Key == EKeys::BackSpace && Menu.GetPage() != EELMenuPage::Join))
+	{
+		OpenMenu(Menu.GetParentPage());
+		return true;
+	}
+	return false;
 }
 
 void AELPlayerController::SetControlsOpen(bool bOpen)
@@ -191,7 +520,11 @@ void AELPlayerController::SetFreeCursor(bool bShow)
 
 bool AELPlayerController::InputKey(const FInputKeyEventArgs& Params)
 {
-	// Left Alt: the cursor comes out while it is held; a short tap keeps it out until the next press.
+	// Left Alt: the cursor comes out while it is held; a short tap keeps it out until the next press. A menu keeps it out anyway.
+	if (Params.Key == EKeys::LeftAlt && Menu.IsOpen())
+	{
+		return true;
+	}
 	if (Params.Key == EKeys::LeftAlt)
 	{
 		const double Now = FPlatformTime::Seconds();
@@ -218,9 +551,10 @@ bool AELPlayerController::InputKey(const FInputKeyEventArgs& Params)
 		return true;
 	}
 
-	// The controls reference: F2 / Esc open and close it. While it is open, presses go to it, never to the hero
+	// The controls reference: F2 opens and closes it, Esc closes it. While it is open, presses go to it, never to the hero
 	// (releases still pass, so a key held when it opened does not stay "held" in the game).
-	if (Params.Event == IE_Pressed && (Params.Key == EKeys::F2 || Params.Key == EKeys::Escape || Params.Key == EKeys::Gamepad_Special_Right))
+	const bool bEscape = Params.Key == EKeys::Escape || Params.Key == EKeys::Gamepad_Special_Right;
+	if (Params.Event == IE_Pressed && (Params.Key == EKeys::F2 || (bEscape && bControlsOpen)))
 	{
 		SetControlsOpen(!bControlsOpen);
 		return true;
@@ -230,6 +564,21 @@ bool AELPlayerController::InputKey(const FInputKeyEventArgs& Params)
 		if (Params.Event == IE_Pressed)
 		{
 			HandleControlsKey(Params.Key);
+		}
+		return true;
+	}
+
+	// The menu: Esc opens the pause menu and steps back through pages; while a page is open, presses go to it.
+	if (Params.Event == IE_Pressed && bEscape)
+	{
+		OpenMenu(Menu.IsOpen() ? Menu.GetParentPage() : EELMenuPage::Pause);
+		return true;
+	}
+	if (Menu.IsOpen() && Params.Event != IE_Released && Params.Key != EKeys::F1)
+	{
+		if (Params.Event == IE_Pressed || Params.Event == IE_Repeat)
+		{
+			HandleMenuKey(Params.Key);
 		}
 		return true;
 	}

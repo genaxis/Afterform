@@ -106,6 +106,24 @@ protected:
 	/** Compass strip on top with pings, allies and shells (GDD 21.7, 21.8). */
 	void DrawCompass(const AELHeroCharacter* Hero);
 
+	/** Lines of a description with marked words (<k> key term, <d> damage, <p> protection, <c> control, <n> number) in their colors. */
+	void DrawRichLines(const TArray<FString>& Lines, float X, float Y, float LineHeight, const FLinearColor& Plain);
+
+	/** Small "Build N" in the bottom right corner, so a screenshot or a bug report always tells the build. */
+	void DrawBuildLabel();
+
+	/** The menu of the player (main menu, pause, saves, co-op, settings), over everything but the controls reference. */
+	void DrawMenu();
+
+	/** Stamina charges under the crosshair (dash and second jump): shown while not full, they fade out once full. */
+	void DrawStamina(const AELHeroCharacter* Hero);
+
+	/** Real time stamina was last below full (the charges fade out after it). */
+	double StaminaShownTime = -100.0;
+
+	/** Where the mouse was when the menu was drawn last: a line is picked by hovering only when the mouse really moves. */
+	FVector2D LastMenuMouse = FVector2D(-1.0f, -1.0f);
+
 	/** Bottom-left block of a living hero: heart, health, posture, resource (GDD 21.3, 21.4). */
 	void DrawHeroBlock(const AELHeroCharacter* Hero);
 
@@ -171,13 +189,16 @@ protected:
 	 * A slanted "shard" bar (GDD 21: shards and crystals): parallelogram rows leaning right, a dark outline, the fill, a
 	 * pale ghost of recent loss and a light top edge. Sizes in screen pixels.
 	 */
-	void DrawShardBar(float X, float Y, float Width, float Height, float Fraction, const FLinearColor& Color, float GhostFraction = 0.0f);
+	void DrawShardBar(float X, float Y, float Width, float Height, float Fraction, const FLinearColor& Color, float GhostFraction = 0.0f, bool bStraight = false);
 
 	/**
 	 * A row of shards, one per Step points of Max (hero health: 10 per shard). Full shards are lit, the current one partly,
 	 * lost ones pale while the ghost drains.
 	 */
-	void DrawShardRow(float X, float Y, float Width, float Height, float Value, float Max, float Step, const FLinearColor& Color, float Ghost);
+	void DrawShardRow(float X, float Y, float Width, float Height, float Value, float Max, float Step, const FLinearColor& Color, float Ghost, bool bStraight = false);
+
+	/** Width of the hero block in UI pixels (the hero's 32 x 32 emblem of health, then the bars). */
+	static constexpr float HeroBlockWidth = 156.0f;
 
 	/** The hero's resource as pips in its own shape (GDD 21.2: diamonds of Resolve, arrowheads of Focus). */
 	void DrawResourcePips(const AELHeroCharacter* Hero, float X, float Y, float Width, float Resource, float MaxResource, const FLinearColor& Color);

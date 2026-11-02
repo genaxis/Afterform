@@ -579,7 +579,9 @@ void AELCharacterBase::GrantAbilities(const TArray<UELAbilitySet*>& AbilitySets,
 		}
 	}
 
-	for (const FELAbilitySetAbility& Entry : DefaultAbilities)
+	TArray<FELAbilitySetAbility> Abilities = DefaultAbilities;
+	Abilities.Append(GetSharedAbilities());
+	for (const FELAbilitySetAbility& Entry : Abilities)
 	{
 		if (!Entry.Ability)
 		{

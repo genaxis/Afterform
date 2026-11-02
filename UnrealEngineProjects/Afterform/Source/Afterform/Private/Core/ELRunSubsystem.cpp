@@ -27,8 +27,8 @@ namespace ELRunSettings
 	/** Key of the person at this machine: a name may change between launches, a profile may not lose its owner. */
 	static const TCHAR* LocalKey = TEXT("Local");
 
-	/** Until a menu exists, this console command switches profiles. */
-	static FAutoConsoleCommandWithWorldAndArgs UseProfileCommand(TEXT("Afterform.Save.UseProfile"), TEXT("Opens profile slot 1, 2 or 3."),
+	/** Switches saves from the console (the main menu does it for players); any slot from 1, a new number starts a new save. */
+	static FAutoConsoleCommandWithWorldAndArgs UseProfileCommand(TEXT("Afterform.Save.UseProfile"), TEXT("Opens a save slot (1 or more)."),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic([](const TArray<FString>& Arguments, UWorld* World)
 		{
 			if (UELRunSubsystem* Run = Arguments.Num() > 0 ? UELRunSubsystem::Get(World) : nullptr)
@@ -78,9 +78,17 @@ bool UELRunSubsystem::UseProfile(int32 Slot)
 	{
 		return false;
 	}
-	Save->LoadProfile(Slot);
+	Save->OpenProfile(Slot);
 	ApplyProfile();
 	return true;
+}
+
+void UELRunSubsystem::LeaveAttempt()
+{
+	// Nothing is banked and nothing is written: the run file keeps the last confirmed moment, and the hub offers it again.
+	Run = FELRunState();
+	Confirmed = FELRunState();
+	ApplyProfile();
 }
 
 FString UELRunSubsystem::MakePlayerKey(const APlayerState* Player)

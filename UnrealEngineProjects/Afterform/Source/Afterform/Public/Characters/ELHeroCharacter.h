@@ -160,6 +160,35 @@ public:
 	/** True while a key is locked by an overload short-out: its ability cannot start. */
 	bool IsSlotLocked(int32 Slot) const { return GetSlotLockTime(Slot) > 0.0f; }
 
+	/** Stamina now, 0..MaxStamina (whole charges spend; parts refill). Dash and the second jump pay with it (Deadlock way). */
+	float GetStamina() const { return Stamina; }
+
+	/** Stamina charges of a hero. */
+	static constexpr float MaxStamina = 3.0f;
+
+	/** Seconds one charge of stamina takes to come back. */
+	static constexpr float StaminaRefillSeconds = 2.4f;
+
+	/** Takes Amount of stamina; false (and nothing taken) when there is not enough. Runs on the owner and the server alike. */
+	bool SpendStamina(float Amount);
+
+	/** True when the hero is in the air, has not used its second jump yet in this flight and has a stamina charge. */
+	bool CanAirJump() const { return !bAirJumpUsed && Stamina >= 1.0f; }
+
+	/** The second jump of this flight is spent (one stamina); landing gives it back. */
+	void SpendAirJump();
+
+	/** How built up the run is, 0..1: a hero running on in one direction speeds up a little (Deadlock way). */
+	float GetRunMomentum() const { return RunMomentum; }
+
+	/** Extra speed of a fully built-up run, as a share of the jog. */
+	static constexpr float MomentumSpeedBonus = 0.18f;
+
+	/** Seconds of running on until the run is fully built up. */
+	static constexpr float MomentumBuildSeconds = 1.6f;
+
+	virtual TArray<FELAbilitySetAbility> GetSharedAbilities() const override;
+	virtual void Landed(const FHitResult& Hit) override;
 	virtual void Tick(float DeltaSeconds) override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 	virtual void PossessedBy(AController* NewController) override;
@@ -211,6 +240,18 @@ protected:
 	/** Tells the server whether the sprint key is held. */
 	UFUNCTION(Server, Reliable)
 	void ServerSetSprintHeld(bool bHeld);
+
+	/** Stamina now (owner and server keep their own copy, both spend in the same predicted abilities). */
+	float Stamina = MaxStamina;
+
+	/** True once the second jump of this flight is used. */
+	bool bAirJumpUsed = false;
+
+	/** How built up the run is, 0..1. */
+	float RunMomentum = 0.0f;
+
+	/** Direction of the run last frame (the momentum breaks on a sharp turn). */
+	FVector LastRunDirection = FVector::ZeroVector;
 
 	/** Tells the server whether the walk mode is on. */
 	UFUNCTION(Server, Reliable)

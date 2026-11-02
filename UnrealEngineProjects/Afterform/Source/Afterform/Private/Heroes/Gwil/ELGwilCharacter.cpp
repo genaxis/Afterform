@@ -58,21 +58,21 @@ AELGwilCharacter::AELGwilCharacter()
 TArray<FString> AELGwilCharacter::GetControlsHint() const
 {
 	return {
-		TEXT("WASD|Move (jog)"),
-		TEXT("Shift|Hold to run"),
-		TEXT("N|Walk on / off"),
-		TEXT("Space|Jump, climb a box or fence"),
-		TEXT("LMB|Kasken shot"),
-		TEXT("Hold LMB|Drawn shot, full + 25 Focus pierces"),
-		TEXT("RMB|Aim: weak points, hold on a foe to mark"),
-		TEXT("V|Kick"),
-		TEXT("E|Dash"),
-		TEXT("Q|Ebb: leap back, slowing arrow"),
-		TEXT("X|Dexo Volley at marked foes (30 Focus)"),
-		TEXT("C|Coral Snare (15 Focus)"),
-		TEXT("Z|Awakening: Constellation Kasken"),
-		TEXT("MMB|Ping a place or an enemy"),
-		TEXT("F|Interact, restore ally, switch hero"),
+		FString(TEXT("WASD|")) + NSLOCTEXT("AfterformControls", "MoveJog", "Move (jog)").ToString(),
+		FString(TEXT("Shift|")) + NSLOCTEXT("AfterformControls", "HoldToRun", "Hold to run").ToString(),
+		FString(TEXT("N|")) + NSLOCTEXT("AfterformControls", "WalkOnOff", "Walk on / off").ToString(),
+		FString(TEXT("Space|")) + NSLOCTEXT("AfterformControls", "JumpClimbABoxOrFence", "Jump, climb a box or fence").ToString(),
+		FString(TEXT("LMB|")) + NSLOCTEXT("AfterformControls", "KaskenShot", "Kasken shot").ToString(),
+		FString(TEXT("Hold LMB|")) + NSLOCTEXT("AfterformControls", "DrawnShotFull25FocusPierces", "Drawn shot, full + 25 Focus pierces").ToString(),
+		FString(TEXT("RMB|")) + NSLOCTEXT("AfterformControls", "AimWeakPointsHoldOnAFoeToMark", "Aim: weak points, hold on a foe to mark").ToString(),
+		FString(TEXT("V|")) + NSLOCTEXT("AfterformControls", "Kick", "Kick").ToString(),
+		FString(TEXT("E|")) + NSLOCTEXT("AfterformControls", "Dash", "Dash").ToString(),
+		FString(TEXT("Q|")) + NSLOCTEXT("AfterformControls", "EbbLeapBackSlowingArrow", "Ebb: leap back, slowing arrow").ToString(),
+		FString(TEXT("X|")) + NSLOCTEXT("AfterformControls", "DexoVolleyAtMarkedFoes30Focus", "Dexo Volley at marked foes (30 Focus)").ToString(),
+		FString(TEXT("C|")) + NSLOCTEXT("AfterformControls", "CoralSnare15Focus", "Coral Snare (15 Focus)").ToString(),
+		FString(TEXT("Z|")) + NSLOCTEXT("AfterformControls", "AwakeningConstellationKasken", "Awakening: Constellation Kasken").ToString(),
+		FString(TEXT("MMB|")) + NSLOCTEXT("AfterformControls", "PingAPlaceOrAnEnemy", "Ping a place or an enemy").ToString(),
+		FString(TEXT("F|")) + NSLOCTEXT("AfterformControls", "InteractRestoreAllySwitchHero", "Interact, restore ally, switch hero").ToString(),
 	};
 }
 

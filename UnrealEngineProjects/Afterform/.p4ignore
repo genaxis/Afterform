@@ -23,5 +23,9 @@ __pycache__/
 Thumbs.db
 desktop.ini
 
+# Local notes of this computer's tools
+LOCAL_TOOL_NOTES.md
+.local-tool-config/
+
 # Written by every cook
 Build/Windows/FileOpenOrder/

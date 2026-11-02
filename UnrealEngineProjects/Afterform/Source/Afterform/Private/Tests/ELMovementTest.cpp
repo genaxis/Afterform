@@ -283,6 +283,117 @@ bool FELMovementTest::RunTest(const FString& Parameters)
 		TestEqual(TEXT("The ping placed one marker"), Pings, 1);
 	}));
 
+	// Movement of 2026-11-02 (the Deadlock way): the run builds up, the dash and the second jump spend stamina, the slide.
+	TSharedPtr<FVector> Start = MakeShared<FVector>();
+	TSharedPtr<float> StaminaBefore = MakeShared<float>(0.0f);
+	ADD_LATENT_AUTOMATION_COMMAND(FELMovementStep([]()
+	{
+		// An open stretch of the arena (the spot of the Nemo and Rice test): nothing stops a long run north.
+		if (AELHeroCharacter* Hero = GetHero())
+		{
+			Hero->SetActorLocation(FVector(0.0f, -5000.0f, 400.0f), false, nullptr, ETeleportType::TeleportPhysics);
+		}
+	}));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.6f));
+	ADD_LATENT_AUTOMATION_COMMAND(FELMoveForwardStep(2.2f));
+	ADD_LATENT_AUTOMATION_COMMAND(FELMovementStep([this, Start, StaminaBefore]()
+	{
+		AELHeroCharacter* Hero = GetHero();
+		if (!Hero)
+		{
+			return;
+		}
+		TestTrue(FString::Printf(TEXT("A long run builds up (momentum %.2f, speed limit %.0f)"), Hero->GetRunMomentum(), Hero->GetCharacterMovement()->MaxWalkSpeed),
+			Hero->GetRunMomentum() > 0.9f && Hero->GetCharacterMovement()->MaxWalkSpeed > Hero->GetBaseMoveSpeed() * 1.1f);
+		Hero->GetCharacterMovement()->StopMovementImmediately();
+		Hero->SetActorLocation(FVector(0.0f, -900.0f, 400.0f), false, nullptr, ETeleportType::TeleportPhysics);
+		Hero->GetController()->SetControlRotation(FRotator(0.0f, 90.0f, 0.0f));
+	}));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.6f));
+	ADD_LATENT_AUTOMATION_COMMAND(FELMovementStep([this, Start, StaminaBefore]()
+	{
+		AELHeroCharacter* Hero = GetHero();
+		if (!Hero)
+		{
+			return;
+		}
+		*Start = Hero->GetActorLocation();
+		*StaminaBefore = Hero->GetStamina();
+		TestTrue(TEXT("Stamina is full at rest"), FMath::IsNearlyEqual(Hero->GetStamina(), AELHeroCharacter::MaxStamina, 0.01f));
+		Hero->GetELAbilitySystem()->AbilityInputTagPressed(ELGameplayTags::InputTagDash);
+	}));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.4f));
+	ADD_LATENT_AUTOMATION_COMMAND(FELMovementStep([this, Start, StaminaBefore]()
+	{
+		AELHeroCharacter* Hero = GetHero();
+		if (!Hero)
+		{
+			return;
+		}
+		Hero->GetELAbilitySystem()->AbilityInputTagReleased(ELGameplayTags::InputTagDash);
+		const float Moved = FVector::Dist2D(Hero->GetActorLocation(), *Start);
+		TestTrue(FString::Printf(TEXT("Shift dashes ahead (moved %.0f cm)"), Moved), Moved > 1500.0f);
+		TestTrue(FString::Printf(TEXT("The dash cost one stamina (%.2f left)"), Hero->GetStamina()), Hero->GetStamina() < *StaminaBefore - 0.75f);
+		Hero->GetELAbilitySystem()->AbilityInputTagPressed(ELGameplayTags::InputTagJump);
+	}));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.3f));
+	ADD_LATENT_AUTOMATION_COMMAND(FELMovementStep([this, StaminaBefore]()
+	{
+		AELHeroCharacter* Hero = GetHero();
+		if (!Hero)
+		{
+			return;
+		}
+		Hero->GetELAbilitySystem()->AbilityInputTagReleased(ELGameplayTags::InputTagJump);
+		TestTrue(TEXT("The first jump is in the air"), Hero->GetCharacterMovement()->IsFalling());
+		*StaminaBefore = Hero->GetStamina();
+		Hero->GetELAbilitySystem()->AbilityInputTagPressed(ELGameplayTags::InputTagJump);
+	}));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.15f));
+	ADD_LATENT_AUTOMATION_COMMAND(FELMovementStep([this, StaminaBefore]()
+	{
+		AELHeroCharacter* Hero = GetHero();
+		if (!Hero)
+		{
+			return;
+		}
+		Hero->GetELAbilitySystem()->AbilityInputTagReleased(ELGameplayTags::InputTagJump);
+		TestTrue(FString::Printf(TEXT("The second jump lifts the hero again (vertical speed %.0f)"), Hero->GetVelocity().Z), Hero->GetVelocity().Z > 600.0f);
+		TestTrue(FString::Printf(TEXT("The second jump cost one stamina (%.2f left)"), Hero->GetStamina()), Hero->GetStamina() < *StaminaBefore - 0.75f);
+		TestFalse(TEXT("Only one second jump per flight"), Hero->CanAirJump());
+	}));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(2.0f));
+	ADD_LATENT_AUTOMATION_COMMAND(FELMovementStep([this]()
+	{
+		AELHeroCharacter* Hero = GetHero();
+		if (!Hero)
+		{
+			return;
+		}
+		TestTrue(TEXT("Landing gives the second jump back"), Hero->GetCharacterMovement()->IsMovingOnGround());
+		Hero->SetActorLocation(FVector(0.0f, -900.0f, 400.0f), false, nullptr, ETeleportType::TeleportPhysics);
+	}));
+	ADD_LATENT_AUTOMATION_COMMAND(FELMoveForwardStep(0.8f));
+	ADD_LATENT_AUTOMATION_COMMAND(FELMovementStep([this]()
+	{
+		if (AELHeroCharacter* Hero = GetHero())
+		{
+			Hero->GetELAbilitySystem()->AbilityInputTagPressed(ELGameplayTags::InputTagSlide);
+		}
+	}));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.15f));
+	ADD_LATENT_AUTOMATION_COMMAND(FELMovementStep([this]()
+	{
+		AELHeroCharacter* Hero = GetHero();
+		if (!Hero)
+		{
+			return;
+		}
+		Hero->GetELAbilitySystem()->AbilityInputTagReleased(ELGameplayTags::InputTagSlide);
+		TestTrue(TEXT("Ctrl out of a run slides"), Hero->HasGameplayTag(ELGameplayTags::StateSliding));
+		TestTrue(FString::Printf(TEXT("The slide is faster than the run (%.0f)"), Hero->GetVelocity().Size2D()), Hero->GetVelocity().Size2D() > Hero->GetBaseMoveSpeed());
+	}));
+
 	ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
 	return true;
 }

@@ -415,9 +415,49 @@ void AELHeroCharacter::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	Super::EndPlay(EndPlayReason);
 }
 
+bool AELHeroCharacter::SpendStamina(float Amount)
+{
+	if (Stamina < Amount)
+	{
+		return false;
+	}
+	Stamina -= Amount;
+	return true;
+}
+
+void AELHeroCharacter::SpendAirJump()
+{
+	if (SpendStamina(1.0f))
+	{
+		bAirJumpUsed = true;
+	}
+}
+
+void AELHeroCharacter::Landed(const FHitResult& Hit)
+{
+	Super::Landed(Hit);
+	bAirJumpUsed = false;
+}
+
+TArray<FELAbilitySetAbility> AELHeroCharacter::GetSharedAbilities() const
+{
+	// Every hero moves the same way (movement of 2026-11-02): kits never replace these.
+	FELAbilitySetAbility Dash;
+	Dash.Ability = UELAbilityDash::StaticClass();
+	Dash.InputTag = ELGameplayTags::InputTagDash;
+	FELAbilitySetAbility Slide;
+	Slide.Ability = UELAbilitySlide::StaticClass();
+	Slide.InputTag = ELGameplayTags::InputTagSlide;
+	return { Dash, Slide };
+}
+
 void AELHeroCharacter::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
+
+	// Stamina refills by itself, one charge every StaminaRefillSeconds (the same on the owner and on the server).
+	Stamina = FMath::Min(Stamina + DeltaSeconds / StaminaRefillSeconds, MaxStamina);
+
 	if (HasAuthority())
 	{
 		UpdateOverload(DeltaSeconds);
@@ -571,6 +611,16 @@ void AELHeroCharacter::UpdateMovementStance(float DeltaSeconds)
 	{
 		Multiplier = SprintSpeedMultiplier;
 	}
+
+	// The run builds up (the Deadlock way): running on in one direction speeds the hero up a little; stopping, a sharp turn,
+	// a stance or the walk mode lose it quickly. Both machines see the same velocity, so they agree on the pace.
+	const FVector RunDirection = GetVelocity().GetSafeNormal2D();
+	const bool bRunning = !bWalkMode && !bGuarding && !bAiming && !bDrawing && GetCharacterMovement()->IsMovingOnGround()
+		&& GetVelocity().Size2D() >= GetBaseMoveSpeed() * 0.8f;
+	const bool bTurned = !LastRunDirection.IsNearlyZero() && FVector::DotProduct(RunDirection, LastRunDirection) < FMath::Cos(FMath::DegreesToRadians(400.0f * DeltaSeconds + 2.0f));
+	RunMomentum = bRunning && !bTurned ? FMath::Min(RunMomentum + DeltaSeconds / MomentumBuildSeconds, 1.0f) : FMath::Max(RunMomentum - DeltaSeconds / 0.35f, 0.0f);
+	LastRunDirection = RunDirection;
+	Multiplier *= 1.0f + MomentumSpeedBonus * RunMomentum;
 	// The green signal of the Mother Traffic Core: a high-speed window.
 	if (HasGameplayTag(ELGameplayTags::StateGreenWave))
 	{
@@ -657,20 +707,20 @@ float AELHeroCharacter::GetBaseMoveSpeed() const
 TArray<FString> AELHeroCharacter::GetControlsHint() const
 {
 	return {
-		TEXT("WASD|Move (jog)"),
-		TEXT("Shift|Hold to run"),
-		TEXT("N|Walk on / off"),
-		TEXT("Space|Jump, climb a box or fence"),
-		TEXT("LMB|Attack, press again to chain"),
-		TEXT("Hold LMB|Heavy strike (spends Resolve)"),
-		TEXT("RMB|Guard, raise right before a hit"),
-		TEXT("E|Dodge"),
-		TEXT("Q|Anvil Strike: lunge and overhead blow"),
-		TEXT("X|Stand on the Bridge (25 Resolve)"),
-		TEXT("C|Sundering (30-60 Resolve)"),
-		TEXT("Z|Awakening: Grace of the Fall"),
-		TEXT("MMB|Ping a place or an enemy"),
-		TEXT("F|Interact, restore ally, switch hero"),
+		FString(TEXT("WASD|")) + NSLOCTEXT("AfterformControls", "MoveJog", "Move (jog)").ToString(),
+		FString(TEXT("Shift|")) + NSLOCTEXT("AfterformControls", "HoldToRun", "Hold to run").ToString(),
+		FString(TEXT("N|")) + NSLOCTEXT("AfterformControls", "WalkOnOff", "Walk on / off").ToString(),
+		FString(TEXT("Space|")) + NSLOCTEXT("AfterformControls", "JumpClimbABoxOrFence", "Jump, climb a box or fence").ToString(),
+		FString(TEXT("LMB|")) + NSLOCTEXT("AfterformControls", "AttackPressAgainToChain", "Attack, press again to chain").ToString(),
+		FString(TEXT("Hold LMB|")) + NSLOCTEXT("AfterformControls", "HeavyStrikeSpendsResolve", "Heavy strike (spends Resolve)").ToString(),
+		FString(TEXT("RMB|")) + NSLOCTEXT("AfterformControls", "GuardRaiseRightBeforeAHit", "Guard, raise right before a hit").ToString(),
+		FString(TEXT("E|")) + NSLOCTEXT("AfterformControls", "Dodge", "Dodge").ToString(),
+		FString(TEXT("Q|")) + NSLOCTEXT("AfterformControls", "AnvilStrikeLungeAndOverheadBlow", "Anvil Strike: lunge and overhead blow").ToString(),
+		FString(TEXT("X|")) + NSLOCTEXT("AfterformControls", "StandOnTheBridge25Resolve", "Stand on the Bridge (25 Resolve)").ToString(),
+		FString(TEXT("C|")) + NSLOCTEXT("AfterformControls", "Sundering3060Resolve", "Sundering (30-60 Resolve)").ToString(),
+		FString(TEXT("Z|")) + NSLOCTEXT("AfterformControls", "AwakeningGraceOfTheFall", "Awakening: Grace of the Fall").ToString(),
+		FString(TEXT("MMB|")) + NSLOCTEXT("AfterformControls", "PingAPlaceOrAnEnemy", "Ping a place or an enemy").ToString(),
+		FString(TEXT("F|")) + NSLOCTEXT("AfterformControls", "InteractRestoreAllySwitchHero", "Interact, restore ally, switch hero").ToString(),
 	};
 }
 

@@ -9,6 +9,8 @@
 #include "InputMappingContext.h"
 #include "Input/ELInputConfig.h"
 
+#define LOCTEXT_NAMESPACE "AfterformControls"
+
 namespace ELControlsReference
 {
 	FString ShortKeyName(const FKey& Key)
@@ -75,7 +77,7 @@ namespace ELControlsReference
 	}
 
 	/** A row for an ability key: its keys, and the hero's ability name (with a note) or "not used by this hero". */
-	static FELControlsRow AbilityRow(const AELHeroCharacter* Hero, const UELInputConfig* Config, const FGameplayTag& InputTag, const TCHAR* Role, bool bGamepad)
+	static FELControlsRow AbilityRow(const AELHeroCharacter* Hero, const UELInputConfig* Config, const FGameplayTag& InputTag, const FText& Role, bool bGamepad)
 	{
 		FELControlsRow Row;
 		const FELAbilityInputBinding* Binding = FindBinding(Config, InputTag);
@@ -87,7 +89,8 @@ namespace ELControlsReference
 		}
 		const UELGameplayAbility* Ability = AbilityOn(Hero, InputTag);
 		const FString Name = Ability && !Ability->GetDisplayName().IsEmpty() ? Ability->GetDisplayName().ToString() : FString();
-		Row.Action = Name.IsEmpty() ? FString::Printf(TEXT("%s (not used by this hero)"), Role) : FString::Printf(TEXT("%s - %s"), Role, *Name);
+		Row.Action = Name.IsEmpty() ? FText::Format(LOCTEXT("NotUsed", "{0} (not used by this hero)"), Role).ToString()
+			: FText::Format(LOCTEXT("RoleAndName", "{0} - {1}"), Role, FText::FromString(Name)).ToString();
 		Row.Icon = Ability ? Ability->GetHudIcon() : NAME_None;
 		Row.bPlanned = Name.IsEmpty();
 		return Row;
@@ -101,77 +104,80 @@ namespace ELControlsReference
 
 		// 1. Movement and camera.
 		{
-			FELControlsPage Page{ TEXT("MOVEMENT") };
-			Page.Rows.Add({ Config ? KeysOf(Config, Config->MoveAction, false) : TEXT("W A S D"), TEXT("Move (the normal pace is a jog)") });
-			Page.Rows.Add({ Config ? KeysOf(Config, Config->LookAction, false) : TEXT("Mouse"), TEXT("Camera") });
-			Page.Rows.Add({ TEXT("Hold ") + (Config ? KeysOf(Config, Config->SprintAction, false) : FString(TEXT("Shift"))), TEXT("Run") });
-			Page.Rows.Add({ Config ? KeysOf(Config, Config->WalkAction, false) : TEXT("N"), TEXT("Walk mode on / off") });
-			FELControlsRow Jump = AbilityRow(Hero, Config, InputTagJump, TEXT("Jump"), false);
-			Jump.Action = TEXT("Jump; in front of a crate, fence or ledge - climb or vault over it");
+			FELControlsPage Page{ LOCTEXT("PageMovement", "MOVEMENT").ToString() };
+			Page.Rows.Add({ Config ? KeysOf(Config, Config->MoveAction, false) : TEXT("W A S D"), LOCTEXT("ActionMoveTheNormalPaceIsAJog", "Move (the normal pace is a jog)").ToString() });
+			Page.Rows.Add({ Config ? KeysOf(Config, Config->LookAction, false) : TEXT("Mouse"), LOCTEXT("ActionCamera", "Camera").ToString() });
+			const FString SprintKeys = Config ? KeysOf(Config, Config->SprintAction, false) : FString(TEXT("Shift"));
+			Page.Rows.Add({ SprintKeys, LOCTEXT("ActionDashThenRun", "Dash (1 stamina); hold on to run faster. A run on in one direction builds up speed by itself").ToString() });
+			Page.Rows.Add({ Config ? KeysOf(Config, Config->WalkAction, false) : TEXT("N"), LOCTEXT("ActionWalkModeOnOff", "Walk mode on / off").ToString() });
+			FELControlsRow Jump = AbilityRow(Hero, Config, InputTagJump, LOCTEXT("RoleJump", "Jump"), false);
+			Jump.Action = LOCTEXT("ActionJumpDoubleClimb", "Jump; again in the air - a second jump (1 stamina); during a dash - a long dash jump; in front of a ledge - climb").ToString();
 			Jump.bPlanned = false;
 			Page.Rows.Add(Jump);
-			Page.Rows.Add(AbilityRow(Hero, Config, InputTagAbilityOne, TEXT("Ability 1, the hero's movement"), false));
+			const FELAbilityInputBinding* Slide = FindBinding(Config, InputTagSlide);
+			Page.Rows.Add({ Slide ? KeysOf(Config, Slide->Action, false) : FString(TEXT("Left Ctrl")), LOCTEXT("ActionSlide", "Slide out of a run; a jump from a slide keeps its speed").ToString() });
+			Page.Rows.Add(AbilityRow(Hero, Config, InputTagAbilityOne, LOCTEXT("RoleAbility1TheHeroSMovement", "Ability 1, the hero's movement"), false));
 			Pages.Add(Page);
 		}
 
 		// 2. Combat: the hero's attacks and abilities by name.
 		{
-			FELControlsPage Page{ TEXT("COMBAT") };
-			Page.Rows.Add(AbilityRow(Hero, Config, InputTagAttackPrimary, TEXT("Primary attack"), false));
-			Page.Rows.Add(AbilityRow(Hero, Config, InputTagAttackHeavy, TEXT("Heavy attack"), false));
-			Page.Rows.Add(AbilityRow(Hero, Config, InputTagAttackSecondary, TEXT("Stance, aim or block"), false));
-			Page.Rows.Add(AbilityRow(Hero, Config, InputTagAttackMelee, TEXT("Melee"), false));
-			Page.Rows.Add(AbilityRow(Hero, Config, InputTagAbilityTwo, TEXT("Ability 2"), false));
-			Page.Rows.Add(AbilityRow(Hero, Config, InputTagAbilityThree, TEXT("Ability 3"), false));
-			Page.Rows.Add(AbilityRow(Hero, Config, InputTagSpecial, TEXT("Special action"), false));
-			Page.Rows.Add(AbilityRow(Hero, Config, InputTagUltimate, TEXT("Awakening (ultimate)"), false));
+			FELControlsPage Page{ LOCTEXT("PageCombat", "COMBAT").ToString() };
+			Page.Rows.Add(AbilityRow(Hero, Config, InputTagAttackPrimary, LOCTEXT("RolePrimaryAttack", "Primary attack"), false));
+			Page.Rows.Add(AbilityRow(Hero, Config, InputTagAttackHeavy, LOCTEXT("RoleHeavyAttack", "Heavy attack"), false));
+			Page.Rows.Add(AbilityRow(Hero, Config, InputTagAttackSecondary, LOCTEXT("RoleStanceAimOrBlock", "Stance, aim or block"), false));
+			Page.Rows.Add(AbilityRow(Hero, Config, InputTagAttackMelee, LOCTEXT("RoleMelee", "Melee"), false));
+			Page.Rows.Add(AbilityRow(Hero, Config, InputTagAbilityTwo, LOCTEXT("RoleAbility2", "Ability 2"), false));
+			Page.Rows.Add(AbilityRow(Hero, Config, InputTagAbilityThree, LOCTEXT("RoleAbility3", "Ability 3"), false));
+			Page.Rows.Add(AbilityRow(Hero, Config, InputTagSpecial, LOCTEXT("RoleSpecialAction", "Special action"), false));
+			Page.Rows.Add(AbilityRow(Hero, Config, InputTagUltimate, LOCTEXT("RoleAwakeningUltimate", "Awakening (ultimate)"), false));
 			Pages.Add(Page);
 		}
 
 		// 3. Team and world.
 		{
-			FELControlsPage Page{ TEXT("TEAM AND WORLD") };
+			FELControlsPage Page{ LOCTEXT("PageTeamAndWorld", "TEAM AND WORLD").ToString() };
 			const FELAbilityInputBinding* Interact = FindBinding(Config, InputTagInteract);
 			const FString InteractKeys = Interact ? KeysOf(Config, Interact->Action, false) : FString(TEXT("F"));
-			Page.Rows.Add({ InteractKeys, TEXT("Interact: switch hero at a pedestal") });
-			Page.Rows.Add({ TEXT("Hold ") + InteractKeys, TEXT("Restore a fallen ally from its soul shell") });
-			Page.Rows.Add({ Config ? KeysOf(Config, Config->PingAction, false) : TEXT("MMB"), TEXT("Ping a place or an enemy (the team sees it)") });
-			Page.Rows.Add({ TEXT("Tab"), TEXT("Inventory, artifacts and curses (not in the prototype yet)"), NAME_None, true });
-			Page.Rows.Add({ TEXT("R"), TEXT("Reload or the hero's reset action (not in the prototype yet)"), NAME_None, true });
+			Page.Rows.Add({ InteractKeys, LOCTEXT("ActionInteractSwitchHeroAtAPedestal", "Interact: switch hero at a pedestal").ToString() });
+			Page.Rows.Add({ TEXT("Hold ") + InteractKeys, LOCTEXT("ActionRestoreAFallenAllyFromItsSoulShell", "Restore a fallen ally from its soul shell").ToString() });
+			Page.Rows.Add({ Config ? KeysOf(Config, Config->PingAction, false) : TEXT("MMB"), LOCTEXT("ActionPingAPlaceOrAnEnemyTheTeamSeesIt", "Ping a place or an enemy (the team sees it)").ToString() });
+			Page.Rows.Add({ TEXT("Tab"), LOCTEXT("ActionInventoryArtifactsAndCursesNotInTheProto", "Inventory, artifacts and curses (not in the prototype yet)").ToString(), NAME_None, true });
+			Page.Rows.Add({ TEXT("R"), LOCTEXT("ActionReloadOrTheHeroSResetActionNotInTheProto", "Reload or the hero's reset action (not in the prototype yet)").ToString(), NAME_None, true });
 			Pages.Add(Page);
 		}
 
 		// 4. Menus and development keys.
 		{
-			FELControlsPage Page{ TEXT("MENUS") };
-			Page.Rows.Add({ TEXT("F2"), TEXT("This controls reference (the game pauses in single player)") });
-			Page.Rows.Add({ TEXT("Left Alt"), TEXT("Cursor: hold, or tap to keep it; point at an effect or ability to read it") });
-			Page.Rows.Add({ TEXT("Esc"), TEXT("Pause / system menu: for now opens this reference (in the editor Esc stops Play)") });
-			Page.Rows.Add({ TEXT("Left Right / A D"), TEXT("Turn the pages here (or 1-5, or the mouse wheel)") });
-			Page.Rows.Add({ TEXT("F1"), TEXT("Debug panel (development builds only)") });
-			Page.Rows.Add({ TEXT("~"), TEXT("Console: Afterform.Debug.* commands (development builds only)") });
+			FELControlsPage Page{ LOCTEXT("PageMenus", "MENUS").ToString() };
+			Page.Rows.Add({ TEXT("F2"), LOCTEXT("ActionThisControlsReferenceTheGamePausesInSing", "This controls reference (the game pauses in single player)").ToString() });
+			Page.Rows.Add({ TEXT("Left Alt"), LOCTEXT("ActionCursorHoldOrTapToKeepItPointAtAnEffectOr", "Cursor: hold, or tap to keep it; point at an effect or ability to read it").ToString() });
+			Page.Rows.Add({ TEXT("Esc"), LOCTEXT("ActionPauseMenu", "Pause menu: settings, controls, main menu (in the editor Shift + F1 frees the mouse)").ToString() });
+			Page.Rows.Add({ TEXT("Left Right / A D"), LOCTEXT("ActionTurnThePagesHereOr15OrTheMouseWheel", "Turn the pages here (or 1-5, or the mouse wheel)").ToString() });
+			Page.Rows.Add({ TEXT("F1"), LOCTEXT("ActionDebugPanelDevelopmentBuildsOnly", "Debug panel (development builds only)").ToString() });
+			Page.Rows.Add({ TEXT("~"), LOCTEXT("ActionConsoleAfterformDebugCommandsDevelopment", "Console: Afterform.Debug.* commands (development builds only)").ToString() });
 			Pages.Add(Page);
 		}
 
 		// 5. Gamepad (GDD 21.16): the gamepad keys of the same layout.
 		{
-			FELControlsPage Page{ TEXT("GAMEPAD") };
+			FELControlsPage Page{ LOCTEXT("PageGamepad", "GAMEPAD").ToString() };
 			if (Config)
 			{
-				Page.Rows.Add({ KeysOf(Config, Config->MoveAction, true), TEXT("Move") });
-				Page.Rows.Add({ KeysOf(Config, Config->LookAction, true), TEXT("Camera") });
-				Page.Rows.Add({ TEXT("Hold ") + KeysOf(Config, Config->SprintAction, true), TEXT("Run") });
-				Page.Rows.Add({ KeysOf(Config, Config->PingAction, true), TEXT("Ping") });
+				Page.Rows.Add({ KeysOf(Config, Config->MoveAction, true), LOCTEXT("ActionMove", "Move").ToString() });
+				Page.Rows.Add({ KeysOf(Config, Config->LookAction, true), LOCTEXT("ActionCamera", "Camera").ToString() });
+				Page.Rows.Add({ KeysOf(Config, Config->SprintAction, true), LOCTEXT("ActionDashRun", "Dash; hold to run").ToString() });
+				Page.Rows.Add({ KeysOf(Config, Config->PingAction, true), LOCTEXT("ActionPing", "Ping").ToString() });
 			}
-			for (const TPair<FGameplayTag, const TCHAR*>& Entry : TArray<TPair<FGameplayTag, const TCHAR*>>{
-				{ InputTagJump, TEXT("Jump / climb") }, { InputTagAttackPrimary, TEXT("Primary attack") }, { InputTagAttackHeavy, TEXT("Heavy attack") },
-				{ InputTagAttackSecondary, TEXT("Stance, aim or block") }, { InputTagAbilityOne, TEXT("Ability 1, movement") },
-				{ InputTagAbilityTwo, TEXT("Ability 2") }, { InputTagSpecial, TEXT("Special action") }, { InputTagInteract, TEXT("Interact") } })
+			for (const TPair<FGameplayTag, FText>& Entry : TArray<TPair<FGameplayTag, FText>>{
+				{ InputTagJump, LOCTEXT("RoleJumpClimb", "Jump / climb") }, { InputTagAttackPrimary, LOCTEXT("RolePrimaryAttack", "Primary attack") }, { InputTagAttackHeavy, LOCTEXT("RoleHeavyAttack", "Heavy attack") },
+				{ InputTagAttackSecondary, LOCTEXT("RoleStanceAimOrBlock", "Stance, aim or block") }, { InputTagAbilityOne, LOCTEXT("RoleAbility1Movement", "Ability 1, movement") },
+				{ InputTagAbilityTwo, LOCTEXT("RoleAbility2", "Ability 2") }, { InputTagSpecial, LOCTEXT("RoleSpecialAction", "Special action") }, { InputTagInteract, LOCTEXT("RoleInteract", "Interact") } })
 			{
 				FELControlsRow Row = AbilityRow(Hero, Config, Entry.Key, Entry.Value, true);
 				if (Entry.Key == InputTagJump || Entry.Key == InputTagInteract)
 				{
-					Row.Action = Entry.Value;
+					Row.Action = Entry.Value.ToString();
 					Row.bPlanned = false;
 				}
 				if (!Row.Keys.IsEmpty())
@@ -179,11 +185,13 @@ namespace ELControlsReference
 					Page.Rows.Add(Row);
 				}
 			}
-			Page.Rows.Add({ TEXT("RB + LB"), TEXT("Ability 3 (not in the prototype yet)"), NAME_None, true });
-			Page.Rows.Add({ TEXT("Hold Y"), TEXT("Awakening (not in the prototype yet)"), NAME_None, true });
-			Page.Rows.Add({ TEXT("Menu / View"), TEXT("Pause / inventory (not in the prototype yet)"), NAME_None, true });
+			Page.Rows.Add({ TEXT("RB + LB"), LOCTEXT("ActionAbility3NotInThePrototypeYet", "Ability 3 (not in the prototype yet)").ToString(), NAME_None, true });
+			Page.Rows.Add({ TEXT("Hold Y"), LOCTEXT("ActionAwakeningNotInThePrototypeYet", "Awakening (not in the prototype yet)").ToString(), NAME_None, true });
+			Page.Rows.Add({ TEXT("Menu / View"), LOCTEXT("ActionPauseInventoryNotInThePrototypeYet", "Pause / inventory (not in the prototype yet)").ToString(), NAME_None, true });
 			Pages.Add(Page);
 		}
 		return Pages;
 	}
 }
+
+#undef LOCTEXT_NAMESPACE

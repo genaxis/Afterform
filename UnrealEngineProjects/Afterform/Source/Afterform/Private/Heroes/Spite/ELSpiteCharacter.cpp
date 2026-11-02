@@ -46,19 +46,19 @@ AELSpiteCharacter::AELSpiteCharacter()
 TArray<FString> AELSpiteCharacter::GetControlsHint() const
 {
 	return {
-		TEXT("WASD|Move (jog)"),
-		TEXT("Shift|Hold to run"),
-		TEXT("N|Walk on / off"),
-		TEXT("Space|Jump, climb a box or fence"),
-		TEXT("LMB|Moka: throws, every third is a trick"),
-		TEXT("Hold LMB|Kumo: grenade, spends all Trick"),
-		TEXT("RMB|Aim a throw"),
-		TEXT("E|Dodge, leaves a false silhouette"),
-		TEXT("Q|Jack-in-the-Box: spring away, leave a trap"),
-		TEXT("X|Wrong Gift: a doll that draws enemies"),
-		TEXT("C|Target Error: enemies attack the marked one"),
-		TEXT("Z|Awakening: Final Joke"),
-		TEXT("MMB|Ping a place or an enemy"),
-		TEXT("F|Interact, restore ally, switch hero"),
+		FString(TEXT("WASD|")) + NSLOCTEXT("AfterformControls", "MoveJog", "Move (jog)").ToString(),
+		FString(TEXT("Shift|")) + NSLOCTEXT("AfterformControls", "HoldToRun", "Hold to run").ToString(),
+		FString(TEXT("N|")) + NSLOCTEXT("AfterformControls", "WalkOnOff", "Walk on / off").ToString(),
+		FString(TEXT("Space|")) + NSLOCTEXT("AfterformControls", "JumpClimbABoxOrFence", "Jump, climb a box or fence").ToString(),
+		FString(TEXT("LMB|")) + NSLOCTEXT("AfterformControls", "MokaThrowsEveryThirdIsATrick", "Moka: throws, every third is a trick").ToString(),
+		FString(TEXT("Hold LMB|")) + NSLOCTEXT("AfterformControls", "KumoGrenadeSpendsAllTrick", "Kumo: grenade, spends all Trick").ToString(),
+		FString(TEXT("RMB|")) + NSLOCTEXT("AfterformControls", "AimAThrow", "Aim a throw").ToString(),
+		FString(TEXT("E|")) + NSLOCTEXT("AfterformControls", "DodgeLeavesAFalseSilhouette", "Dodge, leaves a false silhouette").ToString(),
+		FString(TEXT("Q|")) + NSLOCTEXT("AfterformControls", "JackInTheBoxSpringAwayLeaveATrap", "Jack-in-the-Box: spring away, leave a trap").ToString(),
+		FString(TEXT("X|")) + NSLOCTEXT("AfterformControls", "WrongGiftADollThatDrawsEnemies", "Wrong Gift: a doll that draws enemies").ToString(),
+		FString(TEXT("C|")) + NSLOCTEXT("AfterformControls", "TargetErrorEnemiesAttackTheMarkedOne", "Target Error: enemies attack the marked one").ToString(),
+		FString(TEXT("Z|")) + NSLOCTEXT("AfterformControls", "AwakeningFinalJoke", "Awakening: Final Joke").ToString(),
+		FString(TEXT("MMB|")) + NSLOCTEXT("AfterformControls", "PingAPlaceOrAnEnemy", "Ping a place or an enemy").ToString(),
+		FString(TEXT("F|")) + NSLOCTEXT("AfterformControls", "InteractRestoreAllySwitchHero", "Interact, restore ally, switch hero").ToString(),
 	};
 }

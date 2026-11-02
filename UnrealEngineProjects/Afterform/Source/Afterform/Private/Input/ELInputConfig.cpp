@@ -41,6 +41,8 @@ UELInputConfig* UELInputConfig::CreateDefaultConfig(UObject* Outer)
 
 	// ---------- Pace and ping (not abilities) ----------
 	Config->SprintAction = Config->MakeAction(TEXT("IA_ELSprint"), false);
+	// Shift also dashes (IA_ELDash below): the sprint must let the key through.
+	Config->SprintAction->bConsumeInput = false;
 	Context->MapKey(Config->SprintAction, EKeys::LeftShift);
 	Context->MapKey(Config->SprintAction, EKeys::Gamepad_LeftThumbstick);
 	Config->WalkAction = Config->MakeAction(TEXT("IA_ELWalk"), false);
@@ -50,8 +52,11 @@ UELInputConfig* UELInputConfig::CreateDefaultConfig(UObject* Outer)
 	Context->MapKey(Config->PingAction, EKeys::Gamepad_DPad_Up);
 
 	// ---------- Actions (GDD 21.15 keyboard, 21.16 gamepad) ----------
-	// Dodge and other movement abilities live on the ability keys (E / Q / X), not on Shift (Shift = sprint).
+	// Movement of 2026-11-02 (the Deadlock way): Shift dashes on the press and keeps the sprint while held (the sprint action
+	// above shares the key), Ctrl slides out of a run, Space jumps and jumps again in the air. The dodge stays on E.
 	Config->AddAbilityAction(TEXT("IA_ELJump"), ELGameplayTags::InputTagJump, { EKeys::SpaceBar, EKeys::Gamepad_FaceButton_Bottom });
+	Config->AddAbilityAction(TEXT("IA_ELDash"), ELGameplayTags::InputTagDash, { EKeys::LeftShift, EKeys::Gamepad_LeftThumbstick });
+	Config->AddAbilityAction(TEXT("IA_ELSlide"), ELGameplayTags::InputTagSlide, { EKeys::LeftControl, EKeys::Gamepad_RightThumbstick });
 	UInputAction* PrimaryAction = Config->AddAbilityAction(TEXT("IA_ELAttackPrimary"), ELGameplayTags::InputTagAttackPrimary, { EKeys::LeftMouseButton, EKeys::Gamepad_RightTrigger });
 	Config->AddAbilityAction(TEXT("IA_ELAttackHeavy"), ELGameplayTags::InputTagAttackHeavy, { EKeys::LeftMouseButton, EKeys::Gamepad_RightTrigger }, 0.35f, PrimaryAction);
 	Config->AddAbilityAction(TEXT("IA_ELAttackSecondary"), ELGameplayTags::InputTagAttackSecondary, { EKeys::RightMouseButton, EKeys::Gamepad_LeftTrigger });

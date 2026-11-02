@@ -66,7 +66,7 @@ namespace ELSaveTestUtils
 	/** Removes every test file. */
 	static void ClearTestFiles()
 	{
-		for (int32 Slot = 1; Slot <= ELSaveFiles::ProfileSlots; ++Slot)
+		for (int32 Slot = 1; Slot <= 3; ++Slot)
 		{
 			ELSaveFiles::DeleteAll(ELSaveFiles::GetProfileName(Slot));
 			ELSaveFiles::DeleteAll(ELSaveFiles::GetRunName(Slot));

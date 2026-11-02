@@ -31,6 +31,33 @@ public:
 	/** Opens a profile; a slot without a file starts a new one. */
 	void LoadProfile(int32 Slot);
 
+	/** Opens a profile and remembers it as the one the next launch continues. */
+	void OpenProfile(int32 Slot);
+
+	/** Starts a new save in the next free slot (there is no limit), writes it and opens it; returns its slot. */
+	int32 CreateProfile();
+
+	/** Removes a save and its unfinished attempt for good; when it was the open one, the newest other save opens. */
+	void DeleteProfile(int32 Slot);
+
+	/** Every save, the newest first. */
+	TArray<FELProfileEntry> GetProfiles() const;
+
+	/** True when at least one save exists. */
+	bool HasProfiles() const { return Index && Index->Profiles.Num() > 0; }
+
+	/** True when the open profile has a file: a slot opened but never written is not a save yet. */
+	bool IsProfileSaved() const;
+
+	/** True once the player has passed the main menu in this launch; false sends the next hub back to it. */
+	bool IsTitleDone() const { return bTitleDone; }
+
+	/** Marks the main menu as passed or brings it back for the next hub. */
+	void SetTitleDone(bool bDone) { bTitleDone = bDone; }
+
+	/** Writes the settings of this machine now (the menu calls it after every change). */
+	void SaveSettings();
+
 	/** The open profile; never null after Initialize. */
 	UELProfileSave* GetProfile() const { return Profile; }
 
@@ -59,8 +86,11 @@ private:
 	/** Gives the console settings their saved values. */
 	void LoadSettings();
 
-	/** Writes the console settings. */
-	void SaveSettings();
+	/** Adds to the index every profile file it does not list (a lost or old index), and drops lines whose file is gone. */
+	void RescanProfiles();
+
+	/** True once the main menu was passed in this launch. */
+	bool bTitleDone = false;
 
 	/** The list of profiles. */
 	UPROPERTY(Transient)

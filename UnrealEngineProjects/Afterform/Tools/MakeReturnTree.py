@@ -37,8 +37,11 @@ def main():
             continue
         needs = [part.strip() for part in str(row[6] or "").split("+") if part.strip().startswith("RT_")]
         needs += ["", ""]
-        lines.append('{ TEXT("%s"), TEXT("%s"), EELTreeBranch::%s, EELTreeTier::%s, TEXT("%s"), TEXT("%s"), TEXT("%s"), TEXT("%s") },' % (
-            node_id, plain(row[1]), BRANCHES[str(row[4])], TIERS[str(row[5])], plain(row[3]), plain(row[7]), needs[0], needs[1]))
+        hero = plain(row[1])
+        hero_key = "Hero" + "".join(ch for ch in hero if ch.isalnum())
+        lines.append('{ TEXT("%s"), TEXT("%s"), NSLOCTEXT("AfterformReturnTree", "%s", "%s"), EELTreeBranch::%s, EELTreeTier::%s, '
+                     'NSLOCTEXT("AfterformReturnTree", "%s_Name", "%s"), NSLOCTEXT("AfterformReturnTree", "%s_Effect", "%s"), TEXT("%s"), TEXT("%s") },' % (
+            node_id, hero, hero_key, hero, BRANCHES[str(row[4])], TIERS[str(row[5])], node_id, plain(row[3]), node_id, plain(row[7]), needs[0], needs[1]))
         count += 1
     with open(OUTPUT, "w", encoding="utf-8", newline="\r\n") as output:
         output.write("\n".join(lines) + "\n")

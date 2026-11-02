@@ -16,7 +16,7 @@ Running it again rebuilds the graphs and overwrites the values.
 import unreal
 
 MATERIALS = "/Game/Afterform/Materials"
-TEXTURE_FILE = r"D:\Gamedev\Asset\Export\Materials\T_ELVoxelNoise.png"
+TEXTURE_FILE = r"D:\Gamedev\Assets\Export\Materials\T_ELVoxelNoise.png"
 
 asset_tools = unreal.AssetToolsHelpers.get_asset_tools()
 asset_library = unreal.EditorAssetLibrary

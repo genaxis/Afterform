@@ -2022,6 +2022,8 @@ def main():
     fill_hero_cards()
     create_interworld_map(create_echo_dummy(), hero_blueprints, enemy_blueprint, mode_blueprint)
     create_abyss_map(mode_blueprint)
+    # Texts written here have no localization key: give them one, or the Russian game shows them in English (LOC-02).
+    unreal.SystemLibrary.execute_console_command(None, "Afterform.Loc.KeyAssetTexts")
     log("Done")
 
 

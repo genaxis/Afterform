@@ -97,19 +97,19 @@ bool AELUmasCharacter::ConsumeLongRelocate()
 TArray<FString> AELUmasCharacter::GetControlsHint() const
 {
 	return {
-		TEXT("WASD|Move (jog)"),
-		TEXT("Shift|Hold to run"),
-		TEXT("N|Walk on / off"),
-		TEXT("Space|Jump, climb a box or fence"),
-		TEXT("LMB|Lefo: a heavy shot (half without the scope)"),
-		TEXT("RMB|Scope: 50+ Breath = precision shot"),
-		TEXT("V|Rifle butt"),
-		TEXT("E|Roll"),
-		TEXT("Q|Relocate Cover: slide 10 m, enemies lose you"),
-		TEXT("X|Gibson: kit, stay by it for faster Breath"),
-		TEXT("C|Exima: drone shows weak points, breaks decoys"),
-		TEXT("Z|Awakening: One Line"),
-		TEXT("MMB|Ping a place or an enemy"),
-		TEXT("F|Interact, restore ally, switch hero"),
+		FString(TEXT("WASD|")) + NSLOCTEXT("AfterformControls", "MoveJog", "Move (jog)").ToString(),
+		FString(TEXT("Shift|")) + NSLOCTEXT("AfterformControls", "HoldToRun", "Hold to run").ToString(),
+		FString(TEXT("N|")) + NSLOCTEXT("AfterformControls", "WalkOnOff", "Walk on / off").ToString(),
+		FString(TEXT("Space|")) + NSLOCTEXT("AfterformControls", "JumpClimbABoxOrFence", "Jump, climb a box or fence").ToString(),
+		FString(TEXT("LMB|")) + NSLOCTEXT("AfterformControls", "LefoAHeavyShotHalfWithoutTheScope", "Lefo: a heavy shot (half without the scope)").ToString(),
+		FString(TEXT("RMB|")) + NSLOCTEXT("AfterformControls", "Scope50BreathPrecisionShot", "Scope: 50+ Breath = precision shot").ToString(),
+		FString(TEXT("V|")) + NSLOCTEXT("AfterformControls", "RifleButt", "Rifle butt").ToString(),
+		FString(TEXT("E|")) + NSLOCTEXT("AfterformControls", "Roll", "Roll").ToString(),
+		FString(TEXT("Q|")) + NSLOCTEXT("AfterformControls", "RelocateCoverSlide10MEnemiesLoseYou", "Relocate Cover: slide 10 m, enemies lose you").ToString(),
+		FString(TEXT("X|")) + NSLOCTEXT("AfterformControls", "GibsonKitStayByItForFasterBreath", "Gibson: kit, stay by it for faster Breath").ToString(),
+		FString(TEXT("C|")) + NSLOCTEXT("AfterformControls", "EximaDroneShowsWeakPointsBreaksDecoys", "Exima: drone shows weak points, breaks decoys").ToString(),
+		FString(TEXT("Z|")) + NSLOCTEXT("AfterformControls", "AwakeningOneLine", "Awakening: One Line").ToString(),
+		FString(TEXT("MMB|")) + NSLOCTEXT("AfterformControls", "PingAPlaceOrAnEnemy", "Ping a place or an enemy").ToString(),
+		FString(TEXT("F|")) + NSLOCTEXT("AfterformControls", "InteractRestoreAllySwitchHero", "Interact, restore ally, switch hero").ToString(),
 	};
 }

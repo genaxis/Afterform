@@ -149,6 +149,18 @@ struct FELProfileEntry
 	/** Deepest dimension the profile reached. */
 	UPROPERTY()
 	int32 BestDepth = 0;
+
+	/** Class path of the hero chosen last, for the list of saves. */
+	UPROPERTY()
+	FString HeroPath;
+
+	/** Attempts ended, for the list of saves. */
+	UPROPERTY()
+	int32 AttemptsTotal = 0;
+
+	/** Banked Echoes, for the list of saves. */
+	UPROPERTY()
+	int32 Echoes = 0;
 };
 
 /** The list of profiles (AfterformSaveIndex.sav). */
@@ -345,8 +357,11 @@ namespace ELSaveFiles
 	/** Schema of the data this build writes. */
 	inline constexpr int32 SchemaVersion = 2;
 
-	/** Profile slots (GDD 23.26). */
-	inline constexpr int32 ProfileSlots = 3;
+	/** Saves are not limited (decision of 2026-11-02); this only guards the file names against nonsense numbers. */
+	inline constexpr int32 MaxProfileSlot = 9999;
+
+	/** Slot numbers of every profile file in the save folder, ascending: the files are the truth, the index is only a list. */
+	AFTERFORM_API TArray<int32> FindProfileSlots();
 
 	/** Base name of a profile file. */
 	AFTERFORM_API FString GetProfileName(int32 Slot);
