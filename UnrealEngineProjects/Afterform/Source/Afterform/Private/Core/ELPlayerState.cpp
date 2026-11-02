@@ -1,5 +1,7 @@
 #include "Core/ELPlayerState.h"
 
+#include "Core/ELReturnTree.h"
+
 #include "AbilitySystem/Attributes/ELCombatSet.h"
 #include "AbilitySystem/Attributes/ELHealthSet.h"
 #include "AbilitySystem/Attributes/ELResourceSet.h"
@@ -86,6 +88,22 @@ void AELPlayerState::ResetHeroKit()
 	KitStates.AddTag(ELGameplayTags::StateAwakeningLastBell);
 	AbilitySystem->RemoveActiveEffectsWithGrantedTags(KitStates);
 	bAbilitiesInitialized = false;
+}
+
+void AELPlayerState::SetTreeNodes(const TArray<FString>& Nodes)
+{
+	if (!AbilitySystem || !HasAuthority())
+	{
+		return;
+	}
+	for (const FString& Id : Nodes)
+	{
+		const FGameplayTag Tag = ELReturnTree::GetNodeTag(Id);
+		if (Tag.IsValid())
+		{
+			AbilitySystem->SetLooseGameplayTagCount(Tag, 1, EGameplayTagReplicationState::TagOnly);
+		}
+	}
 }
 
 void AELPlayerState::SetRunRecord(const FELWallet& InWallet, const TArray<EELArtifact>& InArtifacts)

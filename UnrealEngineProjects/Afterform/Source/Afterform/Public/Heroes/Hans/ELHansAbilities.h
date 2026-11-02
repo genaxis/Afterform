@@ -35,7 +35,10 @@ protected:
 	int32 WideCleaveMaxTargets = 3;
 };
 
-/** Overhead heavy strike with Nesk. Spends 30 Resolve to hit much harder. */
+/**
+ * Overhead heavy strike with Nesk. Spends 30 Resolve to hit much harder.
+ * Return Tree node RT_HANS_A02 "Weight of the Fallen Blade": every enemy it lands on gains Fracture.
+ */
 UCLASS()
 class AFTERFORM_API UELAbilityHansHeavyStrike : public UELAbilityHeavyAttack
 {
@@ -43,6 +46,9 @@ class AFTERFORM_API UELAbilityHansHeavyStrike : public UELAbilityHeavyAttack
 
 public:
 	UELAbilityHansHeavyStrike();
+
+protected:
+	virtual void OnTargetStruck(AActor* Target) override;
 };
 
 /** Hans's heavy block: strong damage reduction, generous perfect window. */
@@ -55,7 +61,10 @@ public:
 	UELAbilityHansGuard();
 };
 
-/** Resolve rules (GDD 12.5): Hans gains Resolve by enduring pressure, blocking and landing heavy blows. */
+/**
+ * Resolve rules (GDD 12.5): Hans gains Resolve by enduring pressure, blocking and landing heavy blows.
+ * Return Tree node RT_HANS_E01 "Resolve from Impact": a perfect block brings a whole charge of the heavy strike on top.
+ */
 UCLASS()
 class AFTERFORM_API UELAbilityHansResolve : public UELAbilityResourcePassive
 {
@@ -63,4 +72,11 @@ class AFTERFORM_API UELAbilityHansResolve : public UELAbilityResourcePassive
 
 public:
 	UELAbilityHansResolve();
+
+protected:
+	virtual float GetEventGain(const FGameplayTag& Event, float Base) const override;
+
+	/** Resolve a perfect block adds when RT_HANS_E01 is returned: the price of one empowered heavy strike. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Afterform|Hans", meta = (ClampMin = "0"))
+	float ImpactCharge = 30.0f;
 };

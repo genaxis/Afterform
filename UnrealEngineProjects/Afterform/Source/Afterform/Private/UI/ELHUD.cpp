@@ -26,6 +26,7 @@
 #include "World/ELRewardShard.h"
 #include "World/ELHeroSwitchPoint.h"
 #include "World/ELHubLabel.h"
+#include "World/ELObelisk.h"
 #include "World/ELPingMarker.h"
 #include "World/ELSoulShell.h"
 #include "Core/ELDebugSubsystem.h"
@@ -213,6 +214,7 @@ void AELHUD::DrawHUD()
 		DrawPortalCard(Hero);
 		DrawGoalPanel();
 		DrawOfferCard(Hero);
+		DrawTreeCard(Hero);
 		DrawOffscreenThreats(Hero);
 		DrawDamageNumbers();
 		DrawWorldPings(Hero);
@@ -2631,6 +2633,85 @@ void AELHUD::DrawArtifactRow(const AELHeroCharacter* Hero, float Top)
 			PendingTooltip.Anchor = FVector2D(X, Top);
 		}
 		X -= Tile + 3.0f * U;
+	}
+}
+
+void AELHUD::DrawTreeCard(const AELHeroCharacter* Hero)
+{
+	const AELObelisk* Obelisk = nullptr;
+	for (TActorIterator<AELObelisk> It(GetWorld()); It; ++It)
+	{
+		Obelisk = *It;
+	}
+	const FELTreeNode* Node = Obelisk ? Obelisk->GetFocus() : nullptr;
+	const UELRunSubsystem* Run = UELRunSubsystem::Get(this);
+	if (!Node || !Run)
+	{
+		return;
+	}
+
+	const EELTreeNodeState State = Run->GetNodeState(*Node);
+	const FELWallet Price = ELReturnTree::GetPrice(Node->Tier);
+	const FELWallet Bank = Run->GetBanked(GetOwningPlayerController() ? GetOwningPlayerController()->PlayerState : nullptr);
+	const auto Money = [](const FELWallet& Wallet)
+	{
+		FString Text = FString::Printf(TEXT("%d Echoes"), Wallet.Echoes);
+		Text += Wallet.Memories > 0 ? FString::Printf(TEXT(", %d Memories"), Wallet.Memories) : FString();
+		Text += Wallet.Sparks > 0 ? FString::Printf(TEXT(", %d Sparks"), Wallet.Sparks) : FString();
+		return Text;
+	};
+
+	const float U = Unit;
+	const float LineHeight = 18.0f * TextScale;
+	const FLinearColor Color = State == EELTreeNodeState::Owned ? ELHUDStyle::Gold : State == EELTreeNodeState::Available ? ELHUDStyle::Soul : ELHUDStyle::Dim;
+	TArray<TPair<FString, FLinearColor>> Lines;
+	Lines.Emplace(FString::Printf(TEXT("%s - %s, %s"), Node->Hero, *ELReturnTree::GetBranchName(Node->Branch).ToString(), *ELReturnTree::GetTierName(Node->Tier).ToString()), Color);
+	for (const FString& Line : WrapPixelText(Node->Effect, 230.0f * U, TextScale))
+	{
+		Lines.Emplace(Line, ELHUDStyle::Text);
+	}
+	switch (State)
+	{
+	case EELTreeNodeState::Owned:
+		Lines.Emplace(TEXT("Returned"), ELHUDStyle::Gold);
+		break;
+	case EELTreeNodeState::NotBuilt:
+		Lines.Emplace(TEXT("Not in the game yet"), ELHUDStyle::Dim);
+		break;
+	case EELTreeNodeState::Locked:
+	{
+		const FELTreeNode* Need = ELReturnTree::Find(Node->FirstNeed);
+		Lines.Emplace(FString::Printf(TEXT("Needs: %s"), Need ? Need->Name : Node->FirstNeed), ELHUDStyle::Danger);
+		break;
+	}
+	default:
+		Lines.Emplace(TEXT("Price: ") + Money(Price), State == EELTreeNodeState::TooDear ? ELHUDStyle::Danger : ELHUDStyle::Text);
+		Lines.Emplace(State == EELTreeNodeState::TooDear ? TEXT("Not enough in the bank") : TEXT("Hold F to return it"), State == EELTreeNodeState::TooDear ? ELHUDStyle::Dim : ELHUDStyle::Gold);
+		break;
+	}
+	Lines.Emplace(TEXT("Bank: ") + Money(Bank), ELHUDStyle::Soul);
+
+	const FString Title = Node->Name;
+	float Width = MeasurePixelText(Title, TextScale) + 8.0f * U;
+	for (const TPair<FString, FLinearColor>& Line : Lines)
+	{
+		Width = FMath::Max(Width, MeasurePixelText(Line.Key, TextScale) + 8.0f * U);
+	}
+	Width = Snap(Width);
+	const bool bCharging = Obelisk->GetCharge() > 0.0f;
+	const float X = Snap((Canvas->ClipX - Width) * 0.5f);
+	const float Y = Snap(Canvas->ClipY * 0.52f);
+	DrawFrame(X, Y, Width, Snap(LineHeight * (Lines.Num() + 1) + 8.0f * U + (bCharging ? 6.0f * U : 0.0f)), Color, ELHUDStyle::PanelFill);
+	DrawPixelText(Title, X + 4.0f * U, Y + 3.0f * U, Color, TextScale);
+	float LineY = Y + 4.0f * U + LineHeight;
+	for (const TPair<FString, FLinearColor>& Line : Lines)
+	{
+		DrawPixelText(Line.Key, X + 4.0f * U, LineY, Line.Value, TextScale);
+		LineY += LineHeight;
+	}
+	if (bCharging)
+	{
+		DrawShardBar(X + 4.0f * U, LineY + 1.0f * U, Width - 8.0f * U, 4.0f * U, Obelisk->GetCharge(), ELHUDStyle::Soul, 0.0f);
 	}
 }
 

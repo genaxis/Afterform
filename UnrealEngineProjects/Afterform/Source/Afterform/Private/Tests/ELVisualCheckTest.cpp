@@ -30,6 +30,7 @@
 #include "Core/ELPlayerController.h"
 #include "Core/ELGameplayTags.h"
 #include "Core/ELSaveData.h"
+#include "Core/ELRunSubsystem.h"
 #include "Engine/Engine.h"
 #include "EngineUtils.h"
 #include "Engine/GameViewportClient.h"
@@ -47,6 +48,8 @@
 #include "World/ELAbyssPortal.h"
 #include "World/ELDimensionGoal.h"
 #include "World/ELHeroSwitchPoint.h"
+#include "World/ELObelisk.h"
+#include "Materials/MaterialInstanceDynamic.h"
 #include "World/ELPingMarker.h"
 #include "World/ELTelegraphActor.h"
 #include "World/ELTerraceField.h"
@@ -1552,6 +1555,81 @@ bool FELVisualResumeTest::RunTest(const FString& Parameters)
 		ELSaveFiles::DeleteAll(ELSaveFiles::GetSettingsName());
 		TestSlots->Set(0);
 	}));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FELVisualReturnTreeTest, "Afterform.Visual.ReturnTree",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FELVisualReturnTreeTest::RunTest(const FString& Parameters)
+{
+	if (!FApp::CanEverRender())
+	{
+		AddInfo(TEXT("No rendering in this run (-nullrhi): visual check skipped."));
+		return true;
+	}
+
+	ADD_LATENT_AUTOMATION_COMMAND(FEditorLoadMap(TEXT("/Game/Afterform/Maps/L_ELInterworld")));
+	ADD_LATENT_AUTOMATION_COMMAND(FStartPIECommand(false));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(3.0f));
+
+	// A bank and two returned nodes, so every state of a crystal shows.
+	ADD_LATENT_AUTOMATION_COMMAND(FELVisualStep([]()
+	{
+		AELHeroCharacter* Hero = GetHero();
+		UELRunSubsystem* Run = Hero ? UELRunSubsystem::Get(Hero) : nullptr;
+		if (!Run)
+		{
+			return;
+		}
+		FELWallet Gift;
+		Gift.Echoes = 700;
+		Run->BankForGuest(Gift, TEXT("TreeShot"), 1, EELAttemptOutcome::Returned);
+		Run->BuyTreeNode(TEXT("RT_HANS_A01"));
+		Run->BuyTreeNode(TEXT("RT_HANS_E01"));
+
+		// From the west edge of the Obelisk's ground, a little to the side: the rays of the branches spread across the picture.
+		Hero->SetActorLocation(FVector(7300.0f, -900.0f, Hero->GetSimpleCollisionHalfHeight() + 60.0f), false, nullptr, ETeleportType::TeleportPhysics);
+		Hero->GetController()->SetControlRotation(FRotator(-12.0f, 18.0f, 0.0f));
+	}));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(1.0f));
+	ADD_LATENT_AUTOMATION_COMMAND(FELGrayShot(TEXT("T01_ReturnTree")));
+	ADD_LATENT_AUTOMATION_COMMAND(FELVisualStep([this]()
+	{
+		// The colors are what tells the states apart: say what the crystals really got.
+		for (TActorIterator<AELObelisk> It(GetPlayWorld()); It; ++It)
+		{
+			TArray<UStaticMeshComponent*> Crystals;
+			It->GetComponents<UStaticMeshComponent>(Crystals);
+			TSet<FString> Colors;
+			for (const UStaticMeshComponent* Crystal : Crystals)
+			{
+				FLinearColor Glow = FLinearColor::Black;
+				if (const UMaterialInstanceDynamic* Material = Cast<UMaterialInstanceDynamic>(Crystal->GetMaterial(0)))
+				{
+					Material->GetVectorParameterValue(FHashedMaterialParameterInfo(TEXT("GlowColor")), Glow);
+				}
+				Colors.Add(Glow.ToFColor(true).ToHex());
+			}
+			AddInfo(FString::Printf(TEXT("Return Tree: %d crystals, colors %s"), Crystals.Num(), *FString::Join(Colors.Array(), TEXT(" "))));
+			TestTrue(TEXT("The crystals show at least three states"), Colors.Num() >= 3);
+		}
+	}));
+
+	// The card of the node next in the Arsenal branch.
+	ADD_LATENT_AUTOMATION_COMMAND(FELVisualStep([]()
+	{
+		AELHeroCharacter* Hero = GetHero();
+		for (TActorIterator<AELObelisk> It(GetPlayWorld()); Hero && It; ++It)
+		{
+			const FVector Spot = It->GetNodeSpot(TEXT("RT_HANS_A02"));
+			Hero->SetActorLocation(Spot + FVector(0.0f, 0.0f, Hero->GetSimpleCollisionHalfHeight() + 30.0f), false, nullptr, ETeleportType::TeleportPhysics);
+			Hero->GetController()->SetControlRotation(FRotator(-10.0f, 0.0f, 0.0f));
+		}
+	}));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(1.0f));
+	ADD_LATENT_AUTOMATION_COMMAND(FELGrayShot(TEXT("T02_NodeCard")));
+	ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
 	return true;
 }
 

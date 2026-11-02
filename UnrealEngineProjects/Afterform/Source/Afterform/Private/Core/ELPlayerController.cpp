@@ -1,5 +1,6 @@
 #include "Core/ELPlayerController.h"
 
+#include "Core/ELPlayerState.h"
 #include "Core/ELRunSubsystem.h"
 
 #include "AbilitySystem/ELAbilitySystemComponent.h"
@@ -12,6 +13,31 @@ void AELPlayerController::ClientShowMessage_Implementation(const FText& Message,
 {
 	CenterMessage = Message;
 	CenterMessageEndTime = GetWorld() ? GetWorld()->GetTimeSeconds() + Duration : 0.0f;
+}
+
+void AELPlayerController::ShareReturnTree()
+{
+	const UELRunSubsystem* Run = UELRunSubsystem::Get(this);
+	if (!Run || !IsLocalController())
+	{
+		return;
+	}
+	if (HasAuthority())
+	{
+		ServerSetTreeNodes_Implementation(Run->GetTreeNodes());
+	}
+	else
+	{
+		ServerSetTreeNodes(Run->GetTreeNodes());
+	}
+}
+
+void AELPlayerController::ServerSetTreeNodes_Implementation(const TArray<FString>& Nodes)
+{
+	if (AELPlayerState* TreeOwner = GetPlayerState<AELPlayerState>())
+	{
+		TreeOwner->SetTreeNodes(Nodes);
+	}
 }
 
 void AELPlayerController::ClientBankAttempt_Implementation(const FELWallet& Kept, const FString& RunId, int32 Depth, uint8 Outcome)
@@ -74,6 +100,10 @@ void AELPlayerController::ClientNotifyHit_Implementation(bool bWeakPoint, float 
 void AELPlayerController::BeginPlay()
 {
 	Super::BeginPlay();
+
+	// A new map has a new player state: it learns again what the player has returned.
+	ShareReturnTree();
+
 	// GDD 4.2: the hero and the attack direction stay visible - no looking from under the floor or straight down.
 	if (PlayerCameraManager)
 	{

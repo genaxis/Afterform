@@ -76,6 +76,9 @@ protected:
 	UFUNCTION()
 	void OnDodgeFinished();
 
+	/** The dodge is over: a hero's Return Tree may answer it. */
+	virtual void OnDodgeDone() {}
+
 public:
 	/**
 	 * Distortion: Direction turned by Degrees - to the right if there is ground where the dodge would end, else to the

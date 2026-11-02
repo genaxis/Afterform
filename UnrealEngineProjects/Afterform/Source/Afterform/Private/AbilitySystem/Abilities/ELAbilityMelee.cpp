@@ -240,7 +240,10 @@ void UELAbilityHeavyAttack::OnImpact()
 
 		for (AActor* Target : Targets)
 		{
-			ApplyHitToTarget(Target, Hit);
+			if (ApplyHitToTarget(Target, Hit))
+			{
+				OnTargetStruck(Target);
+			}
 		}
 	}
 

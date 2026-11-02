@@ -1520,7 +1520,7 @@ def create_interworld_map(dummy, hero_blueprints, enemy_blueprint, mode_blueprin
         make_hero_pedestal(location, hero_blueprints[index], name, color, rotation, True)
 
     for x, y, text in ((0.0, -48.0, "Circle of Embodiment: stand at a shell, press F"), (0.0, 34.0, "Link of Connection"), (-70.0, 0.0, "Trial Ground: echo dummies"),
-                       (70.0, 0.0, "Obelisk of Return: the Return Tree comes later"), (0.0, 112.0, "Immersion Edge: jump to begin the attempt")):
+                       (70.0, 0.0, "Obelisk of Return: walk to a crystal, hold F"), (0.0, 112.0, "Immersion Edge: jump to begin the attempt")):
         label = spawn(unreal.ELHubLabel, M(x, y, 7.0))
         label.set_editor_property("label_text", text)
         label.set_actor_label("Label" + str(int(x)) + "_" + str(int(y)))

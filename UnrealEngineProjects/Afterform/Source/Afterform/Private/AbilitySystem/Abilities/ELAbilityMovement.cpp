@@ -214,6 +214,8 @@ FVector UELAbilityDodge::VeerDirection(const ACharacter* Character, const FVecto
 
 void UELAbilityDodge::OnDodgeFinished()
 {
+	OnDodgeDone();
+
 	// The Interworld Boots: the first dodge on a map gives its cooldown back.
 	const UAbilitySystemComponent* AbilitySystem = GetAbilitySystemComponentFromActorInfo();
 	AELPlayerState* Player = ELArtifacts::FindOwner(AbilitySystem);

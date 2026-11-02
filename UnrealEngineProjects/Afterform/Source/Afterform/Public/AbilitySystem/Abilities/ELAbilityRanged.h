@@ -139,7 +139,7 @@ public:
 	float GetFocusedResourceCost() const { return FocusedResourceCost; }
 
 	/** Seconds needed for a full draw now (shorter under Constellation Kasken). */
-	float GetEffectiveDrawTime() const;
+	virtual float GetEffectiveDrawTime() const;
 
 protected:
 	/** Fires when the button is released. */

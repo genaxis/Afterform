@@ -31,6 +31,10 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Interworld")
 	FString TargetMap = TEXT("/Game/Afterform/Maps/L_ELAbyss");
 
+	/** Middle of the Obelisk of Return (cm): the Return Tree stands around it. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Interworld")
+	FVector ObeliskSpot = FVector(9500.0f, 0.0f, 0.0f);
+
 	/** Where the portal of an unfinished attempt stands (cm): on the Link of Connection, beside the way to the bridge. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Interworld")
 	FVector ResumeSpot = FVector(-1900.0f, 1500.0f, 0.0f);

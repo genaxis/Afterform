@@ -124,6 +124,6 @@ void UELAbilityResourcePassive::OnResourceEvent(FGameplayEventData Payload)
 
 	if (UELAbilitySystemComponent* AbilitySystem = GetELAbilitySystem())
 	{
-		AbilitySystem->ChangeResource(*Gain);
+		AbilitySystem->ChangeResource(GetEventGain(Payload.EventTag, *Gain));
 	}
 }

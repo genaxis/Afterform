@@ -22,6 +22,13 @@ public:
 	UFUNCTION(Client, Reliable, BlueprintCallable, Category = "Afterform|UI")
 	void ClientShowMessage(const FText& Message, float Duration);
 
+	/** Tells the server which Return Tree nodes the player at this machine has: they live in this machine's profile. */
+	void ShareReturnTree();
+
+	/** Server: the Return Tree nodes of this player's profile. */
+	UFUNCTION(Server, Reliable)
+	void ServerSetTreeNodes(const TArray<FString>& Nodes);
+
 	/** The host confirmed what an attempt left this guest: it goes to the profile on the guest's own machine (GDD 23.3). */
 	UFUNCTION(Client, Reliable)
 	void ClientBankAttempt(const FELWallet& Kept, const FString& RunId, int32 Depth, uint8 Outcome);

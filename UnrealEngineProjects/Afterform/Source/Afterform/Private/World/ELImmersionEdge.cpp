@@ -10,6 +10,7 @@
 #include "EngineUtils.h"
 #include "GameFramework/PlayerController.h"
 #include "World/ELAbyssPortal.h"
+#include "World/ELObelisk.h"
 
 AELImmersionEdge::AELImmersionEdge()
 {
@@ -20,6 +21,9 @@ AELImmersionEdge::AELImmersionEdge()
 void AELImmersionEdge::BeginPlay()
 {
 	Super::BeginPlay();
+
+	// Every machine puts up the tree of its own player (GDD 8.1: the Obelisk is the Return Tree).
+	GetWorld()->SpawnActor<AELObelisk>(AELObelisk::StaticClass(), FTransform(ObeliskSpot));
 	if (HasAuthority())
 	{
 		FTimerHandle Timer;

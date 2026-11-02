@@ -143,6 +143,9 @@ protected:
 	/** Called on every machine running the ability when the strike lands (hero kits add effects here). */
 	virtual void OnStrikeImpact(const FELMeleeStep& Step) {}
 
+	/** Server: the heavy strike landed on this target. */
+	virtual void OnTargetStruck(AActor* Target) {}
+
 	/** Ends the ability after recovery. */
 	UFUNCTION()
 	void OnRecovered();

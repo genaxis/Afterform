@@ -337,6 +337,59 @@ void UELRunSubsystem::WriteBank(const FString& RunId, int32 Depth, EELAttemptOut
 	Save->ClearRunSave();
 }
 
+const TArray<FString>& UELRunSubsystem::GetTreeNodes() const
+{
+	static const TArray<FString> None;
+	const UELSaveSubsystem* Save = GetGameInstance()->GetSubsystem<UELSaveSubsystem>();
+	return Save && Save->GetProfile() ? Save->GetProfile()->TreeNodes : None;
+}
+
+EELTreeNodeState UELRunSubsystem::GetNodeState(const FELTreeNode& Node) const
+{
+	const TArray<FString>& Owned = GetTreeNodes();
+	if (Owned.Contains(Node.Id))
+	{
+		return EELTreeNodeState::Owned;
+	}
+	if (!ELReturnTree::GetNodeTag(Node.Id).IsValid())
+	{
+		return EELTreeNodeState::NotBuilt;
+	}
+	for (const TCHAR* Need : { Node.FirstNeed, Node.SecondNeed })
+	{
+		if (Need[0] != 0 && !Owned.Contains(Need))
+		{
+			return EELTreeNodeState::Locked;
+		}
+	}
+	const FELWallet* Bank = Banked.Find(ELRunSettings::LocalKey);
+	const FELWallet Price = ELReturnTree::GetPrice(Node.Tier);
+	const bool bCanPay = Bank && Bank->Echoes >= Price.Echoes && Bank->Memories >= Price.Memories && Bank->Sparks >= Price.Sparks;
+	return bCanPay ? EELTreeNodeState::Available : EELTreeNodeState::TooDear;
+}
+
+bool UELRunSubsystem::BuyTreeNode(const FString& Id)
+{
+	const FELTreeNode* Node = ELReturnTree::Find(Id);
+	UELSaveSubsystem* Save = GetGameInstance()->GetSubsystem<UELSaveSubsystem>();
+	if (!Node || !Save || IsAttemptRunning() || GetNodeState(*Node) != EELTreeNodeState::Available)
+	{
+		return false;
+	}
+
+	// The bank pays, the node stays for good (GDD 18.1); one write keeps both or neither.
+	FELWallet& Bank = Banked.FindOrAdd(ELRunSettings::LocalKey);
+	const FELWallet Price = ELReturnTree::GetPrice(Node->Tier);
+	Bank.Echoes -= Price.Echoes;
+	Bank.Memories -= Price.Memories;
+	Bank.Sparks -= Price.Sparks;
+	UELProfileSave* Profile = Save->GetProfile();
+	Profile->Banked = Bank;
+	Profile->TreeNodes.AddUnique(Id);
+	Save->SaveProfileAtomic();
+	return true;
+}
+
 void UELRunSubsystem::BankForGuest(const FELWallet& Kept, const FString& RunId, int32 Depth, EELAttemptOutcome Outcome)
 {
 	UELSaveSubsystem* Save = GetGameInstance()->GetSubsystem<UELSaveSubsystem>();

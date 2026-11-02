@@ -210,6 +210,10 @@ public:
 	UPROPERTY()
 	int32 BestDepth = 0;
 
+	/** Ids of the Return Tree nodes returned for good (GDD 18.1), every hero's in one list. */
+	UPROPERTY()
+	TArray<FString> TreeNodes;
+
 	/** True when the player agreed to cloud saves; nothing is sent without it (GDD 23.26). */
 	UPROPERTY()
 	bool bCloudConsent = false;

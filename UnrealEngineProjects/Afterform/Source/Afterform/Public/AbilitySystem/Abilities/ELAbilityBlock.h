@@ -66,4 +66,7 @@ protected:
 	/** Resource gained per event tag. For Event.HitConfirmed the gain only happens when health damage was dealt. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Afterform|Resource", meta = (ForceInlineRow))
 	TMap<FGameplayTag, float> ResourcePerEvent;
+
+	/** The resource an event brings: Base from ResourcePerEvent, a hero's Return Tree may add to it. */
+	virtual float GetEventGain(const FGameplayTag& Event, float Base) const { return Base; }
 };

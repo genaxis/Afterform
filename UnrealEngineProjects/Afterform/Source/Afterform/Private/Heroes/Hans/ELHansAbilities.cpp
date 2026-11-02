@@ -1,6 +1,8 @@
 #include "Heroes/Hans/ELHansAbilities.h"
 
+#include "Characters/ELCharacterBase.h"
 #include "Core/ELGameplayTags.h"
+#include "Core/ELReturnTree.h"
 
 UELAbilityHansNeskCombo::UELAbilityHansNeskCombo()
 {
@@ -67,6 +69,16 @@ UELAbilityHansHeavyStrike::UELAbilityHansHeavyStrike()
 	EmpowerResourceCost = 30.0f;
 }
 
+void UELAbilityHansHeavyStrike::OnTargetStruck(AActor* Target)
+{
+	// RT_HANS_A02 "Weight of the Fallen Blade": three heavy strikes crack the carapace.
+	AELCharacterBase* Struck = Cast<AELCharacterBase>(Target);
+	if (Struck && OwnerHasTag(ELReturnTree::ReturnTreeHansA02))
+	{
+		Struck->AddFracture(1);
+	}
+}
+
 UELAbilityHansGuard::UELAbilityHansGuard()
 {
 	DisplayName = NSLOCTEXT("Afterform", "HansGuard", "Guard");
@@ -81,4 +93,9 @@ UELAbilityHansResolve::UELAbilityHansResolve()
 	ResourcePerEvent.Add(ELGameplayTags::EventBlockedHit, 8.0f);
 	ResourcePerEvent.Add(ELGameplayTags::EventDamageTaken, 4.0f);
 	ResourcePerEvent.Add(ELGameplayTags::EventHitConfirmed, 2.0f);
+}
+
+float UELAbilityHansResolve::GetEventGain(const FGameplayTag& Event, float Base) const
+{
+	return Event == ELGameplayTags::EventPerfectBlock && OwnerHasTag(ELReturnTree::ReturnTreeHansE01) ? Base + ImpactCharge : Base;
 }

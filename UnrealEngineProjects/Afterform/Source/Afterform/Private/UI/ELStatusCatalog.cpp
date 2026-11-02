@@ -4,6 +4,7 @@
 #include "Characters/ELHeroCharacter.h"
 #include "Characters/ELStatusEffectsComponent.h"
 #include "Core/ELGameplayTags.h"
+#include "Core/ELReturnTree.h"
 #include "GameplayEffect.h"
 
 #define LOCTEXT_NAMESPACE "ELStatusCatalog"
@@ -98,6 +99,8 @@ namespace ELStatusCatalogData
 				LOCTEXT("PositionedText", "You stand by Gibson: Breath fills twice as fast, shots are 30% stronger and 20% more frequent."), EELStatusKind::Buff, FLinearColor(0.55f, 0.9f, 0.85f), false },
 			{ ELGameplayTags::StateHovering, TEXT("Jet"), LOCTEXT("Hovering", "Hovering"),
 				LOCTEXT("HoveringText", "Sessil holds you in the air: shots bring half the Heat."), EELStatusKind::Buff, Amber, false },
+			{ ELReturnTree::StateTidalStep, TEXT("Roll"), LOCTEXT("TidalStep", "Tidal Step"),
+				LOCTEXT("TidalStepText", "Just dodged: the bow draws faster for a moment."), EELStatusKind::Buff, Soul, false },
 			{ ELGameplayTags::StateReturnProtection, TEXT("Protect"), LOCTEXT("ReturnProtection", "Protected"),
 				LOCTEXT("ReturnProtectionText", "Just came back: no damage for a moment."), EELStatusKind::Buff, Soul, false },
 			{ ELGameplayTags::StatePerfectBlockWindow, TEXT("Shield"), LOCTEXT("PerfectBlock", "Perfect block ready"),

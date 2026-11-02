@@ -80,6 +80,9 @@ public:
 	/** Server: the Halo has already saved the hero on this map, before a crash. */
 	void MarkHaloUsed() { bHaloUsed = true; }
 
+	/** Server: the Return Tree nodes this player has returned; their tags go on the ability system (each hero checks its own). */
+	void SetTreeNodes(const TArray<FString>& Nodes);
+
 	/** Server: true when this is a new target for the Weak-Point Seal. */
 	bool TakeSealStrike(const AActor* Target);
 

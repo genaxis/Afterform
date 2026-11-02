@@ -1,6 +1,8 @@
 #include "Heroes/Gwil/ELGwilAbilities.h"
 
+#include "AbilitySystem/ELAbilitySystemComponent.h"
 #include "Core/ELGameplayTags.h"
+#include "Core/ELReturnTree.h"
 
 UELAbilityGwilQuickShot::UELAbilityGwilQuickShot()
 {
@@ -30,6 +32,11 @@ float UELAbilityGwilChargedShot::GetWeakPointResourceBonus(float ChargeFraction)
 {
 	// RT_GWIL_A01 "Kasken Returned".
 	return ChargeFraction >= 1.0f && OwnerHasTag(ELGameplayTags::ReturnTreeGwilA01) ? KaskenReturnedFocus : 0.0f;
+}
+
+float UELAbilityGwilChargedShot::GetEffectiveDrawTime() const
+{
+	return Super::GetEffectiveDrawTime() * (OwnerHasTag(ELReturnTree::StateTidalStep) ? TidalDrawShare : 1.0f);
 }
 
 UELAbilityGwilAim::UELAbilityGwilAim()
@@ -73,10 +80,24 @@ UELAbilityGwilDodge::UELAbilityGwilDodge()
 	CooldownDuration = 0.7f;
 }
 
+void UELAbilityGwilDodge::OnDodgeDone()
+{
+	UELAbilitySystemComponent* AbilitySystem = GetELAbilitySystem();
+	if (AbilitySystem && CurrentActorInfo && CurrentActorInfo->IsNetAuthority() && OwnerHasTag(ELReturnTree::ReturnTreeGwilM01))
+	{
+		AbilitySystem->ApplyTimedTags(FGameplayTagContainer(ELReturnTree::StateTidalStep), TidalStepSeconds, true);
+	}
+}
+
 UELAbilityGwilFocus::UELAbilityGwilFocus()
 {
 	DisplayName = NSLOCTEXT("Afterform", "GwilFocus", "Focus");
 	ResourcePerEvent.Add(ELGameplayTags::EventWeakPointHit, 12.0f);
 	ResourcePerEvent.Add(ELGameplayTags::EventTargetMarked, 5.0f);
 	ResourcePerEvent.Add(ELGameplayTags::EventHitConfirmed, 1.0f);
+}
+
+float UELAbilityGwilFocus::GetEventGain(const FGameplayTag& Event, float Base) const
+{
+	return Event == ELGameplayTags::EventWeakPointHit && OwnerHasTag(ELReturnTree::ReturnTreeGwilE01) ? FMath::Max(Base, SilentFocusCharge) : Base;
 }

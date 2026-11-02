@@ -1,0 +1,49 @@
+"""
+Writes the nodes of the Return Tree from Afterform_GameData_Eng, sheet RETURN TREE, into Source/Afterform/Private/Core/ELReturnTreeNodes.inl.
+Run it after the sheet changes: python -I Tools/MakeReturnTree.py
+The sheet stays the one source of names, requirements and effects; which nodes already work is decided in code (ELReturnTree.cpp).
+"""
+
+import os
+import openpyxl
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SHEET = os.path.join(ROOT, "Documents", "Excel", "Eng", "Afterform_GameData_Eng.xlsx")
+OUTPUT = os.path.join(ROOT, "Source", "Afterform", "Private", "Core", "ELReturnTreeNodes.inl")
+
+# Values of the sheet's columns Branch and Level and the C++ names they become.
+BRANCHES = {"Arsenal": "Arsenal", "Movement": "Movement", "Essence": "Essence", "Soul": "Soul", "Awakening": "Awakening"}
+TIERS = {"1": "Tier1", "2": "Tier2", "3": "Tier3", "Soul I": "Soul1", "Soul II": "Soul2", "Awakening I": "Awakening1", "Awakening II": "Awakening2"}
+
+# The pixel font has plain quotes and dashes only.
+PLAIN = {"’": "'", "‘": "'", "“": '"', "”": '"', "–": "-", "—": "-", "…": "..."}
+
+
+def plain(text):
+    """Text the pixel font can draw, safe inside a C++ string."""
+    text = str(text or "").strip()
+    for old, new in PLAIN.items():
+        text = text.replace(old, new)
+    return text.replace("\\", "\\\\").replace('"', '\\"')
+
+
+def main():
+    sheet = openpyxl.load_workbook(SHEET, data_only=True)["RETURN TREE"]
+    lines = ["// Written by Tools/MakeReturnTree.py from Afterform_GameData_Eng, sheet RETURN TREE. Do not edit by hand."]
+    count = 0
+    for row in sheet.iter_rows(min_row=2, values_only=True):
+        node_id = str(row[2] or "")
+        if not node_id.startswith("RT_"):
+            continue
+        needs = [part.strip() for part in str(row[6] or "").split("+") if part.strip().startswith("RT_")]
+        needs += ["", ""]
+        lines.append('{ TEXT("%s"), TEXT("%s"), EELTreeBranch::%s, EELTreeTier::%s, TEXT("%s"), TEXT("%s"), TEXT("%s"), TEXT("%s") },' % (
+            node_id, plain(row[1]), BRANCHES[str(row[4])], TIERS[str(row[5])], plain(row[3]), plain(row[7]), needs[0], needs[1]))
+        count += 1
+    with open(OUTPUT, "w", encoding="utf-8", newline="\r\n") as output:
+        output.write("\n".join(lines) + "\n")
+    print("Return Tree nodes:", count)
+
+
+if __name__ == "__main__":
+    main()

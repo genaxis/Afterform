@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Core/ELArtifacts.h"
+#include "Core/ELReturnTree.h"
 #include "Core/ELSaveData.h"
 #include "Subsystems/GameInstanceSubsystem.h"
 #include "World/ELAbyssTypes.h"
@@ -159,6 +160,15 @@ public:
 
 	/** What this player has banked so far (GDD 19.2); the Return Tree spends it. */
 	FELWallet GetBanked(const APlayerState* Player) const;
+
+	/** Return Tree nodes of the person at this machine (the profile's). */
+	const TArray<FString>& GetTreeNodes() const;
+
+	/** Where a node stands for the person at this machine. */
+	EELTreeNodeState GetNodeState(const FELTreeNode& Node) const;
+
+	/** Returns a node with the bank of this machine's profile; false when it cannot be bought now. */
+	bool BuyTreeNode(const FString& Id);
 
 	/** Guest's machine: the host confirmed what this attempt left; it goes to this machine's own profile (GDD 23.3), once per attempt. */
 	void BankForGuest(const FELWallet& Kept, const FString& RunId, int32 Depth, EELAttemptOutcome Outcome);

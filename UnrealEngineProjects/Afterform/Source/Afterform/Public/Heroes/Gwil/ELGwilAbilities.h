@@ -39,6 +39,13 @@ public:
 protected:
 	virtual float GetWeakPointResourceBonus(float ChargeFraction) const override;
 
+	/** RT_GWIL_M01 "Tidal Step": right after a dodge the bow draws faster. */
+	virtual float GetEffectiveDrawTime() const override;
+
+	/** Share of the draw time left after a dodge when RT_GWIL_M01 is returned. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Afterform|Gwil", meta = (ClampMin = "0.1", ClampMax = "1"))
+	float TidalDrawShare = 0.6f;
+
 	/** Focus restored by a fully drawn weak point hit when RT_GWIL_A01 is unlocked. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Afterform|Gwil", meta = (ClampMin = "0"))
 	float KaskenReturnedFocus = 15.0f;
@@ -72,9 +79,19 @@ class AFTERFORM_API UELAbilityGwilDodge : public UELAbilityDodge
 
 public:
 	UELAbilityGwilDodge();
+
+protected:
+	virtual void OnDodgeDone() override;
+
+	/** Seconds of the faster draw after a dodge (RT_GWIL_M01). */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Afterform|Gwil", meta = (ClampMin = "0"))
+	float TidalStepSeconds = 2.0f;
 };
 
-/** Focus rules (GDD 12.5): weak point hit +12, marking an enemy +5, any landed hit +1. Spent by focused arrows. */
+/**
+ * Focus rules (GDD 12.5): weak point hit +12, marking an enemy +5, any landed hit +1. Spent by focused arrows.
+ * Return Tree node RT_GWIL_E01 "Silent Focus": a weak point hit brings a whole charge of a focused arrow; four charges fill the bar.
+ */
 UCLASS()
 class AFTERFORM_API UELAbilityGwilFocus : public UELAbilityResourcePassive
 {
@@ -82,4 +99,11 @@ class AFTERFORM_API UELAbilityGwilFocus : public UELAbilityResourcePassive
 
 public:
 	UELAbilityGwilFocus();
+
+protected:
+	virtual float GetEventGain(const FGameplayTag& Event, float Base) const override;
+
+	/** Focus of a weak point hit when RT_GWIL_E01 is returned: the price of one focused arrow. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Afterform|Gwil", meta = (ClampMin = "0"))
+	float SilentFocusCharge = 25.0f;
 };
