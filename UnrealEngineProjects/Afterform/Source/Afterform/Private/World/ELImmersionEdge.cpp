@@ -2,6 +2,7 @@
 
 #include "Characters/ELHeroCharacter.h"
 #include "Core/ELGameMode.h"
+#include "Core/ELPlayerController.h"
 #include "TimerManager.h"
 #include "Core/ELRunSubsystem.h"
 #include "Core/ELSaveSubsystem.h"
@@ -59,26 +60,37 @@ void AELImmersionEdge::ShowResult()
 	{
 		return;
 	}
+	if (Run->GetLastOutcome() == EELAttemptOutcome::None)
+	{
+		ShowNotes();
+		return;
+	}
+
+	// Every player reads their own bank: rewards are personal (GDD 19.9).
 	const FNumberFormattingOptions NoGrouping = FNumberFormattingOptions::DefaultNoGrouping();
 	const FText Depth = FText::AsNumber(Run->GetLastDepth(), &NoGrouping);
-	const APlayerController* FirstPlayer = GetWorld()->GetFirstPlayerController();
-	const FELWallet Banked = Run->GetBanked(FirstPlayer ? FirstPlayer->PlayerState : nullptr);
-	const FText Stored = FText::Format(NSLOCTEXT("Afterform", "BankedLine", "Stored: {0} Echoes, {1} Memories, {2} Sparks, {3} Seals"),
-		FText::AsNumber(Banked.Echoes, &NoGrouping), FText::AsNumber(Banked.Memories, &NoGrouping), FText::AsNumber(Banked.Sparks, &NoGrouping), FText::AsNumber(Banked.Seals, &NoGrouping));
-	switch (Run->GetLastOutcome())
+	for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
 	{
-	case EELAttemptOutcome::Victory:
-		GameMode->BroadcastMessage(FText::Format(NSLOCTEXT("Afterform", "AttemptVictory", "The culmination is won. {0}"), Stored), 7.0f);
-		break;
-	case EELAttemptOutcome::Returned:
-		GameMode->BroadcastMessage(FText::Format(NSLOCTEXT("Afterform", "AttemptReturned", "You came back from {0} dimensions. {1}"), Depth, Stored), 7.0f);
-		break;
-	case EELAttemptOutcome::Defeat:
-		GameMode->BroadcastMessage(FText::Format(NSLOCTEXT("Afterform", "AttemptDefeat", "The attempt failed at dimension {0}. {1}"), Depth, Stored), 7.0f);
-		break;
-	default:
-		ShowNotes();
-		break;
+		AELPlayerController* Player = Cast<AELPlayerController>(It->Get());
+		if (!Player)
+		{
+			continue;
+		}
+		const FELWallet Banked = Run->GetBanked(Player->PlayerState);
+		const FText Stored = FText::Format(NSLOCTEXT("Afterform", "BankedLine", "Stored: {0} Echoes, {1} Memories, {2} Sparks, {3} Seals"),
+			FText::AsNumber(Banked.Echoes, &NoGrouping), FText::AsNumber(Banked.Memories, &NoGrouping), FText::AsNumber(Banked.Sparks, &NoGrouping), FText::AsNumber(Banked.Seals, &NoGrouping));
+		switch (Run->GetLastOutcome())
+		{
+		case EELAttemptOutcome::Victory:
+			Player->ClientShowMessage(FText::Format(NSLOCTEXT("Afterform", "AttemptVictory", "The culmination is won. {0}"), Stored), 7.0f);
+			break;
+		case EELAttemptOutcome::Returned:
+			Player->ClientShowMessage(FText::Format(NSLOCTEXT("Afterform", "AttemptReturned", "You came back from {0} dimensions. {1}"), Depth, Stored), 7.0f);
+			break;
+		default:
+			Player->ClientShowMessage(FText::Format(NSLOCTEXT("Afterform", "AttemptDefeat", "The attempt failed at dimension {0}. {1}"), Depth, Stored), 7.0f);
+			break;
+		}
 	}
 }
 

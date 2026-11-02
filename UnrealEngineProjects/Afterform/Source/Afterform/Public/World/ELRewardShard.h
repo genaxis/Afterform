@@ -27,8 +27,8 @@ public:
 	virtual void Tick(float DeltaSeconds) override;
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
-	/** Server, before FinishSpawning: the offer and the goal it belongs to. */
-	void Setup(const FELOffer& InOffer, AELDimensionGoal* InGoal);
+	/** Server, before FinishSpawning: the offer, the goal it belongs to and, for a personal reward, the id of the one player it is for. */
+	void Setup(const FELOffer& InOffer, AELDimensionGoal* InGoal, int32 InOnlyFor = INDEX_NONE);
 
 	/** Server: replaces the offer (a reroll). */
 	void ChangeOffer(const FELOffer& InOffer);
@@ -36,7 +36,7 @@ public:
 	/** The offer. */
 	const FELOffer& GetOffer() const { return Offer; }
 
-	/** True when this player has used this shard or its group. */
+	/** True when this player can no longer use it: it was used, or it is another player's personal reward. */
 	bool IsTakenBy(const AELPlayerState* Player) const;
 
 	/** Name on the card. */
@@ -86,6 +86,10 @@ private:
 	/** Ids of the players who used it. */
 	UPROPERTY(Replicated)
 	TArray<int32> TakenBy;
+
+	/** Id of the only player who sees it and can take it; none = everyone (GDD 19.9: a personal choice, a shared shop). */
+	UPROPERTY(Replicated)
+	int32 OnlyFor = INDEX_NONE;
 
 	/** Server: the goal that placed it. */
 	UPROPERTY(Transient)

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Core/ELArtifacts.h"
 #include "GameFramework/PlayerController.h"
 #include "ELPlayerController.generated.h"
 
@@ -20,6 +21,10 @@ public:
 	/** Shows a message in the middle of the screen for Duration seconds on this player's HUD. */
 	UFUNCTION(Client, Reliable, BlueprintCallable, Category = "Afterform|UI")
 	void ClientShowMessage(const FText& Message, float Duration);
+
+	/** The host confirmed what an attempt left this guest: it goes to the profile on the guest's own machine (GDD 23.3). */
+	UFUNCTION(Client, Reliable)
+	void ClientBankAttempt(const FELWallet& Kept, const FString& RunId, int32 Depth, uint8 Outcome);
 
 	/** Text of the current center-screen message. */
 	const FText& GetCenterMessage() const { return CenterMessage; }

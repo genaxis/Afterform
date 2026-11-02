@@ -90,8 +90,11 @@ void AELSoulShell::Tick(float DeltaSeconds)
 	{
 		for (const AELHeroCharacter* Ally : GameMode->GetAllHeroes())
 		{
-			if (Ally && Ally != OwnerHero && Ally->IsAlive() && Ally->IsInteractHeld()
-				&& FVector::Dist2D(Ally->GetActorLocation(), GetActorLocation()) <= RestoreRadius)
+			bool bHolds = Ally && Ally->IsInteractHeld();
+#if WITH_DEV_AUTOMATION_TESTS
+			bHolds |= bHeldByTest;
+#endif
+			if (Ally && Ally != OwnerHero && Ally->IsAlive() && bHolds && FVector::Dist2D(Ally->GetActorLocation(), GetActorLocation()) <= RestoreRadius)
 			{
 				bSomeoneRestoring = true;
 				break;

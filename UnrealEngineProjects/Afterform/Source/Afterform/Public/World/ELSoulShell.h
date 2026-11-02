@@ -34,6 +34,11 @@ public:
 	virtual void Tick(float DeltaSeconds) override;
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
+#if WITH_DEV_AUTOMATION_TESTS
+	/** A test holds Interact for the allies standing here. */
+	bool bHeldByTest = false;
+#endif
+
 protected:
 	virtual void BeginPlay() override;
 

@@ -1,5 +1,7 @@
 #include "Core/ELPlayerController.h"
 
+#include "Core/ELRunSubsystem.h"
+
 #include "AbilitySystem/ELAbilitySystemComponent.h"
 #include "Core/ELDebugSubsystem.h"
 #include "Core/ELPlayerState.h"
@@ -10,6 +12,14 @@ void AELPlayerController::ClientShowMessage_Implementation(const FText& Message,
 {
 	CenterMessage = Message;
 	CenterMessageEndTime = GetWorld() ? GetWorld()->GetTimeSeconds() + Duration : 0.0f;
+}
+
+void AELPlayerController::ClientBankAttempt_Implementation(const FELWallet& Kept, const FString& RunId, int32 Depth, uint8 Outcome)
+{
+	if (UELRunSubsystem* Run = UELRunSubsystem::Get(this))
+	{
+		Run->BankForGuest(Kept, RunId, Depth, (EELAttemptOutcome)Outcome);
+	}
 }
 
 namespace ELDamageNumbersSettings

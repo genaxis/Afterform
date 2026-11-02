@@ -44,6 +44,11 @@ namespace ELWeakPointVisuals
 	static constexpr float FacingDot = -0.25f;
 }
 
+UAbilitySystemComponent* AELEnemyCharacter::GetAbilitySystemComponent() const
+{
+	return EnemyAbilitySystem;
+}
+
 AELEnemyCharacter::AELEnemyCharacter()
 {
 	Team = EELTeam::Enemies;

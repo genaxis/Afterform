@@ -160,6 +160,9 @@ public:
 	/** What this player has banked so far (GDD 19.2); the Return Tree spends it. */
 	FELWallet GetBanked(const APlayerState* Player) const;
 
+	/** Guest's machine: the host confirmed what this attempt left; it goes to this machine's own profile (GDD 23.3), once per attempt. */
+	void BankForGuest(const FELWallet& Kept, const FString& RunId, int32 Depth, EELAttemptOutcome Outcome);
+
 	/** The attempt is over: forgets it and remembers how it ended (GDD 9.1: a return to the Interworld always ends it). */
 	void FinishAttempt(EELAttemptOutcome Outcome);
 
@@ -181,6 +184,9 @@ private:
 
 	/** Writes the last confirmed state of the attempt: solo only (GDD 23.26). */
 	void WriteConfirmed();
+
+	/** Writes a finished attempt into the open profile and then removes its run file. */
+	void WriteBank(const FString& RunId, int32 Depth, EELAttemptOutcome Outcome);
 
 	/** Moves Instability of one state of the attempt. */
 	static void ChangeInstability(FELRunState& State, float Amount);

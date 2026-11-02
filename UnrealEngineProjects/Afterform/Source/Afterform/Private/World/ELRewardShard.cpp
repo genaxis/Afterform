@@ -68,10 +68,11 @@ AELRewardShard::AELRewardShard()
 	Glow->SetIntensity(1800.0f);
 }
 
-void AELRewardShard::Setup(const FELOffer& InOffer, AELDimensionGoal* InGoal)
+void AELRewardShard::Setup(const FELOffer& InOffer, AELDimensionGoal* InGoal, int32 InOnlyFor)
 {
 	Offer = InOffer;
 	Goal = InGoal;
+	OnlyFor = InOnlyFor;
 }
 
 void AELRewardShard::ChangeOffer(const FELOffer& InOffer)
@@ -111,7 +112,7 @@ void AELRewardShard::UpdateLook()
 
 bool AELRewardShard::IsTakenBy(const AELPlayerState* Player) const
 {
-	return Player && TakenBy.Contains(Player->GetPlayerId());
+	return Player && (TakenBy.Contains(Player->GetPlayerId()) || (OnlyFor != INDEX_NONE && OnlyFor != Player->GetPlayerId()));
 }
 
 FText AELRewardShard::GetOfferName() const
@@ -202,6 +203,15 @@ void AELRewardShard::TryTake(AELHeroCharacter* Hero, AELPlayerState* Player)
 	{
 		return;
 	}
+	// The shop is shared: its goods may be what this player already carries.
+	if (Offer.Kind == EELOfferKind::Artifact && Player->HasArtifact(Offer.Artifact))
+	{
+		if (PlayerController)
+		{
+			PlayerController->ClientShowMessage(NSLOCTEXT("Afterform", "OfferOwned", "You already carry this."), 2.0f);
+		}
+		return;
+	}
 	if (!Run->Pay(Player, Offer.Echoes, Offer.Memories))
 	{
 		if (PlayerController)
@@ -260,7 +270,7 @@ void AELRewardShard::TryTake(AELHeroCharacter* Hero, AELPlayerState* Player)
 
 		// Gone for everyone once everyone has had it.
 		const AGameStateBase* GameState = GetWorld()->GetGameState();
-		if (GameState && TakenBy.Num() >= GameState->PlayerArray.Num())
+		if (OnlyFor != INDEX_NONE || (GameState && TakenBy.Num() >= GameState->PlayerArray.Num()))
 		{
 			Destroy();
 		}
@@ -278,4 +288,5 @@ void AELRewardShard::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLi
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(AELRewardShard, Offer);
 	DOREPLIFETIME(AELRewardShard, TakenBy);
+	DOREPLIFETIME(AELRewardShard, OnlyFor);
 }

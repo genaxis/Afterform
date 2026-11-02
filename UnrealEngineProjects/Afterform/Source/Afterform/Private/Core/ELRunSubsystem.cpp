@@ -5,6 +5,7 @@
 #include "AbilitySystem/ELAbilitySystemComponent.h"
 #include "Characters/ELEnemyCharacter.h"
 #include "Characters/ELHeroCharacter.h"
+#include "Core/ELPlayerController.h"
 #include "Core/ELPlayerState.h"
 #include "Core/ELSaveSubsystem.h"
 #include "Engine/GameInstance.h"
@@ -284,28 +285,63 @@ void UELRunSubsystem::FinishAttempt(EELAttemptOutcome Outcome)
 		Kept.Sparks = FMath::FloorToInt(Entry.Value.Wallet.Sparks * Keep);
 		Kept.Seals = Entry.Value.Wallet.Seals;
 		Banked.FindOrAdd(Entry.Key) += Kept;
+
+		// A guest's progress belongs to the guest's own profile, on the guest's machine.
+		const UWorld* World = GetGameInstance()->GetWorld();
+		if (World && Entry.Key != ELRunSettings::LocalKey)
+		{
+			for (FConstPlayerControllerIterator It = World->GetPlayerControllerIterator(); It; ++It)
+			{
+				AELPlayerController* Guest = Cast<AELPlayerController>(It->Get());
+				if (Guest && MakePlayerKey(Guest->PlayerState) == Entry.Key)
+				{
+					Guest->ClientBankAttempt(Kept, Run.RunId, Run.RouteDepth, (uint8)Outcome);
+				}
+			}
+		}
 	}
 	LastOutcome = Outcome;
 	LastDepth = Run.RouteDepth;
-
-	// The profile first: with its mark in place, a crash before the next line can no longer pay this attempt twice.
-	UELSaveSubsystem* Save = GetGameInstance()->GetSubsystem<UELSaveSubsystem>();
-	if (Save && Run.Seed != 0)
+	if (Run.Seed != 0)
 	{
-		UELProfileSave* Profile = Save->GetProfile();
-		const FELWallet* Local = Banked.Find(ELRunSettings::LocalKey);
-		Profile->Banked = Local ? *Local : FELWallet();
-		Profile->LastBankedRunId = Run.RunId;
-		Profile->BestDepth = FMath::Max(Profile->BestDepth, Run.RouteDepth);
-		Profile->Victories += Outcome == EELAttemptOutcome::Victory ? 1 : 0;
-		Profile->Returns += Outcome == EELAttemptOutcome::Returned ? 1 : 0;
-		Profile->Defeats += Outcome == EELAttemptOutcome::Defeat ? 1 : 0;
-		++Profile->AttemptsTotal;
-		Save->SaveProfileAtomic();
-		Save->ClearRunSave();
+		WriteBank(Run.RunId, Run.RouteDepth, Outcome);
 	}
 	Run = FELRunState();
 	Confirmed = FELRunState();
+}
+
+void UELRunSubsystem::WriteBank(const FString& RunId, int32 Depth, EELAttemptOutcome Outcome)
+{
+	// The profile first: with its mark in place, a crash before the last line can no longer pay this attempt twice.
+	UELSaveSubsystem* Save = GetGameInstance()->GetSubsystem<UELSaveSubsystem>();
+	if (!Save)
+	{
+		return;
+	}
+	UELProfileSave* Profile = Save->GetProfile();
+	const FELWallet* Local = Banked.Find(ELRunSettings::LocalKey);
+	Profile->Banked = Local ? *Local : FELWallet();
+	Profile->LastBankedRunId = RunId;
+	Profile->BestDepth = FMath::Max(Profile->BestDepth, Depth);
+	Profile->Victories += Outcome == EELAttemptOutcome::Victory ? 1 : 0;
+	Profile->Returns += Outcome == EELAttemptOutcome::Returned ? 1 : 0;
+	Profile->Defeats += Outcome == EELAttemptOutcome::Defeat ? 1 : 0;
+	++Profile->AttemptsTotal;
+	Save->SaveProfileAtomic();
+	Save->ClearRunSave();
+}
+
+void UELRunSubsystem::BankForGuest(const FELWallet& Kept, const FString& RunId, int32 Depth, EELAttemptOutcome Outcome)
+{
+	UELSaveSubsystem* Save = GetGameInstance()->GetSubsystem<UELSaveSubsystem>();
+	if (!Save || Save->GetProfile()->LastBankedRunId == RunId)
+	{
+		return;
+	}
+	Banked.FindOrAdd(ELRunSettings::LocalKey) += Kept;
+	LastOutcome = Outcome;
+	LastDepth = Depth;
+	WriteBank(RunId, Depth, Outcome);
 }
 
 void UELRunSubsystem::Earn(AELPlayerState* Player, const FELWallet& Reward)

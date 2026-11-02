@@ -125,8 +125,11 @@ private:
 	/** Server: places the free choice of one artifact of three. */
 	void OfferChoice();
 
-	/** Server: places the free offers. */
-	void PlaceChoice();
+	/** Server: draws one player's free offers; Order keeps two players from drawing the same. */
+	TArray<FELOffer> DrawChoice(const AELPlayerState* Player, int32 Order) const;
+
+	/** Server: places free offers; OnlyFor names the one player they are for, or none. */
+	void PlaceChoice(const TArray<FELOffer>& Offers, int32 OnlyFor);
 
 	/** Server: places the six offers of the shop (ECONOMY 19.10.1). */
 	void OpenShop();
@@ -134,11 +137,11 @@ private:
 	/** Server: places the shop's shelves; a sold place stays empty. */
 	void PlaceShop(const TArray<struct FELOffer>& Offers);
 
-	/** Places one shard, Forward and Side cm from this actor. */
-	AELRewardShard* PlaceShard(const struct FELOffer& Offer, float Forward, float Side);
+	/** Places one shard, Forward and Side cm from this actor; OnlyFor names the one player it is for, or none. */
+	AELRewardShard* PlaceShard(const struct FELOffer& Offer, float Forward, float Side, int32 OnlyFor = INDEX_NONE);
 
-	/** Server: artifacts nobody has and nothing here offers yet, in the order of a stream. */
-	TArray<EELArtifact> DrawArtifacts(struct FRandomStream& Random) const;
+	/** Server: artifacts this player does not carry (with no player: artifacts somebody can still use) and nothing here offers yet, in the order of a stream. */
+	TArray<EELArtifact> DrawArtifacts(struct FRandomStream& Random, const AELPlayerState* ForPlayer) const;
 
 	/** Server: what a shop asks for this artifact. */
 	struct FELOffer MakeArtifactOffer(EELArtifact Artifact) const;
@@ -211,7 +214,7 @@ private:
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<AELRewardShard>> ShopShards;
 
-	/** Server: the free offers as they were placed. */
+	/** Server: the free offers as they were placed, in solo: co-op has no run file. */
 	TArray<FELOffer> ChoiceOffers;
 
 	/** Server: the shelves of the shop that came back from a save. */

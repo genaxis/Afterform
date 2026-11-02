@@ -113,7 +113,7 @@ void AELDimensionGoal::RestoreAfterGoal(const FELDimensionProgress& Progress)
 	ExitOpenTime = SavedShop.IsEmpty() ? GetWorld()->GetTimeSeconds() + ExitGatherTime : 0.0f;
 	if (!Progress.bChoiceTaken)
 	{
-		PlaceChoice();
+		PlaceChoice(ChoiceOffers, INDEX_NONE);
 	}
 }
 
@@ -317,15 +317,30 @@ void AELDimensionGoal::FinishGoal()
 	}
 }
 
-TArray<EELArtifact> AELDimensionGoal::DrawArtifacts(FRandomStream& Random) const
+TArray<EELArtifact> AELDimensionGoal::DrawArtifacts(FRandomStream& Random, const AELPlayerState* ForPlayer) const
 {
-	// In co-op the first player's artifacts decide for now; GDD 19.9 wants a personal set for each player (task PRG-08).
 	const AGameStateBase* GameState = GetWorld()->GetGameState();
-	const AELPlayerState* Player = GameState && GameState->PlayerArray.Num() > 0 ? Cast<AELPlayerState>(GameState->PlayerArray[0]) : nullptr;
+
+	// The shop is shared: goods stay on the shelf while anyone can still use them.
+	const auto IsOwned = [ForPlayer, GameState](EELArtifact Artifact)
+	{
+		if (ForPlayer)
+		{
+			return ForPlayer->HasArtifact(Artifact);
+		}
+		bool bEveryone = GameState && GameState->PlayerArray.Num() > 0;
+		for (const APlayerState* Other : GameState ? GameState->PlayerArray : TArray<TObjectPtr<APlayerState>>())
+		{
+			const AELPlayerState* Owner = Cast<AELPlayerState>(Other);
+			bEveryone = bEveryone && Owner && Owner->HasArtifact(Artifact);
+		}
+		return bEveryone;
+	};
+
 	TArray<EELArtifact> Pool;
 	for (const EELArtifact Artifact : ELArtifacts::GetAll())
 	{
-		if (!Offered.Contains(Artifact) && !(Player && Player->HasArtifact(Artifact)))
+		if (!Offered.Contains(Artifact) && !IsOwned(Artifact))
 		{
 			Pool.Add(Artifact);
 		}
@@ -337,13 +352,13 @@ TArray<EELArtifact> AELDimensionGoal::DrawArtifacts(FRandomStream& Random) const
 	return Pool;
 }
 
-AELRewardShard* AELDimensionGoal::PlaceShard(const FELOffer& Offer, float Forward, float Side)
+AELRewardShard* AELDimensionGoal::PlaceShard(const FELOffer& Offer, float Forward, float Side, int32 OnlyFor)
 {
 	const FTransform Spot(FRotator::ZeroRotator, GetActorLocation() + GetActorForwardVector() * Forward + GetActorRightVector() * Side);
 	AELRewardShard* Shard = GetWorld()->SpawnActorDeferred<AELRewardShard>(AELRewardShard::StaticClass(), Spot, this, nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
 	if (Shard)
 	{
-		Shard->Setup(Offer, this);
+		Shard->Setup(Offer, this, OnlyFor);
 		Shard->FinishSpawning(Spot);
 	}
 	return Shard;
@@ -362,9 +377,36 @@ FELOffer AELDimensionGoal::MakeArtifactOffer(EELArtifact Artifact) const
 
 void AELDimensionGoal::OfferChoice()
 {
+	const AGameStateBase* GameState = GetWorld()->GetGameState();
+	const int32 Players = GameState ? GameState->PlayerArray.Num() : 0;
+	if (Players <= 1)
+	{
+		ChoiceOffers = DrawChoice(Players == 1 ? Cast<AELPlayerState>(GameState->PlayerArray[0]) : nullptr, 0);
+		for (const FELOffer& Offer : ChoiceOffers)
+		{
+			Offered.Add(Offer.Artifact);
+		}
+		PlaceChoice(ChoiceOffers, INDEX_NONE);
+		return;
+	}
+
+	// GDD 19.9: each player gets a choice of their own, on the same spots; nobody sees the others'.
+	for (int32 Order = 0; Order < Players; ++Order)
+	{
+		const AELPlayerState* Player = Cast<AELPlayerState>(GameState->PlayerArray[Order]);
+		if (Player)
+		{
+			PlaceChoice(DrawChoice(Player, Order), Player->GetPlayerId());
+		}
+	}
+}
+
+TArray<FELOffer> AELDimensionGoal::DrawChoice(const AELPlayerState* Player, int32 Order) const
+{
 	const UELRunSubsystem* Run = UELRunSubsystem::Get(this);
-	FRandomStream Random(Run ? Run->GetRun().Seed + Depth * 31 : 1);
-	TArray<EELArtifact> Pool = DrawArtifacts(Random);
+	FRandomStream Random((Run ? Run->GetRun().Seed + Depth * 31 : 1) + Order * 1009);
+	TArray<EELArtifact> Pool = DrawArtifacts(Random, Player);
+	TArray<FELOffer> Offers;
 
 	// GDD 9.7: Clean improves one option, Strong adds one, Perfect takes the best table; ECONOMY 19.8: Instability moves the odds.
 	const EELTempoLevel TempoLevel = ELRoute::GetTempoLevel(Tempo);
@@ -382,18 +424,17 @@ void AELDimensionGoal::OfferChoice()
 		FELOffer Offer;
 		Offer.Artifact = ELArtifacts::TakeByRarity(Pool, Rarity, Random);
 		Offer.bFreeChoice = true;
-		Offered.Add(Offer.Artifact);
-		ChoiceOffers.Add(Offer);
+		Offers.Add(Offer);
 	}
-	PlaceChoice();
+	return Offers;
 }
 
-void AELDimensionGoal::PlaceChoice()
+void AELDimensionGoal::PlaceChoice(const TArray<FELOffer>& Offers, int32 OnlyFor)
 {
-	const int32 Count = ChoiceOffers.Num();
+	const int32 Count = Offers.Num();
 	for (int32 Index = 0; Index < Count; ++Index)
 	{
-		PlaceShard(ChoiceOffers[Index], ELGoalRules::ChoiceForward, (Index - (Count - 1) * 0.5f) * ELGoalRules::ChoiceSpacing);
+		PlaceShard(Offers[Index], ELGoalRules::ChoiceForward, (Index - (Count - 1) * 0.5f) * ELGoalRules::ChoiceSpacing, OnlyFor);
 	}
 }
 
@@ -401,7 +442,7 @@ void AELDimensionGoal::OpenShop()
 {
 	const UELRunSubsystem* Run = UELRunSubsystem::Get(this);
 	FRandomStream Random(Run ? Run->GetRun().Seed + Depth * 37 : 2);
-	const TArray<EELArtifact> Pool = DrawArtifacts(Random);
+	const TArray<EELArtifact> Pool = DrawArtifacts(Random, nullptr);
 
 	const auto MakeService = [](EELOfferKind Kind, int32 Price)
 	{
@@ -489,7 +530,7 @@ bool AELDimensionGoal::RerollShop(AELRewardShard* RerollShard)
 	++Rerolls;
 	const UELRunSubsystem* Run = UELRunSubsystem::Get(this);
 	FRandomStream Random((Run ? Run->GetRun().Seed : 3) + Depth * 41 + Rerolls);
-	const TArray<EELArtifact> Pool = DrawArtifacts(Random);
+	const TArray<EELArtifact> Pool = DrawArtifacts(Random, nullptr);
 	int32 Next = 0;
 	for (AELRewardShard* Shard : ShopArtifacts)
 	{

@@ -33,6 +33,9 @@ class AFTERFORM_API AELEnemyCharacter : public AELCharacterBase
 public:
 	AELEnemyCharacter();
 
+	/** The enemy's own ability system: it exists from construction, because attributes reach a client before BeginPlay. */
+	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const override;
+
 	/** Raised on the server when this enemy dies. */
 	FELEnemyDiedSignature OnEnemyDied;
 
