@@ -9,6 +9,7 @@
 #include "GameFramework/PlayerController.h"
 #include "HAL/IConsoleManager.h"
 #include "Kismet/KismetSystemLibrary.h"
+#include "UI/ELControlsReference.h"
 #include "UObject/SoftObjectPath.h"
 
 #define LOCTEXT_NAMESPACE "AfterformMenu"
@@ -147,7 +148,7 @@ void FELMenu::Build(const APlayerController* Owner)
 		// The typed address with a cursor mark after it.
 		FELMenuItem AddressLine = Line(LOCTEXT("Address", "Host address"), EELMenuCommand::Join);
 		AddressLine.Value = FText::FromString(Address + TEXT("_"));
-		AddressLine.Detail = LOCTEXT("AddressDetail", "Type the host's IP address (port 7777 by default), then Enter");
+		AddressLine.Detail = LOCTEXT("AddressDetail", "The host first picks Host a game. Same computer: 127.0.0.1; another one: the host's IP (port 7777)");
 		Items.Add(AddressLine);
 		Items.Add(Line(LOCTEXT("Back", "Back"), EELMenuCommand::Back));
 		break;
@@ -170,6 +171,29 @@ void FELMenu::Build(const APlayerController* Owner)
 		Items.Add(Line(LOCTEXT("LeaveYes", "Leave"), EELMenuCommand::Yes));
 		Items.Add(Line(LOCTEXT("LeaveNo", "Stay"), EELMenuCommand::Back));
 		break;
+	case EELMenuPage::Controls:
+	{
+		// The same pages as the F2 reference, built from the real layout and the hero's abilities.
+		const TArray<FELControlsPage> Pages = ELControlsReference::BuildPages(Owner ? Cast<AELHeroCharacter>(Owner->GetPawn()) : nullptr);
+		ControlsTabNames.Reset();
+		for (const FELControlsPage& Each : Pages)
+		{
+			ControlsTabNames.Add(Each.Title);
+		}
+		ControlsTab = Pages.Num() > 0 ? FMath::Clamp(ControlsTab, 0, Pages.Num() - 1) : 0;
+		if (Pages.IsValidIndex(ControlsTab))
+		{
+			for (const FELControlsRow& Row : Pages[ControlsTab].Rows)
+			{
+				FELMenuItem Item = Line(FText::FromString(Row.Action), EELMenuCommand::None, !Row.bPlanned);
+				Item.Value = FText::FromString(Row.Keys);
+				Item.bKeyValue = true;
+				Items.Add(Item);
+			}
+		}
+		Items.Add(Line(LOCTEXT("Back", "Back"), EELMenuCommand::Back));
+		break;
+	}
 	default:
 		break;
 	}
@@ -193,6 +217,8 @@ FText FELMenu::GetTitle() const
 		return FText::Format(LOCTEXT("DeleteTitle", "Remove {0} for good?"), ELMenuText::SaveName(PendingSlot));
 	case EELMenuPage::ConfirmLeave:
 		return LOCTEXT("LeaveTitle", "Leave for the main menu?");
+	case EELMenuPage::Controls:
+		return LOCTEXT("ControlsTitle", "Controls");
 	default:
 		return FText::GetEmpty();
 	}
@@ -212,6 +238,8 @@ FText FELMenu::GetHint() const
 		return LOCTEXT("HintLeave", "The attempt waits at its last checkpoint: continue it from the Interworld");
 	case EELMenuPage::Title:
 		return LOCTEXT("HintTitle", "W S: choose   Enter: confirm");
+	case EELMenuPage::Controls:
+		return LOCTEXT("HintControls", "A D: another group   Esc: back");
 	default:
 		return LOCTEXT("HintMenu", "W S: choose   Enter: confirm   Esc: back");
 	}
@@ -229,6 +257,7 @@ EELMenuPage FELMenu::GetParentPage() const
 	case EELMenuPage::ConfirmDelete:
 		return EELMenuPage::Saves;
 	case EELMenuPage::Settings:
+	case EELMenuPage::Controls:
 		return bInGame ? EELMenuPage::Pause : EELMenuPage::Title;
 	case EELMenuPage::ConfirmLeave:
 		return EELMenuPage::Pause;
@@ -262,6 +291,14 @@ void FELMenu::Move(int32 Direction)
 	{
 		Select(((Selected + Direction) % Items.Num() + Items.Num()) % Items.Num(), Direction);
 	}
+}
+
+void FELMenu::TurnControlsTab(int32 Step, const APlayerController* Owner)
+{
+	const int32 Count = FMath::Max(ControlsTabNames.Num(), 1);
+	ControlsTab = ((ControlsTab + Step) % Count + Count) % Count;
+	Build(Owner);
+	Select(0);
 }
 
 void FELMenu::TypeAddress(TCHAR Character)

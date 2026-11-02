@@ -57,8 +57,13 @@ namespace ELHudText
 		const FText Caps[] = { LOCTEXT("CapLMB", "LMB"), LOCTEXT("CapRMB", "RMB"), LOCTEXT("CapMMB", "MMB"), LOCTEXT("CapHOLD", "HOLD"), LOCTEXT("CapHold", "Hold"),
 			LOCTEXT("CapSpace", "Space"), LOCTEXT("CapMouse", "Mouse"), LOCTEXT("CapLeft", "Left"), LOCTEXT("CapRight", "Right"), LOCTEXT("CapStick", "stick"),
 			LOCTEXT("CapDPad", "D-pad"), LOCTEXT("CapUp", "up"), LOCTEXT("CapMenu", "Menu"), LOCTEXT("CapView", "View") };
+		// Left Ctrl / Alt / Shift are one name ("Левый Ctrl"), not the arrow key Left followed by a key.
+		FString Phrase = Keys;
+		Phrase.ReplaceInline(TEXT("Left Ctrl"), *LOCTEXT("CapLeftCtrl", "Left Ctrl").ToString().Replace(TEXT(" "), TEXT("\u00A0")), ESearchCase::CaseSensitive);
+		Phrase.ReplaceInline(TEXT("Left Alt"), *LOCTEXT("CapLeftAlt", "Left Alt").ToString().Replace(TEXT(" "), TEXT("\u00A0")), ESearchCase::CaseSensitive);
+		Phrase.ReplaceInline(TEXT("Left Shift"), *LOCTEXT("CapLeftShift", "Left Shift").ToString().Replace(TEXT(" "), TEXT("\u00A0")), ESearchCase::CaseSensitive);
 		TArray<FString> Parts;
-		Keys.ParseIntoArray(Parts, TEXT(" "));
+		Phrase.ParseIntoArray(Parts, TEXT(" "));
 		for (FString& Part : Parts)
 		{
 			for (int32 Index = 0; Index < (int32)UE_ARRAY_COUNT(Words); ++Index)
@@ -70,7 +75,7 @@ namespace ELHudText
 				}
 			}
 		}
-		return FString::Join(Parts, TEXT(" "));
+		return FString::Join(Parts, TEXT(" ")).Replace(TEXT("\u00A0"), TEXT(" "));
 	}
 
 	/**
@@ -209,16 +214,16 @@ namespace ELHUDStyle
 	static FVitalLook GetVitalLook(const FString& Hero)
 	{
 		if (Hero == TEXT("Gwil")) return { LOCTEXT("VitalGwil", "Coral Heart"), FLinearColor(0.95f, 0.42f, 0.32f) };
-		if (Hero == TEXT("Gark")) return { LOCTEXT("VitalGark", "Iron Verdict"), FLinearColor(0.62f, 0.06f, 0.1f) };
-		if (Hero == TEXT("Lancer")) return { LOCTEXT("VitalLancer", "Dragon Scale"), FLinearColor(0.92f, 0.38f, 0.1f) };
+		if (Hero == TEXT("Gark")) return { LOCTEXT("VitalGarkScar", "Scarred Heart"), FLinearColor(0.55f, 0.08f, 0.1f) };
+		if (Hero == TEXT("Lancer")) return { LOCTEXT("VitalLancerHeart", "Dragon Heart"), FLinearColor(0.92f, 0.38f, 0.1f) };
 		if (Hero == TEXT("Nemo")) return { LOCTEXT("VitalNemo", "Power Core"), FLinearColor(0.25f, 0.82f, 0.95f), true };
-		if (Hero == TEXT("Rice")) return { LOCTEXT("VitalRice", "Cylinder"), FLinearColor(0.86f, 0.2f, 0.16f) };
-		if (Hero == TEXT("Spite")) return { LOCTEXT("VitalSpite", "Card Heart"), FLinearColor(0.88f, 0.16f, 0.42f) };
+		if (Hero == TEXT("Rice")) return { LOCTEXT("VitalRiceHeart", "Hot Heart"), FLinearColor(0.92f, 0.32f, 0.12f) };
+		if (Hero == TEXT("Spite")) return { LOCTEXT("VitalSpiteHeart", "Clockwork Heart"), FLinearColor(0.88f, 0.16f, 0.42f) };
 		if (Hero == TEXT("Umas")) return { LOCTEXT("VitalUmas", "Lungs"), FLinearColor(0.92f, 0.48f, 0.56f) };
-		if (Hero == TEXT("Zart")) return { LOCTEXT("VitalZart", "Seal of Stability"), FLinearColor(0.22f, 0.78f, 0.64f), true };
-		if (Hero == TEXT("Callisto")) return { LOCTEXT("VitalCallisto", "Crown of Command"), FLinearColor(0.8f, 0.12f, 0.22f) };
+		if (Hero == TEXT("Zart")) return { LOCTEXT("VitalZartHeart", "Sealed Heart"), FLinearColor(0.22f, 0.78f, 0.64f), true };
+		if (Hero == TEXT("Callisto")) return { LOCTEXT("VitalCallistoHeart", "Gilded Heart"), FLinearColor(0.95f, 0.72f, 0.28f) };
 		if (Hero == TEXT("Okin")) return { LOCTEXT("VitalOkin", "Gear Heart"), FLinearColor(0.72f, 0.2f, 0.2f), true };
-		if (Hero == TEXT("Frida")) return { LOCTEXT("VitalFrida", "Lamp"), FLinearColor(0.98f, 0.78f, 0.36f) };
+		if (Hero == TEXT("Frida")) return { LOCTEXT("VitalFridaFlame", "Inner Flame"), FLinearColor(0.98f, 0.78f, 0.36f) };
 		return { LOCTEXT("VitalHans", "Knight's Heart"), Health };
 	}
 
@@ -319,7 +324,7 @@ void AELHUD::DrawHUD()
 
 	// Under the main menu the world is a backdrop: no hero interface.
 	const AELPlayerController* MenuOwner = Cast<AELPlayerController>(GetOwningPlayerController());
-	const bool bTitle = MenuOwner && MenuOwner->GetMenu().GetPage() == EELMenuPage::Title;
+	const bool bTitle = MenuOwner && MenuOwner->GetMenu().IsOpen() && !MenuOwner->GetMenu().IsInGame();
 	const AELHeroCharacter* Hero = Cast<AELHeroCharacter>(GetOwningPawn());
 	if (Hero && !bTitle)
 	{
@@ -355,8 +360,12 @@ void AELHUD::DrawHUD()
 	DrawTooltip();
 	LastTooltip = PendingTooltip;
 #if !UE_BUILD_SHIPPING
-	DrawCollisionOverlay();
-	DrawDebugPanel();
+	// Development keys belong to the game itself: under a menu they are neither shown nor working.
+	if (!MenuOwner || !MenuOwner->GetMenu().IsOpen())
+	{
+		DrawCollisionOverlay();
+		DrawDebugPanel();
+	}
 #endif
 	DrawMenu();
 	DrawBuildLabel();
@@ -1149,6 +1158,55 @@ void AELHUD::DrawStamina(const AELHeroCharacter* Hero)
 	DrawOpacity = SavedOpacity;
 }
 
+void AELHUD::DrawMenuBackground()
+{
+	static const TCHAR* const Names[] = { TEXT("T_ELMenuSky"), TEXT("T_ELMenuCloudsFar"), TEXT("T_ELMenuIsland"), TEXT("T_ELMenuCloudsNear") };
+	if (MenuLayers.Num() == 0)
+	{
+		for (const TCHAR* Name : Names)
+		{
+			MenuLayers.Add(LoadObject<UTexture2D>(nullptr, *FString::Printf(TEXT("/Game/Afterform/UI/%s.%s"), Name, Name), nullptr, LOAD_NoWarn | LOAD_Quiet));
+		}
+	}
+	DrawRect(FLinearColor(0.03f, 0.02f, 0.08f, 1.0f), 0.0f, 0.0f, Canvas->ClipX, Canvas->ClipY);
+	if (!MenuLayers.IsValidIndex(0) || !MenuLayers[0])
+	{
+		return;
+	}
+	// Whole pixels: the smallest scale that covers the screen; the picture is centered and cut at the sides.
+	const float ArtWidth = MenuLayers[0]->GetSurfaceWidth();
+	const float ArtHeight = MenuLayers[0]->GetSurfaceHeight();
+	const float Scale = FMath::Max(FMath::CeilToFloat(FMath::Max(Canvas->ClipX / ArtWidth, Canvas->ClipY / ArtHeight)), 1.0f);
+	const float Width = ArtWidth * Scale;
+	const float Height = ArtHeight * Scale;
+	const float X = FMath::FloorToFloat((Canvas->ClipX - Width) * 0.5f);
+	const float Y = FMath::FloorToFloat((Canvas->ClipY - Height) * 0.5f);
+	const float Seconds = GetWorld() ? GetWorld()->GetRealTimeSeconds() : 0.0f;
+	// Art pixels a second each layer drifts (the sky and the island stand still).
+	static const float Drift[] = { 0.0f, 2.5f, 0.0f, 7.0f };
+	for (int32 Index = 0; Index < MenuLayers.Num(); ++Index)
+	{
+		if (!MenuLayers[Index])
+		{
+			continue;
+		}
+		const float Offset = FMath::FloorToFloat(FMath::Fmod(Seconds * Drift[Index], ArtWidth)) * Scale;
+		DrawTexture(MenuLayers[Index], X - Offset, Y, Width, Height, 0.0f, 0.0f, 1.0f, 1.0f, FLinearColor::White, BLEND_Translucent);
+		if (Offset > 0.0f)
+		{
+			DrawTexture(MenuLayers[Index], X - Offset + Width, Y, Width, Height, 0.0f, 0.0f, 1.0f, 1.0f, FLinearColor::White, BLEND_Translucent);
+		}
+	}
+	// Stars twinkle: a few pixels of the sky light up and fade, each in its own rhythm.
+	for (int32 Star = 0; Star < 24; ++Star)
+	{
+		const float Glow = FMath::Max(FMath::Sin(Seconds * (0.7f + Star * 0.13f) + Star * 2.1f), 0.0f);
+		const float StarX = X + FMath::Fmod(Star * 197.0f, ArtWidth) * Scale;
+		const float StarY = Y + FMath::Fmod(Star * 61.0f, ArtHeight * 0.6f) * Scale;
+		DrawRect(FLinearColor(0.8f, 0.85f, 1.0f, Glow), StarX, StarY, Scale, Scale);
+	}
+}
+
 void AELHUD::DrawMenu()
 {
 	AELPlayerController* PlayerController = Cast<AELPlayerController>(GetOwningPlayerController());
@@ -1163,7 +1221,8 @@ void AELHUD::DrawMenu()
 	const float SmallLine = 18.0f * TextScale;
 	const float Margin = 8.0f * U;
 	const TArray<FELMenuItem>& Items = Menu.GetItems();
-	const bool bScroll = Items.Num() > FELMenu::VisibleLines;
+	const bool bCompact = Menu.IsCompact();
+	const bool bScroll = !bCompact && Items.Num() > FELMenu::VisibleLines;
 	const int32 First = bScroll ? Menu.GetFirstVisible() : 0;
 	const int32 Last = bScroll ? FMath::Min(First + FELMenu::VisibleLines, Items.Num()) : Items.Num();
 
@@ -1185,36 +1244,51 @@ void AELHUD::DrawMenu()
 	{
 		LogoScale = TextScale * 3;
 	}
-	if (NeededHeight() > Canvas->ClipY)
+	if (NeededHeight() > Canvas->ClipY || bCompact)
 	{
 		BigScale = TextScale;
 	}
 	const float BigLine = 18.0f * BigScale;
 
-	// The world stays visible behind, dimmed: the main menu stands over the Interworld itself.
-	DrawRect(FLinearColor(0.0f, 0.0f, 0.0f, bTitle ? 0.45f : 0.6f), 0.0f, 0.0f, Canvas->ClipX, Canvas->ClipY);
+	// The main menu and its pages stand over a pixel-art Interworld; the pause menu over the dimmed game.
+	const bool bFrontEnd = !Menu.IsInGame();
+	if (bFrontEnd)
+	{
+		DrawMenuBackground();
+	}
+	else
+	{
+		DrawRect(FLinearColor(0.0f, 0.0f, 0.0f, 0.6f), 0.0f, 0.0f, Canvas->ClipX, Canvas->ClipY);
+	}
 
 	float Top = 0.0f;
 	if (bTitle)
 	{
 		// The name of the game, large, over the menu.
 		const float LogoY = Snap(FMath::Min(Canvas->ClipY * 0.14f, Canvas->ClipY - NeededHeight() + Canvas->ClipY * 0.06f));
-		DrawPixelText(TEXT("AFTERFORM"), Canvas->ClipX * 0.5f, FMath::Max(LogoY, 4.0f * U), ELHUDStyle::Gold, LogoScale, ETextAlign::Center);
+		DrawPixelText(TEXT("AFTERFORM"), Canvas->ClipX * (Canvas->ClipX > Canvas->ClipY * 1.2f ? 0.05f + 0.23f : 0.5f), FMath::Max(LogoY, 4.0f * U), ELHUDStyle::Gold, LogoScale, ETextAlign::Center);
 		Top = FMath::Max(LogoY, 4.0f * U) + 18.0f * LogoScale + 6.0f * U;
 	}
 
 	// Rows: the label (large) and, for saves, a detail line under it. A long list shows a window of it.
 	auto RowHeight = [&](const FELMenuItem& Item) { return Snap(BigLine + (Item.Detail.IsEmpty() ? 0.0f : SmallLine) + 6.0f * U); };
 
-	// The window keeps one width on every page of a kind, so nothing jumps while moving between lines.
-	float Width = FMath::Clamp(Canvas->ClipX * 0.42f, FMath::Min(300.0f * U, Canvas->ClipX - 16.0f * U), Canvas->ClipX - 16.0f * U);
-	for (int32 Index = First; Index < Last; ++Index)
+	// One width for every page and every language: it follows the screen only, never the words, so nothing jumps.
+	// In the main menu the window stands on the left, so the island of the picture stays in sight.
+	const bool bLeftLayout = !Menu.IsInGame() && Canvas->ClipX > Canvas->ClipY * 1.2f;
+	const float Width = Snap(FMath::Clamp(Canvas->ClipX * (bLeftLayout ? 0.46f : 0.6f), FMath::Min(320.0f * U, Canvas->ClipX - 16.0f * U), Canvas->ClipX - 16.0f * U));
+	const float PanelCenter = bLeftLayout ? Canvas->ClipX * 0.05f + Width * 0.5f : Canvas->ClipX * 0.5f;
+	auto ValueText = [](const FELMenuItem& Item)
 	{
-		const FELMenuItem& Item = Items[Index];
-		const float LabelWidth = MeasurePixelText(Item.Label.ToString(), BigScale) + (Item.Value.IsEmpty() ? 0.0f : MeasurePixelText(Item.Value.ToString(), BigScale) + 40.0f * U);
-		Width = FMath::Max(Width, FMath::Max(LabelWidth, MeasurePixelText(Item.Detail.ToString(), TextScale)) + 2.0f * Margin + 16.0f * U);
-	}
-	Width = Snap(FMath::Min(Width, Canvas->ClipX - 8.0f * U));
+		const FString Value = Item.bKeyValue ? ELHudText::KeyCap(Item.Value.ToString()) : Item.Value.ToString();
+		return Item.bAdjustable ? FString::Printf(TEXT("<  %s  >"), *Value) : Value;
+	};
+	// A line too long for the window at the large size is written smaller (only that line).
+	auto LineScale = [&](const FELMenuItem& Item)
+	{
+		const float Needed = MeasurePixelText(Item.Label.ToString(), BigScale) + (Item.Value.IsEmpty() ? 0.0f : MeasurePixelText(ValueText(Item), BigScale) + 12.0f * U);
+		return Needed > Width - 2.0f * Margin - 8.0f * U ? TextScale : BigScale;
+	};
 	const FText Title = Menu.GetTitle();
 	const FString Hint = Menu.GetHint().ToString();
 	// The hint keeps its wide gaps when it fits on one line; only a hint too long for the window is wrapped.
@@ -1224,15 +1298,35 @@ void AELHUD::DrawMenu()
 	{
 		RowsHeight += RowHeight(Items[Index]);
 	}
-	const float TitleHeight = Title.IsEmpty() ? 0.0f : BigLine + 8.0f * U;
+	const float TabsHeight = Page == EELMenuPage::Controls ? SmallLine + 6.0f * U : 0.0f;
+	const float TitleHeight = Title.IsEmpty() ? 0.0f : 18.0f * TextScale * 2 + 8.0f * U + TabsHeight;
 	const float Height = Snap(Margin + TitleHeight + RowsHeight + 6.0f * U + HintLines.Num() * SmallLine + Margin);
-	const float X = Snap((Canvas->ClipX - Width) * 0.5f);
+	const float X = Snap(PanelCenter - Width * 0.5f);
 	float Y = Snap(bTitle ? FMath::Max(Top, (Canvas->ClipY - Height) * 0.5f) : FMath::Max((Canvas->ClipY - Height) * 0.5f, 4.0f * U));
 	DrawFrame(X, Y, Width, Height, ELHUDStyle::Gold, FLinearColor(0.03f, 0.025f, 0.045f, bTitle ? 0.85f : 0.95f));
 	Y += Margin;
 	if (!Title.IsEmpty())
 	{
-		DrawPixelText(Title.ToString(), X + Width * 0.5f, Y, ELHUDStyle::Gold, BigScale, ETextAlign::Center);
+		DrawPixelText(Title.ToString(), X + Width * 0.5f, Y, ELHUDStyle::Gold, TextScale * 2, ETextAlign::Center);
+		if (Page == EELMenuPage::Controls)
+		{
+			// The groups of keys as tabs: the shown one gold and underlined.
+			const int32 Tabs = FMath::Max(Menu.GetControlsTabCount(), 1);
+			const float TabWidth = (Width - 2.0f * Margin) / Tabs;
+			const float TabY = Y + 18.0f * TextScale * 2 + 4.0f * U;
+			for (int32 Tab = 0; Tab < Menu.GetControlsTabCount(); ++Tab)
+			{
+				const FString Name = Menu.GetControlsTabName(Tab);
+				const bool bShown = Tab == Menu.GetControlsTab();
+				const float Center = Snap(X + Margin + TabWidth * (Tab + 0.5f));
+				DrawPixelText(Name, Center, TabY, bShown ? ELHUDStyle::Gold : ELHUDStyle::Dim, TextScale, ETextAlign::Center);
+				if (bShown)
+				{
+					const float NameWidth = MeasurePixelText(Name, TextScale);
+					DrawRect(ELHUDStyle::Gold, Snap(Center - NameWidth * 0.5f), TabY + SmallLine - U, NameWidth, U);
+				}
+			}
+		}
 		Y += TitleHeight;
 	}
 
@@ -1262,16 +1356,28 @@ void AELHUD::DrawMenu()
 			DrawFrame(X + Margin * 0.5f, RowTop, Width - Margin, Row - 2.0f * U, ELHUDStyle::SlotBorder, FLinearColor(0.12f, 0.1f, 0.16f, 0.95f));
 		}
 		const float TextTop = RowTop + 3.0f * U;
+		const int32 Scale = LineScale(Item);
+		const float TextY = TextTop + (BigLine - 18.0f * Scale) * 0.5f;
 		if (Item.Value.IsEmpty())
 		{
-			DrawPixelText(Item.Label.ToString(), X + Width * 0.5f, TextTop, Color, BigScale, ETextAlign::Center);
+			DrawPixelText(Item.Label.ToString(), X + Width * 0.5f, TextY, Color, Scale, ETextAlign::Center);
 		}
 		else
 		{
-			// A setting: its name on the left, the value between arrows on the right.
-			DrawPixelText(Item.Label.ToString(), X + Margin + 4.0f * U, TextTop, Color, BigScale);
-			const FString Value = Item.bAdjustable ? FString::Printf(TEXT("<  %s  >"), *Item.Value.ToString()) : Item.Value.ToString();
-			DrawPixelText(Value, X + Width - Margin - 4.0f * U, TextTop, bPicked ? ELHUDStyle::Gold : ELHUDStyle::Soul, BigScale, ETextAlign::Right);
+			// A setting or a key: its name on the left, the value (between arrows for a setting) on the right. A name that would
+			// run into the value is cut short (the window never grows with the words).
+			FString Label = Item.Label.ToString();
+			const float Room = Width - 2.0f * Margin - 8.0f * U - MeasurePixelText(ValueText(Item), Scale) - 10.0f * U;
+			if (MeasurePixelText(Label, Scale) > Room)
+			{
+				while (Label.Len() > 3 && MeasurePixelText(Label + TEXT(".."), Scale) > Room)
+				{
+					Label.LeftChopInline(1);
+				}
+				Label = Label.TrimEnd() + TEXT("..");
+			}
+			DrawPixelText(Label, X + Margin + 4.0f * U, TextY, Color, Scale);
+			DrawPixelText(ValueText(Item), X + Width - Margin - 4.0f * U, TextY, bPicked ? ELHUDStyle::Gold : ELHUDStyle::Soul, Scale, ETextAlign::Right);
 		}
 		if (!Item.Detail.IsEmpty())
 		{

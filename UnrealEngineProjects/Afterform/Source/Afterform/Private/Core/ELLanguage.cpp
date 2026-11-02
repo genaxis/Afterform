@@ -16,6 +16,9 @@ namespace ELLanguage
 	/** Languages the game has. */
 	static const TCHAR* const Cultures[] = { TEXT("en"), TEXT("ru") };
 
+	/** The preview language the menu chose in the editor (the engine does not report the one in use, only its settings). */
+	static FString EditorPreview;
+
 	void SetLanguage(const FString& RawCulture)
 	{
 		const FString Culture = RawCulture.ToLower();
@@ -32,7 +35,16 @@ namespace ELLanguage
 #if WITH_EDITOR
 		if (GIsEditor)
 		{
-			FTextLocalizationManager::Get().EnableGameLocalizationPreview(Culture);
+			// English is the native language of the texts: no preview at all; any other is a preview.
+			EditorPreview = Culture;
+			if (Culture == Cultures[0])
+			{
+				FTextLocalizationManager::Get().DisableGameLocalizationPreview();
+			}
+			else
+			{
+				FTextLocalizationManager::Get().EnableGameLocalizationPreview(Culture);
+			}
 			return;
 		}
 #endif
@@ -45,8 +57,12 @@ namespace ELLanguage
 		// In the editor the game's texts follow the preview language, whoever turned it on (the menu or a test).
 		if (GIsEditor)
 		{
-			const FTextLocalizationManager& Manager = FTextLocalizationManager::Get();
-			return Manager.IsGameLocalizationPreviewEnabled() ? Manager.GetConfiguredGameLocalizationPreviewLanguage().Left(2) : FString(Cultures[0]);
+			// A preview a test turned on itself counts as Russian, the only other language.
+			if (!FTextLocalizationManager::Get().IsGameLocalizationPreviewEnabled())
+			{
+				return Cultures[0];
+			}
+			return EditorPreview.IsEmpty() || EditorPreview == Cultures[0] ? FString(Cultures[1]) : EditorPreview;
 		}
 #endif
 		const FString Current = FInternationalization::Get().GetCurrentLanguage()->GetTwoLetterISOLanguageName();

@@ -53,7 +53,10 @@ def import_noise():
     texture.set_editor_property("srgb", False)
     texture.set_editor_property("filter", unreal.TextureFilter.TF_NEAREST)
     texture.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_DEFAULT)
-    texture.set_editor_property("mip_gen_settings", unreal.TextureMipGenSettings.TMGS_FROM_TEXTURE_GROUP)
+    # No mips and no streaming (2026-11-02, the owner saw the surfaces change as the hero moved): with point filtering every
+    # switch of mip or every streamed-in mip changed the voxel pattern at once. One level keeps each voxel where it is.
+    texture.set_editor_property("mip_gen_settings", unreal.TextureMipGenSettings.TMGS_NO_MIPMAPS)
+    texture.set_editor_property("never_stream", True)
     asset_library.save_loaded_asset(texture)
     return texture
 

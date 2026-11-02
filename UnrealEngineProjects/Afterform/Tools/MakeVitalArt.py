@@ -188,50 +188,48 @@ def vital_hans():
     return c
 
 def vital_gwil():
-    """Gwil: a heart of coral pierced by an arrow."""
+    """Gwil: a heart grown of coral, branching and porous (the sea he came from)."""
     c = Canvas()
-    c.shade(heart(16.0, 17.0, 11.0), CORAL, spread=1.8)
-    # Coral pores.
-    for x, y in ((10, 10), (13, 13), (20, 11), (17, 17), (11, 18), (22, 16), (15, 22), (19, 21), (8, 14), (24, 12)):
-        c.put(x, y, CORAL[1])
-    c.line([(3, 27), (27, 6)], WOOD[1])
-    c.line([(4, 27), (28, 6)], WOOD[2])
-    for x, y in ((27, 5), (28, 5), (28, 4), (29, 4), (26, 6), (29, 6)):
-        c.put(x, y, STEEL[3])
-    for x, y in ((2, 26), (3, 28), (1, 27), (2, 29), (4, 29)):
-        c.put(x, y, (120, 220, 200, 255))
+    shape = heart(16.0, 17.0, 11.0)
+    c.shade(shape, CORAL, spread=1.8)
+    # Coral branches over the surface and pores between them.
+    for points in ([(16, 26), (15, 20), (12, 15), (9, 11)], [(15, 20), (19, 15), (22, 10)], [(12, 15), (14, 11)], [(19, 15), (24, 15)]):
+        c.line(points, CORAL[1])
+    for x, y in ((10, 14), (13, 18), (20, 12), (18, 18), (11, 19), (22, 17), (16, 23), (8, 12), (24, 11), (17, 13)):
+        if shape(x, y):
+            c.put(x, y, CORAL[0])
+    for x, y in ((9, 10), (10, 9), (21, 9)):
+        c.put(x, y, CORAL[4])
     return c
 
 
 def vital_gark():
-    """Gark: an iron heart stamped with the red cross of a verdict, held by rivets."""
+    """Gark: a dark, scarred heart sewn up with coarse stitches, the heart of an executioner."""
     c = Canvas()
-    c.shade(heart(16.0, 17.0, 11.0), IRON, spread=1.6)
-    red = (196, 24, 30, 255)
-    c.line([(11, 11), (21, 21)], red, 2)
-    c.line([(21, 11), (11, 21)], red, 2)
-    for x, y in ((8, 10), (24, 10), (16, 26), (6, 15), (26, 15)):
-        c.put(x, y, IRON[4])
+    dark = [(30, 6, 10, 255), (62, 12, 18, 255), (98, 20, 26, 255), (134, 34, 38, 255), (176, 70, 70, 255)]
+    c.shade(heart(16.0, 17.0, 11.0), dark, spread=1.6)
+    scar = (200, 150, 130, 255)
+    c.line([(9, 10), (14, 15), (17, 21), (20, 26)], (40, 8, 12, 255))
+    for x, y in ((10, 9), (12, 13), (14, 14), (15, 18), (17, 20), (18, 24)):
+        c.put(x - 1, y + 1, scar)
+        c.put(x + 1, y - 1, scar)
+    c.line([(20, 9), (24, 13)], (40, 8, 12, 255))
+    c.put(21, 12, scar)
+    c.put(23, 10, scar)
     return c
 
 
 def vital_lancer():
-    """Lancer: a heart of dragon scales glowing like embers."""
+    """Lancer: the dragon's heart, dark scales split by veins of fire."""
     c = Canvas()
     shape = heart(16.0, 17.0, 11.0)
-    c.shade(shape, EMBER, spread=1.6)
-    # Overlapping scales: the lower rim of each one is dark, its middle catches the light.
-    for row in range(6):
-        for column in range(6):
-            cx = 4.5 + column * 5 + (2.5 if row % 2 else 0)
-            cy = 7.0 + row * 4.0
-            for y in range(SIZE):
-                for x in range(SIZE):
-                    d = math.hypot(x + 0.5 - cx, y + 0.5 - cy)
-                    if shape(x, y) and 2.2 <= d <= 3.0 and y + 0.5 >= cy:
-                        c.put(x, y, EMBER[1])
-    c.put(16, 16, (255, 250, 220, 255))
+    c.shade(shape, [(40, 14, 10, 255), (80, 26, 16, 255), (124, 40, 20, 255), (166, 62, 28, 255), (204, 96, 44, 255)], spread=1.4)
+    fire = [(255, 150, 40, 255), (255, 210, 110, 255)]
+    for points in ([(16, 9), (15, 14), (16, 19), (15, 25)], [(15, 14), (10, 12), (7, 14)], [(16, 19), (21, 16), (25, 12)], [(15, 14), (20, 11)]):
+        c.line(points, fire[0])
+    c.shade(ellipse(15.5, 17.5, 2.2, 2.2), [fire[0], fire[1], (255, 250, 220, 255)], spread=0.6)
     return c
+
 
 def vital_nemo():
     """Nemo: a power core, a hexagon with a glowing heart of light and circuit lines."""
@@ -249,33 +247,31 @@ def vital_nemo():
 
 
 def vital_rice():
-    """Rice: a revolver cylinder; its six chambers hold amber rounds."""
+    """Rice: a hot heart, its cracks glowing amber like the barrels after a long burst."""
     c = Canvas()
-    c.shade(ellipse(16, 16, 13, 13), STEEL, spread=1.5)
-    for index in range(6):
-        angle = math.radians(index * 60 - 90)
-        cx, cy = 16 + math.cos(angle) * 7.5, 16 + math.sin(angle) * 7.5
-        c.shade(ellipse(cx, cy, 3, 3), BRASS, spread=1.0)
-        c.put(int(cx), int(cy), (60, 30, 10, 255))
-    c.shade(ellipse(16, 16, 2.2, 2.2), STEEL, spread=0.8, base=1)
+    shape = heart(16.0, 17.0, 11.0)
+    c.shade(shape, BLOOD, spread=1.7)
+    amber = (255, 168, 40, 255)
+    for points in ([(11, 9), (13, 13), (11, 17), (14, 22)], [(20, 10), (18, 15), (21, 19)], [(13, 13), (17, 14)]):
+        c.line(points, amber)
+    for x, y in ((12, 11), (19, 13), (13, 20), (20, 18)):
+        c.put(x, y, (255, 236, 160, 255))
     return c
 
 
 def vital_spite():
-    """Spite: a playing card with a heart, the jester's suit."""
+    """Spite: a wind-up clockwork heart with a key in its side, a toy that laughs."""
     c = Canvas()
-    card = lambda x, y: 6 <= x <= 25 and 2 <= y <= 29 and not ((x in (6, 25)) and (y in (2, 29)))
-    c.shade(card, PAPER, spread=0.8, base=2.5)
-    border = (124, 70, 166, 255)
-    for x in range(7, 25):
-        c.put(x, 3, border)
-        c.put(x, 28, border)
-    for y in range(4, 28):
-        c.put(7, y, border)
-        c.put(24, y, border)
-    c.shade(heart(16.0, 16.5, 6.0), BLOOD, spread=1.2)
-    for cx, cy in ((10, 6), (21, 25)):
-        c.shade(heart(cx + 0.5, cy + 0.5, 1.8), BLOOD, spread=0.5)
+    shape = heart(15.0, 17.0, 10.5)
+    c.shade(shape, [(70, 20, 60, 255), (124, 36, 100, 255), (182, 62, 142, 255), (226, 112, 182, 255), (250, 176, 220, 255)], spread=1.6)
+    c.shade(ring(15, 17, 5.2, 3.6), BRASS, spread=0.8, base=2.5)
+    c.put(15, 13, BRASS[4])
+    c.line([(15, 17), (15, 14)], BRASS[1])
+    c.line([(15, 17), (17, 18)], BRASS[1])
+    # The key on the right side.
+    c.line([(25, 17), (29, 17)], STEEL[2])
+    c.shade(ring(29.5, 14.5, 2.2, 0.8), STEEL, spread=0.6)
+    c.shade(ring(29.5, 19.5, 2.2, 0.8), STEEL, spread=0.6)
     return c
 
 
@@ -296,41 +292,28 @@ def vital_umas():
 
 
 def vital_zart():
-    """Zart: the round seal of stability with its rune."""
+    """Zart: a heart held shut by a stabilizing seal, its rune burning teal."""
     c = Canvas()
-    c.shade(ellipse(16, 16, 13, 13), TEAL, spread=1.4)
-    c.shade(ring(16, 16, 10.5, 8.5), TEAL, spread=0.6, base=4)
-    rune = TEAL[0]
-    c.line([(16, 8), (16, 24)], rune, 2)
-    c.line([(10, 13), (22, 13)], rune, 2)
-    c.line([(11, 21), (16, 17), (21, 21)], rune, 2)
+    c.shade(heart(16.0, 17.0, 11.0), BLOOD, spread=1.6)
+    c.shade(ring(16, 17, 7.5, 5.8), TEAL, spread=0.6, base=3)
+    rune = TEAL[4]
+    c.line([(16, 12), (16, 22)], rune)
+    c.line([(12, 15), (20, 15)], rune)
+    c.line([(13, 20), (16, 18), (19, 20)], rune)
     return c
 
 
 def vital_callisto():
-    """Callisto: the crown of command (he has no head; the crown floats where it would be)."""
+    """Callisto: a gilded heart, the command that beats where his head is not."""
     c = Canvas()
-    spikes = ((6.5, 5.0), (16.0, 2.5), (25.5, 5.0))
-
-    def crown(x, y):
-        if 17 <= y <= 26 and 4 <= x <= 27:
-            return True
-        for ax, ay in spikes:
-            if ay <= y + 0.5 <= 18:
-                half = 5.0 * (y + 0.5 - ay) / (18 - ay)
-                if abs(x + 0.5 - ax) <= half:
-                    return True
-        return False
-    c.shade(crown, GOLD, spread=1.5)
-    for x in range(4, 28):
-        c.put(x, 18, GOLD[1])
-        c.put(x, 25, GOLD[1])
-    for (ax, ay), color in zip(spikes, ((60, 120, 220, 255), (210, 30, 40, 255), (60, 120, 220, 255))):
-        c.shade(ellipse(ax, ay + 0.5, 1.6, 1.6), [color, color, (255, 255, 255, 255)], spread=0.6)
-    c.shade(ellipse(16, 21.5, 2.4, 2.4), [(120, 10, 20, 255), (210, 30, 40, 255), (255, 140, 140, 255)], spread=0.8)
-    for x in (9, 23):
-        c.shade(ellipse(x, 21.5, 1.4, 1.4), [(30, 70, 150, 255), (70, 140, 230, 255), (200, 230, 255, 255)], spread=0.6)
+    c.shade(heart(16.0, 17.5, 11.0), GOLD, spread=1.8)
+    for points in ([(16, 10), (16, 25)], [(10, 14), (22, 14)]):
+        c.line(points, GOLD[1])
+    c.shade(ellipse(16, 14.5, 2.4, 2.4), [(120, 10, 20, 255), (210, 30, 40, 255), (255, 140, 140, 255)], spread=0.8)
+    for x, y in ((9, 10), (10, 9), (21, 9)):
+        c.put(x, y, GOLD[4])
     return c
+
 
 def vital_okin():
     """Okin: a heart inside a steel gear, the beat of his mechanical arm."""
@@ -349,19 +332,18 @@ def vital_okin():
 
 
 def vital_frida():
-    """Frida: a lamp whose flame cleanses, hung on short chains."""
+    """Frida: a flame burning inside her ribs, the light she cleanses with."""
     c = Canvas()
-    c.line([(16, 1), (16, 5)], STEEL[2])
-    c.line([(12, 6), (16, 3), (20, 6)], STEEL[2])
-    cage = lambda x, y: 9 <= x <= 22 and 7 <= y <= 27
-    c.shade(cage, BRASS, spread=1.0, base=1.5)
-    c.shade(ellipse(15.5, 17.5, 4.5, 8.5), FLAME, spread=1.3, base=2.5)
-    c.shade(ellipse(15.5, 19.5, 2, 4.5), FLAME, spread=0.4, base=4)
-    for x in range(9, 23):
-        c.put(x, 7, BRASS[3])
-        c.put(x, 27, BRASS[0])
+    bone = [(110, 96, 84, 255), (170, 156, 138, 255), (220, 210, 192, 255), (248, 242, 228, 255)]
+    c.shade(tube([(16, 3), (16, 29)], 1.2), bone, spread=0.5, base=2)
+    for row in range(5):
+        y = 7 + row * 4.5
+        width = 11 - abs(row - 2) * 1.5
+        c.shade(tube([(16, y), (16 - width * 0.6, y + 1), (16 - width, y + 3.5)], 1.0), bone, spread=0.6, base=2)
+        c.shade(tube([(16, y), (16 + width * 0.6, y + 1), (16 + width, y + 3.5)], 1.0), bone, spread=0.6, base=2)
+    c.shade(ellipse(16, 18, 4.2, 7.5), FLAME, spread=1.2, base=2.5)
+    c.shade(ellipse(16, 20, 2, 3.8), FLAME, spread=0.4, base=4)
     return c
-
 
 VITALS = {
     "Hans": vital_hans,

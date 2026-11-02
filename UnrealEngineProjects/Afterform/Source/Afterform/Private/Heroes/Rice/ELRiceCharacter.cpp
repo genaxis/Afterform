@@ -1,5 +1,6 @@
 #include "Heroes/Rice/ELRiceCharacter.h"
 
+#include "Heroes/ELHeroDodges.h"
 #include "AbilitySystem/Abilities/ELAbilityMovement.h"
 #include "Core/ELGameplayTags.h"
 #include "Engine/World.h"
@@ -33,7 +34,7 @@ AELRiceCharacter::AELRiceCharacter()
 	};
 	AddDefault(UELAbilityJump::StaticClass(), ELGameplayTags::InputTagJump);
 	AddDefault(UELAbilityMantle::StaticClass(), ELGameplayTags::InputTagJump);
-	AddDefault(UELAbilityDodge::StaticClass(), ELGameplayTags::InputTagAbilityOne);
+	AddDefault(UELAbilityRiceDodge::StaticClass(), ELGameplayTags::InputTagAbilityOne);
 	AddDefault(UELAbilityRiceShot::StaticClass(), ELGameplayTags::InputTagAttackPrimary);
 	AddDefault(UELAbilityRiceStream::StaticClass(), ELGameplayTags::InputTagAttackHeavy);
 	AddDefault(UELAbilityRiceAim::StaticClass(), ELGameplayTags::InputTagAttackSecondary);

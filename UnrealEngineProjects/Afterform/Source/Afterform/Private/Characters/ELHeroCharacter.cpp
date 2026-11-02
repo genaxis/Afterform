@@ -1,5 +1,7 @@
 #include "Characters/ELHeroCharacter.h"
 
+#include "World/ELImpactBurst.h"
+#include "Heroes/ELHeroDodges.h"
 #include "AbilitySystem/Abilities/ELAbilityMovement.h"
 #include "AbilitySystem/Attributes/ELHealthSet.h"
 #include "AbilitySystem/Attributes/ELResourceSet.h"
@@ -49,6 +51,17 @@ AELHeroCharacter::AELHeroCharacter()
 	DefaultHeroName = NSLOCTEXT("Afterform", "HansName", "Hans");
 	DefaultResourceName = NSLOCTEXT("Afterform", "HansResource", "Resolve");
 
+	// Movement of heroes (2026-11-02, the owner: "gravity is low, the control limps"): heavier and snappier than enemies.
+	// A jump rises about 4.3 m in 0.42 s instead of 5.9 m in 0.63 s; the air obeys the stick; turns are quick.
+	UCharacterMovementComponent* HeroMovement = GetCharacterMovement();
+	HeroMovement->GravityScale = 5.0f;
+	HeroMovement->JumpZVelocity = 2050.0f;
+	HeroMovement->AirControl = 0.85f;
+	HeroMovement->BrakingDecelerationFalling = 0.0f;
+	HeroMovement->MaxAcceleration = 8192.0f;
+	HeroMovement->BrakingDecelerationWalking = 8192.0f;
+	HeroMovement->RotationRate = FRotator(0.0f, 1440.0f, 0.0f);
+
 	// Hans's starting values (HERO_001 in the old data table).
 	DefaultAttributes.MaxHealth = 120.0f;
 	DefaultAttributes.MaxPosture = 100.0f;
@@ -73,7 +86,7 @@ AELHeroCharacter::AELHeroCharacter()
 	};
 	AddDefault(UELAbilityJump::StaticClass(), ELGameplayTags::InputTagJump);
 	AddDefault(UELAbilityMantle::StaticClass(), ELGameplayTags::InputTagJump);
-	AddDefault(UELAbilityDodge::StaticClass(), ELGameplayTags::InputTagAbilityOne);
+	AddDefault(UELAbilityHansDodge::StaticClass(), ELGameplayTags::InputTagAbilityOne);
 	AddDefault(UELAbilityHansNeskCombo::StaticClass(), ELGameplayTags::InputTagAttackPrimary);
 	AddDefault(UELAbilityHansHeavyStrike::StaticClass(), ELGameplayTags::InputTagAttackHeavy);
 	AddDefault(UELAbilityHansGuard::StaticClass(), ELGameplayTags::InputTagAttackSecondary);
@@ -152,6 +165,7 @@ void AELHeroCharacter::SetupVoxelModel()
 		AddActorWorldOffset(FVector(0.0f, 0.0f, ModelHeight * 0.5f - HalfHeight));
 	}
 	VoxelBody->SetRelativeLocation(FVector(0.0f, 0.0f, -GetCapsuleComponent()->GetUnscaledCapsuleHalfHeight()));
+	BodyBaseLocation = VoxelBody->GetRelativeLocation();
 	VoxelAnimator->Setup(VoxelBody, Model, HeroData->PoseStyle, HeroData->Weapons, HeroData->Animations, GetBaseMoveSpeed());
 	VoxelBody->SetVisibility(true);
 	VoxelMaterial = VoxelBody->CreateDynamicMaterialInstance(0);
@@ -279,6 +293,19 @@ UELVoxelAnimator* AELHeroCharacter::GetVoxelAnimator() const
 
 void AELHeroCharacter::PlayWeaponSwing(float Duration, float ArcDegrees, bool bHeavy)
 {
+	// The trail of the blade: pale bits along the arc of the swing (gold for a heavy one), gone in a moment.
+	if (UWorld* World = GetWorld(); World && World->GetNetMode() != NM_DedicatedServer && ArcDegrees > 1.0f)
+	{
+		const FVector Forward = GetActorForwardVector().GetSafeNormal2D();
+		const int32 Bits = bHeavy ? 9 : 6;
+		for (int32 Bit = 0; Bit < Bits; ++Bit)
+		{
+			const float Yaw = -ArcDegrees * 0.5f + ArcDegrees * Bit / FMath::Max(Bits - 1, 1);
+			const FVector Along = Forward.RotateAngleAxis(Yaw, FVector::UpVector);
+			AELImpactBurst::Spawn(World, GetActorLocation() + Along * 480.0f + FVector(0.0f, 0.0f, 60.0f + Bit * (bHeavy ? -25.0f : 0.0f)), Along,
+				bHeavy ? FLinearColor(1.0f, 0.8f, 0.4f) : FLinearColor(0.85f, 0.9f, 1.0f), 1, bHeavy ? 55.0f : 40.0f, 200.0f);
+		}
+	}
 	if (HasVoxelModel())
 	{
 		VoxelAnimator->PlaySwing(Duration, ArcDegrees, bHeavy);
@@ -415,6 +442,163 @@ void AELHeroCharacter::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	Super::EndPlay(EndPlayReason);
 }
 
+const UELAbilityDodge* AELHeroCharacter::GetOwnDodge() const
+{
+	for (const FELAbilitySetAbility& Entry : DefaultAbilities)
+	{
+		if (Entry.InputTag == ELGameplayTags::InputTagAbilityOne && Entry.Ability && Entry.Ability->IsChildOf(UELAbilityDodge::StaticClass()))
+		{
+			return GetDefault<UELAbilityDodge>(Entry.Ability.Get());
+		}
+	}
+	return nullptr;
+}
+
+void AELHeroCharacter::UpdateBodyPose(float DeltaSeconds)
+{
+	if (!VoxelBody || !HasVoxelModel())
+	{
+		return;
+	}
+	const float Now = GetWorld()->GetTimeSeconds();
+	const bool bDodging = HasGameplayTag(ELGameplayTags::StateDodging);
+	if (bDodging && DodgeStartTime < 0.0f)
+	{
+		DodgeStartTime = Now;
+	}
+	else if (!bDodging)
+	{
+		DodgeStartTime = -1.0f;
+	}
+	const UELAbilityDodge* Dodge = GetOwnDodge();
+	const EELDodgeStyle Style = Dodge ? Dodge->GetDodgeStyle() : EELDodgeStyle::Roll;
+	const float Progress = bDodging && Dodge ? FMath::Clamp((Now - DodgeStartTime) / FMath::Max(Dodge->GetDodgeDuration(), 0.05f), 0.0f, 1.0f) : 0.0f;
+
+	// A whole turn of the body during a dodge (around the middle of the capsule), or a lean (around the feet).
+	FQuat Turn = FQuat::Identity;
+	float WantedLean = 0.0f;
+	bool bBodyGone = false;
+	if (HasGameplayTag(ELGameplayTags::StateSliding))
+	{
+		// The slide: low and leaning back, the feet ahead.
+		WantedLean = -38.0f;
+	}
+	else if (bDodging)
+	{
+		const float Ease = FMath::InterpEaseInOut(0.0f, 1.0f, Progress, 2.0f);
+		switch (Style)
+		{
+		case EELDodgeStyle::Roll:
+			Turn = FQuat(FVector::RightVector, FMath::DegreesToRadians(360.0f * Ease));
+			break;
+		case EELDodgeStyle::Flip:
+			Turn = FQuat(FVector::RightVector, FMath::DegreesToRadians(-360.0f * Ease));
+			break;
+		case EELDodgeStyle::BarrelRoll:
+			Turn = FQuat(FVector::ForwardVector, FMath::DegreesToRadians(360.0f * Ease));
+			break;
+		case EELDodgeStyle::Spin:
+			Turn = FQuat(FVector::UpVector, FMath::DegreesToRadians(360.0f * Ease));
+			break;
+		case EELDodgeStyle::Vanish:
+			bBodyGone = Progress > 0.05f && Progress < 0.85f;
+			break;
+		case EELDodgeStyle::Blink:
+			bBodyGone = Progress < 0.6f;
+			break;
+		case EELDodgeStyle::Jet:
+			WantedLean = 30.0f;
+			break;
+		case EELDodgeStyle::Vault:
+			WantedLean = 25.0f - 50.0f * Progress;
+			break;
+		default:
+			WantedLean = 18.0f;
+			break;
+		}
+	}
+	BodyLean = FMath::FInterpTo(BodyLean, WantedLean, DeltaSeconds, 14.0f);
+	VoxelBody->SetHiddenInGame(bBodyGone);
+
+	// The lean turns around the feet (BodyBaseLocation), a dodge's turn around the middle of the capsule (the origin).
+	static const FQuat ModelFacing = FRotator(0.0f, -90.0f, 0.0f).Quaternion();
+	const FQuat Lean(FVector::RightVector, FMath::DegreesToRadians(BodyLean));
+	const FVector LeanedFeet = BodyBaseLocation;
+	const FQuat Whole = Turn * Lean;
+	VoxelBody->SetRelativeLocationAndRotation(Turn.RotateVector(LeanedFeet), Whole * ModelFacing);
+}
+
+void AELHeroCharacter::UpdateMovementFx(float DeltaSeconds)
+{
+	UWorld* World = GetWorld();
+	if (!World || World->GetNetMode() == NM_DedicatedServer)
+	{
+		return;
+	}
+	const float Now = World->GetTimeSeconds();
+	const float HalfHeight = GetSimpleCollisionHalfHeight();
+	const FVector Feet = GetActorLocation() - FVector(0.0f, 0.0f, HalfHeight - 20.0f);
+	const FVector Middle = GetActorLocation();
+	const FVector Back = -GetVelocity().GetSafeNormal2D();
+	static const FLinearColor Dust(0.42f, 0.38f, 0.48f);
+	static const FLinearColor Soul(0.42f, 0.95f, 0.9f);
+	const bool bDodging = HasGameplayTag(ELGameplayTags::StateDodging);
+	const bool bDashing = HasGameplayTag(ELGameplayTags::StateDashing);
+	const bool bBursting = bDodging || bDashing;
+	const UELAbilityDodge* Dodge = GetOwnDodge();
+	const EELDodgeStyle Style = Dodge ? Dodge->GetDodgeStyle() : EELDodgeStyle::Roll;
+
+	// The start of a dodge or a dash: its own puff.
+	if (bBursting && !bWasBursting)
+	{
+		if (bDodging && (Style == EELDodgeStyle::Blink || Style == EELDodgeStyle::Vanish))
+		{
+			AELImpactBurst::Spawn(World, Middle, FVector::UpVector, Style == EELDodgeStyle::Blink ? Soul : FLinearColor(0.3f, 0.26f, 0.34f), 22, 70.0f, 900.0f);
+		}
+		else if (bDodging && Style == EELDodgeStyle::Jet)
+		{
+			AELImpactBurst::Spawn(World, Middle + Back * 150.0f, Back, FLinearColor(1.0f, 0.55f, 0.15f), 18, 55.0f, 1600.0f);
+		}
+		else
+		{
+			AELImpactBurst::Spawn(World, Feet, Back + FVector(0.0f, 0.0f, 0.4f), Dust, 12, 55.0f, 700.0f);
+		}
+	}
+	// The end of a blink or a vanish: the hero shows again in a second puff.
+	if (!bBursting && bWasBursting && (Style == EELDodgeStyle::Blink || Style == EELDodgeStyle::Vanish))
+	{
+		AELImpactBurst::Spawn(World, Middle, FVector::UpVector, Style == EELDodgeStyle::Blink ? Soul : FLinearColor(0.3f, 0.26f, 0.34f), 16, 60.0f, 700.0f);
+	}
+	bWasBursting = bBursting;
+
+	// Trails: light bits behind a dash or a moving dodge, dust under a slide and under a run at full speed.
+	const bool bSliding = HasGameplayTag(ELGameplayTags::StateSliding);
+	const bool bTrail = (bBursting && Style != EELDodgeStyle::Blink && Style != EELDodgeStyle::Vanish) || bSliding;
+	const bool bRunDust = RunMomentum > 0.95f && GetCharacterMovement()->IsMovingOnGround();
+	const float Interval = bTrail ? 0.04f : 0.22f;
+	if ((bTrail || bRunDust) && Now - LastTrailTime >= Interval)
+	{
+		LastTrailTime = Now;
+		if (bSliding || bRunDust)
+		{
+			AELImpactBurst::Spawn(World, Feet, Back + FVector(0.0f, 0.0f, 0.6f), Dust, bSliding ? 5 : 3, 40.0f, 500.0f);
+		}
+		else
+		{
+			const FLinearColor Trail = Style == EELDodgeStyle::Jet ? FLinearColor(1.0f, 0.6f, 0.2f) : FLinearColor(0.75f, 0.85f, 1.0f);
+			AELImpactBurst::Spawn(World, Middle, Back, Trail, 4, 35.0f, 250.0f);
+		}
+	}
+
+	// The second jump: a sudden rise in the air leaves a ring of light under the feet.
+	const float Vertical = GetVelocity().Z;
+	if (GetCharacterMovement()->IsFalling() && Vertical - LastVerticalSpeed > 1200.0f)
+	{
+		AELImpactBurst::Spawn(World, Feet, FVector::DownVector, Soul, 14, 45.0f, 900.0f);
+	}
+	LastVerticalSpeed = Vertical;
+}
+
 bool AELHeroCharacter::SpendStamina(float Amount)
 {
 	if (Stamina < Amount)
@@ -437,6 +621,12 @@ void AELHeroCharacter::Landed(const FHitResult& Hit)
 {
 	Super::Landed(Hit);
 	bAirJumpUsed = false;
+
+	// A hard landing throws up a ring of dust (cosmetic, every machine that moves the hero).
+	if (GetWorld() && GetWorld()->GetNetMode() != NM_DedicatedServer && LastVerticalSpeed < -1800.0f)
+	{
+		AELImpactBurst::Spawn(GetWorld(), Hit.ImpactPoint + FVector(0.0f, 0.0f, 20.0f), FVector::UpVector, FLinearColor(0.42f, 0.38f, 0.48f), 16, 50.0f, 800.0f);
+	}
 }
 
 TArray<FELAbilitySetAbility> AELHeroCharacter::GetSharedAbilities() const
@@ -457,6 +647,8 @@ void AELHeroCharacter::Tick(float DeltaSeconds)
 
 	// Stamina refills by itself, one charge every StaminaRefillSeconds (the same on the owner and on the server).
 	Stamina = FMath::Min(Stamina + DeltaSeconds / StaminaRefillSeconds, MaxStamina);
+	UpdateBodyPose(DeltaSeconds);
+	UpdateMovementFx(DeltaSeconds);
 
 	if (HasAuthority())
 	{
@@ -578,7 +770,8 @@ UMeshComponent* AELHeroCharacter::GetBodyMeshForEffects() const
 bool AELHeroCharacter::IsSprinting() const
 {
 	const bool bStrafing = HasGameplayTag(ELGameplayTags::StateAiming) || HasGameplayTag(ELGameplayTags::StateDrawing) || HasGameplayTag(ELGameplayTags::StateBlocking);
-	return bSprintHeld && !bWalkMode && !bStrafing && IsAlive() && GetVelocity().SizeSquared2D() > FMath::Square(100.0f);
+	// There is no run key any more (2026-11-02): a run that has built up is the sprint.
+	return RunMomentum > 0.7f && !bWalkMode && !bStrafing && IsAlive() && GetVelocity().SizeSquared2D() > FMath::Square(100.0f);
 }
 
 void AELHeroCharacter::UpdateMovementStance(float DeltaSeconds)
@@ -607,20 +800,32 @@ void AELHeroCharacter::UpdateMovementStance(float DeltaSeconds)
 	{
 		Multiplier = FMath::Min(Multiplier, AimMoveSpeedMultiplier);
 	}
-	else if (bSprintHeld && !bWalkMode)
-	{
-		Multiplier = SprintSpeedMultiplier;
-	}
 
-	// The run builds up (the Deadlock way): running on in one direction speeds the hero up a little; stopping, a sharp turn,
-	// a stance or the walk mode lose it quickly. Both machines see the same velocity, so they agree on the pace.
+	// The run builds up (the Deadlock way, 2026-11-02): a hero starts a little slower than the jog and, running on in one
+	// direction, speeds up to a sprint; stopping or a stance lose it quickly, a sharp turn loses half of it. A run kept in the
+	// air (a jump, a dash) is not lost. Both machines see the same velocity, so they agree on the pace.
 	const FVector RunDirection = GetVelocity().GetSafeNormal2D();
-	const bool bRunning = !bWalkMode && !bGuarding && !bAiming && !bDrawing && GetCharacterMovement()->IsMovingOnGround()
-		&& GetVelocity().Size2D() >= GetBaseMoveSpeed() * 0.8f;
-	const bool bTurned = !LastRunDirection.IsNearlyZero() && FVector::DotProduct(RunDirection, LastRunDirection) < FMath::Cos(FMath::DegreesToRadians(400.0f * DeltaSeconds + 2.0f));
-	RunMomentum = bRunning && !bTurned ? FMath::Min(RunMomentum + DeltaSeconds / MomentumBuildSeconds, 1.0f) : FMath::Max(RunMomentum - DeltaSeconds / 0.35f, 0.0f);
+	const bool bStance = bWalkMode || bGuarding || bAiming || bDrawing;
+	const bool bMoving = GetVelocity().Size2D() >= GetBaseMoveSpeed() * 0.6f;
+	const bool bTurned = !LastRunDirection.IsNearlyZero() && !RunDirection.IsNearlyZero()
+		&& FVector::DotProduct(RunDirection, LastRunDirection) < FMath::Cos(FMath::DegreesToRadians(500.0f * DeltaSeconds + 3.0f));
+	if (bStance || !bMoving)
+	{
+		RunMomentum = FMath::Max(RunMomentum - DeltaSeconds / 0.3f, 0.0f);
+	}
+	else if (bTurned)
+	{
+		RunMomentum *= 0.5f;
+	}
+	else if (GetCharacterMovement()->IsMovingOnGround())
+	{
+		RunMomentum = FMath::Min(RunMomentum + DeltaSeconds / MomentumBuildSeconds, 1.0f);
+	}
 	LastRunDirection = RunDirection;
-	Multiplier *= 1.0f + MomentumSpeedBonus * RunMomentum;
+	if (!bStance)
+	{
+		Multiplier *= FMath::Lerp(MomentumStartScale, MomentumTopScale, RunMomentum);
+	}
 	// The green signal of the Mother Traffic Core: a high-speed window.
 	if (HasGameplayTag(ELGameplayTags::StateGreenWave))
 	{
@@ -827,8 +1032,6 @@ void AELHeroCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCom
 
 	EnhancedInput->BindAction(InputConfig->MoveAction, ETriggerEvent::Triggered, this, &AELHeroCharacter::InputMove);
 	EnhancedInput->BindAction(InputConfig->LookAction, ETriggerEvent::Triggered, this, &AELHeroCharacter::InputLook);
-	EnhancedInput->BindAction(InputConfig->SprintAction, ETriggerEvent::Started, this, &AELHeroCharacter::InputSprintPressed);
-	EnhancedInput->BindAction(InputConfig->SprintAction, ETriggerEvent::Completed, this, &AELHeroCharacter::InputSprintReleased);
 	EnhancedInput->BindAction(InputConfig->WalkAction, ETriggerEvent::Started, this, &AELHeroCharacter::InputWalkToggle);
 	EnhancedInput->BindAction(InputConfig->PingAction, ETriggerEvent::Started, this, &AELHeroCharacter::InputPing);
 

@@ -10,6 +10,7 @@
 #include "EngineUtils.h"
 #include "GameFramework/PlayerController.h"
 #include "World/ELAbyssPortal.h"
+#include "World/ELHubAmbience.h"
 #include "World/ELObelisk.h"
 
 AELImmersionEdge::AELImmersionEdge()
@@ -24,6 +25,8 @@ void AELImmersionEdge::BeginPlay()
 
 	// Every machine puts up the tree of its own player (GDD 8.1: the Obelisk is the Return Tree).
 	GetWorld()->SpawnActor<AELObelisk>(AELObelisk::StaticClass(), FTransform(ObeliskSpot));
+	// Clouds, souls, sparks and debris: the hub is alive on every machine (cosmetic, 2026-11-02).
+	GetWorld()->SpawnActor<AELHubAmbience>(AELHubAmbience::StaticClass(), FTransform::Identity);
 	if (HasAuthority())
 	{
 		FTimerHandle Timer;

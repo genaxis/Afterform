@@ -1,6 +1,7 @@
 #include "Core/ELSaveSubsystem.h"
 
 #include "Afterform.h"
+#include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "HAL/IConsoleManager.h"
@@ -35,13 +36,46 @@ void UELSaveSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 {
 	Super::Initialize(Collection);
 	SessionId = FGuid::NewGuid().ToString(EGuidFormats::Digits);
+	if (GEngine)
+	{
+		GEngine->OnNetworkFailure().AddUObject(this, &UELSaveSubsystem::HandleNetworkFailure);
+		GEngine->OnTravelFailure().AddUObject(this, &UELSaveSubsystem::HandleTravelFailure);
+	}
 	LoadSettings();
 	LoadSaveIndex();
 	LoadProfile(GetActiveSlot());
 }
 
+void UELSaveSubsystem::HandleNetworkFailure(UWorld* World, UNetDriver* NetDriver, ENetworkFailure::Type Failure, const FString& Error)
+{
+	if (World && World->GetGameInstance() == GetGameInstance())
+	{
+		ConnectionError = FText::Format(NSLOCTEXT("Afterform", "JoinFailed", "Could not play together: {0}"), FText::FromString(Error));
+	}
+}
+
+void UELSaveSubsystem::HandleTravelFailure(UWorld* World, ETravelFailure::Type Failure, const FString& Error)
+{
+	if (World && World->GetGameInstance() == GetGameInstance())
+	{
+		ConnectionError = FText::Format(NSLOCTEXT("Afterform", "JoinFailed", "Could not play together: {0}"), FText::FromString(Error));
+	}
+}
+
+FText UELSaveSubsystem::TakeConnectionError()
+{
+	FText Error = ConnectionError;
+	ConnectionError = FText::GetEmpty();
+	return Error;
+}
+
 void UELSaveSubsystem::Deinitialize()
 {
+	if (GEngine)
+	{
+		GEngine->OnNetworkFailure().RemoveAll(this);
+		GEngine->OnTravelFailure().RemoveAll(this);
+	}
 	SaveSettings();
 	Super::Deinitialize();
 }

@@ -21,14 +21,14 @@ public:
 	virtual bool CanActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayTagContainer* SourceTags = nullptr, const FGameplayTagContainer* TargetTags = nullptr, FGameplayTagContainer* OptionalRelevantTags = nullptr) const override;
 	virtual void ActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo, const FGameplayEventData* TriggerEventData) override;
 
-	/** Upward speed of the second jump, cm/s (the first jump has 1860 at gravity x3). */
-	static constexpr float AirJumpSpeed = 1700.0f;
+	/** Upward speed of the second jump, cm/s (the first jump has 2050 at gravity x5). */
+	static constexpr float AirJumpSpeed = 2000.0f;
 
 	/** Horizontal speed a dash jump carries, cm/s. */
 	static constexpr float DashJumpSpeed = 3400.0f;
 
 	/** Upward speed of a dash jump: lower than a jump, so it flies long and flat. */
-	static constexpr float DashJumpLift = 1250.0f;
+	static constexpr float DashJumpLift = 1500.0f;
 
 protected:
 	/** The second jump or the dash jump ends here. */
@@ -135,6 +135,44 @@ private:
 	FELMantleTarget Target;
 };
 
+/** How a hero dodges (the owner's decision of 2026-11-02, the Risk of Rain 2 way: every hero escapes in its own manner). */
+UENUM(BlueprintType)
+enum class EELDodgeStyle : uint8
+{
+	/** A heavy forward combat roll: the body turns over once. */
+	Roll,
+
+	/** A plain fast dash. */
+	Dash,
+
+	/** A backflip: up and back, the body turns over backwards; always away from where the hero looks. */
+	Flip,
+
+	/** A long vault forward and up (a pole vault on the spear). */
+	Vault,
+
+	/** A blink: the hero is gone and stands farther on at once. */
+	Blink,
+
+	/** Gone in smoke for a moment, back a few meters away. */
+	Vanish,
+
+	/** A step with a full turn on the spot (behind the shield). */
+	Spin,
+
+	/** A low roll to the side, the body turns around its length. */
+	BarrelRoll,
+
+	/** A slow, light glide with a little rise. */
+	Glide,
+
+	/** A heavy stride forward that shoves small enemies aside. */
+	Stride,
+
+	/** A jet burst: fast and far, in the air too, the height is kept. */
+	Jet
+};
+
 /**
  * Dodge / dash (GDD 14.6): a short burst of movement in the input direction (backwards without input).
  * While it lasts the hero owns State.Dodging, which makes every hit miss (Event.DodgeEvaded is sent).
@@ -165,6 +203,12 @@ public:
 	 */
 	FVector VeerDirection(const ACharacter* Character, const FVector& Direction, float Degrees) const;
 
+	/** How this dodge moves the hero and how the body looks during it. */
+	EELDodgeStyle GetDodgeStyle() const { return DodgeStyle; }
+
+	/** Seconds the dodge lasts. */
+	float GetDodgeDuration() const { return DodgeDuration; }
+
 protected:
 	/** Dodge distance in cm. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Afterform|Dodge", meta = (ClampMin = "0"))
@@ -173,4 +217,21 @@ protected:
 	/** Dodge duration in seconds. The whole duration is invulnerable. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Afterform|Dodge", meta = (ClampMin = "0.05"))
 	float DodgeDuration = 0.32f;
+
+	/** How this hero dodges (Hans rolls). */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Afterform|Dodge")
+	EELDodgeStyle DodgeStyle = EELDodgeStyle::Roll;
+
+	/** Height of an arc dodge (flip, vault, glide), cm. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Afterform|Dodge", meta = (ClampMin = "0"))
+	float DodgeHeight = 0.0f;
+
+	/** Where a blink or a vanish lands: the farthest standing place along Direction, up to DodgeDistance; false when none. */
+	bool FindTeleportSpot(const ACharacter* Character, const FVector& Direction, FVector& OutSpot) const;
+
+	/** A stride shoves aside the common enemies in its way (server). */
+	void ShoveAlong(ACharacter* Character, const FVector& Direction) const;
+
+	/** The facing to restore after a flip (the flip keeps the hero looking ahead while it goes back). */
+	bool bRestoreOrient = false;
 };

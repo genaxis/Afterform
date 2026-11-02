@@ -1,5 +1,6 @@
 #include "Heroes/Okin/ELOkinCharacter.h"
 
+#include "Heroes/ELHeroDodges.h"
 #include "AbilitySystem/Abilities/ELAbilityMovement.h"
 #include "AbilitySystem/ELAbilitySystemComponent.h"
 #include "AbilitySystemBlueprintLibrary.h"
@@ -51,7 +52,7 @@ AELOkinCharacter::AELOkinCharacter()
 	};
 	AddDefault(UELAbilityJump::StaticClass(), ELGameplayTags::InputTagJump);
 	AddDefault(UELAbilityMantle::StaticClass(), ELGameplayTags::InputTagJump);
-	AddDefault(UELAbilityDodge::StaticClass(), ELGameplayTags::InputTagAbilityOne);
+	AddDefault(UELAbilityOkinDodge::StaticClass(), ELGameplayTags::InputTagAbilityOne);
 	AddDefault(UELAbilityOkinToria::StaticClass(), ELGameplayTags::InputTagAttackPrimary);
 	AddDefault(UELAbilityOkinGrip::StaticClass(), ELGameplayTags::InputTagAttackHeavy);
 	AddDefault(UELAbilityOkinGuard::StaticClass(), ELGameplayTags::InputTagAttackSecondary);

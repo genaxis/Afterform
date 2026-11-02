@@ -1,5 +1,6 @@
 #include "Heroes/Gark/ELGarkCharacter.h"
 
+#include "Heroes/ELHeroDodges.h"
 #include "AbilitySystem/Abilities/ELAbilityMovement.h"
 #include "Core/ELGameplayTags.h"
 #include "Heroes/Gark/ELGarkAbilities.h"
@@ -31,7 +32,7 @@ AELGarkCharacter::AELGarkCharacter()
 	};
 	AddDefault(UELAbilityJump::StaticClass(), ELGameplayTags::InputTagJump);
 	AddDefault(UELAbilityMantle::StaticClass(), ELGameplayTags::InputTagJump);
-	AddDefault(UELAbilityDodge::StaticClass(), ELGameplayTags::InputTagAbilityOne);
+	AddDefault(UELAbilityGarkDodge::StaticClass(), ELGameplayTags::InputTagAbilityOne);
 	AddDefault(UELAbilityGarkTrionCombo::StaticClass(), ELGameplayTags::InputTagAttackPrimary);
 	AddDefault(UELAbilityGarkHeavyBlow::StaticClass(), ELGameplayTags::InputTagAttackHeavy);
 	AddDefault(UELAbilityGarkGuard::StaticClass(), ELGameplayTags::InputTagAttackSecondary);

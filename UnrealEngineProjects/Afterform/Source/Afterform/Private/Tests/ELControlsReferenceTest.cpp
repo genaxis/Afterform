@@ -93,8 +93,8 @@ bool FELControlsReferenceTest::RunTest(const FString& Parameters)
 		const FELControlsRow* Dash = FindRow(Pages[0], TEXT("Dash"));
 		TestTrue(TEXT("Movement: Shift dashes, held it runs"), Dash && Dash->Keys == TEXT("Shift") && Dash->Action.Contains(TEXT("run")));
 		TestNotNull(TEXT("Movement: the slide has its row"), FindRow(Pages[0], TEXT("Slide")));
-		const FELControlsRow* Dodge = FindRow(Pages[0], TEXT("Ability 1"));
-		TestTrue(TEXT("Movement: E is the dodge"), Dodge && Dodge->Keys == TEXT("E") && Dodge->Action.Contains(TEXT("Dodge")));
+		const FELControlsRow* Dodge = FindRow(Pages[0], TEXT("own dodge"));
+		TestTrue(TEXT("Movement: E is Hans's own dodge, the Iron Roll"), Dodge && Dodge->Keys == TEXT("E") && Dodge->Action.Contains(TEXT("Iron Roll")));
 
 		const FELControlsRow* Heavy = FindRow(Pages[1], TEXT("Heavy attack"));
 		TestTrue(TEXT("Combat: hold LMB = Heavy Strike"), Heavy && Heavy->Keys == TEXT("Hold LMB") && Heavy->Action.Contains(TEXT("Heavy Strike")));

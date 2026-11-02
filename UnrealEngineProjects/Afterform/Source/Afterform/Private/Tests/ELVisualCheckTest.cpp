@@ -1618,6 +1618,18 @@ bool FELVisualMenuTest::RunTest(const FString& Parameters)
 		ADD_LATENT_AUTOMATION_COMMAND(FELVisualStep([Menu]() { Menu(EELMenuPage::Pause); }));
 		ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.4f));
 		ADD_LATENT_AUTOMATION_COMMAND(FELVisualShot(FString(Prefix) + TEXT("4_Pause")));
+		ADD_LATENT_AUTOMATION_COMMAND(FELVisualStep([Menu]()
+		{
+			// The Controls page of the main menu, its first group of keys.
+			Menu(EELMenuPage::Title);
+			AELHeroCharacter* Hero = GetHero();
+			if (AELPlayerController* Controller = Hero ? Cast<AELPlayerController>(Hero->GetController()) : nullptr)
+			{
+				Controller->RunMenuLine(5);
+			}
+		}));
+		ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.4f));
+		ADD_LATENT_AUTOMATION_COMMAND(FELVisualShot(FString(Prefix) + TEXT("5_Controls")));
 		ADD_LATENT_AUTOMATION_COMMAND(FELVisualStep([Menu]() { Menu(EELMenuPage::None); }));
 	};
 
@@ -1667,6 +1679,42 @@ bool FELVisualMenuTest::RunTest(const FString& Parameters)
 		ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(1.0f));
 		ADD_LATENT_AUTOMATION_COMMAND(FELVisualShot(FString::Printf(TEXT("V%02d_Health%s"), Shot++, Hero)));
 	}
+
+	// Movement of 2026-11-02 as it looks: Frida (the last hero above) glides on her dodge; a backflip of Gwil in the air.
+	auto DodgeShot = [](const TCHAR* Name, const TCHAR* Hero, float Delay)
+	{
+		const FString HeroName = Hero;
+		ADD_LATENT_AUTOMATION_COMMAND(FELVisualStep([HeroName]()
+		{
+			AELHeroCharacter* Current = GetHero();
+			UWorld* World = GetPlayWorld();
+			AELGameMode* GameMode = World ? World->GetAuthGameMode<AELGameMode>() : nullptr;
+			const FString Path = FString::Printf(TEXT("/Game/Afterform/Blueprints/Characters/BP_ELHero%s.BP_ELHero%s_C"), *HeroName, *HeroName);
+			UClass* HeroClass = LoadClass<AELHeroCharacter>(nullptr, *Path);
+			if (GameMode && HeroClass && Current && !Current->IsA(HeroClass))
+			{
+				Current = GameMode->SwitchHero(Current, HeroClass, true);
+			}
+			if (Current)
+			{
+				Current->SetActorLocationAndRotation(FVector(0.0f, -5000.0f, Current->GetSimpleCollisionHalfHeight() + 30.0f), FRotator(0.0f, 0.0f, 0.0f), false, nullptr, ETeleportType::TeleportPhysics);
+				Current->GetController()->SetControlRotation(FRotator(-10.0f, 0.0f, 0.0f));
+			}
+		}));
+		ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.6f));
+		ADD_LATENT_AUTOMATION_COMMAND(FELVisualStep([]()
+		{
+			if (AELHeroCharacter* Current = GetHero())
+			{
+				Current->GetELAbilitySystem()->AbilityInputTagPressed(ELGameplayTags::InputTagAbilityOne);
+				Current->GetELAbilitySystem()->AbilityInputTagReleased(ELGameplayTags::InputTagAbilityOne);
+			}
+		}));
+		ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(Delay));
+		ADD_LATENT_AUTOMATION_COMMAND(FELVisualShot(Name));
+	};
+	DodgeShot(TEXT("V07_GwilBackflip"), TEXT("Gwil"), 0.2f);
+	DodgeShot(TEXT("V08_HansIronRoll"), TEXT("Hans"), 0.15f);
 	ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
 	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(1.0f));
 	ADD_LATENT_AUTOMATION_COMMAND(FELVisualStep([TestSlots, ClearSaves]()

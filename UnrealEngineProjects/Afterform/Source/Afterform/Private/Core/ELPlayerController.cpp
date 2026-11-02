@@ -134,6 +134,18 @@ void AELPlayerController::BeginPlay()
 	{
 		// A game that started anywhere else (a map opened on its own, a test, a guest) has passed the main menu.
 		Save->SetTitleDone(true);
+
+		// The viewport keeps the input mode of the last map: after the menu (New game, Load, Join) the mouse would stay a
+		// free cursor and the camera would not turn. A new map of play always starts in game input.
+		bShowMouseCursor = false;
+		SetInputMode(FInputModeGameOnly());
+
+		// A failed join brings the player back here: say why, instead of a silent return.
+		const FText Error = Save->TakeConnectionError();
+		if (!Error.IsEmpty())
+		{
+			ClientShowMessage(Error, 8.0f);
+		}
 	}
 }
 
@@ -255,7 +267,8 @@ void AELPlayerController::RunMenuLine(int32 Index, int32 Step)
 			}
 			else if (!Menu.GetAddress().IsEmpty())
 			{
-				ClientTravel(Menu.GetAddress(), TRAVEL_Absolute);
+				// The same as the console's "open <address>": the engine connects and loads the host's map.
+				UGameplayStatics::OpenLevel(this, FName(*Menu.GetAddress()));
 			}
 		}
 		break;
@@ -263,7 +276,7 @@ void AELPlayerController::RunMenuLine(int32 Index, int32 Step)
 		Menu.Open(EELMenuPage::Settings, this);
 		break;
 	case EELMenuCommand::OpenControls:
-		SetControlsOpen(true);
+		Menu.Open(EELMenuPage::Controls, this);
 		break;
 	case EELMenuCommand::Resume:
 		OpenMenu(EELMenuPage::None);
@@ -378,6 +391,11 @@ bool AELPlayerController::HandleMenuKey(const FKey& Key)
 	}
 	const bool bLeft = Key == EKeys::Left || Key == EKeys::A || Key == EKeys::Gamepad_DPad_Left;
 	const bool bRight = Key == EKeys::Right || Key == EKeys::D || Key == EKeys::Gamepad_DPad_Right;
+	if ((bLeft || bRight) && Menu.GetPage() == EELMenuPage::Controls)
+	{
+		Menu.TurnControlsTab(bLeft ? -1 : 1, this);
+		return true;
+	}
 	if ((bLeft || bRight) && Menu.GetItems().IsValidIndex(Menu.GetSelected()) && Menu.GetItems()[Menu.GetSelected()].bAdjustable)
 	{
 		RunMenuLine(Menu.GetSelected(), bLeft ? -1 : 1);
@@ -554,7 +572,7 @@ bool AELPlayerController::InputKey(const FInputKeyEventArgs& Params)
 	// The controls reference: F2 opens and closes it, Esc closes it. While it is open, presses go to it, never to the hero
 	// (releases still pass, so a key held when it opened does not stay "held" in the game).
 	const bool bEscape = Params.Key == EKeys::Escape || Params.Key == EKeys::Gamepad_Special_Right;
-	if (Params.Event == IE_Pressed && (Params.Key == EKeys::F2 || (bEscape && bControlsOpen)))
+	if (Params.Event == IE_Pressed && ((Params.Key == EKeys::F2 && !Menu.IsOpen()) || (bEscape && bControlsOpen)))
 	{
 		SetControlsOpen(!bControlsOpen);
 		return true;
@@ -574,7 +592,7 @@ bool AELPlayerController::InputKey(const FInputKeyEventArgs& Params)
 		OpenMenu(Menu.IsOpen() ? Menu.GetParentPage() : EELMenuPage::Pause);
 		return true;
 	}
-	if (Menu.IsOpen() && Params.Event != IE_Released && Params.Key != EKeys::F1)
+	if (Menu.IsOpen() && Params.Event != IE_Released)
 	{
 		if (Params.Event == IE_Pressed || Params.Event == IE_Repeat)
 		{

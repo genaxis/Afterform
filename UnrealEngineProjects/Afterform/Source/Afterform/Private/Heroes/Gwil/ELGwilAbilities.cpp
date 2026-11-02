@@ -74,8 +74,12 @@ UELAbilityGwilKick::UELAbilityGwilKick()
 
 UELAbilityGwilDodge::UELAbilityGwilDodge()
 {
+	// Backflip: up and back, away from where Gwil looks (2026-11-02).
+	DodgeStyle = EELDodgeStyle::Flip;
 	DodgeDistance = 1800.0f;
-	DodgeDuration = 0.3f;
+	DodgeDuration = 0.42f;
+	DodgeHeight = 420.0f;
+	DisplayName = NSLOCTEXT("Afterform", "GwilDodge", "Backflip");
 	HudIcon = TEXT("Roll");
 	CooldownDuration = 0.7f;
 }

@@ -1,5 +1,6 @@
 #include "Heroes/Spite/ELSpiteSkills.h"
 
+#include "GameFramework/CharacterMovementComponent.h"
 #include "Abilities/Tasks/AbilityTask_WaitDelay.h"
 #include "AbilitySystem/ELAbilitySystemComponent.h"
 #include "AbilitySystemBlueprintLibrary.h"
@@ -49,7 +50,8 @@ void UELAbilitySpiteSpring::ActivateAbility(const FGameplayAbilitySpecHandle Han
 	}
 	// Thrown back (away from where he looks) and up.
 	const FVector Back = -Spite->GetActorForwardVector().GetSafeNormal2D();
-	Spite->LaunchCharacter(Back * BackSpeed + FVector(0.0f, 0.0f, UpSpeed), true, true);
+	// Heroes fall faster since 2026-11-02 (gravity x5 instead of x3): the flight is shorter, so it goes faster to cover the same ground.
+	Spite->LaunchCharacter(Back * BackSpeed * Spite->GetCharacterMovement()->GravityScale / 3.0f + FVector(0.0f, 0.0f, UpSpeed), true, true);
 	PlayMotionEverywhere(ELVoxelClips::SkillSpring, 0.9f);
 
 	UAbilityTask_WaitDelay* SprungTask = UAbilityTask_WaitDelay::WaitDelay(this, 0.3f);

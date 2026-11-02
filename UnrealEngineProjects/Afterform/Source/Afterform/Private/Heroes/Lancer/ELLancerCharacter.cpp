@@ -1,5 +1,6 @@
 #include "Heroes/Lancer/ELLancerCharacter.h"
 
+#include "Heroes/ELHeroDodges.h"
 #include "AbilitySystem/Abilities/ELAbilityMovement.h"
 #include "Core/ELGameplayTags.h"
 #include "Heroes/Lancer/ELLancerAbilities.h"
@@ -31,7 +32,7 @@ AELLancerCharacter::AELLancerCharacter()
 	};
 	AddDefault(UELAbilityJump::StaticClass(), ELGameplayTags::InputTagJump);
 	AddDefault(UELAbilityMantle::StaticClass(), ELGameplayTags::InputTagJump);
-	AddDefault(UELAbilityDodge::StaticClass(), ELGameplayTags::InputTagAbilityOne);
+	AddDefault(UELAbilityLancerDodge::StaticClass(), ELGameplayTags::InputTagAbilityOne);
 	AddDefault(UELAbilityLancerThrusts::StaticClass(), ELGameplayTags::InputTagAttackPrimary);
 	AddDefault(UELAbilityLancerPierce::StaticClass(), ELGameplayTags::InputTagAttackHeavy);
 	AddDefault(UELAbilityLancerBrace::StaticClass(), ELGameplayTags::InputTagAttackSecondary);

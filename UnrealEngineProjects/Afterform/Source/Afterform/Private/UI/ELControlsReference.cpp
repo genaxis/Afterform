@@ -107,16 +107,16 @@ namespace ELControlsReference
 			FELControlsPage Page{ LOCTEXT("PageMovement", "MOVEMENT").ToString() };
 			Page.Rows.Add({ Config ? KeysOf(Config, Config->MoveAction, false) : TEXT("W A S D"), LOCTEXT("ActionMoveTheNormalPaceIsAJog", "Move (the normal pace is a jog)").ToString() });
 			Page.Rows.Add({ Config ? KeysOf(Config, Config->LookAction, false) : TEXT("Mouse"), LOCTEXT("ActionCamera", "Camera").ToString() });
-			const FString SprintKeys = Config ? KeysOf(Config, Config->SprintAction, false) : FString(TEXT("Shift"));
-			Page.Rows.Add({ SprintKeys, LOCTEXT("ActionDashThenRun", "Dash (1 stamina); hold on to run faster. A run on in one direction builds up speed by itself").ToString() });
+			const FELAbilityInputBinding* DashBinding = FindBinding(Config, InputTagDash);
+			Page.Rows.Add({ DashBinding ? KeysOf(Config, DashBinding->Action, false) : FString(TEXT("Shift")), LOCTEXT("ActionDash", "Dash (1 stamina); a run builds up speed by itself").ToString() });
 			Page.Rows.Add({ Config ? KeysOf(Config, Config->WalkAction, false) : TEXT("N"), LOCTEXT("ActionWalkModeOnOff", "Walk mode on / off").ToString() });
 			FELControlsRow Jump = AbilityRow(Hero, Config, InputTagJump, LOCTEXT("RoleJump", "Jump"), false);
-			Jump.Action = LOCTEXT("ActionJumpDoubleClimb", "Jump; again in the air - a second jump (1 stamina); during a dash - a long dash jump; in front of a ledge - climb").ToString();
+			Jump.Action = LOCTEXT("ActionJumpDoubleClimb", "Jump; in the air - a second jump; at a ledge - climb").ToString();
 			Jump.bPlanned = false;
 			Page.Rows.Add(Jump);
 			const FELAbilityInputBinding* Slide = FindBinding(Config, InputTagSlide);
 			Page.Rows.Add({ Slide ? KeysOf(Config, Slide->Action, false) : FString(TEXT("Left Ctrl")), LOCTEXT("ActionSlide", "Slide out of a run; a jump from a slide keeps its speed").ToString() });
-			Page.Rows.Add(AbilityRow(Hero, Config, InputTagAbilityOne, LOCTEXT("RoleAbility1TheHeroSMovement", "Ability 1, the hero's movement"), false));
+			Page.Rows.Add(AbilityRow(Hero, Config, InputTagAbilityOne, LOCTEXT("RoleAbility1TheHeroSDodge", "The hero's own dodge"), false));
 			Pages.Add(Page);
 		}
 
@@ -166,7 +166,10 @@ namespace ELControlsReference
 			{
 				Page.Rows.Add({ KeysOf(Config, Config->MoveAction, true), LOCTEXT("ActionMove", "Move").ToString() });
 				Page.Rows.Add({ KeysOf(Config, Config->LookAction, true), LOCTEXT("ActionCamera", "Camera").ToString() });
-				Page.Rows.Add({ KeysOf(Config, Config->SprintAction, true), LOCTEXT("ActionDashRun", "Dash; hold to run").ToString() });
+				if (const FELAbilityInputBinding* DashBinding = FindBinding(Config, InputTagDash))
+				{
+					Page.Rows.Add({ KeysOf(Config, DashBinding->Action, true), LOCTEXT("ActionDashPad", "Dash").ToString() });
+				}
 				Page.Rows.Add({ KeysOf(Config, Config->PingAction, true), LOCTEXT("ActionPing", "Ping").ToString() });
 			}
 			for (const TPair<FGameplayTag, FText>& Entry : TArray<TPair<FGameplayTag, FText>>{

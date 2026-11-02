@@ -1,5 +1,6 @@
 #include "Heroes/Umas/ELUmasCharacter.h"
 
+#include "Heroes/ELHeroDodges.h"
 #include "AbilitySystem/Abilities/ELAbilityMovement.h"
 #include "Core/ELGameplayTags.h"
 #include "Engine/World.h"
@@ -33,7 +34,7 @@ AELUmasCharacter::AELUmasCharacter()
 	};
 	AddDefault(UELAbilityJump::StaticClass(), ELGameplayTags::InputTagJump);
 	AddDefault(UELAbilityMantle::StaticClass(), ELGameplayTags::InputTagJump);
-	AddDefault(UELAbilityGwilDodge::StaticClass(), ELGameplayTags::InputTagAbilityOne);
+	AddDefault(UELAbilityUmasDodge::StaticClass(), ELGameplayTags::InputTagAbilityOne);
 	AddDefault(UELAbilityUmasShot::StaticClass(), ELGameplayTags::InputTagAttackPrimary);
 	AddDefault(UELAbilityUmasAim::StaticClass(), ELGameplayTags::InputTagAttackSecondary);
 	AddDefault(UELAbilityUmasButt::StaticClass(), ELGameplayTags::InputTagAttackMelee);

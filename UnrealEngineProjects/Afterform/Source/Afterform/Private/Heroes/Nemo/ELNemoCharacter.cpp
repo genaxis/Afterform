@@ -1,5 +1,6 @@
 #include "Heroes/Nemo/ELNemoCharacter.h"
 
+#include "Heroes/ELHeroDodges.h"
 #include "AbilitySystem/Abilities/ELAbilityMovement.h"
 #include "Core/ELGameplayTags.h"
 #include "Engine/World.h"
@@ -32,7 +33,7 @@ AELNemoCharacter::AELNemoCharacter()
 	};
 	AddDefault(UELAbilityJump::StaticClass(), ELGameplayTags::InputTagJump);
 	AddDefault(UELAbilityMantle::StaticClass(), ELGameplayTags::InputTagJump);
-	AddDefault(UELAbilityDodge::StaticClass(), ELGameplayTags::InputTagAbilityOne);
+	AddDefault(UELAbilityNemoDodge::StaticClass(), ELGameplayTags::InputTagAbilityOne);
 	AddDefault(UELAbilityNemoSpekCombo::StaticClass(), ELGameplayTags::InputTagAttackPrimary);
 	AddDefault(UELAbilityNemoVexShot::StaticClass(), ELGameplayTags::InputTagAttackPrimary);
 	AddDefault(UELAbilityNemoSpekCut::StaticClass(), ELGameplayTags::InputTagAttackHeavy);

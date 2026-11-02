@@ -175,6 +175,7 @@ UELAbilityCallistoShield::UELAbilityCallistoShield()
 UELAbilityCallistoDodge::UELAbilityCallistoDodge()
 {
 	DisplayName = NSLOCTEXT("Afterform", "CallistoDodge", "Shield Pivot");
+	DodgeStyle = EELDodgeStyle::Spin;
 }
 
 bool UELAbilityCallistoDodge::CheckCooldown(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, FGameplayTagContainer* OptionalRelevantTags) const

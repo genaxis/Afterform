@@ -399,10 +399,20 @@ bool FELHeroAbilitiesTest::RunTest(const FString& Parameters)
 		{
 			TestNotNull(FString::Printf(TEXT("Gwil has an ability on %s"), *InputTag.ToString()), Gwil->GetELAbilitySystem()->FindAbilitySpecByInputTag(InputTag));
 		}
-		PlaceHero(Gwil);
-		PutAt(Worker, 2200.0f, 0.0f, 180.0f);
-		State->HeroStart = Gwil->GetActorLocation();
-		Press(Gwil, ELGameplayTags::InputTagAbilityTwo);
+		// 25 m north of the spot: the arena's stone right behind the spot would stop the leap back (and the arrow).
+		PlaceHero(Gwil, 0.0f, 2500.0f);
+		PutAt(Worker, 2200.0f, 2500.0f, 180.0f);
+	});
+	// The camera takes the new look on its next update; Ebb aims with the camera.
+	Wait(0.2f);
+	Step([this, State]()
+	{
+		AELHeroCharacter* Gwil = GetHero();
+		if (Gwil)
+		{
+			State->HeroStart = Gwil->GetActorLocation();
+			Press(Gwil, ELGameplayTags::InputTagAbilityTwo);
+		}
 	});
 	Wait(0.9f);
 	Step([this, State]()

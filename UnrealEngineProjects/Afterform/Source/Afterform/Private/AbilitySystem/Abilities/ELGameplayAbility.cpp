@@ -384,30 +384,37 @@ TArray<AActor*> UELGameplayAbility::FindTargetsInArc(float Range, float ArcDegre
 	}
 	DrawAttackArcForDebug(Range, ArcDegrees, CenterYaw);
 
+	// Colliders, the Dark Souls way (2026-11-02): the strike is a blade-shaped box that sweeps the arc in steps of a few
+	// degrees, and only the bodies its box really touches are hit (their capsules, at their height: a low enemy under a high
+	// swing or a hero in the air above it is missed). The blade starts at the owner's middle, so an enemy pressed against the owner is hit too.
 	const FVector Origin = Owner->GetActorLocation();
 	const FVector Center = Owner->GetActorForwardVector().GetSafeNormal2D().RotateAngleAxis(CenterYaw, FVector::UpVector);
-	for (TActorIterator<AELCharacterBase> It(Owner->GetWorld()); It; ++It)
+	const float Inner = 0.0f;
+	const float Length = FMath::Max(Range - Inner, 10.0f);
+	const int32 Steps = FMath::Max(1, FMath::CeilToInt(FMath::Min(ArcDegrees, 360.0f) / 8.0f));
+	const float StepDegrees = FMath::Min(ArcDegrees, 360.0f) / Steps;
+	// Half the blade's width closes the gap between two neighbouring boxes at the far end.
+	const float HalfWidth = FMath::Max(60.0f, Range * FMath::Tan(FMath::DegreesToRadians(StepDegrees * 0.5f)) + 20.0f);
+	const FCollisionShape Blade = FCollisionShape::MakeBox(FVector(Length * 0.5f, HalfWidth, FMath::Max(HeightReach, 50.0f)));
+	FCollisionQueryParams Query(SCENE_QUERY_STAT(ELMeleeBlade), false, Owner);
+	TSet<AELCharacterBase*> Touched;
+	for (int32 Step = 0; Step <= Steps; ++Step)
 	{
-		AELCharacterBase* Candidate = *It;
-		if (Candidate == Owner || !Candidate->IsAlive() || !Owner->IsHostileTo(Candidate) || Exclude.Contains(Candidate))
+		const float Yaw = ArcDegrees >= 360.0f && Step == Steps ? 0.0f : -ArcDegrees * 0.5f + Step * StepDegrees;
+		const FVector Along = Center.RotateAngleAxis(Yaw, FVector::UpVector);
+		const FQuat Turn = Along.ToOrientationQuat();
+		TArray<FOverlapResult> Overlaps;
+		Owner->GetWorld()->OverlapMultiByObjectType(Overlaps, Origin + Along * (Inner + Length * 0.5f), Turn, FCollisionObjectQueryParams(ECC_Pawn), Blade, Query);
+		for (const FOverlapResult& Overlap : Overlaps)
 		{
-			continue;
-		}
-		// The capsule counts, not only its middle: a big enemy is hit when the blade reaches its side.
-		const FVector ToCandidate = Candidate->GetActorLocation() - Origin;
-		const float Distance = ToCandidate.Size2D();
-		const float Radius = Candidate->GetSimpleCollisionRadius();
-		if (Distance - Radius > Range || FMath::Abs(ToCandidate.Z) > HeightReach + Candidate->GetSimpleCollisionHalfHeight())
-		{
-			continue;
-		}
-		const float Angle = FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(FVector::DotProduct(Center, ToCandidate.GetSafeNormal2D()), -1.0f, 1.0f)));
-		const float Slack = Distance > KINDA_SMALL_NUMBER ? FMath::RadiansToDegrees(FMath::Atan(Radius / Distance)) : 180.0f;
-		if (Angle <= ArcDegrees * 0.5f + Slack)
-		{
-			Result.Add(Candidate);
+			AELCharacterBase* Candidate = Cast<AELCharacterBase>(Overlap.GetActor());
+			if (Candidate && Candidate != Owner && Candidate->IsAlive() && Owner->IsHostileTo(Candidate) && !Exclude.Contains(Candidate))
+			{
+				Touched.Add(Candidate);
+			}
 		}
 	}
+	Result.Append(Touched.Array());
 	Result.Sort([Origin](const AActor& A, const AActor& B)
 	{
 		return FVector::DistSquared(A.GetActorLocation(), Origin) < FVector::DistSquared(B.GetActorLocation(), Origin);

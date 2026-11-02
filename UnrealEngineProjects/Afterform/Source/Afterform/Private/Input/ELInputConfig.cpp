@@ -40,11 +40,8 @@ UELInputConfig* UELInputConfig::CreateDefaultConfig(UObject* Outer)
 	Context->MapKey(Config->LookAction, EKeys::Gamepad_Right2D);
 
 	// ---------- Pace and ping (not abilities) ----------
+	// No run key since 2026-11-02: the run builds up by itself and Shift only dashes (IA_ELDash below).
 	Config->SprintAction = Config->MakeAction(TEXT("IA_ELSprint"), false);
-	// Shift also dashes (IA_ELDash below): the sprint must let the key through.
-	Config->SprintAction->bConsumeInput = false;
-	Context->MapKey(Config->SprintAction, EKeys::LeftShift);
-	Context->MapKey(Config->SprintAction, EKeys::Gamepad_LeftThumbstick);
 	Config->WalkAction = Config->MakeAction(TEXT("IA_ELWalk"), false);
 	Context->MapKey(Config->WalkAction, EKeys::N);
 	Config->PingAction = Config->MakeAction(TEXT("IA_ELPing"), false);
@@ -52,8 +49,8 @@ UELInputConfig* UELInputConfig::CreateDefaultConfig(UObject* Outer)
 	Context->MapKey(Config->PingAction, EKeys::Gamepad_DPad_Up);
 
 	// ---------- Actions (GDD 21.15 keyboard, 21.16 gamepad) ----------
-	// Movement of 2026-11-02 (the Deadlock way): Shift dashes on the press and keeps the sprint while held (the sprint action
-	// above shares the key), Ctrl slides out of a run, Space jumps and jumps again in the air. The dodge stays on E.
+	// Movement of 2026-11-02 (the Deadlock way): Shift dashes, Ctrl slides out of a run, Space jumps and jumps again in the
+	// air. E is the hero's own dodge (a roll, a flip, a blink...).
 	Config->AddAbilityAction(TEXT("IA_ELJump"), ELGameplayTags::InputTagJump, { EKeys::SpaceBar, EKeys::Gamepad_FaceButton_Bottom });
 	Config->AddAbilityAction(TEXT("IA_ELDash"), ELGameplayTags::InputTagDash, { EKeys::LeftShift, EKeys::Gamepad_LeftThumbstick });
 	Config->AddAbilityAction(TEXT("IA_ELSlide"), ELGameplayTags::InputTagSlide, { EKeys::LeftControl, EKeys::Gamepad_RightThumbstick });

@@ -206,8 +206,8 @@ bool FELMovementTest::RunTest(const FString& Parameters)
 			const UCharacterMovementComponent* Movement = Hero->GetCharacterMovement();
 			TestTrue(FString::Printf(TEXT("%s: back on the feet (movement mode %d)"), Label, int32(Movement->MovementMode.GetValue())),
 				Movement->MovementMode == MOVE_Walking || Movement->MovementMode == MOVE_Falling);
-			TestTrue(FString::Printf(TEXT("%s: full jog speed after climbing (max speed %.0f)"), Label, Movement->GetMaxSpeed()),
-				Movement->GetMaxSpeed() >= Hero->GetBaseMoveSpeed() * 0.95f);
+			TestTrue(FString::Printf(TEXT("%s: a normal run after climbing, not the slow flying pace (max speed %.0f)"), Label, Movement->GetMaxSpeed()),
+				Movement->GetMaxSpeed() >= Hero->GetBaseMoveSpeed() * AELHeroCharacter::MomentumStartScale * 0.95f);
 			if (!bClimbable)
 			{
 				TestTrue(FString::Printf(TEXT("%s: the hero stayed in front (feet %.0f, wall top %.0f)"), Label, Feet.Z, Top), Feet.Z < Top - 100.0f && Hero->GetActorLocation().Y < NearFace);
@@ -227,7 +227,7 @@ bool FELMovementTest::RunTest(const FString& Parameters)
 	Climb(TEXT("Fence"), true, true);
 	Climb(TEXT("WallTooHigh"), false, false);
 
-	// Pace: jog by default, Shift sprint faster, N walk slower.
+	// Pace (2026-11-02): no run key; a run starts below the jog and builds up to the old sprint; N walks slower.
 	ADD_LATENT_AUTOMATION_COMMAND(FELMovementStep([this]()
 	{
 		AELHeroCharacter* Hero = GetHero();
@@ -235,24 +235,25 @@ bool FELMovementTest::RunTest(const FString& Parameters)
 		{
 			return;
 		}
+		Hero->GetCharacterMovement()->StopMovementImmediately();
 		Hero->SetActorLocation(FVector(0.0f, -900.0f, 400.0f), false, nullptr, ETeleportType::TeleportPhysics);
-		const float Jog = Hero->GetCharacterMovement()->MaxWalkSpeed;
-		TestTrue(TEXT("Jog speed is the hero's base speed"), FMath::IsNearlyEqual(Jog, Hero->GetBaseMoveSpeed(), 1.0f));
-		Hero->InputSprintPressed();
 	}));
-	// Sprint only counts while moving: run forward for a moment with Shift held.
-	ADD_LATENT_AUTOMATION_COMMAND(FELMoveForwardStep(0.6f));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.5f));
 	ADD_LATENT_AUTOMATION_COMMAND(FELMovementStep([this]()
 	{
 		AELHeroCharacter* Hero = GetHero();
-		if (!Hero)
+		if (Hero)
 		{
-			return;
+			TestTrue(FString::Printf(TEXT("A run starts below the jog (%.0f)"), Hero->GetCharacterMovement()->MaxWalkSpeed),
+				Hero->GetCharacterMovement()->MaxWalkSpeed < Hero->GetBaseMoveSpeed() * 0.9f);
 		}
-		TestTrue(TEXT("Shift held: sprinting"), Hero->IsSprinting());
-		TestTrue(TEXT("Sprint is faster than jog"), Hero->GetCharacterMovement()->MaxWalkSpeed > Hero->GetBaseMoveSpeed() * 1.3f);
-		Hero->InputSprintReleased();
-		Hero->InputWalkToggle();
+	}));
+	ADD_LATENT_AUTOMATION_COMMAND(FELMovementStep([this]()
+	{
+		if (AELHeroCharacter* Hero = GetHero())
+		{
+			Hero->InputWalkToggle();
+		}
 	}));
 	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.2f));
 	ADD_LATENT_AUTOMATION_COMMAND(FELMovementStep([this]()
@@ -303,8 +304,8 @@ bool FELMovementTest::RunTest(const FString& Parameters)
 		{
 			return;
 		}
-		TestTrue(FString::Printf(TEXT("A long run builds up (momentum %.2f, speed limit %.0f)"), Hero->GetRunMomentum(), Hero->GetCharacterMovement()->MaxWalkSpeed),
-			Hero->GetRunMomentum() > 0.9f && Hero->GetCharacterMovement()->MaxWalkSpeed > Hero->GetBaseMoveSpeed() * 1.1f);
+		TestTrue(FString::Printf(TEXT("A long run builds up to a sprint (momentum %.2f, speed limit %.0f)"), Hero->GetRunMomentum(), Hero->GetCharacterMovement()->MaxWalkSpeed),
+			Hero->GetRunMomentum() > 0.9f && Hero->IsSprinting() && Hero->GetCharacterMovement()->MaxWalkSpeed > Hero->GetBaseMoveSpeed() * 1.3f);
 		Hero->GetCharacterMovement()->StopMovementImmediately();
 		Hero->SetActorLocation(FVector(0.0f, -900.0f, 400.0f), false, nullptr, ETeleportType::TeleportPhysics);
 		Hero->GetController()->SetControlRotation(FRotator(0.0f, 90.0f, 0.0f));
@@ -376,12 +377,14 @@ bool FELMovementTest::RunTest(const FString& Parameters)
 	ADD_LATENT_AUTOMATION_COMMAND(FELMoveForwardStep(0.8f));
 	ADD_LATENT_AUTOMATION_COMMAND(FELMovementStep([this]()
 	{
+		// Ctrl while still running: heroes stop sharply now, a slide from a stop would not start.
 		if (AELHeroCharacter* Hero = GetHero())
 		{
+			Hero->AddMovementInput(FVector(0.0f, 1.0f, 0.0f), 1.0f);
 			Hero->GetELAbilitySystem()->AbilityInputTagPressed(ELGameplayTags::InputTagSlide);
 		}
 	}));
-	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.15f));
+	ADD_LATENT_AUTOMATION_COMMAND(FELMoveForwardStep(0.15f));
 	ADD_LATENT_AUTOMATION_COMMAND(FELMovementStep([this]()
 	{
 		AELHeroCharacter* Hero = GetHero();

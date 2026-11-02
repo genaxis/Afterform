@@ -645,7 +645,9 @@ bool UELAbilityEnemyAttack::DragTowardEdge(AELCharacterBase* Target, float Stren
 	const float AirTime = 0.7f;
 	const float Travel = FMath::Min(MaxDistance, EdgeDistance + 400.0f);
 	const float Speed = FMath::Min(Strength, Travel / AirTime);
-	Target->LaunchCharacter(Direction * Speed + FVector(0.0f, 0.0f, Speed * 0.25f + 400.0f), true, true);
+	// The rise gives the flight its AirTime under the target's own gravity (heroes fall faster than enemies since 2026-11-02).
+	const float Lift = FMath::Abs(Target->GetCharacterMovement()->GetGravityZ()) * AirTime * 0.5f;
+	Target->LaunchCharacter(Direction * Speed + FVector(0.0f, 0.0f, Lift), true, true);
 	return true;
 }
 

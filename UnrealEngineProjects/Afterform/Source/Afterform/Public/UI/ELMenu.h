@@ -32,7 +32,10 @@ enum class EELMenuPage : uint8
 	ConfirmDelete,
 
 	/** Asks before a running game goes back to the main menu. */
-	ConfirmLeave
+	ConfirmLeave,
+
+	/** The keys of the game, in the menu's own look, a tab per group (movement, combat...). */
+	Controls
 };
 
 /** What a menu line does. */
@@ -134,6 +137,9 @@ struct FELMenuItem
 
 	/** True when Left / Right change it (a setting). */
 	bool bAdjustable = false;
+
+	/** True when Value is a key (drawn as the player's key names). */
+	bool bKeyValue = false;
 };
 
 /**
@@ -186,6 +192,21 @@ public:
 	/** Removes the last character of the address. */
 	void EraseAddress();
 
+	/** The tab of the Controls page (a group of keys). */
+	int32 GetControlsTab() const { return ControlsTab; }
+
+	/** Number of tabs of the Controls page. */
+	int32 GetControlsTabCount() const { return ControlsTabNames.Num(); }
+
+	/** Name of a tab of the Controls page. */
+	FString GetControlsTabName(int32 Tab) const { return ControlsTabNames.IsValidIndex(Tab) ? ControlsTabNames[Tab] : FString(); }
+
+	/** Turns the Controls page to another tab (wraps around). */
+	void TurnControlsTab(int32 Step, const APlayerController* Owner);
+
+	/** True on pages with many small lines (Controls): smaller text, the label left and the value right. */
+	bool IsCompact() const { return Page == EELMenuPage::Controls; }
+
 	/** The save a confirmation is about. */
 	int32 GetPendingSlot() const { return PendingSlot; }
 
@@ -228,6 +249,12 @@ private:
 
 	/** Save slot a confirmation is about. */
 	int32 PendingSlot = 0;
+
+	/** Tab shown on the Controls page. */
+	int32 ControlsTab = 0;
+
+	/** Names of the Controls tabs, filled when the page is built. */
+	TArray<FString> ControlsTabNames;
 
 	/** True when the menu belongs to a running game. */
 	bool bInGame = false;

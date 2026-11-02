@@ -163,6 +163,9 @@ public:
 	/** Stamina now, 0..MaxStamina (whole charges spend; parts refill). Dash and the second jump pay with it (Deadlock way). */
 	float GetStamina() const { return Stamina; }
 
+	/** The hero's own dodge (its style and length), from the ability on the dodge key; null when it has none. */
+	const class UELAbilityDodge* GetOwnDodge() const;
+
 	/** Stamina charges of a hero. */
 	static constexpr float MaxStamina = 3.0f;
 
@@ -181,11 +184,14 @@ public:
 	/** How built up the run is, 0..1: a hero running on in one direction speeds up a little (Deadlock way). */
 	float GetRunMomentum() const { return RunMomentum; }
 
-	/** Extra speed of a fully built-up run, as a share of the jog. */
-	static constexpr float MomentumSpeedBonus = 0.18f;
+	/** Pace of a run that has just started, as a share of the jog (the hero speeds up from it). */
+	static constexpr float MomentumStartScale = 0.8f;
+
+	/** Pace of a fully built-up run, as a share of the jog (what the sprint key gave before 2026-11-02). */
+	static constexpr float MomentumTopScale = 1.45f;
 
 	/** Seconds of running on until the run is fully built up. */
-	static constexpr float MomentumBuildSeconds = 1.6f;
+	static constexpr float MomentumBuildSeconds = 1.2f;
 
 	virtual TArray<FELAbilitySetAbility> GetSharedAbilities() const override;
 	virtual void Landed(const FHitResult& Hit) override;
@@ -252,6 +258,36 @@ protected:
 
 	/** Direction of the run last frame (the momentum breaks on a sharp turn). */
 	FVector LastRunDirection = FVector::ZeroVector;
+
+	/**
+	 * The whole body's turn on top of the animation (every machine, from replicated tags): the slide leans back, and each
+	 * hero's dodge rolls, flips, spins, leans or vanishes in its own way. The model turns around the middle of the capsule.
+	 */
+	void UpdateBodyPose(float DeltaSeconds);
+
+	/**
+	 * Voxel effects of movement on every machine (2026-11-02): a puff when a dodge or a dash starts (smoke for a blink or a
+	 * vanish, flame for a jet), a trail while it lasts, dust under a slide and under a fast run, a ring under the second jump.
+	 */
+	void UpdateMovementFx(float DeltaSeconds);
+
+	/** World time the last trail bit was dropped. */
+	float LastTrailTime = -1.0f;
+
+	/** Vertical speed last frame (a sudden rise in the air is the second jump). */
+	float LastVerticalSpeed = 0.0f;
+
+	/** True while a dodge or a dash was running last frame. */
+	bool bWasBursting = false;
+
+	/** Where the model stands in the capsule without any turn (its feet at the capsule's bottom). */
+	FVector BodyBaseLocation = FVector::ZeroVector;
+
+	/** World time the current dodge started (negative = none running). */
+	float DodgeStartTime = -1.0f;
+
+	/** The smoothed lean of the body, degrees (back is negative). */
+	float BodyLean = 0.0f;
 
 	/** Tells the server whether the walk mode is on. */
 	UFUNCTION(Server, Reliable)

@@ -4,7 +4,11 @@
 #include "Core/ELPlayerState.h"
 
 #include "Abilities/Tasks/AbilityTask_ApplyRootMotionConstantForce.h"
+#include "Abilities/Tasks/AbilityTask_ApplyRootMotionJumpForce.h"
 #include "Abilities/Tasks/AbilityTask_ApplyRootMotionMoveToForce.h"
+#include "Characters/ELEnemyCharacter.h"
+#include "Components/CapsuleComponent.h"
+#include "EngineUtils.h"
 #include "Abilities/Tasks/AbilityTask_WaitDelay.h"
 #include "Characters/ELCharacterBase.h"
 #include "Characters/ELHeroCharacter.h"
@@ -276,7 +280,7 @@ bool UELAbilitySlide::CanActivateAbility(const FGameplayAbilitySpecHandle Handle
 {
 	// Only from a run on the ground: a slide spends speed, it does not make it.
 	const AELHeroCharacter* Hero = ActorInfo ? Cast<AELHeroCharacter>(ActorInfo->AvatarActor.Get()) : nullptr;
-	return Hero && Hero->GetCharacterMovement()->IsMovingOnGround() && Hero->GetVelocity().Size2D() >= Hero->GetBaseMoveSpeed() * 0.75f
+	return Hero && Hero->GetCharacterMovement()->IsMovingOnGround() && Hero->GetVelocity().Size2D() >= Hero->GetBaseMoveSpeed() * AELHeroCharacter::MomentumStartScale * 0.75f
 		&& Super::CanActivateAbility(Handle, ActorInfo, SourceTags, TargetTags, OptionalRelevantTags);
 }
 
@@ -365,16 +369,111 @@ void UELAbilityDodge::ActivateAbility(const FGameplayAbilitySpecHandle Handle, c
 		}
 	}
 
-	UAbilityTask_ApplyRootMotionConstantForce* DashTask = UAbilityTask_ApplyRootMotionConstantForce::ApplyRootMotionConstantForce(
-		this, TEXT("Dodge"), Direction, DodgeDistance / DodgeDuration, DodgeDuration,
-		false, nullptr, ERootMotionFinishVelocityMode::ClampVelocity, FVector::ZeroVector, 200.0f, false);
-	DashTask->OnFinish.AddDynamic(this, &UELAbilityDodge::OnDodgeFinished);
-	DashTask->ReadyForActivation();
+	// Every hero escapes in its own way (2026-11-02). Each way is a predicted root motion or a teleport done by the owner and
+	// the server alike; the body's flips and turns are drawn by AELHeroCharacter::UpdateBodyPose from State.Dodging.
+	UCharacterMovementComponent* Movement = Character->GetCharacterMovement();
+	bRestoreOrient = false;
+	FVector Spot;
+	switch (DodgeStyle)
+	{
+	case EELDodgeStyle::Blink:
+	case EELDodgeStyle::Vanish:
+		if (FindTeleportSpot(Character, Direction, Spot))
+		{
+			Character->TeleportTo(Spot, FRotator(0.0f, Direction.Rotation().Yaw, 0.0f), false, true);
+			Movement->Velocity = Direction * FMath::Min(Movement->Velocity.Size2D(), Movement->MaxWalkSpeed);
+			break;
+		}
+		// No standing place ahead (a pit, a wall): a short dash instead, never a step into the void.
+		[[fallthrough]];
+	default:
+	{
+		UAbilityTask_ApplyRootMotionConstantForce* DashTask = UAbilityTask_ApplyRootMotionConstantForce::ApplyRootMotionConstantForce(
+			this, TEXT("Dodge"), Direction, DodgeDistance / DodgeDuration, DodgeDuration,
+			false, nullptr, ERootMotionFinishVelocityMode::ClampVelocity, FVector::ZeroVector, DodgeStyle == EELDodgeStyle::Jet ? 1200.0f : 200.0f, false);
+		DashTask->OnFinish.AddDynamic(this, &UELAbilityDodge::OnDodgeFinished);
+		DashTask->ReadyForActivation();
+		if (DodgeStyle == EELDodgeStyle::Stride && Character->HasAuthority())
+		{
+			ShoveAlong(Character, Direction);
+		}
+		break;
+	}
+	case EELDodgeStyle::Flip:
+	case EELDodgeStyle::Vault:
+	case EELDodgeStyle::Glide:
+	{
+		// A flip always goes back from where the hero looks, and the hero keeps looking ahead while it flies.
+		if (DodgeStyle == EELDodgeStyle::Flip && Character->GetController())
+		{
+			const FRotator Look(0.0f, Character->GetController()->GetControlRotation().Yaw, 0.0f);
+			Direction = -Look.Vector();
+			Character->SetActorRotation(Look);
+			bRestoreOrient = Movement->bOrientRotationToMovement;
+			Movement->bOrientRotationToMovement = false;
+		}
+		UAbilityTask_ApplyRootMotionJumpForce* ArcTask = UAbilityTask_ApplyRootMotionJumpForce::ApplyRootMotionJumpForce(
+			this, TEXT("DodgeArc"), Direction.Rotation(), DodgeDistance, FMath::Max(DodgeHeight, 100.0f), DodgeDuration, 0.1f, true,
+			ERootMotionFinishVelocityMode::ClampVelocity, FVector::ZeroVector, 400.0f, nullptr, nullptr);
+		ArcTask->OnFinish.AddDynamic(this, &UELAbilityDodge::OnDodgeFinished);
+		ArcTask->OnLanded.AddDynamic(this, &UELAbilityDodge::OnDodgeFinished);
+		ArcTask->ReadyForActivation();
+		break;
+	}
+	}
 
-	// Safety net in case the movement task is interrupted without finishing.
+	// Safety net in case the movement task is interrupted without finishing; a teleport ends with it.
 	UAbilityTask_WaitDelay* SafetyTask = UAbilityTask_WaitDelay::WaitDelay(this, DodgeDuration + 0.1f);
 	SafetyTask->OnFinish.AddDynamic(this, &UELAbilityDodge::OnDodgeFinished);
 	SafetyTask->ReadyForActivation();
+}
+
+bool UELAbilityDodge::FindTeleportSpot(const ACharacter* Character, const FVector& Direction, FVector& OutSpot) const
+{
+	UWorld* World = Character->GetWorld();
+	const UCapsuleComponent* Capsule = Character->GetCapsuleComponent();
+	const FVector Start = Character->GetActorLocation();
+	const FCollisionShape Shape = FCollisionShape::MakeCapsule(Capsule->GetScaledCapsuleRadius(), Capsule->GetScaledCapsuleHalfHeight());
+	FCollisionQueryParams Query(SCENE_QUERY_STAT(ELDodgeBlink), false, Character);
+	// Through enemies, not through walls: only the level stops a blink.
+	FCollisionObjectQueryParams Level(ECC_WorldStatic);
+	Level.AddObjectTypesToQuery(ECC_WorldDynamic);
+	for (const float Share : { 1.0f, 0.66f, 0.4f })
+	{
+		FVector End = Start + Direction * DodgeDistance * Share;
+		FHitResult Wall;
+		if (World->SweepSingleByObjectType(Wall, Start, End, FQuat::Identity, Level, Shape, Query))
+		{
+			End = Wall.Location - Direction * 20.0f;
+		}
+		FHitResult Floor;
+		const float Half = Capsule->GetScaledCapsuleHalfHeight();
+		if (FVector::Dist2D(End, Start) > 200.0f && World->LineTraceSingleByObjectType(Floor, End + FVector(0.0f, 0.0f, Half), End - FVector(0.0f, 0.0f, Half + 600.0f), Level, Query))
+		{
+			OutSpot = Floor.Location + FVector(0.0f, 0.0f, Half + 5.0f);
+			return true;
+		}
+	}
+	return false;
+}
+
+void UELAbilityDodge::ShoveAlong(ACharacter* Character, const FVector& Direction) const
+{
+	const FVector Start = Character->GetActorLocation();
+	for (TActorIterator<AELEnemyCharacter> It(Character->GetWorld()); It; ++It)
+	{
+		AELEnemyCharacter* Enemy = *It;
+		const FVector ToEnemy = Enemy->GetActorLocation() - Start;
+		const float Along = FVector::DotProduct(ToEnemy, Direction);
+		const float Aside = FVector::CrossProduct(Direction, ToEnemy.GetSafeNormal2D()).Z;
+		if (!Enemy->IsAlive() || Enemy->IsBoss() || Along < 0.0f || Along > DodgeDistance || FMath::Abs(FVector::DotProduct(ToEnemy, FVector::CrossProduct(Direction, FVector::UpVector))) > 450.0f)
+		{
+			continue;
+		}
+		// Thrown to the side it stands on, a little up: the stride opens a way, it does not hurt.
+		const FVector Side = FVector::CrossProduct(FVector::UpVector, Direction) * (Aside >= 0.0f ? -1.0f : 1.0f);
+		Enemy->LaunchCharacter(Side * 1800.0f + FVector(0.0f, 0.0f, 500.0f), true, true);
+	}
 }
 
 FVector UELAbilityDodge::VeerDirection(const ACharacter* Character, const FVector& Direction, float Degrees) const
@@ -408,6 +507,18 @@ FVector UELAbilityDodge::VeerDirection(const ACharacter* Character, const FVecto
 
 void UELAbilityDodge::OnDodgeFinished()
 {
+	if (!IsActive())
+	{
+		return;
+	}
+	if (bRestoreOrient)
+	{
+		if (ACharacter* Character = Cast<ACharacter>(GetAvatarActorFromActorInfo()))
+		{
+			Character->GetCharacterMovement()->bOrientRotationToMovement = true;
+		}
+		bRestoreOrient = false;
+	}
 	OnDodgeDone();
 
 	// The Interworld Boots: the first dodge on a map gives its cooldown back.

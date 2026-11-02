@@ -73,15 +73,22 @@ def place_floor(cube, cylinder, cone):
 
 
 def place_soul_trace(cube):
-    """Turquoise traces of souls in the floor: they lead from the Circle to the Edge."""
+    """
+    Turquoise traces of souls in the floor, from the Circle to the Edge (2026-11-02: no longer a dashed line, which read
+    as a road marking). Small, uneven glints wander along a winding way, thick in some places and thin in others, the way
+    footprints of light would; souls drifting above them come from AELHubAmbience.
+    """
     trace = look.load("MI_ELSoulTrace")
     y = -50.0
     index = 0
     while y < 114.0:
-        # A broken line: a trace, not a road marking.
-        length = 9.0 if index % 2 == 0 else 6.0
-        look.block(cube, trace, m(0.0, y + length / 2.0, 0.015), unreal.Vector(0.8, length, 0.03), "SoulTrace" + str(index), solid=False)
-        y += length + 3.0
+        # A winding way, with a glint now on one side of it, now on the other, of different sizes and turns.
+        wander = math.sin(y * 0.07) * 3.5 + math.sin(y * 0.19 + 1.3) * 1.2
+        side = ((index * 37) % 7 - 3) * 0.45
+        size = 0.35 + ((index * 53) % 9) * 0.09
+        look.block(cube, trace, m(wander + side, y, 0.015), unreal.Vector(size, size * (1.0 + (index % 3) * 0.4), 0.03), "SoulTrace" + str(index),
+                   unreal.Rotator(roll=0.0, pitch=0.0, yaw=(index * 47) % 90), solid=False)
+        y += 1.1 + ((index * 29) % 5) * 0.7
         index += 1
 
 

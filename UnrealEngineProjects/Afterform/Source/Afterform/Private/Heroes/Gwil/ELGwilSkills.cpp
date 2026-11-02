@@ -1,5 +1,6 @@
 #include "Heroes/Gwil/ELGwilSkills.h"
 
+#include "GameFramework/CharacterMovementComponent.h"
 #include "Abilities/Tasks/AbilityTask_WaitDelay.h"
 #include "AbilitySystem/ELAbilitySystemComponent.h"
 #include "Characters/ELEnemyCharacter.h"
@@ -44,9 +45,15 @@ void UELAbilityGwilEbbLeap::ActivateAbility(const FGameplayAbilitySpecHandle Han
 		return;
 	}
 
-	// Face the crosshair, then leap away from it like the tide pulling back.
+	// Face the crosshair, then leap away from it like the tide pulling back. The look comes from the controller itself: the
+	// camera's picture of it can be a frame old, and a frame old is a wrong direction at this speed.
 	FaceAimDirection();
-	Character->LaunchCharacter(-Character->GetActorForwardVector().GetSafeNormal2D() * LeapSpeed + FVector(0.0f, 0.0f, LeapUpSpeed), true, true);
+	if (const AController* Controller = Character->GetController())
+	{
+		Character->SetActorRotation(FRotator(0.0f, Controller->GetControlRotation().Yaw, 0.0f));
+	}
+	// Heroes fall faster since 2026-11-02 (gravity x5 instead of x3): the flight is shorter, so it goes faster to cover the same ground.
+	Character->LaunchCharacter(-Character->GetActorForwardVector().GetSafeNormal2D() * LeapSpeed * Character->GetCharacterMovement()->GravityScale / 3.0f + FVector(0.0f, 0.0f, LeapUpSpeed), true, true);
 	// Knees tucked in the air, the string released at ~28% of the motion (the shot leaves at 0.12 s).
 	PlayMotionEverywhere(ELVoxelClips::SkillEbb, 0.47f);
 

@@ -1,5 +1,6 @@
 #include "Heroes/Hans/ELHansSkills.h"
 
+#include "GameFramework/CharacterMovementComponent.h"
 #include "Abilities/Tasks/AbilityTask_WaitDelay.h"
 #include "Abilities/Tasks/AbilityTask_WaitGameplayEvent.h"
 #include "AbilitySystem/Attributes/ELResourceSet.h"
@@ -54,7 +55,8 @@ void UELAbilityHansAnvilStrike::ActivateAbility(const FGameplayAbilitySpecHandle
 	// leaning onto the enemy nearest to the line of the attack.
 	Character->FaceActionDirection();
 	TurnTowardBestTarget(Strike.Range * 1.4f, 40.0f);
-	Character->LaunchCharacter(Character->GetActorForwardVector().GetSafeNormal2D() * LungeSpeed + FVector(0.0f, 0.0f, LungeUpSpeed), true, true);
+	// Heroes fall faster since 2026-11-02 (gravity x5 instead of x3): the flight is shorter, so it goes faster to cover the same ground.
+	Character->LaunchCharacter(Character->GetActorForwardVector().GetSafeNormal2D() * LungeSpeed * Character->GetCharacterMovement()->GravityScale / 3.0f + FVector(0.0f, 0.0f, LungeUpSpeed), true, true);
 	// The motion's blade comes down at ~62% of it: stretched so that moment is the impact.
 	PlayMotionEverywhere(ELVoxelClips::SkillAnvil, Strike.WindupTime / 0.62f);
 

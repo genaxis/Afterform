@@ -2,8 +2,11 @@
 
 #include "CoreMinimal.h"
 #include "Core/ELSaveData.h"
+#include "Engine/EngineBaseTypes.h"
 #include "Subsystems/GameInstanceSubsystem.h"
 #include "ELSaveSubsystem.generated.h"
+
+class UNetDriver;
 
 /**
  * The save system of a running game (GDD 23): holds the open profile, writes it, the attempt and the settings through ELSaveFiles.
@@ -57,6 +60,21 @@ public:
 
 	/** Writes the settings of this machine now (the menu calls it after every change). */
 	void SaveSettings();
+
+	/** Why the last attempt to join a game failed (the engine brings the player back to the hub); taken once, then empty. */
+	FText TakeConnectionError();
+
+private:
+	/** The engine reports a lost or refused connection. */
+	void HandleNetworkFailure(UWorld* World, UNetDriver* NetDriver, ENetworkFailure::Type Failure, const FString& Error);
+
+	/** The engine reports a travel that could not start. */
+	void HandleTravelFailure(UWorld* World, ETravelFailure::Type Failure, const FString& Error);
+
+	/** Why the last join failed, until the hub shows it. */
+	FText ConnectionError;
+
+public:
 
 	/** The open profile; never null after Initialize. */
 	UELProfileSave* GetProfile() const { return Profile; }

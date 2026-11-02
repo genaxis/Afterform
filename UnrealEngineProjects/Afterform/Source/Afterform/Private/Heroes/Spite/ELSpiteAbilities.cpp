@@ -247,6 +247,9 @@ UELAbilitySpiteAim::UELAbilitySpiteAim()
 UELAbilitySpiteDodge::UELAbilitySpiteDodge()
 {
 	DisplayName = NSLOCTEXT("Afterform", "SpiteDodge", "Crooked Bow");
+	DodgeStyle = EELDodgeStyle::Vanish;
+	DodgeDistance = 1500.0f;
+	DodgeDuration = 0.3f;
 }
 
 void UELAbilitySpiteDodge::ActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo, const FGameplayEventData* TriggerEventData)

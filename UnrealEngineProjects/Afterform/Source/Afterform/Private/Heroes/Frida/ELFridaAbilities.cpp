@@ -129,6 +129,10 @@ UELAbilityFridaGuard::UELAbilityFridaGuard()
 UELAbilityFridaDodge::UELAbilityFridaDodge()
 {
 	DisplayName = NSLOCTEXT("Afterform", "FridaDodge", "Lamp Step");
+	DodgeStyle = EELDodgeStyle::Glide;
+	DodgeDistance = 1900.0f;
+	DodgeDuration = 0.5f;
+	DodgeHeight = 220.0f;
 }
 
 void UELAbilityFridaDodge::ActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo, const FGameplayEventData* TriggerEventData)

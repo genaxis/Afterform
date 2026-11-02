@@ -121,6 +121,16 @@ protected:
 	/** Real time stamina was last below full (the charges fade out after it). */
 	double StaminaShownTime = -100.0;
 
+	/**
+	 * The pixel-art Interworld behind the main menu and its pages (Tools/MakeMenuArt.py): sky, far clouds, the island,
+	 * near clouds, scaled by whole pixels to cover the screen; the clouds drift.
+	 */
+	void DrawMenuBackground();
+
+	/** The four layers of the menu picture, loaded the first time they are drawn. */
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<UTexture2D>> MenuLayers;
+
 	/** Where the mouse was when the menu was drawn last: a line is picked by hovering only when the mouse really moves. */
 	FVector2D LastMenuMouse = FVector2D(-1.0f, -1.0f);
 
