@@ -25,3 +25,6 @@ __pycache__/
 ~$*
 Thumbs.db
 desktop.ini
+
+# Built games: made from the project, shared by hand
+Builds/

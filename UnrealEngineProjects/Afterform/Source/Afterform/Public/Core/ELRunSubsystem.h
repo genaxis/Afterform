@@ -176,7 +176,7 @@ public:
 	static constexpr int32 DimensionsPerAttempt = 3;
 
 private:
-	/** A key for the player that stays the same on the next map and in the next launch: the person at this machine, or a remote player's name. */
+	/** A key for the player that stays the same on the next map and in the next launch: the person at this machine, or a remote player's unique id. */
 	static FString MakePlayerKey(const APlayerState* Player);
 
 	/** Takes banked currencies, hero and the unfinished attempt from the open profile. */

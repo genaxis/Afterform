@@ -90,7 +90,13 @@ FString UELRunSubsystem::MakePlayerKey(const APlayerState* Player)
 	{
 		return ELRunSettings::LocalKey;
 	}
-	return Player ? Player->GetPlayerName() : FString();
+
+	// Names are not unique: in a built game every guest is called Player.
+	if (!Player)
+	{
+		return FString();
+	}
+	return Player->GetUniqueId().IsValid() ? Player->GetUniqueId().ToString() : Player->GetPlayerName();
 }
 
 void UELRunSubsystem::RememberHero(const APlayerState* Player, TSubclassOf<AELHeroCharacter> HeroClass)

@@ -25,7 +25,8 @@ public class Afterform : ModuleRules
 		PrivateDependencyModuleNames.AddRange(new[]
 		{
 			"Slate",
-			"SlateCore"
+			"SlateCore",
+			"CoreOnline"
 		});
 
 		// Editor-only: Play In Editor automation tests and imported art checks (Private/Tests).
