@@ -69,6 +69,16 @@ void UELAbilityEnemyAttack::ActivateAbility(const FGameplayAbilitySpecHandle Han
 	const bool bSignaled = IsSignaled(Target);
 	const bool bRangedAttack = Attack.bProjectile || Enemy->GetRole() == EELEnemyRole::Ranged;
 	CurrentWindup = Attack.WindupTime * (bSignaled && bRangedAttack ? 0.75f : 1.0f);
+	// Entropy Engine: the rules of time make every warning in range shorter or longer.
+	const uint8 Rules = AELEnemyCharacter::GetRulesAt(Enemy->GetWorld(), Enemy->GetActorLocation());
+	if (Rules & ELRules::Bit(EELAreaRule::FastTime))
+	{
+		CurrentWindup *= 0.65f;
+	}
+	if (Rules & ELRules::Bit(EELAreaRule::SlowTime))
+	{
+		CurrentWindup *= 1.5f;
+	}
 
 	// The cooldown comes from the enemy's data, so one ability class serves every enemy.
 	// Projectiles repeat as a volley along one line (Terrace Needlecaster), other attacks as a rhythm of strikes.
@@ -206,6 +216,10 @@ void UELAbilityEnemyAttack::SpawnTelegraphs(AELEnemyCharacter* Enemy, const FELE
 		return Actor->GetActorLocation() - FVector(0.0f, 0.0f, Actor->GetSimpleCollisionHalfHeight());
 	};
 	const AActor* AttackTarget = Enemy->GetCombatTarget();
+	// Entropy Engine: Shifting form turns circles into lines and lines into circles; Inversion mirrors the pattern.
+	const uint8 Rules = AELEnemyCharacter::GetRulesAt(Enemy->GetWorld(), Enemy->GetActorLocation());
+	const bool bForm = (Rules & ELRules::Bit(EELAreaRule::Form)) != 0;
+	const bool bInvert = (Rules & ELRules::Bit(EELAreaRule::Inversion)) != 0;
 
 	if (Attack.Placement == EELAttackPlacement::MirageField && !Attack.bProjectile)
 	{
@@ -289,9 +303,25 @@ void UELAbilityEnemyAttack::SpawnTelegraphs(AELEnemyCharacter* Enemy, const FELE
 				Spots.Add(TargetFeet + FVector(FMath::Cos(Angle), FMath::Sin(Angle), 0.0f) * Distance);
 			}
 		}
-		for (const FVector& Spot : Spots)
+		const FVector EnemyFeet = FeetOf(Enemy);
+		for (FVector Spot : Spots)
 		{
-			SpawnTelegraph(FTransform(FRotator::ZeroRotator, Spot), EELTelegraphShape::Circle, Attack.Size, 0.0f);
+			// Inversion: the marker falls on the other side of the enemy, as in a mirror.
+			if (bInvert)
+			{
+				Spot = FVector(2.0f * EnemyFeet.X - Spot.X, 2.0f * EnemyFeet.Y - Spot.Y, Spot.Z);
+			}
+			if (bForm)
+			{
+				// Shifting form: the circle becomes a bar across the spot, as long as the circle was wide.
+				const FVector Across = FVector::CrossProduct(FVector::UpVector, (Spot - EnemyFeet).GetSafeNormal2D());
+				const FVector Dir = Across.IsNearlyZero() ? FVector::ForwardVector : Across;
+				SpawnTelegraph(FTransform(Dir.Rotation(), Spot - Dir * Attack.Size), EELTelegraphShape::Line, Attack.Size * 0.5f, Attack.Size * 2.0f);
+			}
+			else
+			{
+				SpawnTelegraph(FTransform(FRotator::ZeroRotator, Spot), EELTelegraphShape::Circle, Attack.Size, 0.0f);
+			}
 		}
 	}
 	else if (Attack.Placement == EELAttackPlacement::Radial && !Attack.bProjectile)
@@ -299,20 +329,55 @@ void UELAbilityEnemyAttack::SpawnTelegraphs(AELEnemyCharacter* Enemy, const FELE
 		// Chain corridors (GDD 15, Warden phase 1): lines like the spokes of a wheel, the first one at the target.
 		// The gaps between them are the corridors the heroes have to stand in.
 		const FVector Feet = Enemy->GetActorLocation() - FVector(0.0f, 0.0f, Enemy->GetCapsuleComponent()->GetScaledCapsuleHalfHeight());
-		const float FirstYaw = Enemy->GetActorRotation().Yaw;
 		const int32 Lines = FMath::Max(Attack.MarkerCount, 1);
+		// Inversion: the spokes turn half a step - the corridors become the lines.
+		const float FirstYaw = Enemy->GetActorRotation().Yaw + (bInvert ? 180.0f / Lines : 0.0f);
 		for (int32 Index = 0; Index < Lines; ++Index)
 		{
-			SpawnTelegraph(FTransform(FRotator(0.0f, FirstYaw + 360.0f * Index / Lines, 0.0f), Feet), EELTelegraphShape::Line, Attack.Size, Attack.Reach);
+			const FRotator Spoke(0.0f, FirstYaw + 360.0f * Index / Lines, 0.0f);
+			if (bForm)
+			{
+				// Shifting form: every spoke becomes a circle out on its line.
+				SpawnTelegraph(FTransform(FRotator::ZeroRotator, Feet + Spoke.Vector() * Attack.Reach * 0.6f), EELTelegraphShape::Circle, FMath::Max(Attack.Size * 1.6f, Attack.Reach * 0.18f), 0.0f);
+			}
+			else
+			{
+				SpawnTelegraph(FTransform(Spoke, Feet), EELTelegraphShape::Line, Attack.Size, Attack.Reach);
+			}
 		}
 	}
 	else
 	{
 		const FVector Feet = Enemy->GetActorLocation() - FVector(0.0f, 0.0f, Enemy->GetCapsuleComponent()->GetScaledCapsuleHalfHeight());
-		const FTransform SpawnTransform(FRotator(0.0f, Enemy->GetActorRotation().Yaw, 0.0f), Feet);
 		const EELTelegraphShape Shape = Attack.bProjectile ? EELTelegraphShape::Line : Attack.Shape;
 		const float Size = Attack.bProjectile ? Attack.ProjectileRadius : Attack.Size;
-		SpawnTelegraph(SpawnTransform, Shape, Size, Attack.Reach);
+		const bool bAroundSelf = !Attack.bProjectile && Shape == EELTelegraphShape::Circle && Attack.Reach <= 1.0f;
+		// Inversion of a blow in front: it lands behind. Of a slam around itself: inside is safe, all around it is not.
+		const float Yaw = Enemy->GetActorRotation().Yaw + (bInvert && !Attack.bProjectile && !bAroundSelf ? 180.0f : 0.0f);
+		const FTransform SpawnTransform(FRotator(0.0f, Yaw, 0.0f), Feet);
+		if (Attack.bProjectile)
+		{
+			SpawnTelegraph(SpawnTransform, Shape, Size, Attack.Reach);
+		}
+		else if (bInvert && bAroundSelf)
+		{
+			SpawnTelegraph(SpawnTransform, EELTelegraphShape::Circle, Size * 2.2f, 0.0f);
+			SafeIsland = SpawnTelegraph(SpawnTransform, EELTelegraphShape::Circle, Size, 0.0f, EELTelegraphStyle::SafeIsland);
+		}
+		else if (bForm && Shape == EELTelegraphShape::Circle)
+		{
+			// Shifting form: the circle becomes a line ahead as long as the circle was wide.
+			SpawnTelegraph(SpawnTransform, EELTelegraphShape::Line, Size * 0.7f, Size * 2.0f + Attack.Reach);
+		}
+		else if (bForm && Shape == EELTelegraphShape::Line)
+		{
+			// ...and the line becomes a circle out where the line ran.
+			SpawnTelegraph(SpawnTransform, EELTelegraphShape::Circle, FMath::Max(Attack.Reach * 0.4f, Size), Attack.Reach * 0.6f);
+		}
+		else
+		{
+			SpawnTelegraph(SpawnTransform, Shape, Size, Attack.Reach);
+		}
 	}
 }
 
@@ -413,7 +478,7 @@ void UELAbilityEnemyAttack::OnRelease()
 					}
 				}
 				// The Archive of the Nameless: a hand that holds the legs, scissors that cut out the interface, a debt seal.
-				if (!bDodged && (Attack.HoldSeconds > 0.0f || Attack.RedactSeconds > 0.0f || Attack.DebtSeconds > 0.0f))
+				if (!bDodged && (Attack.HoldSeconds > 0.0f || Attack.RedactSeconds > 0.0f || Attack.DebtSeconds > 0.0f || Attack.StallSeconds > 0.0f))
 				{
 					if (UELAbilitySystemComponent* HeroAbilitySystem = Cast<UELAbilitySystemComponent>(Hero->GetAbilitySystemComponent()))
 					{
@@ -428,6 +493,10 @@ void UELAbilityEnemyAttack::OnRelease()
 						if (Attack.DebtSeconds > 0.0f)
 						{
 							HeroAbilitySystem->ApplyTimedTags(FGameplayTagContainer(ELGameplayTags::StateIndebted), Attack.DebtSeconds, true);
+						}
+						if (Attack.StallSeconds > 0.0f)
+						{
+							HeroAbilitySystem->ApplyTimedTags(FGameplayTagContainer(ELGameplayTags::StateStalled), Attack.StallSeconds, true);
 						}
 					}
 				}
@@ -537,6 +606,7 @@ void UELAbilityEnemyAttack::FireProjectile()
 		Settings.Radius = Attack.ProjectileRadius;
 		Settings.Range = Attack.Reach + 1200.0f;
 		Settings.StatusEffect = Attack.StatusEffect;
+		Settings.GlitchTurn = Attack.GlitchTurn;
 		Settings.StatusBuildup = Attack.StatusBuildup * GetStatusScale(Enemy);
 		Projectile->Configure(Enemy, Spec, Settings);
 		Projectile->FinishSpawning(SpawnTransform);

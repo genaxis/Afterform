@@ -46,14 +46,17 @@ namespace ELAbyssGenerator
 	/** Half width of a portal's island in cells. */
 	static constexpr int32 IslandHalfCells = 2;
 
-	/** Number of dimensions that exist as maps: 0-2 of Eydora, 3 = the Archive of the Nameless (Mnemora). */
-	static constexpr int32 DimensionCount = 4;
+	/** Number of dimensions that exist as maps: 0-2 of Eydora, 3 = the Archive of the Nameless (Mnemora), 4 = the Entropy Engine (Nar-Kael). */
+	static constexpr int32 DimensionCount = 5;
 
 	/** Number of Eydora's dimensions (the first ones of the list). */
 	static constexpr int32 EydoraDimensions = 3;
 
 	/** The dimension of Mnemora that exists as a map (the Archive of the Nameless). */
 	static constexpr int32 ArchiveDimension = 3;
+
+	/** The dimension of Nar-Kael that exists as a map (the Entropy Engine). */
+	static constexpr int32 EntropyDimension = 4;
 
 	/** Instability from which a damaged portal becomes likely (GDD 11.2, 9.8: above "Cracks"). */
 	static constexpr float RiskyInstability = 50.0f;

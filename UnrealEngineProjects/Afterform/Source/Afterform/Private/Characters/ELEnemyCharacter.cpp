@@ -871,7 +871,365 @@ void AELEnemyCharacter::UpdateSignalLamp()
 
 const FELWeakPoint& AELEnemyCharacter::GetWeakPoint() const
 {
-	return EnemyData ? EnemyData->WeakPoint : FallbackWeakPoint;
+	const FELWeakPoint& Usual = EnemyData ? EnemyData->WeakPoint : FallbackWeakPoint;
+	// Lens Without a Centre: the pupil wanders between the spots of the phase.
+	if (WeakPointSpot > 0)
+	{
+		const FELBossPhase* Phase = GetPhase(CurrentPhase);
+		if (Phase && Phase->WeakPointSpots.IsValidIndex(WeakPointSpot - 1))
+		{
+			MovedWeakPoint = Usual;
+			MovedWeakPoint.Offset = Phase->WeakPointSpots[WeakPointSpot - 1];
+			return MovedWeakPoint;
+		}
+	}
+	return Usual;
+}
+
+void AELEnemyCharacter::SetWeakPointSpot(uint8 Spot)
+{
+	WeakPointSpot = Spot;
+	OnRepWeakPointSpot();
+}
+
+void AELEnemyCharacter::OnRepWeakPointSpot()
+{
+	if (WeakPointMesh)
+	{
+		WeakPointMesh->SetRelativeLocation(GetWeakPoint().Offset);
+	}
+}
+
+void AELEnemyCharacter::UpdateWeakPointSpot(float DeltaSeconds)
+{
+	const FELBossPhase* Phase = GetPhase(CurrentPhase);
+	if (!HasAuthority() || bDecoy || !IsAlive() || !Phase || Phase->WeakPointSpots.Num() == 0)
+	{
+		return;
+	}
+	WeakPointTimer -= DeltaSeconds;
+	if (WeakPointTimer > 0.0f && WeakPointSpot > 0)
+	{
+		return;
+	}
+	WeakPointTimer = Phase->WeakPointShiftInterval;
+	// A new spot, never the same one twice in a row.
+	const int32 Count = Phase->WeakPointSpots.Num();
+	int32 Next = FMath::RandRange(1, Count);
+	if (Count > 1 && Next == WeakPointSpot)
+	{
+		Next = Next % Count + 1;
+	}
+	SetWeakPointSpot(uint8(Next));
+}
+
+uint8 AELEnemyCharacter::GetRulesAt(const UWorld* World, const FVector& Where)
+{
+	uint8 Rules = 0;
+	if (!World)
+	{
+		return Rules;
+	}
+	for (TActorIterator<AELEnemyCharacter> It(World); It; ++It)
+	{
+		if (It->ActiveRules != 0 && It->IsAlive() && FVector::Dist2D(It->GetActorLocation(), Where) <= It->GetAggroRange())
+		{
+			Rules |= It->ActiveRules;
+		}
+	}
+	return Rules;
+}
+
+void AELEnemyCharacter::ForceRules(uint8 Rules)
+{
+	if (!HasAuthority())
+	{
+		return;
+	}
+	const FELBossPhase* Phase = GetPhase(CurrentPhase);
+	ActiveRules = Rules;
+	RuleTimer = Phase ? Phase->RuleInterval : 10.0f;
+}
+
+void AELEnemyCharacter::PickRules(const FELBossPhase& Phase)
+{
+	// A new set never repeats the whole old one, so the change is seen (a pool with None in it can rest between rules).
+	const uint8 Previous = ActiveRules;
+	for (int32 Try = 0; Try < 6; ++Try)
+	{
+		uint8 Picked = 0;
+		TArray<EELAreaRule> Left = Phase.Rules;
+		for (int32 Count = 0; Count < Phase.RulesAtOnce && Left.Num() > 0; ++Count)
+		{
+			const int32 Index = FMath::RandRange(0, Left.Num() - 1);
+			Picked |= ELRules::Bit(Left[Index]);
+			Left.RemoveAt(Index);
+		}
+		ActiveRules = Picked;
+		if (Picked != Previous || Phase.Rules.Num() <= Phase.RulesAtOnce)
+		{
+			break;
+		}
+	}
+	FString Names;
+	for (const EELAreaRule Rule : ELRules::All())
+	{
+		if (ActiveRules & ELRules::Bit(Rule))
+		{
+			Names += (Names.IsEmpty() ? FString() : FString(TEXT(", "))) + ELRules::GetName(Rule).ToString();
+		}
+	}
+	if (Names.IsEmpty())
+	{
+		Announce(FText::Format(NSLOCTEXT("Afterform", "RulesSilent", "{0}: the rules fall silent"), GetDisplayName()), 2.5f);
+	}
+	else
+	{
+		Announce(FText::Format(NSLOCTEXT("Afterform", "NewRules", "{0} rewrites the rules: {1}"), GetDisplayName(), FText::FromString(Names)), 3.0f);
+	}
+	// The Law That Never Existed takes a new shape with every new law.
+	if (EnemyData && EnemyData->FormModels.Num() > 1)
+	{
+		FormIndex = uint8((FormIndex + 1) % EnemyData->FormModels.Num());
+		ApplyForm();
+	}
+}
+
+void AELEnemyCharacter::UpdateRules(float DeltaSeconds)
+{
+	if (!HasAuthority())
+	{
+		return;
+	}
+	const FELBossPhase* Phase = IsAlive() && !bDecoy ? GetPhase(CurrentPhase) : nullptr;
+	const TArray<TWeakObjectPtr<UAbilitySystemComponent>> Nobody;
+	TArray<TWeakObjectPtr<UAbilitySystemComponent>> InRange;
+	if (Phase)
+	{
+		for (TActorIterator<AELHeroCharacter> It(GetWorld()); It; ++It)
+		{
+			UAbilitySystemComponent* HeroAbilitySystem = It->GetAbilitySystemComponent();
+			if (HeroAbilitySystem && It->IsAlive() && FVector::Dist2D(It->GetActorLocation(), GetActorLocation()) <= GetAggroRange())
+			{
+				InRange.Add(HeroAbilitySystem);
+			}
+		}
+	}
+	// Lens Without a Centre: no markers in its domain.
+	SyncAuraTag(LensHeroes, Phase && Phase->bLensDomain ? InRange : Nobody, ELGameplayTags::StateRedacted);
+
+	const bool bRules = Phase && Phase->RulesAtOnce > 0 && Phase->Rules.Num() > 0;
+	if (!bRules)
+	{
+		ActiveRules = 0;
+	}
+	else if (InRange.Num() > 0)
+	{
+		// The rules turn only while heroes are near: an empty hall keeps its law.
+		RuleTimer -= DeltaSeconds;
+		if (RuleTimer <= 0.0f)
+		{
+			PickRules(*Phase);
+			RuleTimer = Phase->RuleInterval;
+		}
+	}
+	SyncAuraTag(GravityHeroes, (ActiveRules & ELRules::Bit(EELAreaRule::Gravity)) ? InRange : Nobody, ELGameplayTags::StateHeavyGravity);
+	SyncAuraTag(HasteHeroes, (ActiveRules & ELRules::Bit(EELAreaRule::Haste)) ? InRange : Nobody, ELGameplayTags::StateHaste);
+}
+
+void AELEnemyCharacter::OnRepFormIndex()
+{
+	ApplyForm();
+}
+
+void AELEnemyCharacter::ApplyForm()
+{
+	if (EnemyData && EnemyData->FormModels.IsValidIndex(FormIndex) && EnemyData->FormModels[FormIndex])
+	{
+		BodyMesh->SetStaticMesh(EnemyData->FormModels[FormIndex]);
+	}
+}
+
+void AELEnemyCharacter::UpdateRepair(float DeltaSeconds)
+{
+	if (!HasAuthority())
+	{
+		return;
+	}
+	if (!EnemyData || EnemyData->RepairAmount <= 0.0f || !IsAlive() || bDecoy)
+	{
+		RepairTarget = nullptr;
+		return;
+	}
+	// The pylons repair their partner; the Engineer repairs the most hurt ally in range.
+	AELEnemyCharacter* Target = nullptr;
+	AELEnemyCharacter* Partner = GetLinkPartner();
+	if (Partner)
+	{
+		Target = Partner->IsAlive() ? Partner : nullptr;
+	}
+	else
+	{
+		float Worst = 0.999f;
+		for (TActorIterator<AELEnemyCharacter> It(GetWorld()); It; ++It)
+		{
+			AELEnemyCharacter* Ally = *It;
+			if (Ally == this || !Ally->IsAlive() || Ally->IsDecoy() || Ally->GetTeam() != GetTeam() || Ally->GetMaxHealth() <= 0.0f
+				|| FVector::Dist2D(Ally->GetActorLocation(), GetActorLocation()) > EnemyData->RepairRange)
+			{
+				continue;
+			}
+			const float Share = Ally->GetHealth() / Ally->GetMaxHealth();
+			if (Share < Worst)
+			{
+				Worst = Share;
+				Target = Ally;
+			}
+		}
+	}
+	RepairTarget = Target;
+	if (!Target)
+	{
+		RepairTimer = EnemyData->RepairInterval;
+		return;
+	}
+	RepairTimer -= DeltaSeconds;
+	if (RepairTimer > 0.0f)
+	{
+		return;
+	}
+	RepairTimer = EnemyData->RepairInterval;
+
+	// A hero standing in the beam turns the repair into a blow (GDD 15.9: its healing can be turned against it).
+	const FVector From = GetActorLocation();
+	const FVector To = Target->GetActorLocation();
+	AELHeroCharacter* Breaker = nullptr;
+	for (TActorIterator<AELHeroCharacter> It(GetWorld()); It && !Breaker; ++It)
+	{
+		if (!It->IsAlive())
+		{
+			continue;
+		}
+		const FVector Point = It->GetActorLocation();
+		const FVector Span = (To - From) * FVector(1.0f, 1.0f, 0.0f);
+		const float Length = Span.Size();
+		if (Length < 1.0f)
+		{
+			continue;
+		}
+		const float Along = FVector::DotProduct((Point - From) * FVector(1.0f, 1.0f, 0.0f), Span / Length) / Length;
+		const FVector Closest = From + (To - From) * Along;
+		if (Along > 0.1f && Along < 0.9f && FVector::Dist2D(Point, Closest) <= 180.0f + It->GetSimpleCollisionRadius())
+		{
+			Breaker = *It;
+		}
+	}
+	if (Breaker)
+	{
+		AELEnemyCharacter* Victim = Partner ? Target : this;
+		UAbilitySystemComponent* HeroAbilitySystem = Breaker->GetAbilitySystemComponent();
+		if (HeroAbilitySystem && Victim->GetAbilitySystemComponent())
+		{
+			FGameplayEffectContextHandle Context = HeroAbilitySystem->MakeEffectContext();
+			Context.AddInstigator(Breaker, Breaker);
+			FGameplayEffectSpecHandle Spec = HeroAbilitySystem->MakeOutgoingSpec(UELDamageEffect::StaticClass(), 1.0f, Context);
+			if (Spec.IsValid())
+			{
+				Spec.Data->SetSetByCallerMagnitude(ELGameplayTags::DataDamage, EnemyData->RepairAmount * 2.0f);
+				Spec.Data->SetSetByCallerMagnitude(ELGameplayTags::DataPosture, EnemyData->RepairAmount);
+				Spec.Data->AddDynamicAssetTag(ELGameplayTags::DamageTypeUnblockable);
+				HeroAbilitySystem->ApplyGameplayEffectSpecToTarget(*Spec.Data.Get(), Victim->GetAbilitySystemComponent());
+			}
+		}
+		if (AELPlayerController* PlayerController = Cast<AELPlayerController>(Breaker->GetController()))
+		{
+			PlayerController->ClientShowMessage(FText::Format(NSLOCTEXT("Afterform", "RepairTurned", "You stand in the repair beam: it strikes {0} instead"), Victim->GetDisplayName()), 2.0f);
+		}
+		return;
+	}
+	if (UAbilitySystemComponent* TargetAbilitySystem = Target->GetAbilitySystemComponent())
+	{
+		TargetAbilitySystem->SetNumericAttributeBase(UELHealthSet::GetHealthAttribute(), FMath::Min(Target->GetHealth() + EnemyData->RepairAmount, Target->GetMaxHealth()));
+	}
+}
+
+int32 AELEnemyCharacter::GetSplitCount() const
+{
+	int32 Count = 0;
+	for (const TWeakObjectPtr<AELEnemyCharacter>& Copy : Splits)
+	{
+		Count += Copy.IsValid() && Copy->IsAlive() ? 1 : 0;
+	}
+	return Count;
+}
+
+void AELEnemyCharacter::UpdateSplit(float DeltaSeconds)
+{
+	if (!HasAuthority() || !EnemyData || EnemyData->SplitAfter <= 0.0f || !IsAlive() || bMirrorCopy || bDecoy)
+	{
+		return;
+	}
+	const float Health = GetHealth();
+	UnhurtTime = LastHealthSeen >= 0.0f && Health < LastHealthSeen - 0.01f ? 0.0f : UnhurtTime + DeltaSeconds;
+	LastHealthSeen = Health;
+	// Only in a fight: a hero must be near.
+	bool bFight = false;
+	for (TActorIterator<AELHeroCharacter> It(GetWorld()); It && !bFight; ++It)
+	{
+		bFight = It->IsAlive() && FVector::Dist2D(It->GetActorLocation(), GetActorLocation()) <= GetAggroRange();
+	}
+	if (!bFight)
+	{
+		UnhurtTime = 0.0f;
+		return;
+	}
+	if (UnhurtTime < EnemyData->SplitAfter || GetSplitCount() >= EnemyData->MaxSplits)
+	{
+		return;
+	}
+	UnhurtTime = 0.0f;
+	// The copy appears beside it: weaker, with half the health and half the damage.
+	const FVector Side = FVector::CrossProduct(FVector::UpVector, GetActorForwardVector()) * (FMath::RandBool() ? 1.0f : -1.0f);
+	const FTransform SpawnTransform(GetActorRotation(), GetActorLocation() + Side * (GetSimpleCollisionRadius() * 2.0f + 200.0f) + FVector(0.0f, 0.0f, 100.0f));
+	AELEnemyCharacter* Copy = GetWorld()->SpawnActorDeferred<AELEnemyCharacter>(GetClass(), SpawnTransform, nullptr, nullptr, ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn);
+	if (Copy)
+	{
+		Copy->SetEnemyData(EnemyData);
+		Copy->SetMirrorCopy(0.5f, 0.5f);
+		Copy->FinishSpawning(SpawnTransform);
+		Copy->SetCombatTarget(GetCombatTarget());
+		Splits.Add(Copy);
+	}
+}
+
+void AELEnemyCharacter::LashHeroesNear(const FVector& Where, float Radius, float Damage, const FText& Message)
+{
+	if (!EnemyAbilitySystem)
+	{
+		return;
+	}
+	for (TActorIterator<AELHeroCharacter> It(GetWorld()); It; ++It)
+	{
+		UAbilitySystemComponent* HeroAbilitySystem = It->GetAbilitySystemComponent();
+		if (!HeroAbilitySystem || !It->IsAlive() || FVector::Dist2D(It->GetActorLocation(), Where) > Radius)
+		{
+			continue;
+		}
+		FGameplayEffectContextHandle Context = EnemyAbilitySystem->MakeEffectContext();
+		Context.AddOrigin(Where);
+		FGameplayEffectSpecHandle Spec = EnemyAbilitySystem->MakeOutgoingSpec(UELDamageEffect::StaticClass(), 1.0f, Context);
+		if (Spec.IsValid())
+		{
+			Spec.Data->SetSetByCallerMagnitude(ELGameplayTags::DataDamage, Damage);
+			Spec.Data->SetSetByCallerMagnitude(ELGameplayTags::DataPosture, 10.0f);
+			Spec.Data->AddDynamicAssetTag(ELGameplayTags::DamageTypeUnblockable);
+			EnemyAbilitySystem->ApplyGameplayEffectSpecToTarget(*Spec.Data.Get(), HeroAbilitySystem);
+		}
+		if (AELPlayerController* PlayerController = Cast<AELPlayerController>(It->GetController()))
+		{
+			PlayerController->ClientShowMessage(Message, 3.0f);
+		}
+	}
 }
 
 FVector AELEnemyCharacter::GetWeakPointLocation() const
@@ -940,6 +1298,10 @@ void AELEnemyCharacter::Tick(float DeltaSeconds)
 		UpdateAmberDomain(DeltaSeconds);
 		UpdateDecoys(DeltaSeconds);
 		UpdateLaws(DeltaSeconds);
+		UpdateRules(DeltaSeconds);
+		UpdateWeakPointSpot(DeltaSeconds);
+		UpdateRepair(DeltaSeconds);
+		UpdateSplit(DeltaSeconds);
 	}
 	// Slowed (Gwil's Ebb arrow, the snare on elites) or held in Hans's chain zone: 30% slower.
 	if (EnemyData)
@@ -972,7 +1334,10 @@ void AELEnemyCharacter::UpdateWeakPointMarker()
 	}
 
 	const bool bMarked = IsMarked();
-	const bool bVisible = IsAlive() && (bMarked || bLocalSight) && !IsWeakPointClosed();
+	// Lens Without a Centre: its pupil (the weak point) is always lit, so everybody can follow where it wanders.
+	const FELBossPhase* Phase = GetPhase(CurrentPhase);
+	const bool bPupil = !bDecoy && Phase && Phase->WeakPointSpots.Num() > 0;
+	const bool bVisible = IsAlive() && (bMarked || bLocalSight || bPupil) && !IsWeakPointClosed();
 	WeakPointMesh->SetVisibility(bVisible);
 	if (!bVisible)
 	{
@@ -1206,7 +1571,13 @@ void AELEnemyCharacter::UpdateTethers()
 	// Terminals: one cable to the linked partner. Supports: chains to the allies they strengthen.
 	TArray<AELEnemyCharacter*> Targets;
 	const bool bLink = LinkPartner != nullptr;
-	if (bLink)
+	const bool bRepair = RepairTarget != nullptr && !bLink;
+	if (bRepair)
+	{
+		// Paradox Engineer: a green repair beam to the ally it mends.
+		Targets.Add(RepairTarget);
+	}
+	else if (bLink)
 	{
 		if (AELEnemyCharacter* Partner = GetLinkPartner())
 		{
@@ -1241,7 +1612,7 @@ void AELEnemyCharacter::UpdateTethers()
 		{
 			// Chains of the Acolyte: cold blue. The cable between terminals: the Metropolis's electric turquoise.
 			UMaterialInstanceDynamic* Material = UMaterialInstanceDynamic::Create(BasicMaterial, this);
-			Material->SetVectorParameterValue(TEXT("Color"), bLink ? FLinearColor(0.15f, 1.0f, 0.85f) : FLinearColor(0.45f, 0.75f, 1.0f));
+			Material->SetVectorParameterValue(TEXT("Color"), bRepair ? FLinearColor(0.35f, 1.0f, 0.3f) : bLink ? FLinearColor(0.15f, 1.0f, 0.85f) : FLinearColor(0.45f, 0.75f, 1.0f));
 			Tether->SetMaterial(0, Material);
 		}
 		TetherMeshes.Add(Tether);
@@ -1435,6 +1806,15 @@ void AELEnemyCharacter::EnterPhase(int32 PhaseIndex)
 		}
 	}
 
+	// The rules of the phase come a moment after its name; the pupil starts wandering anew.
+	ActiveRules = 0;
+	RuleTimer = Phase->RulesAtOnce > 0 ? 2.5f : 0.0f;
+	WeakPointTimer = 0.0f;
+	if (Phase->WeakPointSpots.Num() == 0)
+	{
+		SetWeakPointSpot(0);
+	}
+
 	// The laws of the phase come a moment after its name; a Verdict seals the boss until a law is broken the right way.
 	ActiveLaws = 0;
 	SuspendedLaws = 0;
@@ -1451,6 +1831,43 @@ void AELEnemyCharacter::EnterPhase(int32 PhaseIndex)
 void AELEnemyCharacter::OnAnchorDied(AELEnemyCharacter* Anchor)
 {
 	AnchorsAlive = FMath::Max(AnchorsAlive - 1, 0);
+
+	// Repair pylons (Repair Paradox): they never protected the boss; when all are down they are built again later.
+	const FELBossPhase* CausePhase = GetPhase(CurrentPhase);
+	if (CausePhase && CausePhase->bAnchorsRepair && IsAlive())
+	{
+		if (AnchorsAlive == 0)
+		{
+			GetWorldTimerManager().SetTimer(SealRewriteTimer, this, &AELEnemyCharacter::RewriteSeals, 12.0f, false);
+		}
+		return;
+	}
+
+	// Law of Cause: the hearts must stop in their order; a wrong one lashes out and brings them all back.
+	if (CausePhase && CausePhase->OrderedAnchors.Num() > 0 && IsAlive() && Anchor)
+	{
+		if (Anchor->AnchorOrder != NextAnchorOrder)
+		{
+			LashHeroesNear(Anchor->GetActorLocation(), 1800.0f, CausePhase->OrderBacklash,
+				NSLOCTEXT("Afterform", "WrongCause", "Wrong cause: the law returns. Stop the hearts in their order."));
+			for (const TWeakObjectPtr<AELEnemyCharacter>& Heart : Anchors)
+			{
+				if (AELEnemyCharacter* Valid = Heart.Get())
+				{
+					Valid->OnEnemyDied.RemoveAll(this);
+					if (Valid != Anchor)
+					{
+						Valid->Destroy();
+					}
+				}
+			}
+			Anchors.Reset();
+			AnchorsAlive = 0;
+			SpawnAnchors(*CausePhase);
+			return;
+		}
+		++NextAnchorOrder;
+	}
 
 	// A law seal (Judge of Unwritten Names, Aspect of Ordis): breaking it suspends one law in force for a while; when
 	// all are broken they are written again after the suspension. The boss is never protected by them.
@@ -1502,10 +1919,15 @@ void AELEnemyCharacter::OnAnchorDied(AELEnemyCharacter* Anchor)
 
 void AELEnemyCharacter::SpawnAnchors(const FELBossPhase& Phase)
 {
-	if (Phase.AnchorCount <= 0 || !Phase.AnchorData || !EnemyAbilitySystem)
+	// Law of Cause: the ordered hearts are the real anchors of the phase.
+	const bool bOrdered = Phase.OrderedAnchors.Num() > 0;
+	const int32 RealCount = bOrdered ? Phase.OrderedAnchors.Num() : Phase.AnchorCount;
+	if (RealCount <= 0 || (!bOrdered && !Phase.AnchorData) || !EnemyAbilitySystem)
 	{
 		return;
 	}
+	NextAnchorOrder = 0;
+	int32 RealSpawned = 0;
 
 	// Phase anchors (GDD 7.7): the boss cannot be hurt while any of them stands. Broken ones are forgotten first.
 	Anchors.RemoveAll([](const TWeakObjectPtr<AELEnemyCharacter>& Anchor) { return !Anchor.IsValid() || !Anchor->IsAlive(); });
@@ -1513,10 +1935,10 @@ void AELEnemyCharacter::SpawnAnchors(const FELBossPhase& Phase)
 	const float StartAngle = FMath::FRandRange(0.0f, 360.0f);
 	// False contracts (Sealed Witness) stand in the same ring; which places are real is drawn anew each time.
 	const int32 FalseCount = Phase.FalseAnchorData ? Phase.FalseAnchorCount : 0;
-	const int32 Total = Phase.AnchorCount + FalseCount;
+	const int32 Total = RealCount + FalseCount;
 	TArray<bool> IsReal;
 	IsReal.Init(false, Total);
-	for (int32 Real = 0; Real < Phase.AnchorCount; ++Real)
+	for (int32 Real = 0; Real < RealCount; ++Real)
 	{
 		int32 Pick = FMath::RandRange(0, Total - 1);
 		while (IsReal[Pick])
@@ -1548,7 +1970,9 @@ void AELEnemyCharacter::SpawnAnchors(const FELBossPhase& Phase)
 		AELEnemyCharacter* Anchor = GetWorld()->SpawnActorDeferred<AELEnemyCharacter>(AELEnemyCharacter::StaticClass(), SpawnTransform, nullptr, nullptr, ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn);
 		if (Anchor)
 		{
-			Anchor->SetEnemyData(Phase.AnchorData);
+			Anchor->SetEnemyData(bOrdered ? Phase.OrderedAnchors[RealSpawned].Get() : Phase.AnchorData.Get());
+			Anchor->AnchorOrder = bOrdered ? RealSpawned : -1;
+			++RealSpawned;
 			Anchor->FinishSpawning(SpawnTransform);
 			Anchor->OnEnemyDied.AddUObject(this, &AELEnemyCharacter::OnAnchorDied);
 			// The behavior that tells a real contract when they all look alike: a line of ink to the boss.
@@ -1560,9 +1984,30 @@ void AELEnemyCharacter::SpawnAnchors(const FELBossPhase& Phase)
 			++AnchorsAlive;
 		}
 	}
-	if (AnchorsAlive > 0 && !Phase.bAnchorsSuspendLaws)
+	if (AnchorsAlive > 0 && !Phase.bAnchorsSuspendLaws && !Phase.bAnchorsRepair)
 	{
 		EnemyAbilitySystem->SetLooseGameplayTagCount(ELGameplayTags::StateInvulnerable, 1, EGameplayTagReplicationState::TagOnly);
+	}
+}
+
+FText ELRules::GetName(EELAreaRule Rule)
+{
+	switch (Rule)
+	{
+	case EELAreaRule::Gravity:
+		return NSLOCTEXT("Afterform", "RuleGravity", "HEAVY GRAVITY");
+	case EELAreaRule::Haste:
+		return NSLOCTEXT("Afterform", "RuleHaste", "ACCELERATION");
+	case EELAreaRule::FastTime:
+		return NSLOCTEXT("Afterform", "RuleFastTime", "FAST TIME");
+	case EELAreaRule::SlowTime:
+		return NSLOCTEXT("Afterform", "RuleSlowTime", "SLOW TIME");
+	case EELAreaRule::Form:
+		return NSLOCTEXT("Afterform", "RuleForm", "SHIFTING FORM");
+	case EELAreaRule::Inversion:
+		return NSLOCTEXT("Afterform", "RuleInversion", "INVERSION");
+	default:
+		return FText::GetEmpty();
 	}
 }
 
@@ -1674,7 +2119,7 @@ void AELEnemyCharacter::OnFalseAnchorDied(AELEnemyCharacter* Anchor)
 void AELEnemyCharacter::RewriteSeals()
 {
 	const FELBossPhase* Phase = GetPhase(CurrentPhase);
-	if (HasAuthority() && IsAlive() && Phase && Phase->bAnchorsSuspendLaws && AnchorsAlive == 0)
+	if (HasAuthority() && IsAlive() && Phase && (Phase->bAnchorsSuspendLaws || Phase->bAnchorsRepair) && AnchorsAlive == 0)
 	{
 		SpawnAnchors(*Phase);
 	}
@@ -1915,6 +2360,13 @@ void AELEnemyCharacter::CleanUpBossObjects()
 	FalseAnchors.Reset();
 	ActiveLaws = 0;
 	SuspendedLaws = 0;
+	ActiveRules = 0;
+	{
+		const TArray<TWeakObjectPtr<UAbilitySystemComponent>> Nobody;
+		SyncAuraTag(GravityHeroes, Nobody, ELGameplayTags::StateHeavyGravity);
+		SyncAuraTag(HasteHeroes, Nobody, ELGameplayTags::StateHaste);
+		SyncAuraTag(LensHeroes, Nobody, ELGameplayTags::StateRedacted);
+	}
 	GetWorldTimerManager().ClearTimer(VerdictTimer);
 	GetWorldTimerManager().ClearTimer(SuspensionTimer);
 	GetWorldTimerManager().ClearTimer(SealRewriteTimer);
@@ -2086,7 +2538,7 @@ void AELEnemyCharacter::BeginPlay()
 		if (const FELBossPhase* FirstPhase = GetPhase(0))
 		{
 			SetupPhaseSignals(*FirstPhase);
-			if (!bDecoy && FirstPhase->AnchorCount > 0)
+			if (!bDecoy && (FirstPhase->AnchorCount > 0 || FirstPhase->OrderedAnchors.Num() > 0))
 			{
 				SpawnAnchors(*FirstPhase);
 			}
@@ -2120,6 +2572,11 @@ void AELEnemyCharacter::ApplyLook()
 			VoxelMaterial->SetScalarParameterValue(TEXT("RimAmount"), 0.32f);
 			BodyMesh->SetVisibility(false);
 			FacingMesh->SetVisibility(false);
+			// Inverted Mechanic: it stands upside down relative to the arena, its feet at the top of the capsule.
+			if (EnemyData->bUpsideDown)
+			{
+				VoxelBody->SetRelativeLocationAndRotation(FVector(0.0f, 0.0f, GetCapsuleComponent()->GetUnscaledCapsuleHalfHeight()), FRotator(180.0f, -90.0f, 0.0f));
+			}
 		}
 		else if (UStaticMesh* StaticModel = EnemyData->StaticModel)
 		{
@@ -2351,6 +2808,10 @@ void AELEnemyCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Ou
 	DOREPLIFETIME(AELEnemyCharacter, bDecoyLooksReal);
 	DOREPLIFETIME(AELEnemyCharacter, TerraceField);
 	DOREPLIFETIME(AELEnemyCharacter, ActiveLaws);
+	DOREPLIFETIME(AELEnemyCharacter, ActiveRules);
+	DOREPLIFETIME(AELEnemyCharacter, WeakPointSpot);
+	DOREPLIFETIME(AELEnemyCharacter, RepairTarget);
+	DOREPLIFETIME(AELEnemyCharacter, FormIndex);
 	DOREPLIFETIME(AELEnemyCharacter, SuspendedLaws);
 }
 

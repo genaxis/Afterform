@@ -286,6 +286,45 @@ struct AFTERFORM_API FELBossPhase
 	/** Seconds a broken law seal suspends a law (the seals are written again after it). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Archive", meta = (ClampMin = "0"))
 	float LawSuspendTime = 10.0f;
+
+	/** Entropy Engine: the rules of the area this phase draws from (None = a rest), RulesAtOnce at a time. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Entropy")
+	TArray<EELAreaRule> Rules;
+
+	/** How many rules hold at once (0 = the phase sets no rules). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Entropy", meta = (ClampMin = "0"))
+	int32 RulesAtOnce = 0;
+
+	/** Seconds between new sets of rules. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Entropy", meta = (ClampMin = "1"))
+	float RuleInterval = 10.0f;
+
+	/** Entropy Engine Core (Law of Cause): the hearts of the phase, to be broken in this order; a wrong one brings them all back. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Entropy")
+	TArray<TObjectPtr<UELEnemyData>> OrderedAnchors;
+
+	/** Damage (through the guard) to the heroes near a heart broken out of order. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Entropy", meta = (ClampMin = "0"))
+	float OrderBacklash = 14.0f;
+
+	/**
+	 * Inverted Mechanic (Repair Paradox): the phase anchors are repair pylons - they do not protect the boss, they repair
+	 * it (enemy data Repair*), and when all are broken they are built again after 12 s.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Entropy")
+	bool bAnchorsRepair = false;
+
+	/** Lens Without a Centre: places the weak point (the pupil) jumps between, as offsets from the body centre. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Silicon")
+	TArray<FVector> WeakPointSpots;
+
+	/** Seconds between two jumps of the pupil. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Silicon", meta = (ClampMin = "0.5"))
+	float WeakPointShiftInterval = 5.0f;
+
+	/** Lens Without a Centre: heroes in range lose their markers (State.Redacted) while this phase holds. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Silicon")
+	bool bLensDomain = false;
 };
 
 /**
@@ -522,6 +561,38 @@ public:
 	/** Scale of the landmark model (a thin model stretched upward makes a pillar of light). */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Afterform|Boss")
 	FVector LandmarkScale = FVector::OneVector;
+
+	/**
+	 * Paradox Engineer / repair pylons: health restored every RepairInterval seconds (0 = none). The repair goes to the
+	 * link partner if there is one (the pylons repair their Mechanic), otherwise to the most hurt ally within RepairRange.
+	 * A hero standing in the beam turns it around: the blow lands on the partner (pylons) or on the repairer itself.
+	 */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Afterform|Entropy", meta = (ClampMin = "0"))
+	float RepairAmount = 0.0f;
+
+	/** Seconds between two repairs. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Afterform|Entropy", meta = (ClampMin = "0.5"))
+	float RepairInterval = 3.0f;
+
+	/** How far the repair reaches (cm). */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Afterform|Entropy", meta = (ClampMin = "0"))
+	float RepairRange = 3000.0f;
+
+	/** Recursive Bit: left unhurt this many seconds in a fight it splits off a weak copy (0 = never). */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Afterform|Entropy", meta = (ClampMin = "0"))
+	float SplitAfter = 0.0f;
+
+	/** Most copies of one Recursive Bit alive at once. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Afterform|Entropy", meta = (ClampMin = "0"))
+	int32 MaxSplits = 3;
+
+	/** Inverted Mechanic: the model stands upside down, its feet at the top of the capsule. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Afterform|Entropy")
+	bool bUpsideDown = false;
+
+	/** The Law That Never Existed: static models it changes between with every new set of rules (no stable form). */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Afterform|Entropy")
+	TArray<TObjectPtr<UStaticMesh>> FormModels;
 
 	/** Baked clips of the model by clip name (filled by the console command Afterform.BakeAnimations). */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Afterform|Model")

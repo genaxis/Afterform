@@ -185,6 +185,30 @@ public:
 	/** Server, tests and debugging: puts these laws (bits of ELLaws::Bit) in force now; the next set comes a full interval later. */
 	void ForceLaws(uint8 Laws);
 
+	/** Rules of the area this enemy holds now (bits of ELRules::Bit); replicated for the HUD. */
+	uint8 GetActiveRules() const { return ActiveRules; }
+
+	/** Every rule in force at a place: the rules of each living rule holder whose range reaches it. */
+	static uint8 GetRulesAt(const UWorld* World, const FVector& Where);
+
+	/** Server, tests and debugging: puts these rules (bits of ELRules::Bit) in force now; the next set comes a full interval later. */
+	void ForceRules(uint8 Rules);
+
+	/** The spot the wandering weak point stands at now (Lens Without a Centre; 0 = its usual place, N = spot N of the phase). */
+	uint8 GetWeakPointSpot() const { return WeakPointSpot; }
+
+	/** Server, tests: moves the wandering weak point to a spot of the phase (0 = its usual place). */
+	void SetWeakPointSpot(uint8 Spot);
+
+	/** The ally this enemy repairs now (Paradox Engineer, repair pylons), or null. */
+	AELEnemyCharacter* GetRepairTarget() const { return RepairTarget; }
+
+	/** Copies this enemy split off that still live (Recursive Bit). */
+	int32 GetSplitCount() const;
+
+	/** Order of this heart among the ordered anchors of its boss (Law of Cause; -1 = not an ordered heart). */
+	int32 GetAnchorOrder() const { return AnchorOrder; }
+
 	/** Server: a hero stood at the end of the true path when the warning ended - the sealed boss is exposed. */
 	void ExposeOnTruePath();
 
@@ -641,6 +665,79 @@ private:
 
 	/** Server: writes the law seals again after a suspension. */
 	void RewriteSeals();
+
+	/** Rules of the area in force (bits of ELRules::Bit). */
+	UPROPERTY(Replicated)
+	uint8 ActiveRules = 0;
+
+	/** Seconds to the next set of rules. */
+	float RuleTimer = 0.0f;
+
+	/** Heroes this enemy's rules (gravity, acceleration) and lens domain hold now. */
+	TArray<TWeakObjectPtr<UAbilitySystemComponent>> GravityHeroes;
+	TArray<TWeakObjectPtr<UAbilitySystemComponent>> HasteHeroes;
+	TArray<TWeakObjectPtr<UAbilitySystemComponent>> LensHeroes;
+
+	/** Server: draws new rules in time, puts the heroes' rules and the lens domain on the heroes in range. */
+	void UpdateRules(float DeltaSeconds);
+
+	/** Server: draws the rules of the phase and announces them. */
+	void PickRules(const FELBossPhase& Phase);
+
+	/** The spot of the wandering weak point (0 = the usual place). Replicated: every machine aims at the same pupil. */
+	UPROPERTY(ReplicatedUsing = OnRepWeakPointSpot)
+	uint8 WeakPointSpot = 0;
+
+	/** Clients: the pupil moved. */
+	UFUNCTION()
+	void OnRepWeakPointSpot();
+
+	/** Seconds to the next jump of the pupil. */
+	float WeakPointTimer = 0.0f;
+
+	/** The weak point at its current spot (GetWeakPoint returns it while the pupil is away from its usual place). */
+	mutable FELWeakPoint MovedWeakPoint;
+
+	/** Server: moves the pupil in time. */
+	void UpdateWeakPointSpot(float DeltaSeconds);
+
+	/** The ally being repaired (replicated for the beam). */
+	UPROPERTY(Replicated)
+	TObjectPtr<AELEnemyCharacter> RepairTarget;
+
+	/** Seconds to the next repair. */
+	float RepairTimer = 0.0f;
+
+	/** Server: repairs an ally in time - or, with a hero in the beam, the repair turns into a blow. */
+	void UpdateRepair(float DeltaSeconds);
+
+	/** Copies split off (Recursive Bit). */
+	TArray<TWeakObjectPtr<AELEnemyCharacter>> Splits;
+
+	/** Health a moment ago and how long the enemy has gone unhurt (Recursive Bit). */
+	float LastHealthSeen = -1.0f;
+	float UnhurtTime = 0.0f;
+
+	/** Server: a Recursive Bit left alone splits off a weak copy. */
+	void UpdateSplit(float DeltaSeconds);
+
+	/** Law of Cause: the order of this heart among its boss's hearts, and on the boss the next heart that may break. */
+	int32 AnchorOrder = -1;
+	int32 NextAnchorOrder = 0;
+
+	/** Server: unblockable damage and Weakening to the heroes near a place, with a message for them. */
+	void LashHeroesNear(const FVector& Where, float Radius, float Damage, const FText& Message);
+
+	/** The form shown now (The Law That Never Existed). Replicated: everybody sees the same shape. */
+	UPROPERTY(ReplicatedUsing = OnRepFormIndex)
+	uint8 FormIndex = 0;
+
+	/** Clients: the form changed. */
+	UFUNCTION()
+	void OnRepFormIndex();
+
+	/** Shows the static model of the current form. */
+	void ApplyForm();
 
 	/** The terrace field of this boss (Architect of False Steps). Replicated: the guest's boss bar tells what the field asks. */
 	UPROPERTY(Replicated)

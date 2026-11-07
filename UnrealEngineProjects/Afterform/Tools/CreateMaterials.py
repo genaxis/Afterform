@@ -491,14 +491,30 @@ def create_archive_set(surface_master, glass_master, sky_master):
                   {"ZenithColor": linear("#05070C"), "HorizonColor": linear("#2A3346"), "SmokeColor": linear("#3A352C")})
 
 
+def create_entropy_set(surface_master, glass_master, sky_master):
+    """Entropy Engine (ArtData PALETTES: black metal, dark graphite; accents red, cyan, purple; Nar-Kael trace #C13BFF)."""
+    surface("MI_ELEntropyFloor", surface_master, "#121216", "#26262E", "#C13BFF", PlateAmount=0.8, PatchAmount=0.3, VoxelAmount=0.3, CrackWidth=0.1,
+            CrackDark=0.2, CrackGlow=0.45, PulseSpeed=1.6, Metallic=0.35, RoughnessLow=0.45, RoughnessHigh=0.7)
+    surface("MI_ELEntropyMachine", surface_master, "#0C0C10", "#2E2E38", "#E8285C", PlateAmount=0.9, PatchAmount=0.25, CrackWidth=0.08, CrackGlow=0.35,
+            PulseSpeed=2.2, Metallic=0.55, RoughnessLow=0.35, RoughnessHigh=0.6)
+    surface("MI_ELEntropyRiftGlow", surface_master, "#3A0828", "#6A1450", "#C13BFF", FlatGlow=0.9, PulseSpeed=2.6)
+    surface("MI_ELEntropyRedGlow", surface_master, "#3A0812", "#6A1022", "#FF2E5C", FlatGlow=0.9, PulseSpeed=3.0)
+    surface("MI_ELEntropyCyanGlow", surface_master, "#06262A", "#0C4048", "#3CFFE0", FlatGlow=0.9, PulseSpeed=1.8)
+    surface("MI_ELEntropyArenaFloor", surface_master, "#16141C", "#2C2836", "#C13BFF", PlateAmount=0.6, PatchAmount=0.3, VoxelAmount=0.3, CrackWidth=0.12,
+            CrackDark=0.15, CrackGlow=0.8, PulseSpeed=1.4, Metallic=0.3, RoughnessLow=0.4, RoughnessHigh=0.65)
+    make_instance("MI_ELSkyEntropy", sky_master, {"SmokeScale": 0.55},
+                  {"ZenithColor": linear("#06030C"), "HorizonColor": linear("#3A0C3A"), "SmokeColor": linear("#2A0C2A")})
+
+
 def create_dimension_sets_only():
-    """Only the Amber, Silicon and Archive sets, on the masters already made (env EL_MATERIAL_SETS=dimensions): nothing else is rebuilt."""
+    """Only the Amber, Silicon, Archive and Entropy sets, on the masters already made (env EL_MATERIAL_SETS=dimensions): nothing else is rebuilt."""
     surface_master = unreal.load_asset(MATERIALS + "/M_ELSurface")
     glass_master = unreal.load_asset(MATERIALS + "/M_ELGlass")
     sky_master = unreal.load_asset(MATERIALS + "/M_ELSkyDome")
     create_amber_set(surface_master, glass_master, sky_master)
     create_silicon_set(surface_master, glass_master, sky_master)
     create_archive_set(surface_master, glass_master, sky_master)
+    create_entropy_set(surface_master, glass_master, sky_master)
     log("Done")
 
 
@@ -516,6 +532,7 @@ def main():
     create_amber_set(surface_master, glass_master, sky_master)
     create_silicon_set(surface_master, glass_master, sky_master)
     create_archive_set(surface_master, glass_master, sky_master)
+    create_entropy_set(surface_master, glass_master, sky_master)
     log("Done")
 
 

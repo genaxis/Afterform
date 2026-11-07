@@ -63,6 +63,10 @@ struct AFTERFORM_API FELProjectileSettings
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Projectile")
 	FLinearColor Color = FLinearColor(1.0f, 0.35f, 0.05f);
 
+	/** Glitch Archer: the shot jerks this many degrees left or right once, a quarter to a half of the way (0 = straight). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Projectile", meta = (ClampMin = "0"))
+	float GlitchTurn = 0.0f;
+
 	/** Length of the visual along the flight direction in cm. 0 = a ball as wide as the collision. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Projectile", meta = (ClampMin = "0"))
 	float VisualLength = 0.0f;
@@ -103,6 +107,12 @@ public:
 
 protected:
 	virtual void BeginPlay() override;
+
+	/** Server: the glitch - the shot turns once (Glitch Archer). */
+	void Glitch();
+
+	/** Timer of the glitch turn. */
+	FTimerHandle GlitchTimer;
 
 	/** Server: a character entered the sphere. */
 	UFUNCTION()

@@ -126,6 +126,51 @@ namespace ELLaws
 }
 
 /**
+ * A rule of the area (Entropy Engine, GDD 15.9: anomalous rule modifiers; every rule is announced and shown). A rule
+ * holder (Rulebreaker's Gear, the bosses of the Engine) puts its rules on the heroes and the enemies in its range.
+ */
+UENUM(BlueprintType)
+enum class EELAreaRule : uint8
+{
+	/** No rule (in a phase's pool: a rest between rules). */
+	None UMETA(DisplayName = "None"),
+
+	/** Heavy gravity: heroes fall faster and jump lower. */
+	Gravity UMETA(DisplayName = "Heavy gravity"),
+
+	/** Acceleration: heroes move faster and are harder to stop. */
+	Haste UMETA(DisplayName = "Acceleration"),
+
+	/** Fast time: enemy warnings in range are shorter. */
+	FastTime UMETA(DisplayName = "Fast time"),
+
+	/** Slow time: enemy warnings in range are longer. */
+	SlowTime UMETA(DisplayName = "Slow time"),
+
+	/** Shifting form: attacks change their geometry (circles become lines, lines become circles). */
+	Form UMETA(DisplayName = "Shifting form"),
+
+	/** Inversion: attack patterns are mirrored (markers fall opposite, spokes turn, the safe and the dangerous swap). */
+	Inversion UMETA(DisplayName = "Inversion")
+};
+
+namespace ELRules
+{
+	/** The rule as the HUD writes it ("HEAVY GRAVITY"). */
+	AFTERFORM_API FText GetName(EELAreaRule Rule);
+
+	/** The bit of a rule in a replicated mask. */
+	inline uint8 Bit(EELAreaRule Rule) { return Rule == EELAreaRule::None ? 0 : uint8(1u << (uint8(Rule) - 1)); }
+
+	/** Every rule except None, in order. */
+	inline const TArray<EELAreaRule>& All()
+	{
+		static const TArray<EELAreaRule> Rules = { EELAreaRule::Gravity, EELAreaRule::Haste, EELAreaRule::FastTime, EELAreaRule::SlowTime, EELAreaRule::Form, EELAreaRule::Inversion };
+		return Rules;
+	}
+}
+
+/**
  * What the terrace field of the Architect of False Steps does in a phase (GDD 15.9: raises and lowers platforms,
  * creates dangerous angles, changes engagement range).
  */
@@ -470,6 +515,14 @@ struct AFTERFORM_API FELEnemyAttack
 	/** Contract Bailiff: a hero hit carries a debt seal for this many seconds - enemy blows deal 30% more. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|EnemyAttack", meta = (ClampMin = "0"))
 	float DebtSeconds = 0.0f;
+
+	/** Error Leech: a hero hit gains no personal resource for this many seconds. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|EnemyAttack", meta = (ClampMin = "0"))
+	float StallSeconds = 0.0f;
+
+	/** Glitch Archer: the shot jerks this many degrees left or right once on its way (0 = it flies straight). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|EnemyAttack", meta = (ClampMin = "0"))
+	float GlitchTurn = 0.0f;
 
 	/**
 	 * Mother Traffic Core: the attack is used only while this traffic signal is lit (None = always). A hero hit by a

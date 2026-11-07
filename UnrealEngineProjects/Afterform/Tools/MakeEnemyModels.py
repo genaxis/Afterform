@@ -57,6 +57,13 @@ COLORS = {
     "wax": (150, 28, 36), "wax_dark": (100, 18, 26),
     "silver": (170, 182, 200), "silver_dark": (110, 120, 140),
     "mnemora_glow": (160, 205, 255), "ink_glow": (176, 118, 255),
+    # Entropy Engine (Nar-Kael: torn geometry, red-purple flashes, glitch light; machines of a broken law).
+    "machine": (88, 82, 100), "machine_dark": (50, 46, 60), "machine_light": (136, 128, 148),
+    "void": (18, 14, 26), "void_light": (46, 36, 62),
+    "rift_red": (232, 40, 92), "rift_violet": (150, 62, 236), "glitch_cyan": (60, 255, 222), "glitch_magenta": (255, 52, 204),
+    "repair_glow": (110, 255, 120), "heart_red": (255, 70, 70), "heart_amber": (255, 176, 40), "heart_violet": (190, 90, 255),
+    # Lens Without a Centre (Silicon Terraces): living glass.
+    "lens_white": (230, 240, 248), "lens_shade": (178, 196, 216), "lens_vein": (210, 140, 180),
 }
 NAMES = list(COLORS)
 PALETTE = [COLORS[name] + (255,) for name in NAMES]
@@ -117,7 +124,8 @@ class Model:
                   "bronze": "bronze_dark", "bronze_light": "bronze", "graphite": "graphite_dark", "graphite_light": "graphite",
                   "amber": "amber_dark", "sandstone": "sandstone_dark", "sandstone_light": "sandstone",
                   "silicon": "silicon_dark", "silicon_light": "silicon", "obsidian_light": "obsidian",
-                  "parchment": "parchment_dark", "parchment_light": "parchment", "ink_light": "ink_blue", "silver": "silver_dark"}
+                  "parchment": "parchment_dark", "parchment_light": "parchment", "ink_light": "ink_blue", "silver": "silver_dark",
+                  "machine": "machine_dark", "machine_light": "machine", "void_light": "void", "lens_white": "lens_shade"}
         for path, voxels in self.parts.items():
             if "Glow" in path[-1]:
                 continue
@@ -1900,7 +1908,354 @@ def ordis_beacon():
     m.write("OrdisBeacon")
 
 
+# ---------------------------------------------------------------------------------------------
+# Aspect of Lumar: Lens Without a Centre (GUARDIANENEMY_90003): an enormous living glass eye on a cracked glass ring.
+# Its iris is a ring with no centre (the pupil wanders: the game lights it where it stands). 10.8 m.
+# ---------------------------------------------------------------------------------------------
+
+def lens_eye():
+    m = Model()
+    body = ("Body_0",)
+    # The glass ring it rests on.
+    m.box(body, -14, 13, -14, 13, 0, 2, ["glass_pale", "silicon_light"])
+    m.carve([body], lambda x, y, z: z > 2 or (x + 0.5) ** 2 + (y + 0.5) ** 2 <= 14 ** 2)
+    cz = 60
+    radius = 47
+    for z in range(cz - radius, cz + radius + 1):
+        for y in range(-radius, radius + 1):
+            for x in range(-radius, radius + 1):
+                d = (x + 0.5) ** 2 + (y + 0.5) ** 2 + (z - cz + 0.5) ** 2
+                if (radius - 2.2) ** 2 <= d <= radius ** 2:
+                    vein = (x * 7 + z * 3 + y) % 23 == 0
+                    m.put(body, x, y, z, "lens_vein" if vein else ("lens_white" if z > cz - 10 else "lens_shade"))
+    # The iris on the front (-Y): a glowing ring with nothing in its middle.
+    for z in range(cz - 22, cz + 23):
+        for x in range(-22, 23):
+            r = ((x + 0.5) ** 2 + (z - cz + 0.5) ** 2) ** 0.5
+            if r <= 22:
+                y = -int(((radius - 0.5) ** 2 - min(r, radius - 1) ** 2) ** 0.5)
+                if 13 <= r <= 22:
+                    m.put(("IrisGlow_0",), x, y - 1, z, "cyan_glow" if (int(r) + (x + z) // 4) % 3 else "mirage_glow")
+                elif r < 13:
+                    m.put(body, x, y, z, "obsidian")
+    # Glass shards hanging round it.
+    for index, (x, y, z) in enumerate(((-52, -10, 80), (50, -14, 90), (-46, 12, 30), (54, 8, 40), (0, -20, 112))):
+        m.box(("ShardGlow_0",) if index % 2 else body, x - 2, x + 1, y - 1, y, z - 4, z + 3, ["glass_pale", "prism_white"])
+    m.write("LensEye")
+
+
+def lens_beacon():
+    """The landmark of the Lens: a cyan column of light 10 m tall on a glass socket (stretched upward by the game)."""
+    m = Model()
+    m.box(("Handle_0",), -1, 0, -1, 0, 0, 0, "silicon_dark")
+    m.box(("Socket_0",), -5, 4, -5, 4, 1, 2, ["glass_pale", "silicon_light"])
+    m.box(("BeaconGlow_0",), -3, 2, -3, 2, 3, 99, ["cyan_glow", "cyan_glow", "mirage_glow"])
+    m.write("LensBeacon")
+
+
+# ---------------------------------------------------------------------------------------------
+# Entropy Engine (Nar-Kael, DIMENSION_20010): machines of a broken law.
+# ---------------------------------------------------------------------------------------------
+
+# Piston of Lawlessness (COMMONENEMY_50034, frontal pressure): a short heavy mechanism with a piston for a right arm.
+# 5 m. Weak point: the red pressure valve on its chest.
+def piston_of_lawlessness():
+    m = Model()
+    hull = ["machine", "machine", "machine_dark", "machine_light"]
+    legs(m, 3, 7, (-5, 2, 0, 3), (-3, 1, 4, 12), (-4, 2, 13, 20), "machine_dark", hull, hull)
+    m.box(PELVIS, -9, 8, -5, 4, 18, 24, hull)
+    m.box(ABS, -9, 8, -5, 4, 25, 30, hull)
+    m.box(CHEST, -11, 10, -6, 5, 31, 44, hull)
+    m.band(36, 36, ["rift_red", "machine_dark"], only={CHEST})
+    m.box((BODY, "ChestGlow_0"), -2, 1, -7, -7, 38, 41, "rift_red")
+    m.box(NECK, -1, 0, -1, 0, 45, 45, "machine_dark")
+    m.box(HEAD, -3, 2, -4, 2, 46, 50, "machine_dark")
+    m.box((BODY, "HeadGlow_0"), -2, 1, -5, -5, 48, 48, "glitch_magenta")
+    arms(m, (12, 16, -3, 2, 36, 41), (17, 21, -3, 2, 36, 41), (22, 24, -3, 2, 36, 41), hull, "machine_dark")
+    # The piston: a huge cylinder block on the right forearm with a ram.
+    m.box(arm("R", "Forearm"), -26, -16, -6, 5, 33, 44, ["machine", "machine_dark"])
+    m.box(arm("R", "Hand"), -34, -27, -4, 3, 35, 42, ["machine_light", "machine"])
+    m.box(arm("R", "HandGlow"), -35, -35, -2, 1, 37, 40, "rift_red")
+    m.shade_bottoms()
+    m.write("PistonOfLawlessness")
+
+
+# Glitch Archer (COMMONENEMY_50035, ranged pressure): a broken archer silhouette, its body cut into slices that sit a
+# little off each other, a bow of light. 7 m. Weak point: the cyan core between its shoulders.
+def glitch_archer():
+    m = Model()
+    body = ["void_light", "void", "void_light"]
+    legs(m, 1, 3, (-3, 1, 0, 1), (-1, 1, 2, 24), (-2, 1, 25, 35), "void", body, body)
+    for index, z0 in enumerate(range(36, 58, 4)):
+        shift = (0, 1, -1, 1, 0, -1)[index]
+        part = PELVIS if z0 < 40 else ABS if z0 < 46 else CHEST
+        m.box(part, -5 + shift, 4 + shift, -2, 2, z0, z0 + 3, body)
+        m.box((BODY, "ChestGlow_0"), 5 + shift, 5 + shift, -2, 2, z0, z0, "glitch_magenta")
+        m.box((BODY, "ChestGlow_0"), -6 + shift, -6 + shift, -2, 2, z0 + 2, z0 + 2, "glitch_cyan")
+    m.box((BODY, "ChestGlow_0"), -1, 0, -3, -3, 52, 54, "glitch_cyan")
+    m.box(NECK, -1, 0, -1, 0, 60, 61, "void")
+    m.box(HEAD, -2, 1, -3, 1, 62, 68, body)
+    m.box(HEAD, -3, 0, -3, 1, 66, 68, "void")                                     # the head slipped aside
+    m.box((BODY, "HeadGlow_0"), -1, 0, -4, -4, 65, 65, "glitch_magenta")
+    arms(m, (6, 12, -1, 1, 53, 55), (13, 19, -1, 1, 53, 55), (20, 22, -2, 1, 52, 56), body, "void_light")
+    # A bow of light in the left hand.
+    for z in range(40, 71):
+        x = 23 + int(round(3 * (1 - ((z - 55) / 15.0) ** 2)))
+        m.put(arm("L", "HandGlow"), x, 0, z, "glitch_cyan")
+    m.box(arm("L", "HandGlow"), 23, 23, 0, 0, 40, 70, "glitch_magenta")
+    m.shade_bottoms()
+    m.write("GlitchArcher")
+
+
+# Recursive Bit (COMMONENEMY_50036, support): a small cubic parasite on four short legs, a core that copies itself.
+# 2.6 m. Weak point: the core on its front.
+def recursive_bit():
+    m = Model()
+    legs(m, 3, 4, (-3, 2, 0, 1), (-2, 1, 2, 5), (-2, 1, 6, 8), "void", "machine_dark", "machine_dark")
+    m.box(PELVIS, -7, 6, -6, 5, 8, 12, ["void", "void_light"])
+    m.box(ABS, -7, 6, -6, 5, 13, 16, ["void", "void_light"])
+    m.box(CHEST, -7, 6, -6, 5, 17, 22, ["void", "void_light"])
+    for x0, z0 in ((-7, 8), (4, 8), (-7, 19), (4, 19)):
+        m.box(CHEST if z0 > 16 else PELVIS, x0, x0 + 2, -6, -6, z0, z0 + 2, "rift_violet")
+    m.box((BODY, "ChestGlow_0"), -2, 1, -7, -7, 13, 17, "glitch_cyan")
+    m.box(NECK, -1, 0, -1, 0, 23, 23, "void")
+    m.box(HEAD, -3, 2, -3, 2, 24, 26, ["void_light", "rift_violet"])
+    arms(m, (8, 9, -1, 0, 15, 16), (10, 11, -1, 0, 15, 16), (12, 12, -1, 0, 15, 16), "machine_dark", "rift_violet")
+    m.shade_bottoms()
+    m.write("RecursiveBit")
+
+
+# Error Leech (COMMONENEMY_50037, status threat): a flat black-and-violet leech hanging low over the floor, a mouth of
+# glitch light. 1.8 m high, 6 m long. Weak point: the mouth.
+def error_leech():
+    m = Model()
+    legs(m, 1, 1, (-1, 0, 6, 7), (0, 0, 8, 9), (-1, 0, 10, 11), "void", "void", "void")
+    m.box(PELVIS, -4, 3, -2, 12, 9, 13, ["void", "void_light"])                 # the long flat body trails behind
+    m.box(ABS, -4, 3, -4, 1, 10, 14, ["void", "rift_violet"])
+    m.box(CHEST, -5, 4, -8, -3, 10, 15, ["void", "void_light"])
+    for y in range(-6, 13, 3):
+        m.box(PELVIS if y > 1 else CHEST, -5, 4, y, y, 13, 13, "rift_violet")
+    m.box(NECK, -1, 0, -9, -9, 12, 13, "void")
+    m.box(HEAD, -4, 3, -13, -10, 10, 16, ["void", "void_light"])
+    m.box((BODY, "HeadGlow_0"), -3, 2, -14, -14, 11, 14, "glitch_magenta")
+    m.box((BODY, "HeadGlow_0"), -1, 0, -14, -14, 12, 13, "glitch_cyan")
+    arms(m, (6, 8, -6, -6, 12, 13), (9, 11, -6, -6, 12, 13), (12, 13, -6, -6, 12, 13), "void_light", "rift_violet")
+    m.shade_bottoms()
+    m.write("ErrorLeech")
+
+
+# Rulebreaker's Gear (ELITEENEMY_60017, space control): a large gear-knight; a great toothed gear stands upright on its
+# back and turns the rules of the area. 9 m. Weak point: the hub of the gear (seen from behind and over the shoulders).
+def rulebreakers_gear():
+    m = Model()
+    plate = ["machine", "machine_light", "machine_dark"]
+    legs(m, 3, 8, (-6, 3, 0, 4), (-4, 2, 5, 30), (-4, 3, 31, 42), "machine_dark", plate, plate)
+    m.box(PELVIS, -10, 9, -5, 4, 40, 48, plate)
+    m.box(ABS, -9, 8, -4, 4, 49, 56, plate)
+    m.box(CHEST, -12, 11, -6, 5, 57, 74, plate)
+    m.band(64, 65, ["gold", "gold_dark"], only={CHEST})
+    m.box(NECK, -2, 1, -2, 1, 75, 77, "machine_dark")
+    m.box(HEAD, -4, 3, -5, 3, 78, 88, plate)
+    m.box((BODY, "HeadGlow_0"), -3, 2, -6, -6, 82, 83, "rift_red")
+    arms(m, (13, 20, -3, 2, 68, 73), (21, 28, -3, 2, 68, 73), (29, 33, -4, 3, 67, 74), plate, "machine_dark")
+    # The great gear on the back: a ring with teeth, spokes and a glowing hub.
+    import math as _math
+    for z in range(36, 106):
+        for x in range(-34, 35):
+            r = ((x + 0.5) ** 2 + (z - 70.5) ** 2) ** 0.5
+            a = _math.atan2(z - 70.5, x + 0.5)
+            tooth = _math.cos(a * 16) > 0.3
+            if 26 <= r <= 30 or (30 < r <= 33 and tooth) or (r < 26 and (abs(x + 0.5) < 1.5 or abs(z - 70.5) < 1.5)):
+                m.put(CHEST, x, 8, z, "gold" if r > 27 else "gold_dark")
+                m.put(CHEST, x, 9, z, "gold_dark")
+            if r <= 4:
+                m.put((BODY, "ChestGlow_0"), x, 10, z, "rift_violet")
+    m.shade_bottoms()
+    m.write("RulebreakersGear")
+
+
+# Paradox Engineer (ELITEENEMY_60018, support): a slender figure with tools sticking out in every direction, a green
+# repair emitter in its right hand. 8 m. Weak point: the emitter lens on its chest.
+def paradox_engineer():
+    m = Model()
+    suit = ["machine_dark", "machine", "void_light"]
+    legs(m, 1, 3, (-3, 1, 0, 1), (-1, 1, 2, 30), (-2, 1, 31, 42), "void", suit, suit)
+    m.box(PELVIS, -4, 3, -2, 2, 42, 46, suit)
+    m.box(ABS, -3, 2, -2, 2, 47, 53, suit)
+    m.box(CHEST, -5, 4, -3, 3, 54, 66, suit)
+    m.box((BODY, "ChestGlow_0"), -1, 0, -4, -4, 59, 61, "repair_glow")
+    m.box(NECK, -1, 0, -1, 0, 67, 69, "void")
+    m.box(HEAD, -2, 1, -3, 2, 70, 78, suit)
+    m.box((BODY, "HeadGlow_0"), -2, 1, -4, -4, 74, 74, "repair_glow")
+    # Tools in every direction: rods, a wrench, a drill.
+    for (x0, x1, y0, y1, z0, z1, part) in ((4, 14, 3, 3, 60, 60, CHEST), (-15, -5, -3, -3, 63, 63, CHEST), (-1, 0, 4, 12, 64, 65, CHEST),
+                                           (0, 0, -1, 0, 79, 86, HEAD), (3, 9, 2, 2, 50, 50, ABS), (-10, -4, -2, -2, 44, 44, PELVIS)):
+        m.box(part, x0, x1, y0, y1, z0, z1, ["machine_light", "gold_dark"])
+    m.box(CHEST, 13, 15, 2, 4, 59, 61, "gold")
+    arms(m, (6, 12, -1, 1, 62, 64), (13, 19, -1, 1, 62, 64), (20, 22, -2, 1, 61, 65), suit, "machine_light")
+    m.box(arm("R", "HandGlow"), -25, -23, -2, 1, 61, 65, "repair_glow")
+    m.shade_bottoms()
+    m.write("ParadoxEngineer")
+
+
+# Inverted Mechanic (MINIBOSSENEMY_70009): a mechanic in a work apron with two huge wrench-arms; the game stands it
+# upside down relative to the arena. 10.5 m. Weak point: the glowing gauge on its chest.
+def inverted_mechanic():
+    m = Model()
+    overall = ["machine", "machine_dark", "rust"]
+    legs(m, 3, 7, (-5, 3, 0, 3), (-3, 2, 4, 34), (-3, 3, 35, 48), "machine_dark", overall, overall)
+    m.box(PELVIS, -10, 9, -5, 5, 46, 54, overall)
+    m.box(ABS, -9, 8, -5, 5, 55, 62, overall)
+    m.box(CHEST, -12, 11, -6, 5, 63, 82, overall)
+    m.box(CHEST, -8, 7, -7, -7, 54, 80, ["leather", "leather_dark"])            # the apron
+    m.box((BODY, "ChestGlow_0"), -2, 1, -8, -8, 72, 75, "glitch_cyan")
+    m.box(NECK, -2, 1, -2, 1, 83, 85, "machine_dark")
+    m.box(HEAD, -5, 4, -5, 4, 86, 98, ["machine_light", "machine"])
+    m.box(HEAD, -7, 6, -6, 6, 98, 101, ["rust", "rust_dark"])                     # a flat work cap
+    m.box((BODY, "HeadGlow_0"), -3, 2, -6, -6, 91, 92, "rift_red")
+    arms(m, (13, 22, -3, 2, 76, 81), (23, 32, -3, 2, 76, 81), (33, 37, -4, 3, 75, 82), overall, "machine_dark")
+    for side, sign in (("L", 1), ("R", -1)):
+        x0, x1 = sorted((sign * 36, sign * 50))
+        m.box(arm(side, "Hand"), x0, x1, -2, 1, 77, 80, ["machine_light", "machine"])
+        jaw0, jaw1 = sorted((sign * 48, sign * 54))
+        m.box(arm(side, "Hand"), jaw0, jaw1, -3, 2, 73, 84, ["machine_light", "machine"])
+        m.box(arm(side, "Hand"), jaw0, jaw1, -3, 2, 77, 80, "void")
+    m.shade_bottoms()
+    m.write("InvertedMechanic")
+
+
+# Entropy Engine Core (BOSSENEMY_80009): an enormous engine with several hearts - a block of pistons and pipes around
+# three glowing heart chambers, a rift light on top. 14 m. Weak point: the chamber in the middle of its front.
+def entropy_core():
+    m = Model()
+    body = ("Body_0",)
+    m.box(body, -30, 29, -22, 21, 0, 8, ["machine_dark", "void_light"])           # the foundation
+    m.box(body, -24, 23, -18, 17, 9, 110, ["machine", "machine_dark", "machine"])
+    m.carve([body], lambda x, y, z: z < 9 or abs(x + 0.5) + abs(y + 0.5) * 0.4 < 30 - max(0, z - 80) * 0.35)
+    for x in (-27, 26):
+        m.box(body, x - 2, x + 2, -14, 13, 9, 96, ["machine_light", "machine"])   # pistons on the flanks
+        m.box(body, x - 3, x + 3, -15, 14, 96, 100, "gold_dark")
+    for z in (30, 60, 90):
+        m.box(body, -25, 24, -19, -19, z, z + 1, ["gold", "gold_dark"])
+    # Three heart chambers on the front: red, amber, violet.
+    for (cx, cz, glow) in ((-12, 42, "heart_red"), (12, 42, "heart_amber"), (0, 72, "heart_violet")):
+        for z in range(cz - 8, cz + 8):
+            for x in range(cx - 8, cx + 8):
+                u = (x + 0.5 - cx) / 7.0
+                v = (cz - (z + 0.5)) / 7.0 * 1.05
+                if (u * u + v * v - 1) ** 3 - u * u * v ** 3 <= 0:
+                    m.put(("CoreGlow_0",), x, -20, z, glow)
+                    m.put(body, x, -19, z, "void")
+    m.box(("CoreGlow_0",), -3, 2, -3, 2, 111, 118, ["rift_red", "rift_violet"])
+    m.shade_bottoms()
+    m.write("EntropyCore")
+
+
+def engine_heart(index, glow):
+    """A heart of the Core torn out onto a stand (Law of Cause): its colour and the number of pips tell its order. 3.4 m."""
+    m = Model()
+    post = ("Anchor_0",)
+    m.box(post, -6, 5, -6, 5, 0, 2, ["machine_dark", "void_light"])
+    m.box(post, -1, 0, -1, 0, 3, 10, "machine")
+    for z in range(11, 33):
+        for x in range(-11, 11):
+            u = (x + 0.5) / 10.0
+            v = (22 - (z + 0.5)) / 10.0 * 1.05
+            if (u * u + v * v - 1) ** 3 - u * u * v ** 3 <= 0:
+                m.put(("AnchorGlow_0",), x, 0, z, glow)
+                m.put(post, x, 1, z, "void")
+    for pip in range(index):
+        x = -2 * (index - 1) + pip * 4
+        m.box(post, x - 1, x, -2, -1, 33, 34, "lens_white")
+    m.write("EngineHeart%d" % index)
+
+
+def repair_pylon():
+    """A repair pylon of the Inverted Mechanic: a mast with a green emitter. 3.6 m."""
+    m = Model()
+    post = ("Anchor_0",)
+    m.box(post, -5, 4, -5, 4, 0, 2, ["machine_dark", "void_light"])
+    m.box(post, -2, 1, -2, 1, 3, 30, ["machine", "machine_light"])
+    for z in (10, 20):
+        m.box(post, -4, 3, -4, 3, z, z + 1, "gold_dark")
+    m.box(("AnchorGlow_0",), -3, 2, -3, 2, 31, 35, "repair_glow")
+    m.write("RepairPylon")
+
+
+def law_form(index):
+    """The Law That Never Existed: an empty silhouette with geometry breaking around it, one of three forms. 12 m."""
+    m = Model()
+    body = ("Body_0",)
+    edge = ["void_light", "rift_violet"]
+    if index == 1:
+        # An empty human outline: only the edges of a tall figure.
+        def figure(x, y, z):
+            if z < 4:
+                return abs(x) <= 10 and abs(y) <= 10
+            head = (x + 0.5) ** 2 + (z - 104.5) ** 2 <= 9 ** 2 and abs(y) <= 3
+            torso = abs(x + 0.5) <= 14 - max(0, 60 - z) * 0.12 and 30 <= z <= 92 and abs(y) <= 3
+            legs_ = 4 <= z < 30 and (2 <= abs(x + 0.5) <= 9) and abs(y) <= 3
+            return head or torso or legs_
+        cells = {(x, y, z) for z in range(0, 115) for y in range(-3, 4) for x in range(-16, 17) if figure(x, y, z)}
+        for (x, y, z) in cells:
+            if any((x + dx, y, z + dz) not in cells for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                m.put(("FormGlow_0",) if (x + z) % 5 == 0 else body, x, y, z, "rift_violet" if (x + z) % 5 == 0 else "void_light")
+    elif index == 2:
+        # A hollow cube frame standing on a corner.
+        for t in range(-30, 31):
+            for a, b in ((-30, -30), (-30, 30), (30, -30), (30, 30)):
+                for part in ((t, a, b), (a, t, b), (a, b, t)):
+                    x, y, z = part
+                    if t % 6:
+                        m.put(body, x // 2, y // 2, z + 60, "void_light")
+                    else:
+                        m.put(("FormGlow_0",), x // 2, y // 2, z + 60, "glitch_cyan")
+    else:
+        # A broken ring standing upright, its pieces drifting apart.
+        import math as _math
+        for step in range(360):
+            if step % 60 > 46:
+                continue
+            a = _math.radians(step)
+            drift = (step // 60) % 2 * 3
+            x = int(round(_math.cos(a) * (40 + drift)))
+            z = 55 + int(round(_math.sin(a) * (40 + drift)))
+            m.box(body, x - 2, x + 1, -2, 1, z - 2, z + 1, edge)
+        m.box(("FormGlow_0",), -2, 1, -2, 1, 53, 56, "glitch_magenta")
+    # Shards of broken geometry round every form.
+    for (x, y, z) in ((-30, 6, 20), (28, -6, 40), (-24, -8, 96), (26, 8, 100), (0, 10, 5)):
+        m.box(body, x - 1, x + 1, y - 1, y + 1, z - 1, z + 1, ["rift_red", "void_light", "machine_light"])
+    m.write("LawForm%d" % index)
+
+
+def law_beacon():
+    """The landmark of the Law That Never Existed: a red-violet column of light (stretched upward by the game)."""
+    m = Model()
+    m.box(("Handle_0",), -1, 0, -1, 0, 0, 0, "void")
+    m.box(("Socket_0",), -5, 4, -5, 4, 1, 2, ["void_light", "rift_violet"])
+    m.box(("BeaconGlow_0",), -3, 2, -3, 2, 3, 99, ["rift_violet", "rift_red", "glitch_magenta"])
+    m.write("LawBeacon")
+
+
 if __name__ == "__main__":
+    lens_eye()
+    lens_beacon()
+    piston_of_lawlessness()
+    glitch_archer()
+    recursive_bit()
+    error_leech()
+    rulebreakers_gear()
+    paradox_engineer()
+    inverted_mechanic()
+    entropy_core()
+    engine_heart(1, "heart_red")
+    engine_heart(2, "heart_amber")
+    engine_heart(3, "heart_violet")
+    repair_pylon()
+    law_form(1)
+    law_form(2)
+    law_form(3)
+    law_beacon()
     frida()
     frida_oriss()
     frida_ashel()

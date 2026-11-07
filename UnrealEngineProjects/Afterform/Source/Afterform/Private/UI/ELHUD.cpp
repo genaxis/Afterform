@@ -1899,6 +1899,19 @@ void AELHUD::DrawBossBar(const AELHeroCharacter* Hero)
 		}
 	}
 
+	// The rules of the Entropy Engine: each rule in force on its line.
+	if (const uint8 Rules = Boss->GetActiveRules())
+	{
+		const FLinearColor Glitch(0.3f, 0.95f, 0.85f);
+		for (const EELAreaRule Rule : ELRules::All())
+		{
+			if (Rules & ELRules::Bit(Rule))
+			{
+				Y += LineHeight + 2.0f * U;
+				DrawPixelText(FText::Format(LOCTEXT("RuleLine", "RULE: {0}"), ELRules::GetName(Rule)).ToString(), Canvas->ClipX * 0.5f, Y, Glitch, TextScale, ETextAlign::Center);
+			}
+		}
+	}
 	// The laws of the Archive (Judge of Unwritten Names, Aspect of Ordis): each law on its line, a suspended one dim.
 	if (const uint8 Laws = Boss->GetActiveLaws())
 	{

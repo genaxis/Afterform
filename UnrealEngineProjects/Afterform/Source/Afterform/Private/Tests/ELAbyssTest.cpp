@@ -293,10 +293,10 @@ bool FELAbyssMapTest::RunTest(const FString& Parameters)
 			}
 		}
 		TestEqual(TEXT("All portals of the layout stand"), Portals, Director->GetLayout().Portals.Num());
-		if (TestNotNull(TEXT("An open portal"), Open) && TestNotNull(TEXT("A silhouette"), Closed))
+		// Since 2026-11-08 every world has a dimension (Nar-Kael: the Entropy Engine): no portal stays a silhouette.
+		TestNull(TEXT("No portal stays a silhouette"), Closed);
+		if (TestNotNull(TEXT("An open portal"), Open))
 		{
-			TestFalse(TEXT("Nar-Kael has no dimension yet"), Closed->GetSpec().bActive);
-			Closed->bHeldByTest = true;
 			Open->bHeldByTest = true;
 			const FVector Spot = Open->GetActorLocation() + Open->GetActorForwardVector() * 500.0f + FVector(0.0f, 0.0f, Hero->GetSimpleCollisionHalfHeight() + 10.0f);
 			Hero->SetActorLocation(Spot, false, nullptr, ETeleportType::TeleportPhysics);

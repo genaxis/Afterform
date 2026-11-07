@@ -253,6 +253,16 @@ protected:
 	/** Stamina now (owner and server keep their own copy, both spend in the same predicted abilities). */
 	float Stamina = MaxStamina;
 
+	/** Heavy gravity (Entropy Engine): gravity x1.6, jump speed x0.75. */
+	static constexpr float HeavyGravityScale = 1.6f;
+	static constexpr float HeavyGravityJump = 0.75f;
+
+	/** True while the rule of heavy gravity has changed this hero's gravity and jump (Entropy Engine). */
+	bool bHeavyGravityApplied = false;
+
+	/** Puts on or takes off the heavy gravity of the Entropy Engine as the State.HeavyGravity tag comes and goes. */
+	void UpdateHeavyGravity();
+
 	/** True once the second jump of this flight is used. */
 	bool bAirJumpUsed = false;
 

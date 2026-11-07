@@ -1,6 +1,7 @@
 #include "AbilitySystem/Attributes/ELResourceSet.h"
 
 #include "Core/ELArtifacts.h"
+#include "Core/ELGameplayTags.h"
 #include "Core/ELPlayerState.h"
 #include "GameplayEffectExtension.h"
 #include "Net/UnrealNetwork.h"
@@ -48,6 +49,12 @@ void UELResourceSet::PostGameplayEffectExecute(const FGameplayEffectModCallbackD
 	// Base values must also stay inside their limits, not only the displayed current values.
 	if (Data.EvaluatedData.Attribute == GetResourceAttribute())
 	{
+		// Jammed by an Error Leech: no resource is gained (spending still works).
+		if (Data.EvaluatedData.Magnitude > 0.0f && Data.Target.HasMatchingGameplayTag(ELGameplayTags::StateStalled))
+		{
+			SetResource(FMath::Clamp(GetResource() - Data.EvaluatedData.Magnitude, 0.0f, GetMaxResource()));
+			return;
+		}
 		// The Vessel of Echoes (server): what went over the maximum becomes Awakening charge instead of being lost.
 		const float Excess = GetResource() - GetMaxResource();
 		const AELPlayerState* Player = Excess > 0.0f && GetMaxResource() > 0.0f ? Cast<AELPlayerState>(GetOwningActor()) : nullptr;

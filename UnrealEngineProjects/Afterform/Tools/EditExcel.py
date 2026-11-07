@@ -122,11 +122,31 @@ class Workbook:
         items = re.findall(r"<(?:\w+:)?si>(.*?)</(?:\w+:)?si>", xml, re.DOTALL)
         return [html.unescape("".join(re.findall(r"<(?:\w+:)?t[^>]*>(.*?)</(?:\w+:)?t>", item, re.DOTALL))) for item in items]
 
+    def _row_texts(self, sheet):
+        """The texts of every row of a sheet, as sets (inline and shared strings)."""
+        name = self._sheet_file(sheet)
+        xml = self.files[name].decode("utf-8")
+        shared = self._shared_strings()
+        rows = []
+        for row in ROW.finditer(xml):
+            texts = set()
+            for match in re.finditer(r'<(?:\w+:)?c r="([A-Z]+\d+)"([^>]*?)(?:/>|>(.*?)</(?:\w+:)?c>)', row.group(0), re.DOTALL):
+                body = match.group(3) or ""
+                if 't="s"' in match.group(2):
+                    index = re.search(r"<(?:\w+:)?v>(\d+)</", body)
+                    texts.add(shared[int(index.group(1))] if index else "")
+                else:
+                    texts.add(html.unescape("".join(re.findall(r"<(?:\w+:)?t[^>]*>(.*?)</(?:\w+:)?t>", body, re.DOTALL))))
+            rows.append(texts)
+        return rows
+
     def add_row(self, sheet, values, skip_if_present=True):
         """Adds a row of texts after the last row of the sheet, styled like that last row. Skips a row already there:
-        one whose longest text (the most distinctive one; a group name like "Common" repeats on many rows) is on the sheet."""
-        if skip_if_present and values and self.find_text(sheet, max((v or "" for v in values), key=len)):
-            return
+        one row of the sheet must hold every non-empty text of the new row (single texts repeat on many rows)."""
+        if skip_if_present and values:
+            wanted = {v for v in values if v}
+            if any(wanted <= texts for texts in self._row_texts(sheet)):
+                return
         name = self._sheet_file(sheet)
         xml = self.files[name].decode("utf-8")
         rows = list(ROW.finditer(xml))

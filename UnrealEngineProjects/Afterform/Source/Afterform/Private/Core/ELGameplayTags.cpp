@@ -59,6 +59,9 @@ namespace ELGameplayTags
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(StateHeld, "State.Held", "Held by an Index Hand: no dash, slide or dodge, slower steps.");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(StateRedacted, "State.Redacted", "Cut out by an Editor of Names: enemy plates, the compass and target markers are gone for a while.");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(StateIndebted, "State.Indebted", "A debt seal of a Contract Bailiff: enemy blows deal 30% more until it fades.");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(StateHeavyGravity, "State.HeavyGravity", "A rule of the area (Entropy Engine): the hero falls faster and jumps lower.");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(StateHaste, "State.Haste", "A rule of the area (Entropy Engine): the hero moves faster.");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(StateStalled, "State.Stalled", "An Error Leech jammed the hero: no personal resource is gained until it fades.");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(StateSignaled, "State.Signaled", "Marked by a Signal Moth: enemy attacks lead the hero and ranged windups are shorter.");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(StateCarapaceCrack, "State.CarapaceCrack", "Three stacks of Hans's Fracture: hits deal 25% more health and posture damage.");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(StateChainBound, "State.ChainBound", "Inside Hans's chain zone (Grace of the Fall): slowed, every hit of Hans adds Fracture.");

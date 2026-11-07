@@ -4,8 +4,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Game\n"
-"POT-Creation-Date: 2026-11-07 08:41\n"
-"PO-Revision-Date: 2026-11-07 08:41\n"
+"POT-Creation-Date: 2026-11-07 19:06\n"
+"PO-Revision-Date: 2026-11-07 19:06\n"
 "Language-Team: \n"
 "Language: ru\n"
 "MIME-Version: 1.0\n"
@@ -174,6 +174,62 @@ msgctxt "AfterformData,DA_ELEnemyEditorOfNames.DisplayName"
 msgid "Editor of Names"
 msgstr "Редактор Имён"
 
+#. Key:	DA_ELEnemyEngineHeart1.DisplayName
+#. SourceLocation:	/Game/Afterform/Data/Enemies/DA_ELEnemyEngineHeart1.DA_ELEnemyEngineHeart1.DisplayName
+#: /Game/Afterform/Data/Enemies/DA_ELEnemyEngineHeart1.DA_ELEnemyEngineHeart1.DisplayName
+msgctxt "AfterformData,DA_ELEnemyEngineHeart1.DisplayName"
+msgid "First Heart"
+msgstr "Первое сердце"
+
+#. Key:	DA_ELEnemyEngineHeart2.DisplayName
+#. SourceLocation:	/Game/Afterform/Data/Enemies/DA_ELEnemyEngineHeart2.DA_ELEnemyEngineHeart2.DisplayName
+#: /Game/Afterform/Data/Enemies/DA_ELEnemyEngineHeart2.DA_ELEnemyEngineHeart2.DisplayName
+msgctxt "AfterformData,DA_ELEnemyEngineHeart2.DisplayName"
+msgid "Second Heart"
+msgstr "Второе сердце"
+
+#. Key:	DA_ELEnemyEngineHeart3.DisplayName
+#. SourceLocation:	/Game/Afterform/Data/Enemies/DA_ELEnemyEngineHeart3.DA_ELEnemyEngineHeart3.DisplayName
+#: /Game/Afterform/Data/Enemies/DA_ELEnemyEngineHeart3.DA_ELEnemyEngineHeart3.DisplayName
+msgctxt "AfterformData,DA_ELEnemyEngineHeart3.DisplayName"
+msgid "Third Heart"
+msgstr "Третье сердце"
+
+#. Key:	DA_ELEnemyEntropyCore.DisplayName
+#. SourceLocation:	/Game/Afterform/Data/Enemies/DA_ELEnemyEntropyCore.DA_ELEnemyEntropyCore.DisplayName
+#: /Game/Afterform/Data/Enemies/DA_ELEnemyEntropyCore.DA_ELEnemyEntropyCore.DisplayName
+msgctxt "AfterformData,DA_ELEnemyEntropyCore.DisplayName"
+msgid "Entropy Engine Core"
+msgstr "Ядро Двигателя Энтропии"
+
+#. Key:	DA_ELEnemyEntropyCore.Phases0.Name
+#. SourceLocation:	/Game/Afterform/Data/Enemies/DA_ELEnemyEntropyCore.DA_ELEnemyEntropyCore.Phases(0).Phases.Name
+#: /Game/Afterform/Data/Enemies/DA_ELEnemyEntropyCore.DA_ELEnemyEntropyCore.Phases(0).Phases.Name
+msgctxt "AfterformData,DA_ELEnemyEntropyCore.Phases0.Name"
+msgid "Law of Speed"
+msgstr "Закон скорости"
+
+#. Key:	DA_ELEnemyEntropyCore.Phases1.Name
+#. SourceLocation:	/Game/Afterform/Data/Enemies/DA_ELEnemyEntropyCore.DA_ELEnemyEntropyCore.Phases(1).Phases.Name
+#: /Game/Afterform/Data/Enemies/DA_ELEnemyEntropyCore.DA_ELEnemyEntropyCore.Phases(1).Phases.Name
+msgctxt "AfterformData,DA_ELEnemyEntropyCore.Phases1.Name"
+msgid "Law of Form"
+msgstr "Закон формы"
+
+#. Key:	DA_ELEnemyEntropyCore.Phases2.Name
+#. SourceLocation:	/Game/Afterform/Data/Enemies/DA_ELEnemyEntropyCore.DA_ELEnemyEntropyCore.Phases(2).Phases.Name
+#: /Game/Afterform/Data/Enemies/DA_ELEnemyEntropyCore.DA_ELEnemyEntropyCore.Phases(2).Phases.Name
+msgctxt "AfterformData,DA_ELEnemyEntropyCore.Phases2.Name"
+msgid "Law of Cause"
+msgstr "Закон причины"
+
+#. Key:	DA_ELEnemyErrorLeech.DisplayName
+#. SourceLocation:	/Game/Afterform/Data/Enemies/DA_ELEnemyErrorLeech.DA_ELEnemyErrorLeech.DisplayName
+#: /Game/Afterform/Data/Enemies/DA_ELEnemyErrorLeech.DA_ELEnemyErrorLeech.DisplayName
+msgctxt "AfterformData,DA_ELEnemyErrorLeech.DisplayName"
+msgid "Error Leech"
+msgstr "Пиявка Ошибки"
+
 #. Key:	DA_ELEnemyFalseContract.DisplayName
 #. SourceLocation:	/Game/Afterform/Data/Enemies/DA_ELEnemyFalseContract.DA_ELEnemyFalseContract.DisplayName
 #: /Game/Afterform/Data/Enemies/DA_ELEnemyFalseContract.DA_ELEnemyFalseContract.DisplayName
@@ -202,6 +258,13 @@ msgctxt "AfterformData,DA_ELEnemyGlassLineSniper.DisplayName"
 msgid "Glass-Line Sniper"
 msgstr "Снайпер Стеклянной Линии"
 
+#. Key:	DA_ELEnemyGlitchArcher.DisplayName
+#. SourceLocation:	/Game/Afterform/Data/Enemies/DA_ELEnemyGlitchArcher.DA_ELEnemyGlitchArcher.DisplayName
+#: /Game/Afterform/Data/Enemies/DA_ELEnemyGlitchArcher.DA_ELEnemyGlitchArcher.DisplayName
+msgctxt "AfterformData,DA_ELEnemyGlitchArcher.DisplayName"
+msgid "Glitch Archer"
+msgstr "Глитч-Лучник"
+
 #. Key:	DA_ELEnemyHookExecutioner.DisplayName
 #. SourceLocation:	/Game/Afterform/Data/Enemies/DA_ELEnemyHookExecutioner.DA_ELEnemyHookExecutioner.DisplayName
 #: /Game/Afterform/Data/Enemies/DA_ELEnemyHookExecutioner.DA_ELEnemyHookExecutioner.DisplayName
@@ -222,6 +285,34 @@ msgstr "Индексная Рука"
 msgctxt "AfterformData,DA_ELEnemyInkScribe.DisplayName"
 msgid "Ink Scribe"
 msgstr "Чернильный Писарь"
+
+#. Key:	DA_ELEnemyInvertedMechanic.DisplayName
+#. SourceLocation:	/Game/Afterform/Data/Enemies/DA_ELEnemyInvertedMechanic.DA_ELEnemyInvertedMechanic.DisplayName
+#: /Game/Afterform/Data/Enemies/DA_ELEnemyInvertedMechanic.DA_ELEnemyInvertedMechanic.DisplayName
+msgctxt "AfterformData,DA_ELEnemyInvertedMechanic.DisplayName"
+msgid "Inverted Mechanic"
+msgstr "Перевёрнутый Механик"
+
+#. Key:	DA_ELEnemyInvertedMechanic.Phases0.Name
+#. SourceLocation:	/Game/Afterform/Data/Enemies/DA_ELEnemyInvertedMechanic.DA_ELEnemyInvertedMechanic.Phases(0).Phases.Name
+#: /Game/Afterform/Data/Enemies/DA_ELEnemyInvertedMechanic.DA_ELEnemyInvertedMechanic.Phases(0).Phases.Name
+msgctxt "AfterformData,DA_ELEnemyInvertedMechanic.Phases0.Name"
+msgid "Line Inversion"
+msgstr "Инверсия линии"
+
+#. Key:	DA_ELEnemyInvertedMechanic.Phases1.Name
+#. SourceLocation:	/Game/Afterform/Data/Enemies/DA_ELEnemyInvertedMechanic.DA_ELEnemyInvertedMechanic.Phases(1).Phases.Name
+#: /Game/Afterform/Data/Enemies/DA_ELEnemyInvertedMechanic.DA_ELEnemyInvertedMechanic.Phases(1).Phases.Name
+msgctxt "AfterformData,DA_ELEnemyInvertedMechanic.Phases1.Name"
+msgid "Changing Sides"
+msgstr "Смена сторон"
+
+#. Key:	DA_ELEnemyInvertedMechanic.Phases2.Name
+#. SourceLocation:	/Game/Afterform/Data/Enemies/DA_ELEnemyInvertedMechanic.DA_ELEnemyInvertedMechanic.Phases(2).Phases.Name
+#: /Game/Afterform/Data/Enemies/DA_ELEnemyInvertedMechanic.DA_ELEnemyInvertedMechanic.Phases(2).Phases.Name
+msgctxt "AfterformData,DA_ELEnemyInvertedMechanic.Phases2.Name"
+msgid "Repair Paradox"
+msgstr "Парадокс ремонта"
 
 #. Key:	DA_ELEnemyJudge.DisplayName
 #. SourceLocation:	/Game/Afterform/Data/Enemies/DA_ELEnemyJudge.DA_ELEnemyJudge.DisplayName
@@ -257,6 +348,62 @@ msgstr "Вердикт"
 msgctxt "AfterformData,DA_ELEnemyLawSeal.DisplayName"
 msgid "Law Seal"
 msgstr "Печать закона"
+
+#. Key:	DA_ELEnemyLawThatNeverExisted.DisplayName
+#. SourceLocation:	/Game/Afterform/Data/Enemies/DA_ELEnemyLawThatNeverExisted.DA_ELEnemyLawThatNeverExisted.DisplayName
+#: /Game/Afterform/Data/Enemies/DA_ELEnemyLawThatNeverExisted.DA_ELEnemyLawThatNeverExisted.DisplayName
+msgctxt "AfterformData,DA_ELEnemyLawThatNeverExisted.DisplayName"
+msgid "The Law That Never Existed"
+msgstr "Закон, Который Никогда Не Существовал"
+
+#. Key:	DA_ELEnemyLawThatNeverExisted.Phases0.Name
+#. SourceLocation:	/Game/Afterform/Data/Enemies/DA_ELEnemyLawThatNeverExisted.DA_ELEnemyLawThatNeverExisted.Phases(0).Phases.Name
+#: /Game/Afterform/Data/Enemies/DA_ELEnemyLawThatNeverExisted.DA_ELEnemyLawThatNeverExisted.Phases(0).Phases.Name
+msgctxt "AfterformData,DA_ELEnemyLawThatNeverExisted.Phases0.Name"
+msgid "Unwritten"
+msgstr "Ненаписанный"
+
+#. Key:	DA_ELEnemyLawThatNeverExisted.Phases1.Name
+#. SourceLocation:	/Game/Afterform/Data/Enemies/DA_ELEnemyLawThatNeverExisted.DA_ELEnemyLawThatNeverExisted.Phases(1).Phases.Name
+#: /Game/Afterform/Data/Enemies/DA_ELEnemyLawThatNeverExisted.DA_ELEnemyLawThatNeverExisted.Phases(1).Phases.Name
+msgctxt "AfterformData,DA_ELEnemyLawThatNeverExisted.Phases1.Name"
+msgid "Contradicting Laws"
+msgstr "Противоречащие законы"
+
+#. Key:	DA_ELEnemyLawThatNeverExisted.Phases2.Name
+#. SourceLocation:	/Game/Afterform/Data/Enemies/DA_ELEnemyLawThatNeverExisted.DA_ELEnemyLawThatNeverExisted.Phases(2).Phases.Name
+#: /Game/Afterform/Data/Enemies/DA_ELEnemyLawThatNeverExisted.DA_ELEnemyLawThatNeverExisted.Phases(2).Phases.Name
+msgctxt "AfterformData,DA_ELEnemyLawThatNeverExisted.Phases2.Name"
+msgid "Nothing Holds"
+msgstr "Ничто не держится"
+
+#. Key:	DA_ELEnemyLens.DisplayName
+#. SourceLocation:	/Game/Afterform/Data/Enemies/DA_ELEnemyLens.DA_ELEnemyLens.DisplayName
+#: /Game/Afterform/Data/Enemies/DA_ELEnemyLens.DA_ELEnemyLens.DisplayName
+msgctxt "AfterformData,DA_ELEnemyLens.DisplayName"
+msgid "Aspect of Lumar: Lens Without a Center"
+msgstr "Аспект Люмар: Линза Без Центра"
+
+#. Key:	DA_ELEnemyLens.Phases0.Name
+#. SourceLocation:	/Game/Afterform/Data/Enemies/DA_ELEnemyLens.DA_ELEnemyLens.Phases(0).Phases.Name
+#: /Game/Afterform/Data/Enemies/DA_ELEnemyLens.DA_ELEnemyLens.Phases(0).Phases.Name
+msgctxt "AfterformData,DA_ELEnemyLens.Phases0.Name"
+msgid "Refraction"
+msgstr "Преломление"
+
+#. Key:	DA_ELEnemyLens.Phases1.Name
+#. SourceLocation:	/Game/Afterform/Data/Enemies/DA_ELEnemyLens.DA_ELEnemyLens.Phases(1).Phases.Name
+#: /Game/Afterform/Data/Enemies/DA_ELEnemyLens.DA_ELEnemyLens.Phases(1).Phases.Name
+msgctxt "AfterformData,DA_ELEnemyLens.Phases1.Name"
+msgid "Many Lenses"
+msgstr "Множество линз"
+
+#. Key:	DA_ELEnemyLens.Phases2.Name
+#. SourceLocation:	/Game/Afterform/Data/Enemies/DA_ELEnemyLens.DA_ELEnemyLens.Phases(2).Phases.Name
+#: /Game/Afterform/Data/Enemies/DA_ELEnemyLens.DA_ELEnemyLens.Phases(2).Phases.Name
+msgctxt "AfterformData,DA_ELEnemyLens.Phases2.Name"
+msgid "No Center"
+msgstr "Без центра"
 
 #. Key:	DA_ELEnemyLibrarianOfOaths.DisplayName
 #. SourceLocation:	/Game/Afterform/Data/Enemies/DA_ELEnemyLibrarianOfOaths.DA_ELEnemyLibrarianOfOaths.DisplayName
@@ -356,12 +503,54 @@ msgctxt "AfterformData,DA_ELEnemyPageLeech.DisplayName"
 msgid "Page Leech"
 msgstr "Страничная Пиявка"
 
+#. Key:	DA_ELEnemyParadoxEngineer.DisplayName
+#. SourceLocation:	/Game/Afterform/Data/Enemies/DA_ELEnemyParadoxEngineer.DA_ELEnemyParadoxEngineer.DisplayName
+#: /Game/Afterform/Data/Enemies/DA_ELEnemyParadoxEngineer.DA_ELEnemyParadoxEngineer.DisplayName
+msgctxt "AfterformData,DA_ELEnemyParadoxEngineer.DisplayName"
+msgid "Paradox Engineer"
+msgstr "Парадоксальный Инженер"
+
+#. Key:	DA_ELEnemyPistonOfLawlessness.DisplayName
+#. SourceLocation:	/Game/Afterform/Data/Enemies/DA_ELEnemyPistonOfLawlessness.DA_ELEnemyPistonOfLawlessness.DisplayName
+#: /Game/Afterform/Data/Enemies/DA_ELEnemyPistonOfLawlessness.DA_ELEnemyPistonOfLawlessness.DisplayName
+msgctxt "AfterformData,DA_ELEnemyPistonOfLawlessness.DisplayName"
+msgid "Piston of Lawlessness"
+msgstr "Поршень Бесправия"
+
 #. Key:	DA_ELEnemyPrismaticWalker.DisplayName
 #. SourceLocation:	/Game/Afterform/Data/Enemies/DA_ELEnemyPrismaticWalker.DA_ELEnemyPrismaticWalker.DisplayName
 #: /Game/Afterform/Data/Enemies/DA_ELEnemyPrismaticWalker.DA_ELEnemyPrismaticWalker.DisplayName
 msgctxt "AfterformData,DA_ELEnemyPrismaticWalker.DisplayName"
 msgid "Prismatic Walker"
 msgstr "Призматический Ходок"
+
+#. Key:	DA_ELEnemyRecursiveBit.DisplayName
+#. SourceLocation:	/Game/Afterform/Data/Enemies/DA_ELEnemyRecursiveBit.DA_ELEnemyRecursiveBit.DisplayName
+#: /Game/Afterform/Data/Enemies/DA_ELEnemyRecursiveBit.DA_ELEnemyRecursiveBit.DisplayName
+msgctxt "AfterformData,DA_ELEnemyRecursiveBit.DisplayName"
+msgid "Recursive Bit"
+msgstr "Рекурсивный Бит"
+
+#. Key:	DA_ELEnemyRepairPylon.DisplayName
+#. SourceLocation:	/Game/Afterform/Data/Enemies/DA_ELEnemyRepairPylon.DA_ELEnemyRepairPylon.DisplayName
+#: /Game/Afterform/Data/Enemies/DA_ELEnemyRepairPylon.DA_ELEnemyRepairPylon.DisplayName
+msgctxt "AfterformData,DA_ELEnemyRepairPylon.DisplayName"
+msgid "Repair Pylon"
+msgstr "Ремонтный пилон"
+
+#. Key:	DA_ELEnemyRulebreakersGear.DisplayName
+#. SourceLocation:	/Game/Afterform/Data/Enemies/DA_ELEnemyRulebreakersGear.DA_ELEnemyRulebreakersGear.DisplayName
+#: /Game/Afterform/Data/Enemies/DA_ELEnemyRulebreakersGear.DA_ELEnemyRulebreakersGear.DisplayName
+msgctxt "AfterformData,DA_ELEnemyRulebreakersGear.DisplayName"
+msgid "Rulebreaker's Gear"
+msgstr "Шестерня Нарушителя Правил"
+
+#. Key:	DA_ELEnemyRulebreakersGear.Phases0.Name
+#. SourceLocation:	/Game/Afterform/Data/Enemies/DA_ELEnemyRulebreakersGear.DA_ELEnemyRulebreakersGear.Phases(0).Phases.Name
+#: /Game/Afterform/Data/Enemies/DA_ELEnemyRulebreakersGear.DA_ELEnemyRulebreakersGear.Phases(0).Phases.Name
+msgctxt "AfterformData,DA_ELEnemyRulebreakersGear.Phases0.Name"
+msgid "Rulebreaking"
+msgstr "Нарушение правил"
 
 #. Key:	DA_ELEnemySaintParallax.DisplayName
 #. SourceLocation:	/Game/Afterform/Data/Enemies/DA_ELEnemySaintParallax.DA_ELEnemySaintParallax.DisplayName
@@ -1154,376 +1343,376 @@ msgctxt "AfterformData,DA_ELHeroZart.WeaponNames"
 msgid "Musta, Nori"
 msgstr "Муста, Нори"
 
-#. Key:	L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_0.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_0.HeroName
-#: /Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_0.HeroName
-msgctxt "AfterformData,L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_0.HeroName"
-msgid "Hans"
-msgstr "Ханс"
-
-#. Key:	L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_1.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_1.HeroName
-#: /Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_1.HeroName
-msgctxt "AfterformData,L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_1.HeroName"
-msgid "Gwil"
-msgstr "Гвил"
-
-#. Key:	L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_10.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_10.HeroName
-#: /Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_10.HeroName
-msgctxt "AfterformData,L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_10.HeroName"
-msgid "Nemo"
-msgstr "Немо"
-
-#. Key:	L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_11.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_11.HeroName
-#: /Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_11.HeroName
-msgctxt "AfterformData,L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_11.HeroName"
-msgid "Rice"
-msgstr "Райс"
-
-#. Key:	L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_12.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_12.HeroName
-#: /Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_12.HeroName
-msgctxt "AfterformData,L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_12.HeroName"
+#. Key:	L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_14.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_14.HeroName
+#: /Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_14.HeroName
+msgctxt "AfterformData,L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_14.HeroName"
 msgid "Spite"
 msgstr "Спайт"
 
-#. Key:	L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_13.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_13.HeroName
-#: /Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_13.HeroName
-msgctxt "AfterformData,L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_13.HeroName"
+#. Key:	L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_15.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_15.HeroName
+#: /Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_15.HeroName
+msgctxt "AfterformData,L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_15.HeroName"
 msgid "Umas"
 msgstr "Умас"
 
-#. Key:	L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_16.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_16.HeroName
-#: /Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_16.HeroName
-msgctxt "AfterformData,L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_16.HeroName"
+#. Key:	L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_18.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_18.HeroName
+#: /Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_18.HeroName
+msgctxt "AfterformData,L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_18.HeroName"
 msgid "Callisto"
 msgstr "Калисто"
 
-#. Key:	L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_17.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_17.HeroName
-#: /Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_17.HeroName
-msgctxt "AfterformData,L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_17.HeroName"
+#. Key:	L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_19.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_19.HeroName
+#: /Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_19.HeroName
+msgctxt "AfterformData,L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_19.HeroName"
 msgid "Zart"
 msgstr "Зарт"
 
-#. Key:	L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_20.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_20.HeroName
-#: /Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_20.HeroName
-msgctxt "AfterformData,L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_20.HeroName"
-msgid "Okin"
-msgstr "Окин"
-
-#. Key:	L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_21.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_21.HeroName
-#: /Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_21.HeroName
-msgctxt "AfterformData,L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_21.HeroName"
-msgid "Frida"
-msgstr "Фрида"
-
-#. Key:	L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_4.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_4.HeroName
-#: /Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_4.HeroName
-msgctxt "AfterformData,L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_4.HeroName"
-msgid "Gark"
-msgstr "Гарк"
-
-#. Key:	L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_5.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_5.HeroName
-#: /Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_5.HeroName
-msgctxt "AfterformData,L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_5.HeroName"
-msgid "Lancer"
-msgstr "Лансер"
-
-#. Key:	L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_0.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_0.HeroName
-#: /Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_0.HeroName
-msgctxt "AfterformData,L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_0.HeroName"
+#. Key:	L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_2.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_2.HeroName
+#: /Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_2.HeroName
+msgctxt "AfterformData,L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_2.HeroName"
 msgid "Hans"
 msgstr "Ханс"
 
-#. Key:	L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_1.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_1.HeroName
-#: /Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_1.HeroName
-msgctxt "AfterformData,L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_1.HeroName"
-msgid "Gwil"
-msgstr "Гвил"
-
-#. Key:	L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_10.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_10.HeroName
-#: /Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_10.HeroName
-msgctxt "AfterformData,L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_10.HeroName"
+#. Key:	L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_22.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_22.HeroName
+#: /Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_22.HeroName
+msgctxt "AfterformData,L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_22.HeroName"
 msgid "Okin"
 msgstr "Окин"
 
-#. Key:	L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_11.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_11.HeroName
-#: /Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_11.HeroName
-msgctxt "AfterformData,L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_11.HeroName"
+#. Key:	L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_23.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_23.HeroName
+#: /Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_23.HeroName
+msgctxt "AfterformData,L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_23.HeroName"
 msgid "Frida"
 msgstr "Фрида"
 
-#. Key:	L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_2.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_2.HeroName
-#: /Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_2.HeroName
-msgctxt "AfterformData,L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_2.HeroName"
+#. Key:	L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_3.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_3.HeroName
+#: /Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_3.HeroName
+msgctxt "AfterformData,L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_3.HeroName"
+msgid "Gwil"
+msgstr "Гвил"
+
+#. Key:	L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_6.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_6.HeroName
+#: /Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_6.HeroName
+msgctxt "AfterformData,L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_6.HeroName"
 msgid "Gark"
 msgstr "Гарк"
 
-#. Key:	L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_3.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_3.HeroName
-#: /Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_3.HeroName
-msgctxt "AfterformData,L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_3.HeroName"
+#. Key:	L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_7.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_7.HeroName
+#: /Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_7.HeroName
+msgctxt "AfterformData,L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_7.HeroName"
 msgid "Lancer"
 msgstr "Лансер"
 
-#. Key:	L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_4.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_4.HeroName
-#: /Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_4.HeroName
-msgctxt "AfterformData,L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_4.HeroName"
+#. Key:	L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_8.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_8.HeroName
+#: /Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_8.HeroName
+msgctxt "AfterformData,L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_8.HeroName"
 msgid "Nemo"
 msgstr "Немо"
 
-#. Key:	L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_5.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_5.HeroName
-#: /Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_5.HeroName
-msgctxt "AfterformData,L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_5.HeroName"
+#. Key:	L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_9.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_9.HeroName
+#: /Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_9.HeroName
+msgctxt "AfterformData,L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_9.HeroName"
 msgid "Rice"
 msgstr "Райс"
 
-#. Key:	L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_6.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_6.HeroName
-#: /Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_6.HeroName
-msgctxt "AfterformData,L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_6.HeroName"
+#. Key:	L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_12.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_12.HeroName
+#: /Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_12.HeroName
+msgctxt "AfterformData,L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_12.HeroName"
+msgid "Hans"
+msgstr "Ханс"
+
+#. Key:	L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_13.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_13.HeroName
+#: /Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_13.HeroName
+msgctxt "AfterformData,L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_13.HeroName"
+msgid "Gwil"
+msgstr "Гвил"
+
+#. Key:	L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_14.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_14.HeroName
+#: /Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_14.HeroName
+msgctxt "AfterformData,L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_14.HeroName"
+msgid "Gark"
+msgstr "Гарк"
+
+#. Key:	L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_15.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_15.HeroName
+#: /Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_15.HeroName
+msgctxt "AfterformData,L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_15.HeroName"
+msgid "Lancer"
+msgstr "Лансер"
+
+#. Key:	L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_16.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_16.HeroName
+#: /Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_16.HeroName
+msgctxt "AfterformData,L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_16.HeroName"
+msgid "Nemo"
+msgstr "Немо"
+
+#. Key:	L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_17.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_17.HeroName
+#: /Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_17.HeroName
+msgctxt "AfterformData,L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_17.HeroName"
+msgid "Rice"
+msgstr "Райс"
+
+#. Key:	L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_18.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_18.HeroName
+#: /Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_18.HeroName
+msgctxt "AfterformData,L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_18.HeroName"
 msgid "Spite"
 msgstr "Спайт"
 
-#. Key:	L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_7.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_7.HeroName
-#: /Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_7.HeroName
-msgctxt "AfterformData,L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_7.HeroName"
+#. Key:	L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_19.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_19.HeroName
+#: /Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_19.HeroName
+msgctxt "AfterformData,L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_19.HeroName"
 msgid "Umas"
 msgstr "Умас"
 
-#. Key:	L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_8.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_8.HeroName
-#: /Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_8.HeroName
-msgctxt "AfterformData,L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_8.HeroName"
+#. Key:	L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_20.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_20.HeroName
+#: /Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_20.HeroName
+msgctxt "AfterformData,L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_20.HeroName"
 msgid "Callisto"
 msgstr "Калисто"
 
-#. Key:	L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_9.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_9.HeroName
-#: /Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_9.HeroName
-msgctxt "AfterformData,L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_9.HeroName"
+#. Key:	L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_21.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_21.HeroName
+#: /Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_21.HeroName
+msgctxt "AfterformData,L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_21.HeroName"
 msgid "Zart"
 msgstr "Зарт"
 
-#. Key:	L_ELInterworld:PersistentLevel.ELHubLabel_0.LabelText
-#. SourceLocation:	/Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHubLabel_0.LabelText
-#: /Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHubLabel_0.LabelText
-msgctxt "AfterformData,L_ELInterworld:PersistentLevel.ELHubLabel_0.LabelText"
+#. Key:	L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_22.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_22.HeroName
+#: /Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_22.HeroName
+msgctxt "AfterformData,L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_22.HeroName"
+msgid "Okin"
+msgstr "Окин"
+
+#. Key:	L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_23.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_23.HeroName
+#: /Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_23.HeroName
+msgctxt "AfterformData,L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_23.HeroName"
+msgid "Frida"
+msgstr "Фрида"
+
+#. Key:	L_ELInterworld:PersistentLevel.ELHubLabel_5.LabelText
+#. SourceLocation:	/Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHubLabel_5.LabelText
+#: /Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHubLabel_5.LabelText
+msgctxt "AfterformData,L_ELInterworld:PersistentLevel.ELHubLabel_5.LabelText"
 msgid "Circle of Embodiment: stand at a shell"
 msgstr "Круг Воплощения: встаньте у оболочки"
 
-#. Key:	L_ELInterworld:PersistentLevel.ELHubLabel_1.LabelText
-#. SourceLocation:	/Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHubLabel_1.LabelText
-#: /Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHubLabel_1.LabelText
-msgctxt "AfterformData,L_ELInterworld:PersistentLevel.ELHubLabel_1.LabelText"
+#. Key:	L_ELInterworld:PersistentLevel.ELHubLabel_6.LabelText
+#. SourceLocation:	/Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHubLabel_6.LabelText
+#: /Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHubLabel_6.LabelText
+msgctxt "AfterformData,L_ELInterworld:PersistentLevel.ELHubLabel_6.LabelText"
 msgid "Link of Connection"
 msgstr "Звено Связи"
 
-#. Key:	L_ELInterworld:PersistentLevel.ELHubLabel_2.LabelText
-#. SourceLocation:	/Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHubLabel_2.LabelText
-#: /Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHubLabel_2.LabelText
-msgctxt "AfterformData,L_ELInterworld:PersistentLevel.ELHubLabel_2.LabelText"
+#. Key:	L_ELInterworld:PersistentLevel.ELHubLabel_7.LabelText
+#. SourceLocation:	/Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHubLabel_7.LabelText
+#: /Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHubLabel_7.LabelText
+msgctxt "AfterformData,L_ELInterworld:PersistentLevel.ELHubLabel_7.LabelText"
 msgid "Trial Ground: echo dummies"
 msgstr "Площадка Испытаний: эхо-манекены"
 
-#. Key:	L_ELInterworld:PersistentLevel.ELHubLabel_3.LabelText
-#. SourceLocation:	/Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHubLabel_3.LabelText
-#: /Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHubLabel_3.LabelText
-msgctxt "AfterformData,L_ELInterworld:PersistentLevel.ELHubLabel_3.LabelText"
+#. Key:	L_ELInterworld:PersistentLevel.ELHubLabel_8.LabelText
+#. SourceLocation:	/Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHubLabel_8.LabelText
+#: /Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHubLabel_8.LabelText
+msgctxt "AfterformData,L_ELInterworld:PersistentLevel.ELHubLabel_8.LabelText"
 msgid "Obelisk of Return: walk to a crystal"
 msgstr "Обелиск Возвращения: подойдите к кристаллу"
 
-#. Key:	L_ELInterworld:PersistentLevel.ELHubLabel_4.LabelText
-#. SourceLocation:	/Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHubLabel_4.LabelText
-#: /Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHubLabel_4.LabelText
-msgctxt "AfterformData,L_ELInterworld:PersistentLevel.ELHubLabel_4.LabelText"
+#. Key:	L_ELInterworld:PersistentLevel.ELHubLabel_9.LabelText
+#. SourceLocation:	/Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHubLabel_9.LabelText
+#: /Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHubLabel_9.LabelText
+msgctxt "AfterformData,L_ELInterworld:PersistentLevel.ELHubLabel_9.LabelText"
 msgid "Immersion Edge: jump to begin the attempt"
 msgstr "Край Погружения: прыгните, чтобы начать попытку"
 
-#. Key:	L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_10.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_10.HeroName
-#: /Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_10.HeroName
-msgctxt "AfterformData,L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_10.HeroName"
-msgid "Nemo"
-msgstr "Немо"
-
-#. Key:	L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_11.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_11.HeroName
-#: /Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_11.HeroName
-msgctxt "AfterformData,L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_11.HeroName"
-msgid "Rice"
-msgstr "Райс"
-
-#. Key:	L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_12.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_12.HeroName
-#: /Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_12.HeroName
-msgctxt "AfterformData,L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_12.HeroName"
-msgid "Spite"
-msgstr "Спайт"
-
-#. Key:	L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_13.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_13.HeroName
-#: /Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_13.HeroName
-msgctxt "AfterformData,L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_13.HeroName"
-msgid "Umas"
-msgstr "Умас"
-
-#. Key:	L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_16.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_16.HeroName
-#: /Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_16.HeroName
-msgctxt "AfterformData,L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_16.HeroName"
-msgid "Callisto"
-msgstr "Калисто"
-
-#. Key:	L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_17.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_17.HeroName
-#: /Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_17.HeroName
-msgctxt "AfterformData,L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_17.HeroName"
-msgid "Zart"
-msgstr "Зарт"
-
-#. Key:	L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_2.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_2.HeroName
-#: /Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_2.HeroName
-msgctxt "AfterformData,L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_2.HeroName"
+#. Key:	L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_0.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_0.HeroName
+#: /Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_0.HeroName
+msgctxt "AfterformData,L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_0.HeroName"
 msgid "Hans"
 msgstr "Ханс"
 
-#. Key:	L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_20.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_20.HeroName
-#: /Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_20.HeroName
-msgctxt "AfterformData,L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_20.HeroName"
-msgid "Okin"
-msgstr "Окин"
-
-#. Key:	L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_21.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_21.HeroName
-#: /Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_21.HeroName
-msgctxt "AfterformData,L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_21.HeroName"
-msgid "Frida"
-msgstr "Фрида"
-
-#. Key:	L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_3.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_3.HeroName
-#: /Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_3.HeroName
-msgctxt "AfterformData,L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_3.HeroName"
+#. Key:	L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_1.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_1.HeroName
+#: /Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_1.HeroName
+msgctxt "AfterformData,L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_1.HeroName"
 msgid "Gwil"
 msgstr "Гвил"
 
-#. Key:	L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_4.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_4.HeroName
-#: /Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_4.HeroName
-msgctxt "AfterformData,L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_4.HeroName"
-msgid "Gark"
-msgstr "Гарк"
-
-#. Key:	L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_5.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_5.HeroName
-#: /Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_5.HeroName
-msgctxt "AfterformData,L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_5.HeroName"
-msgid "Lancer"
-msgstr "Лансер"
-
-#. Key:	L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_0.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_0.HeroName
-#: /Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_0.HeroName
-msgctxt "AfterformData,L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_0.HeroName"
-msgid "Hans"
-msgstr "Ханс"
-
-#. Key:	L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_1.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_1.HeroName
-#: /Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_1.HeroName
-msgctxt "AfterformData,L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_1.HeroName"
-msgid "Gwil"
-msgstr "Гвил"
-
-#. Key:	L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_10.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_10.HeroName
-#: /Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_10.HeroName
-msgctxt "AfterformData,L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_10.HeroName"
-msgid "Nemo"
-msgstr "Немо"
-
-#. Key:	L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_11.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_11.HeroName
-#: /Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_11.HeroName
-msgctxt "AfterformData,L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_11.HeroName"
-msgid "Rice"
-msgstr "Райс"
-
-#. Key:	L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_12.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_12.HeroName
-#: /Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_12.HeroName
-msgctxt "AfterformData,L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_12.HeroName"
+#. Key:	L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_14.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_14.HeroName
+#: /Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_14.HeroName
+msgctxt "AfterformData,L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_14.HeroName"
 msgid "Spite"
 msgstr "Спайт"
 
-#. Key:	L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_13.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_13.HeroName
-#: /Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_13.HeroName
-msgctxt "AfterformData,L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_13.HeroName"
+#. Key:	L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_15.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_15.HeroName
+#: /Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_15.HeroName
+msgctxt "AfterformData,L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_15.HeroName"
 msgid "Umas"
 msgstr "Умас"
 
-#. Key:	L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_16.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_16.HeroName
-#: /Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_16.HeroName
-msgctxt "AfterformData,L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_16.HeroName"
+#. Key:	L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_18.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_18.HeroName
+#: /Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_18.HeroName
+msgctxt "AfterformData,L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_18.HeroName"
 msgid "Callisto"
 msgstr "Калисто"
 
-#. Key:	L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_17.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_17.HeroName
-#: /Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_17.HeroName
-msgctxt "AfterformData,L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_17.HeroName"
+#. Key:	L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_19.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_19.HeroName
+#: /Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_19.HeroName
+msgctxt "AfterformData,L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_19.HeroName"
 msgid "Zart"
 msgstr "Зарт"
 
-#. Key:	L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_20.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_20.HeroName
-#: /Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_20.HeroName
-msgctxt "AfterformData,L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_20.HeroName"
+#. Key:	L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_22.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_22.HeroName
+#: /Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_22.HeroName
+msgctxt "AfterformData,L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_22.HeroName"
 msgid "Okin"
 msgstr "Окин"
 
-#. Key:	L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_21.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_21.HeroName
-#: /Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_21.HeroName
-msgctxt "AfterformData,L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_21.HeroName"
+#. Key:	L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_23.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_23.HeroName
+#: /Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_23.HeroName
+msgctxt "AfterformData,L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_23.HeroName"
 msgid "Frida"
 msgstr "Фрида"
 
-#. Key:	L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_4.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_4.HeroName
-#: /Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_4.HeroName
-msgctxt "AfterformData,L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_4.HeroName"
+#. Key:	L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_6.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_6.HeroName
+#: /Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_6.HeroName
+msgctxt "AfterformData,L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_6.HeroName"
 msgid "Gark"
 msgstr "Гарк"
 
-#. Key:	L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_5.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_5.HeroName
-#: /Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_5.HeroName
-msgctxt "AfterformData,L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_5.HeroName"
+#. Key:	L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_7.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_7.HeroName
+#: /Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_7.HeroName
+msgctxt "AfterformData,L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_7.HeroName"
 msgid "Lancer"
 msgstr "Лансер"
+
+#. Key:	L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_8.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_8.HeroName
+#: /Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_8.HeroName
+msgctxt "AfterformData,L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_8.HeroName"
+msgid "Nemo"
+msgstr "Немо"
+
+#. Key:	L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_9.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_9.HeroName
+#: /Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_9.HeroName
+msgctxt "AfterformData,L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_9.HeroName"
+msgid "Rice"
+msgstr "Райс"
+
+#. Key:	L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_14.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_14.HeroName
+#: /Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_14.HeroName
+msgctxt "AfterformData,L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_14.HeroName"
+msgid "Spite"
+msgstr "Спайт"
+
+#. Key:	L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_15.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_15.HeroName
+#: /Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_15.HeroName
+msgctxt "AfterformData,L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_15.HeroName"
+msgid "Umas"
+msgstr "Умас"
+
+#. Key:	L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_18.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_18.HeroName
+#: /Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_18.HeroName
+msgctxt "AfterformData,L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_18.HeroName"
+msgid "Callisto"
+msgstr "Калисто"
+
+#. Key:	L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_19.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_19.HeroName
+#: /Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_19.HeroName
+msgctxt "AfterformData,L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_19.HeroName"
+msgid "Zart"
+msgstr "Зарт"
+
+#. Key:	L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_2.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_2.HeroName
+#: /Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_2.HeroName
+msgctxt "AfterformData,L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_2.HeroName"
+msgid "Hans"
+msgstr "Ханс"
+
+#. Key:	L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_22.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_22.HeroName
+#: /Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_22.HeroName
+msgctxt "AfterformData,L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_22.HeroName"
+msgid "Okin"
+msgstr "Окин"
+
+#. Key:	L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_23.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_23.HeroName
+#: /Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_23.HeroName
+msgctxt "AfterformData,L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_23.HeroName"
+msgid "Frida"
+msgstr "Фрида"
+
+#. Key:	L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_3.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_3.HeroName
+#: /Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_3.HeroName
+msgctxt "AfterformData,L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_3.HeroName"
+msgid "Gwil"
+msgstr "Гвил"
+
+#. Key:	L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_6.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_6.HeroName
+#: /Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_6.HeroName
+msgctxt "AfterformData,L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_6.HeroName"
+msgid "Gark"
+msgstr "Гарк"
+
+#. Key:	L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_7.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_7.HeroName
+#: /Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_7.HeroName
+msgctxt "AfterformData,L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_7.HeroName"
+msgid "Lancer"
+msgstr "Лансер"
+
+#. Key:	L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_8.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_8.HeroName
+#: /Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_8.HeroName
+msgctxt "AfterformData,L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_8.HeroName"
+msgid "Nemo"
+msgstr "Немо"
+
+#. Key:	L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_9.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_9.HeroName
+#: /Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_9.HeroName
+msgctxt "AfterformData,L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_9.HeroName"
+msgid "Rice"
+msgstr "Райс"
 
 #. Key:	AbilityBlock
 #. SourceLocation:	Source/Afterform/Private/AbilitySystem/Abilities/ELAbilityBlock.cpp(16)
@@ -1651,117 +1840,159 @@ msgctxt "Afterform,FellIntoAbyss"
 msgid "You fell into the abyss"
 msgstr "Вы упали в пропасть"
 
+#. Key:	RepairTurned
+#. SourceLocation:	Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(1146)
+#: Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(1146)
+msgctxt "Afterform,RepairTurned"
+msgid "You stand in the repair beam: it strikes {0} instead"
+msgstr "Вы стоите в луче ремонта: удар приходится на {0}"
+
 #. Key:	BossOverheated
-#. SourceLocation:	Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(1333)
-#: Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(1333)
+#. SourceLocation:	Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(1704)
+#: Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(1704)
 msgctxt "Afterform,BossOverheated"
 msgid "{0}'s furnaces overheat: strike the furnace!"
 msgstr "Печи перегреты ({0}): бейте по печи!"
 
 #. Key:	BossPhase
-#. SourceLocation:	Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(1448)
-#: Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(1448)
+#. SourceLocation:	Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(1828)
+#: Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(1828)
 msgctxt "Afterform,BossPhase"
 msgid "{0}: {1}"
 msgstr "{0}: {1}"
 
+#. Key:	WrongCause
+#. SourceLocation:	Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(1852)
+#: Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(1852)
+msgctxt "Afterform,WrongCause"
+msgid "Wrong cause: the law returns. Stop the hearts in their order."
+msgstr "Не та причина: закон возвращается. Останавливайте сердца по порядку."
+
 #. Key:	LawSuspended
-#. SourceLocation:	Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(1473)
-#: Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(1473)
+#. SourceLocation:	Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(1890)
+#: Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(1890)
 msgctxt "Afterform,LawSuspended"
 msgid "A seal is broken: the law \"{0}\" is suspended"
 msgstr "Печать разбита: закон \"{0}\" снят"
 
 #. Key:	BossExposed
-#. SourceLocation:	Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(1493)
-#: Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(1493)
+#. SourceLocation:	Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(1910)
+#: Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(1910)
 msgctxt "Afterform,BossExposed"
 msgid "The anchors are broken: {0} is exposed!"
 msgstr "Якоря разбиты: {0} открыт!"
 
+#. Key:	RuleGravity
+#. SourceLocation:	Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(1998)
+#: Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(1998)
+msgctxt "Afterform,RuleGravity"
+msgid "HEAVY GRAVITY"
+msgstr "ТЯЖЁЛАЯ ГРАВИТАЦИЯ"
+
+#. Key:	RuleHaste
+#. SourceLocation:	Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(2000)
+#: Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(2000)
+msgctxt "Afterform,RuleHaste"
+msgid "ACCELERATION"
+msgstr "УСКОРЕНИЕ"
+
+#. Key:	RuleFastTime
+#. SourceLocation:	Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(2002)
+#: Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(2002)
+msgctxt "Afterform,RuleFastTime"
+msgid "FAST TIME"
+msgstr "БЫСТРОЕ ВРЕМЯ"
+
+#. Key:	RuleSlowTime
+#. SourceLocation:	Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(2004)
+#: Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(2004)
+msgctxt "Afterform,RuleSlowTime"
+msgid "SLOW TIME"
+msgstr "МЕДЛЕННОЕ ВРЕМЯ"
+
+#. Key:	RuleForm
+#. SourceLocation:	Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(2006)
+#: Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(2006)
+msgctxt "Afterform,RuleForm"
+msgid "SHIFTING FORM"
+msgstr "ТЕКУЧАЯ ФОРМА"
+
+#. Key:	RuleInversion
+#. SourceLocation:	Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(2008)
+#: Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(2008)
+msgctxt "Afterform,RuleInversion"
+msgid "INVERSION"
+msgstr "ИНВЕРСИЯ"
+
 #. Key:	LawNoJump
-#. SourceLocation:	Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(1574)
-#: Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(1574)
+#. SourceLocation:	Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(2019)
+#: Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(2019)
 msgctxt "Afterform,LawNoJump"
 msgid "DO NOT JUMP"
 msgstr "НЕ ПРЫГАТЬ"
 
 #. Key:	LawNoHeal
-#. SourceLocation:	Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(1576)
-#: Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(1576)
+#. SourceLocation:	Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(2021)
+#: Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(2021)
 msgctxt "Afterform,LawNoHeal"
 msgid "DO NOT HEAL"
 msgstr "НЕ ЛЕЧИТЬСЯ"
 
 #. Key:	LawNoClose
-#. SourceLocation:	Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(1578)
-#: Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(1578)
+#. SourceLocation:	Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(2023)
+#: Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(2023)
 msgctxt "Afterform,LawNoClose"
 msgid "DO NOT STAND CLOSE"
 msgstr "НЕ ПОДХОДИТЬ БЛИЗКО"
 
 #. Key:	LawNoDash
-#. SourceLocation:	Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(1580)
-#: Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(1580)
+#. SourceLocation:	Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(2025)
+#: Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(2025)
 msgctxt "Afterform,LawNoDash"
 msgid "DO NOT DASH"
 msgstr "НЕ ДЕЛАТЬ РЫВКОВ"
 
 #. Key:	LawKeepMoving
-#. SourceLocation:	Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(1582)
-#: Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(1582)
+#. SourceLocation:	Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(2027)
+#: Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(2027)
 msgctxt "Afterform,LawKeepMoving"
 msgid "DO NOT STAND STILL"
 msgstr "НЕ СТОЯТЬ НА МЕСТЕ"
 
 #. Key:	FalseContract
-#. SourceLocation:	Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(1665)
-#: Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(1665)
+#. SourceLocation:	Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(2110)
+#: Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(2110)
 msgctxt "Afterform,FalseContract"
 msgid "A false contract: the ink lashes back. Find the one tied to the Witness."
 msgstr "Ложный контракт: чернила бьют в ответ. Найдите тот, что связан со Свидетелем."
 
 #. Key:	NewLaws
-#. SourceLocation:	Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(1719)
-#: Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(1719)
+#. SourceLocation:	Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(2164)
+#: Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(2164)
 msgctxt "Afterform,NewLaws"
 msgid "{0} decrees: {1}"
 msgstr "{0} объявляет: {1}"
 
 #. Key:	LawBroken
-#. SourceLocation:	Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(1859)
-#: Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(1859)
+#. SourceLocation:	Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(2304)
+#: Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(2304)
 msgctxt "Afterform,LawBroken"
 msgid "You broke the law \"{0}\": the court punishes"
 msgstr "Вы нарушили закон \"{0}\": суд наказывает"
 
 #. Key:	VerdictOpen
-#. SourceLocation:	Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(1873)
-#: Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(1873)
+#. SourceLocation:	Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(2318)
+#: Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(2318)
 msgctxt "Afterform,VerdictOpen"
 msgid "One law broken, the other kept: {0} is open!"
 msgstr "Один закон нарушен, другой соблюдён: {0} открыт!"
 
 #. Key:	BossReforged
-#. SourceLocation:	Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(1892)
-#: Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(1892)
+#. SourceLocation:	Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(2337)
+#: Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(2337)
 msgctxt "Afterform,BossReforged"
 msgid "The chain re-forges: {0} is bound again!"
 msgstr "Цепь перекована: {0} снова скован!"
-
-#. Key:	EnemyFallbackName
-#. SourceLocation:	Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(2037)
-#: Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(2037)
-msgctxt "Afterform,EnemyFallbackName"
-msgid "Enemy"
-msgstr "Враг"
-
-#. Key:	BossDefeated
-#. SourceLocation:	Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(2331)
-#: Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(2331)
-msgctxt "Afterform,BossDefeated"
-msgid "{0} is defeated"
-msgstr "Повержен: {0}"
 
 #. Key:	CascadeWarning
 #. SourceLocation:	Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(239)
@@ -1769,6 +2000,20 @@ msgstr "Повержен: {0}"
 msgctxt "Afterform,CascadeWarning"
 msgid "{0}: the Amber Cascade - dodge it, or break it with an Awakening!"
 msgstr "{0}: Янтарный Каскад - уклонитесь или сорвите его Пробуждением!"
+
+#. Key:	EnemyFallbackName
+#. SourceLocation:	Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(2489)
+#: Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(2489)
+msgctxt "Afterform,EnemyFallbackName"
+msgid "Enemy"
+msgstr "Враг"
+
+#. Key:	BossDefeated
+#. SourceLocation:	Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(2788)
+#: Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(2788)
+msgctxt "Afterform,BossDefeated"
+msgid "{0} is defeated"
+msgstr "Повержен: {0}"
 
 #. Key:	ChainBroken
 #. SourceLocation:	Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(296)
@@ -1812,6 +2057,20 @@ msgctxt "Afterform,TruePathExposed"
 msgid "The true path is read: {0} is exposed!"
 msgstr "Истинный путь прочитан: {0} открыт!"
 
+#. Key:	RulesSilent
+#. SourceLocation:	Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(984)
+#: Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(984)
+msgctxt "Afterform,RulesSilent"
+msgid "{0}: the rules fall silent"
+msgstr "{0}: правила затихают"
+
+#. Key:	NewRules
+#. SourceLocation:	Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(988)
+#: Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(988)
+msgctxt "Afterform,NewRules"
+msgid "{0} rewrites the rules: {1}"
+msgstr "{0} переписывает правила: {1}"
+
 #. Key:	HansName
 #. SourceLocation:	Source/Afterform/Private/Characters/ELHeroCharacter.cpp(52)
 #: Source/Afterform/Private/Characters/ELHeroCharacter.cpp(52)
@@ -1827,99 +2086,99 @@ msgid "Resolve"
 msgstr "Решимость"
 
 #. Key:	MoveJog
-#. SourceLocation:	Source/Afterform/Private/Characters/ELHeroCharacter.cpp(921)
-#: Source/Afterform/Private/Characters/ELHeroCharacter.cpp(921)
+#. SourceLocation:	Source/Afterform/Private/Characters/ELHeroCharacter.cpp(941)
+#: Source/Afterform/Private/Characters/ELHeroCharacter.cpp(941)
 msgctxt "AfterformControls,MoveJog"
 msgid "Move (jog)"
 msgstr "Движение (трусцой)"
 
 #. Key:	HoldToRun
-#. SourceLocation:	Source/Afterform/Private/Characters/ELHeroCharacter.cpp(922)
-#: Source/Afterform/Private/Characters/ELHeroCharacter.cpp(922)
+#. SourceLocation:	Source/Afterform/Private/Characters/ELHeroCharacter.cpp(942)
+#: Source/Afterform/Private/Characters/ELHeroCharacter.cpp(942)
 msgctxt "AfterformControls,HoldToRun"
 msgid "Hold to run"
 msgstr "Держать для бега"
 
 #. Key:	WalkOnOff
-#. SourceLocation:	Source/Afterform/Private/Characters/ELHeroCharacter.cpp(923)
-#: Source/Afterform/Private/Characters/ELHeroCharacter.cpp(923)
+#. SourceLocation:	Source/Afterform/Private/Characters/ELHeroCharacter.cpp(943)
+#: Source/Afterform/Private/Characters/ELHeroCharacter.cpp(943)
 msgctxt "AfterformControls,WalkOnOff"
 msgid "Walk on / off"
 msgstr "Шагом вкл / выкл"
 
 #. Key:	JumpClimbABoxOrFence
-#. SourceLocation:	Source/Afterform/Private/Characters/ELHeroCharacter.cpp(924)
-#: Source/Afterform/Private/Characters/ELHeroCharacter.cpp(924)
+#. SourceLocation:	Source/Afterform/Private/Characters/ELHeroCharacter.cpp(944)
+#: Source/Afterform/Private/Characters/ELHeroCharacter.cpp(944)
 msgctxt "AfterformControls,JumpClimbABoxOrFence"
 msgid "Jump, climb a box or fence"
 msgstr "Прыжок, залезть на ящик или забор"
 
 #. Key:	AttackPressAgainToChain
-#. SourceLocation:	Source/Afterform/Private/Characters/ELHeroCharacter.cpp(925)
-#: Source/Afterform/Private/Characters/ELHeroCharacter.cpp(925)
+#. SourceLocation:	Source/Afterform/Private/Characters/ELHeroCharacter.cpp(945)
+#: Source/Afterform/Private/Characters/ELHeroCharacter.cpp(945)
 msgctxt "AfterformControls,AttackPressAgainToChain"
 msgid "Attack, press again to chain"
 msgstr "Атака, нажмите ещё для серии"
 
 #. Key:	HeavyStrikeSpendsResolve
-#. SourceLocation:	Source/Afterform/Private/Characters/ELHeroCharacter.cpp(926)
-#: Source/Afterform/Private/Characters/ELHeroCharacter.cpp(926)
+#. SourceLocation:	Source/Afterform/Private/Characters/ELHeroCharacter.cpp(946)
+#: Source/Afterform/Private/Characters/ELHeroCharacter.cpp(946)
 msgctxt "AfterformControls,HeavyStrikeSpendsResolve"
 msgid "Heavy strike (spends Resolve)"
 msgstr "Тяжёлый удар (тратит Решимость)"
 
 #. Key:	GuardRaiseRightBeforeAHit
-#. SourceLocation:	Source/Afterform/Private/Characters/ELHeroCharacter.cpp(927)
-#: Source/Afterform/Private/Characters/ELHeroCharacter.cpp(927)
+#. SourceLocation:	Source/Afterform/Private/Characters/ELHeroCharacter.cpp(947)
+#: Source/Afterform/Private/Characters/ELHeroCharacter.cpp(947)
 msgctxt "AfterformControls,GuardRaiseRightBeforeAHit"
 msgid "Guard, raise right before a hit"
 msgstr "Защита, поднимите прямо перед ударом"
 
 #. Key:	Dodge
-#. SourceLocation:	Source/Afterform/Private/Characters/ELHeroCharacter.cpp(928)
-#: Source/Afterform/Private/Characters/ELHeroCharacter.cpp(928)
+#. SourceLocation:	Source/Afterform/Private/Characters/ELHeroCharacter.cpp(948)
+#: Source/Afterform/Private/Characters/ELHeroCharacter.cpp(948)
 msgctxt "AfterformControls,Dodge"
 msgid "Dodge"
 msgstr "Уклонение"
 
 #. Key:	AnvilStrikeLungeAndOverheadBlow
-#. SourceLocation:	Source/Afterform/Private/Characters/ELHeroCharacter.cpp(929)
-#: Source/Afterform/Private/Characters/ELHeroCharacter.cpp(929)
+#. SourceLocation:	Source/Afterform/Private/Characters/ELHeroCharacter.cpp(949)
+#: Source/Afterform/Private/Characters/ELHeroCharacter.cpp(949)
 msgctxt "AfterformControls,AnvilStrikeLungeAndOverheadBlow"
 msgid "Anvil Strike: lunge and overhead blow"
 msgstr "Удар-Наковальня: рывок и удар сверху"
 
 #. Key:	StandOnTheBridge25Resolve
-#. SourceLocation:	Source/Afterform/Private/Characters/ELHeroCharacter.cpp(930)
-#: Source/Afterform/Private/Characters/ELHeroCharacter.cpp(930)
+#. SourceLocation:	Source/Afterform/Private/Characters/ELHeroCharacter.cpp(950)
+#: Source/Afterform/Private/Characters/ELHeroCharacter.cpp(950)
 msgctxt "AfterformControls,StandOnTheBridge25Resolve"
 msgid "Stand on the Bridge (25 Resolve)"
 msgstr "Стоять на мосту (25 Решимости)"
 
 #. Key:	Sundering3060Resolve
-#. SourceLocation:	Source/Afterform/Private/Characters/ELHeroCharacter.cpp(931)
-#: Source/Afterform/Private/Characters/ELHeroCharacter.cpp(931)
+#. SourceLocation:	Source/Afterform/Private/Characters/ELHeroCharacter.cpp(951)
+#: Source/Afterform/Private/Characters/ELHeroCharacter.cpp(951)
 msgctxt "AfterformControls,Sundering3060Resolve"
 msgid "Sundering (30-60 Resolve)"
 msgstr "Сокрушение (30-60 Решимости)"
 
 #. Key:	AwakeningGraceOfTheFall
-#. SourceLocation:	Source/Afterform/Private/Characters/ELHeroCharacter.cpp(932)
-#: Source/Afterform/Private/Characters/ELHeroCharacter.cpp(932)
+#. SourceLocation:	Source/Afterform/Private/Characters/ELHeroCharacter.cpp(952)
+#: Source/Afterform/Private/Characters/ELHeroCharacter.cpp(952)
 msgctxt "AfterformControls,AwakeningGraceOfTheFall"
 msgid "Awakening: Grace of the Fall"
 msgstr "Пробуждение: Милость Падения"
 
 #. Key:	PingAPlaceOrAnEnemy
-#. SourceLocation:	Source/Afterform/Private/Characters/ELHeroCharacter.cpp(933)
-#: Source/Afterform/Private/Characters/ELHeroCharacter.cpp(933)
+#. SourceLocation:	Source/Afterform/Private/Characters/ELHeroCharacter.cpp(953)
+#: Source/Afterform/Private/Characters/ELHeroCharacter.cpp(953)
 msgctxt "AfterformControls,PingAPlaceOrAnEnemy"
 msgid "Ping a place or an enemy"
 msgstr "Отметить место или врага"
 
 #. Key:	InteractRestoreAllySwitchHero
-#. SourceLocation:	Source/Afterform/Private/Characters/ELHeroCharacter.cpp(934)
-#: Source/Afterform/Private/Characters/ELHeroCharacter.cpp(934)
+#. SourceLocation:	Source/Afterform/Private/Characters/ELHeroCharacter.cpp(954)
+#: Source/Afterform/Private/Characters/ELHeroCharacter.cpp(954)
 msgctxt "AfterformControls,InteractRestoreAllySwitchHero"
 msgid "Interact, restore ally, switch hero"
 msgstr "Действие, поднять союзника, сменить героя"
@@ -10478,58 +10737,65 @@ msgctxt "AfterformHUD,ProjectionsPaleWarningsAreFalse"
 msgid "PROJECTIONS: PALE WARNINGS ARE FALSE"
 msgstr "ПРОЕКЦИИ: БЛЕДНЫЕ ПРЕДУПРЕЖДЕНИЯ ЛОЖНЫ"
 
+#. Key:	RuleLine
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(1911)
+#: Source/Afterform/Private/UI/ELHUD.cpp(1911)
+msgctxt "AfterformHUD,RuleLine"
+msgid "RULE: {0}"
+msgstr "ПРАВИЛО: {0}"
+
 #. Key:	LawSuspendedLine
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(1914)
-#: Source/Afterform/Private/UI/ELHUD.cpp(1914)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(1927)
+#: Source/Afterform/Private/UI/ELHUD.cpp(1927)
 msgctxt "AfterformHUD,LawSuspendedLine"
 msgid "LAW: {0} (SUSPENDED)"
 msgstr "ЗАКОН: {0} (СНЯТ)"
 
 #. Key:	LawLine
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(1915)
-#: Source/Afterform/Private/UI/ELHUD.cpp(1915)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(1928)
+#: Source/Afterform/Private/UI/ELHUD.cpp(1928)
 msgctxt "AfterformHUD,LawLine"
 msgid "LAW: {0}"
 msgstr "ЗАКОН: {0}"
 
 #. Key:	VerdictHint
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(1921)
-#: Source/Afterform/Private/UI/ELHUD.cpp(1921)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(1934)
+#: Source/Afterform/Private/UI/ELHUD.cpp(1934)
 msgctxt "AfterformHUD,VerdictHint"
 msgid "VERDICT: BREAK ONE LAW, KEEP THE OTHER"
 msgstr "ВЕРДИКТ: НАРУШЬТЕ ОДИН ЗАКОН, СОБЛЮДИТЕ ДРУГОЙ"
 
 #. Key:	ChainWeightPostureRecoversSlowly
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(1929)
-#: Source/Afterform/Private/UI/ELHUD.cpp(1929)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(1942)
+#: Source/Afterform/Private/UI/ELHUD.cpp(1942)
 msgctxt "AfterformHUD,ChainWeightPostureRecoversSlowly"
 msgid "CHAIN WEIGHT: POSTURE RECOVERS SLOWLY"
 msgstr "ТЯЖЕСТЬ ЦЕПИ: СТОЙКА ВОССТАНАВЛИВАЕТСЯ МЕДЛЕННО"
 
 #. Key:	VitalSubtitle
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(2108)
-#: Source/Afterform/Private/UI/ELHUD.cpp(2108)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(2121)
+#: Source/Afterform/Private/UI/ELHUD.cpp(2121)
 msgctxt "AfterformHUD,VitalSubtitle"
 msgid "Health"
 msgstr "Здоровье"
 
 #. Key:	VitalBody
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(2109)
-#: Source/Afterform/Private/UI/ELHUD.cpp(2109)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(2122)
+#: Source/Afterform/Private/UI/ELHUD.cpp(2122)
 msgctxt "AfterformHUD,VitalBody"
 msgid "The emblem of this hero's <k>health</>. Below half it <d>beats</>, below a quarter it beats fast and the frame <d>cracks</>. At zero the hero falls: alone the <p>second chance</> may catch it, in co-op the hero becomes a <p>soul</> an ally can restore."
 msgstr "Знак <k>здоровья</> героя. Ниже половины он <d>бьётся</>, ниже четверти бьётся часто, а рамка <d>трескается</>. На нуле герой падает: в одиночку его может спасти <p>второй шанс</>, в кооперативе герой становится <p>душой</>, которую союзник может вернуть."
 
 #. Key:	ResourceCool
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(2166)
-#: Source/Afterform/Private/UI/ELHUD.cpp(2166)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(2179)
+#: Source/Afterform/Private/UI/ELHUD.cpp(2179)
 msgctxt "AfterformHUD,ResourceCool"
 msgid "{0} COOL"
 msgstr "{0} ОСТЫЛ"
 
 #. Key:	ResourceEmpty
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(2166)
-#: Source/Afterform/Private/UI/ELHUD.cpp(2166)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(2179)
+#: Source/Afterform/Private/UI/ELHUD.cpp(2179)
 msgctxt "AfterformHUD,ResourceEmpty"
 msgid "{0} EMPTY"
 msgstr "{0} ПУСТО"
@@ -10583,34 +10849,6 @@ msgctxt "AfterformHUD,VitalUmas"
 msgid "Lungs"
 msgstr "Лёгкие"
 
-#. Key:	Buff
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(2255)
-#: Source/Afterform/Private/UI/ELHUD.cpp(2255)
-msgctxt "AfterformHUD,Buff"
-msgid "Buff"
-msgstr "Усиление"
-
-#. Key:	Debuff
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(2255)
-#: Source/Afterform/Private/UI/ELHUD.cpp(2255)
-msgctxt "AfterformHUD,Debuff"
-msgid "Debuff"
-msgstr "Ослабление"
-
-#. Key:	Mode
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(2255)
-#: Source/Afterform/Private/UI/ELHUD.cpp(2255)
-msgctxt "AfterformHUD,Mode"
-msgid "Mode"
-msgstr "Режим"
-
-#. Key:	SecondsLeft
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(2258)
-#: Source/Afterform/Private/UI/ELHUD.cpp(2258)
-msgctxt "AfterformHUD,SecondsLeft"
-msgid " - {0} s left"
-msgstr " - осталось {0} с"
-
 #. Key:	VitalZartHeart
 #. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(226)
 #: Source/Afterform/Private/UI/ELHUD.cpp(226)
@@ -10618,12 +10856,26 @@ msgctxt "AfterformHUD,VitalZartHeart"
 msgid "Sealed Heart"
 msgstr "Запечатанное сердце"
 
-#. Key:	Strengthened
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(2262)
-#: Source/Afterform/Private/UI/ELHUD.cpp(2262)
-msgctxt "AfterformHUD,Strengthened"
-msgid " - strengthened"
-msgstr " - усилено"
+#. Key:	Buff
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(2268)
+#: Source/Afterform/Private/UI/ELHUD.cpp(2268)
+msgctxt "AfterformHUD,Buff"
+msgid "Buff"
+msgstr "Усиление"
+
+#. Key:	Debuff
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(2268)
+#: Source/Afterform/Private/UI/ELHUD.cpp(2268)
+msgctxt "AfterformHUD,Debuff"
+msgid "Debuff"
+msgstr "Ослабление"
+
+#. Key:	Mode
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(2268)
+#: Source/Afterform/Private/UI/ELHUD.cpp(2268)
+msgctxt "AfterformHUD,Mode"
+msgid "Mode"
+msgstr "Режим"
 
 #. Key:	VitalCallistoHeart
 #. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(227)
@@ -10631,6 +10883,20 @@ msgstr " - усилено"
 msgctxt "AfterformHUD,VitalCallistoHeart"
 msgid "Gilded Heart"
 msgstr "Позолоченное сердце"
+
+#. Key:	SecondsLeft
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(2271)
+#: Source/Afterform/Private/UI/ELHUD.cpp(2271)
+msgctxt "AfterformHUD,SecondsLeft"
+msgid " - {0} s left"
+msgstr " - осталось {0} с"
+
+#. Key:	Strengthened
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(2275)
+#: Source/Afterform/Private/UI/ELHUD.cpp(2275)
+msgctxt "AfterformHUD,Strengthened"
+msgid " - strengthened"
+msgstr " - усилено"
 
 #. Key:	VitalOkin
 #. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(228)
@@ -10654,498 +10920,498 @@ msgid "Knight's Heart"
 msgstr "Сердце рыцаря"
 
 #. Key:	TooltipKey
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(2349)
-#: Source/Afterform/Private/UI/ELHUD.cpp(2349)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(2362)
+#: Source/Afterform/Private/UI/ELHUD.cpp(2362)
 msgctxt "AfterformHUD,TooltipKey"
 msgid "Key {0}"
 msgstr "Клавиша {0}"
 
 #. Key:	CooldownSeconds
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(2352)
-#: Source/Afterform/Private/UI/ELHUD.cpp(2352)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(2365)
+#: Source/Afterform/Private/UI/ELHUD.cpp(2365)
 msgctxt "AfterformHUD,CooldownSeconds"
 msgid " - cooldown {0} s"
 msgstr " - перезарядка {0} с"
 
 #. Key:	AwakeningCharge
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(2542)
-#: Source/Afterform/Private/UI/ELHUD.cpp(2542)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(2555)
+#: Source/Afterform/Private/UI/ELHUD.cpp(2555)
 msgctxt "AfterformHUD,AwakeningCharge"
 msgid "Key {0} - Awakening {1}%"
 msgstr "Клавиша {0} - Пробуждение {1}%"
 
 #. Key:	SoulForm
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(2581)
-#: Source/Afterform/Private/UI/ELHUD.cpp(2581)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(2594)
+#: Source/Afterform/Private/UI/ELHUD.cpp(2594)
 msgctxt "AfterformHUD,SoulForm"
 msgid "SOUL FORM"
 msgstr "ФОРМА ДУШИ"
 
 #. Key:	ShellMeters
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(2599)
-#: Source/Afterform/Private/UI/ELHUD.cpp(2599)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(2612)
+#: Source/Afterform/Private/UI/ELHUD.cpp(2612)
 msgctxt "AfterformHUD,ShellMeters"
 msgid "SHELL {0}m"
 msgstr "ОБОЛОЧКА {0} м"
 
 #. Key:	ReturnPercent
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(2600)
-#: Source/Afterform/Private/UI/ELHUD.cpp(2600)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(2613)
+#: Source/Afterform/Private/UI/ELHUD.cpp(2613)
 msgctxt "AfterformHUD,ReturnPercent"
 msgid "RETURN {0}%"
 msgstr "ВОЗВРАТ {0}%"
 
 #. Key:	ShellLost
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(2606)
-#: Source/Afterform/Private/UI/ELHUD.cpp(2606)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(2619)
+#: Source/Afterform/Private/UI/ELHUD.cpp(2619)
 msgctxt "AfterformHUD,ShellLost"
 msgid "SHELL LOST"
 msgstr "ОБОЛОЧКА ПОТЕРЯНА"
 
 #. Key:	NoAttacksAllyHoldsFAtYourShell
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(2612)
-#: Source/Afterform/Private/UI/ELHUD.cpp(2612)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(2625)
+#: Source/Afterform/Private/UI/ELHUD.cpp(2625)
 msgctxt "AfterformHUD,NoAttacksAllyHoldsFAtYourShell"
 msgid "No attacks. Ally holds F at your shell"
 msgstr "Атак нет. Союзник держит F у вашей оболочки,"
 
 #. Key:	ToBringYouBack
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(2614)
-#: Source/Afterform/Private/UI/ELHUD.cpp(2614)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(2627)
+#: Source/Afterform/Private/UI/ELHUD.cpp(2627)
 msgctxt "AfterformHUD,ToBringYouBack"
 msgid "to bring you back."
 msgstr "чтобы вернуть вас."
 
 #. Key:	Soul
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(2654)
-#: Source/Afterform/Private/UI/ELHUD.cpp(2654)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(2667)
+#: Source/Afterform/Private/UI/ELHUD.cpp(2667)
 msgctxt "AfterformHUD,Soul"
 msgid "SOUL"
 msgstr "ДУША"
 
 #. Key:	Mirror
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(2854)
-#: Source/Afterform/Private/UI/ELHUD.cpp(2854)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(2867)
+#: Source/Afterform/Private/UI/ELHUD.cpp(2867)
 msgctxt "AfterformHUD,Mirror"
 msgid "Mirror "
 msgstr "Зеркальный "
 
 #. Key:	Open
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(2862)
-#: Source/Afterform/Private/UI/ELHUD.cpp(2862)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(2875)
+#: Source/Afterform/Private/UI/ELHUD.cpp(2875)
 msgctxt "AfterformHUD,Open"
 msgid "OPEN"
 msgstr "ОТКРЫТ"
 
 #. Key:	Current
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(2933)
-#: Source/Afterform/Private/UI/ELHUD.cpp(2933)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(2946)
+#: Source/Afterform/Private/UI/ELHUD.cpp(2946)
 msgctxt "AfterformHUD,Current"
 msgid " (current)"
 msgstr " (текущий)"
 
 #. Key:	PressKey
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(2937)
-#: Source/Afterform/Private/UI/ELHUD.cpp(2937)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(2950)
+#: Source/Afterform/Private/UI/ELHUD.cpp(2950)
 msgctxt "AfterformHUD,PressKey"
 msgid " - press {0}"
 msgstr " - нажмите {0}"
 
 #. Key:	HoldKeyToRestore
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(2984)
-#: Source/Afterform/Private/UI/ELHUD.cpp(2984)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(2997)
+#: Source/Afterform/Private/UI/ELHUD.cpp(2997)
 msgctxt "AfterformHUD,HoldKeyToRestore"
 msgid "{0} - hold {2} to restore {1}%"
 msgstr "{0} - держите {2}, подъём {1}%"
 
 #. Key:	CardRow
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3047)
-#: Source/Afterform/Private/UI/ELHUD.cpp(3047)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3060)
+#: Source/Afterform/Private/UI/ELHUD.cpp(3060)
 msgctxt "AfterformHUD,CardRow"
 msgid "{0}: {1}"
 msgstr "{0}: {1}"
 
 #. Key:	Weapons
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3050)
-#: Source/Afterform/Private/UI/ELHUD.cpp(3050)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3063)
+#: Source/Afterform/Private/UI/ELHUD.cpp(3063)
 msgctxt "AfterformHUD,Weapons"
 msgid "Weapons"
 msgstr "Оружие"
 
 #. Key:	Resource
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3051)
-#: Source/Afterform/Private/UI/ELHUD.cpp(3051)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3064)
+#: Source/Afterform/Private/UI/ELHUD.cpp(3064)
 msgctxt "AfterformHUD,Resource"
 msgid "Resource"
 msgstr "Ресурс"
 
 #. Key:	Style
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3052)
-#: Source/Afterform/Private/UI/ELHUD.cpp(3052)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3065)
+#: Source/Afterform/Private/UI/ELHUD.cpp(3065)
 msgctxt "AfterformHUD,Style"
 msgid "Style"
 msgstr "Стиль"
 
 #. Key:	Home
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3053)
-#: Source/Afterform/Private/UI/ELHUD.cpp(3053)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3066)
+#: Source/Afterform/Private/UI/ELHUD.cpp(3066)
 msgctxt "AfterformHUD,Home"
 msgid "Home"
 msgstr "Дом"
 
 #. Key:	SoulForm547
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3054)
-#: Source/Afterform/Private/UI/ELHUD.cpp(3054)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3067)
+#: Source/Afterform/Private/UI/ELHUD.cpp(3067)
 msgctxt "AfterformHUD,SoulForm547"
 msgid "Soul Form"
 msgstr "Форма души"
 
 #. Key:	Deeper
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3082)
-#: Source/Afterform/Private/UI/ELHUD.cpp(3082)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3095)
+#: Source/Afterform/Private/UI/ELHUD.cpp(3095)
 msgctxt "AfterformHUD,Deeper"
 msgid "Deeper"
 msgstr "Глубже"
 
 #. Key:	ReturnToTheInterworld
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3082)
-#: Source/Afterform/Private/UI/ELHUD.cpp(3082)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3095)
+#: Source/Afterform/Private/UI/ELHUD.cpp(3095)
 msgctxt "AfterformHUD,ReturnToTheInterworld"
 msgid "Return to the Interworld"
 msgstr "Вернуться в Междумирье"
 
 #. Key:	UnfinishedAttempt
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3083)
-#: Source/Afterform/Private/UI/ELHUD.cpp(3083)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3096)
+#: Source/Afterform/Private/UI/ELHUD.cpp(3096)
 msgctxt "AfterformHUD,UnfinishedAttempt"
 msgid "Unfinished attempt"
 msgstr "Незаконченная попытка"
 
 #. Key:	WorldAndType
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3083)
-#: Source/Afterform/Private/UI/ELHUD.cpp(3083)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3096)
+#: Source/Afterform/Private/UI/ELHUD.cpp(3096)
 msgctxt "AfterformHUD,WorldAndType"
 msgid "{0}: {1}"
 msgstr "{0}: {1}"
 
 #. Key:	BackToTheInterworld
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3104)
-#: Source/Afterform/Private/UI/ELHUD.cpp(3104)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3117)
+#: Source/Afterform/Private/UI/ELHUD.cpp(3117)
 msgctxt "AfterformHUD,BackToTheInterworld"
 msgid "Back to the Interworld"
 msgstr "Назад в Междумирье"
 
 #. Key:	SafeTheAttemptEndsHere
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3105)
-#: Source/Afterform/Private/UI/ELHUD.cpp(3105)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3118)
+#: Source/Afterform/Private/UI/ELHUD.cpp(3118)
 msgctxt "AfterformHUD,SafeTheAttemptEndsHere"
 msgid "Safe: the attempt ends here"
 msgstr "Безопасно: попытка заканчивается здесь"
 
 #. Key:	CardDimension
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3109)
-#: Source/Afterform/Private/UI/ELHUD.cpp(3109)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3122)
+#: Source/Afterform/Private/UI/ELHUD.cpp(3122)
 msgctxt "AfterformHUD,CardDimension"
 msgid "Dimension: {0}"
 msgstr "Измерение: {0}"
 
 #. Key:	CardRisk
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3110)
-#: Source/Afterform/Private/UI/ELHUD.cpp(3110)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3123)
+#: Source/Afterform/Private/UI/ELHUD.cpp(3123)
 msgctxt "AfterformHUD,CardRisk"
 msgid "Risk: {0} of 5"
 msgstr "Риск: {0} из 5"
 
 #. Key:	CardReward
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3111)
-#: Source/Afterform/Private/UI/ELHUD.cpp(3111)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3124)
+#: Source/Afterform/Private/UI/ELHUD.cpp(3124)
 msgctxt "AfterformHUD,CardReward"
 msgid "Reward: {0} of 5"
 msgstr "Награда: {0} из 5"
 
 #. Key:	CardInstability
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3112)
-#: Source/Afterform/Private/UI/ELHUD.cpp(3112)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3125)
+#: Source/Afterform/Private/UI/ELHUD.cpp(3125)
 msgctxt "AfterformHUD,CardInstability"
 msgid "Instability: +{0}"
 msgstr "Нестабильность: +{0}"
 
 #. Key:	ANewSecondChance
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3113)
-#: Source/Afterform/Private/UI/ELHUD.cpp(3113)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3126)
+#: Source/Afterform/Private/UI/ELHUD.cpp(3126)
 msgctxt "AfterformHUD,ANewSecondChance"
 msgid "A new second chance"
 msgstr "Новый второй шанс"
 
 #. Key:	CardDepth
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3119)
-#: Source/Afterform/Private/UI/ELHUD.cpp(3119)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3132)
+#: Source/Afterform/Private/UI/ELHUD.cpp(3132)
 msgctxt "AfterformHUD,CardDepth"
 msgid "Depth: {0}"
 msgstr "Глубина: {0}"
 
 #. Key:	AJumpFromTheEdgeGivesItUpAQuarterIsKept
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3120)
-#: Source/Afterform/Private/UI/ELHUD.cpp(3120)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3133)
+#: Source/Afterform/Private/UI/ELHUD.cpp(3133)
 msgctxt "AfterformHUD,AJumpFromTheEdgeGivesItUpAQuarterIsKept"
 msgid "A jump from the Edge gives it up: a quarter is kept"
 msgstr "Прыжок с Края отменяет её: остаётся четверть"
 
 #. Key:	CardWorld
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3124)
-#: Source/Afterform/Private/UI/ELHUD.cpp(3124)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3137)
+#: Source/Afterform/Private/UI/ELHUD.cpp(3137)
 msgctxt "AfterformHUD,CardWorld"
 msgid "World: {0}"
 msgstr "Мир: {0}"
 
 #. Key:	CardType
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3125)
-#: Source/Afterform/Private/UI/ELHUD.cpp(3125)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3138)
+#: Source/Afterform/Private/UI/ELHUD.cpp(3138)
 msgctxt "AfterformHUD,CardType"
 msgid "Type: {0}"
 msgstr "Тип: {0}"
 
 #. Key:	DamagedItsPromiseCannotBeRead
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3134)
-#: Source/Afterform/Private/UI/ELHUD.cpp(3134)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3147)
+#: Source/Afterform/Private/UI/ELHUD.cpp(3147)
 msgctxt "AfterformHUD,DamagedItsPromiseCannotBeRead"
 msgid "Damaged: its promise cannot be read"
 msgstr "Повреждён: его обещание не прочесть"
 
 #. Key:	HoldKeyToEnter
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3143)
-#: Source/Afterform/Private/UI/ELHUD.cpp(3143)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3156)
+#: Source/Afterform/Private/UI/ELHUD.cpp(3156)
 msgctxt "AfterformHUD,HoldKeyToEnter"
 msgid "Hold {0} to enter"
 msgstr "Держите {0}, чтобы войти"
 
 #. Key:	SealedThisWayDoesNotOpen
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3143)
-#: Source/Afterform/Private/UI/ELHUD.cpp(3143)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3156)
+#: Source/Afterform/Private/UI/ELHUD.cpp(3156)
 msgctxt "AfterformHUD,SealedThisWayDoesNotOpen"
 msgid "Sealed: this way does not open"
 msgstr "Запечатан: этот путь не открывается"
 
 #. Key:	Exit
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3156)
-#: Source/Afterform/Private/UI/ELHUD.cpp(3156)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3169)
+#: Source/Afterform/Private/UI/ELHUD.cpp(3169)
 msgctxt "AfterformHUD,Exit"
 msgid "EXIT"
 msgstr "ВЫХОД"
 
 #. Key:	Portal
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3156)
-#: Source/Afterform/Private/UI/ELHUD.cpp(3156)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3169)
+#: Source/Afterform/Private/UI/ELHUD.cpp(3169)
 msgctxt "AfterformHUD,Portal"
 msgid "PORTAL"
 msgstr "ПОРТАЛ"
 
 #. Key:	GoalDoneTheExitGathers
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3185)
-#: Source/Afterform/Private/UI/ELHUD.cpp(3185)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3198)
+#: Source/Afterform/Private/UI/ELHUD.cpp(3198)
 msgctxt "AfterformHUD,GoalDoneTheExitGathers"
 msgid "Goal done: the exit gathers"
 msgstr "Цель выполнена: выход собирается"
 
 #. Key:	ChooseHomeOrDeeper
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3188)
-#: Source/Afterform/Private/UI/ELHUD.cpp(3188)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3201)
+#: Source/Afterform/Private/UI/ELHUD.cpp(3201)
 msgctxt "AfterformHUD,ChooseHomeOrDeeper"
 msgid "Choose: home or deeper"
 msgstr "Выбор: домой или глубже"
 
 #. Key:	TakeTheWayHome
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3188)
-#: Source/Afterform/Private/UI/ELHUD.cpp(3188)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3201)
+#: Source/Afterform/Private/UI/ELHUD.cpp(3201)
 msgctxt "AfterformHUD,TakeTheWayHome"
 msgid "Take the way home"
 msgstr "Отправиться домой"
 
 #. Key:	GoalDefeat
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3191)
-#: Source/Afterform/Private/UI/ELHUD.cpp(3191)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3204)
+#: Source/Afterform/Private/UI/ELHUD.cpp(3204)
 msgctxt "AfterformHUD,GoalDefeat"
 msgid "Goal: defeat {0}"
 msgstr "Цель: победить ({0})"
 
 #. Key:	Culmination
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3194)
-#: Source/Afterform/Private/UI/ELHUD.cpp(3194)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3207)
+#: Source/Afterform/Private/UI/ELHUD.cpp(3207)
 msgctxt "AfterformHUD,Culmination"
 msgid "CULMINATION"
 msgstr "КУЛЬМИНАЦИЯ"
 
 #. Key:	DimensionOf
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3194)
-#: Source/Afterform/Private/UI/ELHUD.cpp(3194)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3207)
+#: Source/Afterform/Private/UI/ELHUD.cpp(3207)
 msgctxt "AfterformHUD,DimensionOf"
 msgid "DIMENSION {0} OF {1}"
 msgstr "ИЗМЕРЕНИЕ {0} ИЗ {1}"
 
 #. Key:	WalletLine
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3198)
-#: Source/Afterform/Private/UI/ELHUD.cpp(3198)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3211)
+#: Source/Afterform/Private/UI/ELHUD.cpp(3211)
 msgctxt "AfterformHUD,WalletLine"
 msgid "Echoes {0}  Memories {1}  Sparks {2}"
 msgstr "Отголоски {0}  Воспоминания {1}  Искры {2}"
 
 #. Key:	ScaleOf
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3219)
-#: Source/Afterform/Private/UI/ELHUD.cpp(3219)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3232)
+#: Source/Afterform/Private/UI/ELHUD.cpp(3232)
 msgctxt "AfterformHUD,ScaleOf"
 msgid "{0} of {1}"
 msgstr "{0} из {1}"
 
 #. Key:	TempoTitle
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3219)
-#: Source/Afterform/Private/UI/ELHUD.cpp(3219)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3232)
+#: Source/Afterform/Private/UI/ELHUD.cpp(3232)
 msgctxt "AfterformHUD,TempoTitle"
 msgid "Tempo: {0}"
 msgstr "Темп: {0}"
 
 #. Key:	InstabilityTitle
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3222)
-#: Source/Afterform/Private/UI/ELHUD.cpp(3222)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3235)
+#: Source/Afterform/Private/UI/ELHUD.cpp(3235)
 msgctxt "AfterformHUD,InstabilityTitle"
 msgid "Instability: {0}"
 msgstr "Нестабильность: {0}"
 
 #. Key:	MoneyEchoes
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3302)
-#: Source/Afterform/Private/UI/ELHUD.cpp(3302)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3315)
+#: Source/Afterform/Private/UI/ELHUD.cpp(3315)
 msgctxt "AfterformHUD,MoneyEchoes"
 msgid "{0} Echoes"
 msgstr "{0} Отголосков"
 
 #. Key:	MoneyMemories
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3303)
-#: Source/Afterform/Private/UI/ELHUD.cpp(3303)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3316)
+#: Source/Afterform/Private/UI/ELHUD.cpp(3316)
 msgctxt "AfterformHUD,MoneyMemories"
 msgid ", {0} Memories"
 msgstr ", {0} Воспоминаний"
 
 #. Key:	MoneySparks
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3304)
-#: Source/Afterform/Private/UI/ELHUD.cpp(3304)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3317)
+#: Source/Afterform/Private/UI/ELHUD.cpp(3317)
 msgctxt "AfterformHUD,MoneySparks"
 msgid ", {0} Sparks"
 msgstr ", {0} Искр"
 
 #. Key:	TreeNodeLine
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3312)
-#: Source/Afterform/Private/UI/ELHUD.cpp(3312)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3325)
+#: Source/Afterform/Private/UI/ELHUD.cpp(3325)
 msgctxt "AfterformHUD,TreeNodeLine"
 msgid "{0} - {1}, {2}"
 msgstr "{0} - {1}, {2}"
 
 #. Key:	Returned
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3320)
-#: Source/Afterform/Private/UI/ELHUD.cpp(3320)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3333)
+#: Source/Afterform/Private/UI/ELHUD.cpp(3333)
 msgctxt "AfterformHUD,Returned"
 msgid "Returned"
 msgstr "Возвращено"
 
 #. Key:	NotInTheGameYet
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3323)
-#: Source/Afterform/Private/UI/ELHUD.cpp(3323)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3336)
+#: Source/Afterform/Private/UI/ELHUD.cpp(3336)
 msgctxt "AfterformHUD,NotInTheGameYet"
 msgid "Not in the game yet"
 msgstr "В игре пока нет"
 
 #. Key:	TreeNeeds
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3328)
-#: Source/Afterform/Private/UI/ELHUD.cpp(3328)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3341)
+#: Source/Afterform/Private/UI/ELHUD.cpp(3341)
 msgctxt "AfterformHUD,TreeNeeds"
 msgid "Needs: {0}"
 msgstr "Нужно: {0}"
 
 #. Key:	TreePrice
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3332)
-#: Source/Afterform/Private/UI/ELHUD.cpp(3332)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3345)
+#: Source/Afterform/Private/UI/ELHUD.cpp(3345)
 msgctxt "AfterformHUD,TreePrice"
 msgid "Price: {0}"
 msgstr "Цена: {0}"
 
 #. Key:	HoldKeyToReturnIt
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3333)
-#: Source/Afterform/Private/UI/ELHUD.cpp(3333)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3346)
+#: Source/Afterform/Private/UI/ELHUD.cpp(3346)
 msgctxt "AfterformHUD,HoldKeyToReturnIt"
 msgid "Hold {0} to return it"
 msgstr "Держите {0}, чтобы вернуть"
 
 #. Key:	NotEnoughInTheBank
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3333)
-#: Source/Afterform/Private/UI/ELHUD.cpp(3333)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3346)
+#: Source/Afterform/Private/UI/ELHUD.cpp(3346)
 msgctxt "AfterformHUD,NotEnoughInTheBank"
 msgid "Not enough in the bank"
 msgstr "Не хватает в банке"
 
 #. Key:	TreeBank
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3336)
-#: Source/Afterform/Private/UI/ELHUD.cpp(3336)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3349)
+#: Source/Afterform/Private/UI/ELHUD.cpp(3349)
 msgctxt "AfterformHUD,TreeBank"
 msgid "Bank: {0}"
 msgstr "В банке: {0}"
 
 #. Key:	HoldKeyToTakeOnlyOneOfThese
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3395)
-#: Source/Afterform/Private/UI/ELHUD.cpp(3395)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3408)
+#: Source/Afterform/Private/UI/ELHUD.cpp(3408)
 msgctxt "AfterformHUD,HoldKeyToTakeOnlyOneOfThese"
 msgid "Hold {0} to take: only one of these"
 msgstr "Держите {0}, чтобы взять: только одну из них"
 
 #. Key:	OfferPriceMemories
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3399)
-#: Source/Afterform/Private/UI/ELHUD.cpp(3399)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3412)
+#: Source/Afterform/Private/UI/ELHUD.cpp(3412)
 msgctxt "AfterformHUD,OfferPriceMemories"
 msgid "Price: {0} Echoes, {1} Memories"
 msgstr "Цена: {0} Отголосков, {1} Воспоминаний"
 
 #. Key:	OfferPrice
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3400)
-#: Source/Afterform/Private/UI/ELHUD.cpp(3400)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3413)
+#: Source/Afterform/Private/UI/ELHUD.cpp(3413)
 msgctxt "AfterformHUD,OfferPrice"
 msgid "Price: {0} Echoes"
 msgstr "Цена: {0} Отголосков"
 
 #. Key:	HoldKeyToBuy
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3402)
-#: Source/Afterform/Private/UI/ELHUD.cpp(3402)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3415)
+#: Source/Afterform/Private/UI/ELHUD.cpp(3415)
 msgctxt "AfterformHUD,HoldKeyToBuy"
 msgid "Hold {0} to buy"
 msgstr "Держите {0}, чтобы купить"
 
 #. Key:	NotEnoughCurrency
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3402)
-#: Source/Afterform/Private/UI/ELHUD.cpp(3402)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3415)
+#: Source/Afterform/Private/UI/ELHUD.cpp(3415)
 msgctxt "AfterformHUD,NotEnoughCurrency"
 msgid "Not enough currency"
 msgstr "Не хватает валюты"
 
 #. Key:	Focused
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3465)
-#: Source/Afterform/Private/UI/ELHUD.cpp(3465)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3478)
+#: Source/Afterform/Private/UI/ELHUD.cpp(3478)
 msgctxt "AfterformHUD,Focused"
 msgid "FOCUSED"
 msgstr "СОСРЕДОТОЧЕН"
 
 #. Key:	WeakPoint
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3488)
-#: Source/Afterform/Private/UI/ELHUD.cpp(3488)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3501)
+#: Source/Afterform/Private/UI/ELHUD.cpp(3501)
 msgctxt "AfterformHUD,WeakPoint"
 msgid "WEAK POINT"
 msgstr "СЛАБАЯ ТОЧКА"
 
 #. Key:	F2AllControls
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3629)
-#: Source/Afterform/Private/UI/ELHUD.cpp(3629)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3642)
+#: Source/Afterform/Private/UI/ELHUD.cpp(3642)
 msgctxt "AfterformHUD,F2AllControls"
 msgid "F2|All controls"
 msgstr "F2|Всё управление"
 
 #. Key:	AltCursorPointAtAnIconToReadIt
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3630)
-#: Source/Afterform/Private/UI/ELHUD.cpp(3630)
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(3643)
+#: Source/Afterform/Private/UI/ELHUD.cpp(3643)
 msgctxt "AfterformHUD,AltCursorPointAtAnIconToReadIt"
 msgid "Alt|Cursor: point at an icon to read it"
 msgstr "Alt|Курсор: наведите на значок, чтобы прочитать"
@@ -11171,19 +11437,19 @@ msgctxt "AfterformHUD,LeftRightOrADPages"
 msgid "Left / Right or A / D: pages"
 msgstr "Влево / Вправо или A / D: страницы"
 
-#. Key:	CapHold
-#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(59)
-#: Source/Afterform/Private/UI/ELHUD.cpp(59)
-msgctxt "AfterformHUD,CapHold"
-msgid "Hold"
-msgstr "Удерж."
-
 #. Key:	CapHOLD
 #. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(59)
 #: Source/Afterform/Private/UI/ELHUD.cpp(59)
 msgctxt "AfterformHUD,CapHOLD"
 msgid "HOLD"
 msgstr "УДЕРЖ"
+
+#. Key:	CapHold
+#. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(59)
+#: Source/Afterform/Private/UI/ELHUD.cpp(59)
+msgctxt "AfterformHUD,CapHold"
+msgid "Hold"
+msgstr "Удерж."
 
 #. Key:	CapLMB
 #. SourceLocation:	Source/Afterform/Private/UI/ELHUD.cpp(59)
@@ -11941,457 +12207,499 @@ msgctxt "AfterformMenu,SpeedValue"
 msgid "x{0}"
 msgstr "x{0}"
 
-#. Key:	LivingFilter
+#. Key:	ArmCover
 #. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(100)
 #: Source/Afterform/Private/UI/ELStatusCatalog.cpp(100)
+msgctxt "ELStatusCatalog,ArmCover"
+msgid "Pointing Arm"
+msgstr "Указующая Рука"
+
+#. Key:	ArmCoverText
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(101)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(101)
+msgctxt "ELStatusCatalog,ArmCoverText"
+msgid "Under Okin's raised arm: you take 20% less damage and Distortion cannot touch you."
+msgstr "Под поднятой рукой Окина: вы получаете на 20% меньше урона, Искажение вас не трогает."
+
+#. Key:	LampTrail
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(102)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(102)
+msgctxt "ELStatusCatalog,LampTrail"
+msgid "Lamp Step"
+msgstr "Шаг Лампады"
+
+#. Key:	LampTrailText
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(103)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(103)
+msgctxt "ELStatusCatalog,LampTrailText"
+msgid "On Frida's trail of light: negative effects build up half as fast."
+msgstr "На следе света Фриды: негативные эффекты копятся вдвое медленнее."
+
+#. Key:	Veiled
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(104)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(104)
+msgctxt "ELStatusCatalog,Veiled"
+msgid "Prayer Veil"
+msgstr "Молитвенный Покров"
+
+#. Key:	VeiledText
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(105)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(105)
+msgctxt "ELStatusCatalog,VeiledText"
+msgid "The effect taken off you last cannot build up again for now."
+msgstr "Последний снятый с вас эффект пока не может накопиться снова."
+
+#. Key:	LivingFilter
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(106)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(106)
 msgctxt "ELStatusCatalog,LivingFilter"
 msgid "Living Filter"
 msgstr "Живой Фильтр"
 
 #. Key:	LivingFilterText
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(101)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(101)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(107)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(107)
 msgctxt "ELStatusCatalog,LivingFilterText"
 msgid "You hold the effects you took: they do you no damage. In a moment they burst out as a wave."
 msgstr "Вы держите вобранные эффекты: они вам не вредят. Через миг они вырвутся волной."
 
 #. Key:	Sanctuary
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(102)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(102)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(108)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(108)
 msgctxt "ELStatusCatalog,Sanctuary"
 msgid "Sanctuary"
 msgstr "Святилище"
 
 #. Key:	SanctuaryText
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(103)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(103)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(109)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(109)
 msgctxt "ELStatusCatalog,SanctuaryText"
 msgid "Inside the sanctuary: negative effects build up 70% slower."
 msgstr "В святилище: негативные эффекты копятся на 70% медленнее."
 
 #. Key:	Positioned
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(104)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(104)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(110)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(110)
 msgctxt "ELStatusCatalog,Positioned"
 msgid "Positioned"
 msgstr "На позиции"
 
 #. Key:	PositionedText
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(105)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(105)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(111)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(111)
 msgctxt "ELStatusCatalog,PositionedText"
 msgid "You stand by Gibson: Breath fills twice as fast, shots are 30% stronger and 20% more frequent."
 msgstr "Вы у Гибсона: Дыхание копится вдвое быстрее, выстрелы на 30% сильнее и на 20% чаще."
 
 #. Key:	Hovering
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(106)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(106)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(112)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(112)
 msgctxt "ELStatusCatalog,Hovering"
 msgid "Hovering"
 msgstr "Парение"
 
 #. Key:	HoveringText
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(107)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(107)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(113)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(113)
 msgctxt "ELStatusCatalog,HoveringText"
 msgid "Sessil holds you in the air: shots bring half the Heat."
 msgstr "Сессил держит вас в воздухе: выстрелы дают половину Нагрева."
 
 #. Key:	TidalStep
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(108)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(108)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(114)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(114)
 msgctxt "ELStatusCatalog,TidalStep"
 msgid "Tidal Step"
 msgstr "Шаг Прилива"
 
 #. Key:	TidalStepText
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(109)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(109)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(115)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(115)
 msgctxt "ELStatusCatalog,TidalStepText"
 msgid "Just dodged: the bow draws faster for a moment."
 msgstr "Только что уклонились: лук на миг натягивается быстрее."
 
 #. Key:	ReturnProtection
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(110)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(110)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(116)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(116)
 msgctxt "ELStatusCatalog,ReturnProtection"
 msgid "Protected"
 msgstr "Под защитой"
 
 #. Key:	ReturnProtectionText
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(111)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(111)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(117)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(117)
 msgctxt "ELStatusCatalog,ReturnProtectionText"
 msgid "Just came back: no damage for a moment."
 msgstr "Только что вернулись: на миг урон не проходит."
 
 #. Key:	PerfectBlock
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(112)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(112)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(118)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(118)
 msgctxt "ELStatusCatalog,PerfectBlock"
 msgid "Perfect block ready"
 msgstr "Идеальный блок готов"
 
 #. Key:	PerfectBlockText
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(113)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(113)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(119)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(119)
 msgctxt "ELStatusCatalog,PerfectBlockText"
 msgid "The next blow you block is a perfect block."
 msgstr "Следующий отбитый удар будет идеальным блоком."
 
 #. Key:	AllRoundGuard
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(114)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(114)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(120)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(120)
 msgctxt "ELStatusCatalog,AllRoundGuard"
 msgid "Stand on the Bridge"
 msgstr "Стоять на мосту"
 
 #. Key:	AllRoundGuardText
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(115)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(115)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(121)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(121)
 msgctxt "ELStatusCatalog,AllRoundGuardText"
 msgid "You block from every side; allies behind you take 30% less damage."
 msgstr "Вы блокируете со всех сторон; союзники за вами получают на 30% меньше урона."
 
 #. Key:	Sheltered
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(116)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(116)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(122)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(122)
 msgctxt "ELStatusCatalog,Sheltered"
 msgid "Sheltered"
 msgstr "Под прикрытием"
 
 #. Key:	ShelteredText
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(117)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(117)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(123)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(123)
 msgctxt "ELStatusCatalog,ShelteredText"
 msgid "Behind Hans's stand: you take 30% less damage."
 msgstr "За стойкой Ханса: вы получаете на 30% меньше урона."
 
 #. Key:	AwakeningChain
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(118)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(118)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(124)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(124)
 msgctxt "ELStatusCatalog,AwakeningChain"
 msgid "Grace of the Fall"
 msgstr "Милость Падения"
 
 #. Key:	AwakeningChainText
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(119)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(119)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(125)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(125)
 msgctxt "ELStatusCatalog,AwakeningChainText"
 msgid "Awakening: enemies in the chain zone are slowed, and every hit on them adds Fracture."
 msgstr "Пробуждение: враги в зоне цепей замедлены, каждый удар по ним добавляет Раскол."
 
 #. Key:	AwakeningConstellation
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(120)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(120)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(126)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(126)
 msgctxt "ELStatusCatalog,AwakeningConstellation"
 msgid "Constellation Kasken"
 msgstr "Созвездие Каскена"
 
 #. Key:	AwakeningConstellationText
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(121)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(121)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(127)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(127)
 msgctxt "ELStatusCatalog,AwakeningConstellationText"
 msgid "Awakening: 40% of the damage to a marked enemy reaches the other marked ones; drawn shots mark, draw 30% faster and cost no Focus."
 msgstr "Пробуждение: 40% урона по помеченному врагу достаётся остальным помеченным; натянутые выстрелы метят, натягиваются на 30% быстрее и не тратят Фокус."
 
 #. Key:	AwakeningLastSentence
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(122)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(122)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(128)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(128)
 msgctxt "ELStatusCatalog,AwakeningLastSentence"
 msgid "Final Sentence"
 msgstr "Последний Приговор"
 
 #. Key:	AwakeningLastSentenceText
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(123)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(123)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(129)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(129)
 msgctxt "ELStatusCatalog,AwakeningLastSentenceText"
 msgid "Awakening: ordinary enemies below 40% of their health (elites below 25%) can be executed, and every execution makes Executioner's Step ready again."
 msgstr "Пробуждение: обычных врагов ниже 40% здоровья (элиту ниже 25%) можно казнить, каждая казнь снова готовит Шаг палача."
 
 #. Key:	AwakeningSkyPierce
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(124)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(124)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(130)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(130)
 msgctxt "ELStatusCatalog,AwakeningSkyPierce"
 msgid "Skyward Pierce"
 msgstr "Небесный Прокол"
 
 #. Key:	AwakeningSkyPierceText
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(125)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(125)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(131)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(131)
 msgctxt "ELStatusCatalog,AwakeningSkyPierceText"
 msgid "Awakening: every thrust of Raito leaves a trail of light on the ground that hurts the enemies on it."
 msgstr "Пробуждение: каждый укол Райто оставляет на земле след света, он ранит врагов на нём."
 
 #. Key:	AwakeningShellOverload
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(126)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(126)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(132)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(132)
 msgctxt "ELStatusCatalog,AwakeningShellOverload"
 msgid "Shell Overload"
 msgstr "Перегруз Оболочки"
 
 #. Key:	AwakeningShellOverloadText
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(127)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(127)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(133)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(133)
 msgctxt "ELStatusCatalog,AwakeningShellOverloadText"
 msgid "Awakening: a cell every second, Vex makes a cell every 2 hits and its bolts pierce, every Spek cut sends an energy arc."
 msgstr "Пробуждение: ячейка каждую секунду, Векс даёт ячейку за 2 попадания и пробивает, каждый разрез Спека пускает энергетическую дугу."
 
 #. Key:	AwakeningFinalJoke
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(128)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(128)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(134)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(134)
 msgctxt "ELStatusCatalog,AwakeningFinalJoke"
 msgid "Final Joke"
 msgstr "Финальная Шутка"
 
 #. Key:	AwakeningFinalJokeText
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(129)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(129)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(135)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(135)
 msgctxt "ELStatusCatalog,AwakeningFinalJokeText"
 msgid "Awakening: every Moka throw is a trick, Kumo has a full charge for free, your silhouettes burst when hit."
 msgstr "Пробуждение: каждый бросок Моки - трюк, Кумо бесплатно заряжен полностью, ваши силуэты взрываются от ударов."
 
 #. Key:	AwakeningOneLine
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(130)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(130)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(136)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(136)
 msgctxt "ELStatusCatalog,AwakeningOneLine"
 msgid "One Line"
 msgstr "Одна Линия"
 
 #. Key:	AwakeningOneLineText
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(131)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(131)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(137)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(137)
 msgctxt "ELStatusCatalog,AwakeningOneLineText"
 msgid "Awakening: shots pierce up to 4 enemies, Breath does not run out, a precision shot costs half."
 msgstr "Пробуждение: выстрелы пробивают до 4 врагов, Дыхание не кончается, точный выстрел стоит вдвое меньше."
 
 #. Key:	AwakeningArchiveOfWar
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(132)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(132)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(138)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(138)
 msgctxt "ELStatusCatalog,AwakeningArchiveOfWar"
 msgid "Archive of War"
 msgstr "Архив Войны"
 
 #. Key:	AwakeningArchiveOfWarText
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(133)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(133)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(139)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(139)
 msgctxt "ELStatusCatalog,AwakeningArchiveOfWarText"
 msgid "Awakening: your last three orders were repeated half again as strong, and the Command Target does not fade."
 msgstr "Пробуждение: три последних приказа повторены в полтора раза сильнее, Цель Приказа не гаснет."
 
 #. Key:	AwakeningRiftCommand
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(134)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(134)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(140)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(140)
 msgctxt "ELStatusCatalog,AwakeningRiftCommand"
 msgid "Rift Command"
 msgstr "Приказ Разлома"
 
 #. Key:	AwakeningRiftCommandText
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(135)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(135)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(141)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(141)
 msgctxt "ELStatusCatalog,AwakeningRiftCommandText"
 msgid "Awakening: part of the damage to your mark gathers into one strike of Toria. It lands when time runs out or when you press the key again."
 msgstr "Пробуждение: часть урона по вашей метке копится в один удар Тории. Он падает, когда время выйдет или при повторном нажатии."
 
 #. Key:	AwakeningLastBell
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(136)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(136)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(142)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(142)
 msgctxt "ELStatusCatalog,AwakeningLastBell"
 msgid "Sanctuary of the Last Bell"
 msgstr "Святилище Последнего Колокола"
 
 #. Key:	AwakeningLastBellText
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(137)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(137)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(143)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(143)
 msgctxt "ELStatusCatalog,AwakeningLastBellText"
 msgid "Awakening: heroes in the sanctuary are safer from effects, enemies in it lose posture faster."
 msgstr "Пробуждение: героев в святилище меньше трогают эффекты, враги в нём быстрее теряют стойку."
 
 #. Key:	AwakeningClosedProtocol
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(138)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(138)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(144)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(144)
 msgctxt "ELStatusCatalog,AwakeningClosedProtocol"
 msgid "Closed Protocol"
 msgstr "Закрытый Протокол"
 
 #. Key:	AwakeningClosedProtocolText
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(139)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(139)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(145)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(145)
 msgctxt "ELStatusCatalog,AwakeningClosedProtocolText"
 msgid "Awakening: the great seal holds, and every zone it stops restores Stability."
 msgstr "Пробуждение: большая печать держится, каждая погашенная зона возвращает Стабильность."
 
 #. Key:	AwakeningAmberRain
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(140)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(140)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(146)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(146)
 msgctxt "ELStatusCatalog,AwakeningAmberRain"
 msgid "Amber Rain"
 msgstr "Янтарный Дождь"
 
 #. Key:	AwakeningAmberRainText
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(141)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(141)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(147)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(147)
 msgctxt "ELStatusCatalog,AwakeningAmberRainText"
 msgid "Awakening: you hover above the fight; the pistols fire 50% faster with half the Heat, Reactive Shift holds you up longer."
 msgstr "Пробуждение: вы висите над боем; пистолеты стреляют на 50% быстрее с половинным Нагревом, Реактивный Сдвиг держит дольше."
 
 #. Key:	GreenWave
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(142)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(142)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(148)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(148)
 msgctxt "ELStatusCatalog,GreenWave"
 msgid "Green wave"
 msgstr "Зелёная волна"
 
 #. Key:	GreenWaveText
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(143)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(143)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(149)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(149)
 msgctxt "ELStatusCatalog,GreenWaveText"
 msgid "The signal is green: you run 30% faster."
 msgstr "Сигнал зелёный: вы бежите на 30% быстрее."
 
 #. Key:	ShockImmune
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(144)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(144)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(150)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(150)
 msgctxt "ELStatusCatalog,ShockImmune"
 msgid "Grounded"
 msgstr "Заземлён"
 
 #. Key:	ShockImmuneText
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(145)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(145)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(151)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(151)
 msgctxt "ELStatusCatalog,ShockImmuneText"
 msgid "Shock cannot stun you again for now."
 msgstr "Шок пока не может снова вас оглушить."
 
 #. Key:	Burning
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(192)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(192)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(198)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(198)
 msgctxt "ELStatusCatalog,Burning"
 msgid "Burning"
 msgstr "Горение"
 
 #. Key:	BurningText
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(194)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(194)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(200)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(200)
 msgctxt "ELStatusCatalog,BurningText"
 msgid "Fire: {0} damage per second. A dodge roll knocks it down a tier."
 msgstr "Огонь: {0} урона в секунду. Перекат сбивает уровень."
 
 #. Key:	Poison
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(198)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(198)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(204)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(204)
 msgctxt "ELStatusCatalog,Poison"
 msgid "Poison"
 msgstr "Отравление"
 
 #. Key:	PoisonText
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(200)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(200)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(206)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(206)
 msgctxt "ELStatusCatalog,PoisonText"
 msgid "{0} damage per second, and healing works worse. Leave the toxic zone so it stops growing."
 msgstr "{0} урона в секунду, лечение работает хуже. Покиньте ядовитую зону, чтобы оно не росло."
 
 #. Key:	Bleeding
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(204)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(204)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(210)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(210)
 msgctxt "ELStatusCatalog,Bleeding"
 msgid "Bleeding"
 msgstr "Кровотечение"
 
 #. Key:	BleedingText
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(206)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(206)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(212)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(212)
 msgctxt "ELStatusCatalog,BleedingText"
 msgid "{0} damage per second, but only while you act (attack, run, dodge). Stay calm to stop it."
 msgstr "{0} урона в секунду, но только пока вы действуете (атака, бег, уклонение). Замрите, чтобы остановить."
 
 #. Key:	Shock
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(210)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(210)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(216)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(216)
 msgctxt "ELStatusCatalog,Shock"
 msgid "Shock"
 msgstr "Шок"
 
 #. Key:	ShockText3
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(212)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(212)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(218)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(218)
 msgctxt "ELStatusCatalog,ShockText3"
 msgid "Jolts stop your actions for a moment, and the next one stuns you once. Grounding rods drain it."
 msgstr "Толчки на миг останавливают действия, а следующий один раз оглушит. Заземлители снимают его."
 
 #. Key:	ShockText2
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(213)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(213)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(219)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(219)
 msgctxt "ELStatusCatalog,ShockText2"
 msgid "Jolts stop your actions for a moment and may break a heavy attack or a drawn shot. Grounding rods drain it."
 msgstr "Толчки на миг останавливают действия и могут сорвать тяжёлую атаку или натянутый выстрел. Заземлители снимают его."
 
 #. Key:	ShockText1
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(214)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(214)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(220)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(220)
 msgctxt "ELStatusCatalog,ShockText1"
 msgid "Every few seconds a jolt stops your actions for a moment. Grounding rods drain it."
 msgstr "Каждые несколько секунд толчок на миг останавливает действия. Заземлители снимают его."
 
 #. Key:	Distortion
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(218)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(218)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(224)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(224)
 msgctxt "ELStatusCatalog,Distortion"
 msgid "Distortion"
 msgstr "Искажение"
 
 #. Key:	DistortionText2
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(221)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(221)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(227)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(227)
 msgctxt "ELStatusCatalog,DistortionText2"
 msgid "Dodges veer {0} degrees off course; abilities start {1} s late. A rift stabilizer drains it."
 msgstr "Уклонения уводит на {0} градусов; способности срабатывают на {1} с позже. Стабилизатор разлома снимает его."
 
 #. Key:	DistortionText1
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(223)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(223)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(229)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(229)
 msgctxt "ELStatusCatalog,DistortionText1"
 msgid "Dodges veer {0} degrees off course. A rift stabilizer drains it."
 msgstr "Уклонения уводит на {0} градусов. Стабилизатор разлома снимает его."
 
 #. Key:	Weakening
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(227)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(227)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(233)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(233)
 msgctxt "ELStatusCatalog,Weakening"
 msgid "Weakening"
 msgstr "Ослабление"
 
 #. Key:	WeakeningText2
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(230)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(230)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(236)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(236)
 msgctxt "ELStatusCatalog,WeakeningText2"
 msgid "Your hits deal {0}% damage and you take more. It ends when its source dies."
 msgstr "Ваши удары наносят {0}% урона, а вы получаете больше. Пройдёт, когда умрёт источник."
 
 #. Key:	WeakeningText1
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(231)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(231)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(237)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(237)
 msgctxt "ELStatusCatalog,WeakeningText1"
 msgid "Your hits deal {0}% damage. It ends when its source dies."
 msgstr "Ваши удары наносят {0}% урона. Пройдёт, когда умрёт источник."
 
 #. Key:	Building
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(268)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(268)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(274)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(274)
 msgctxt "ELStatusCatalog,Building"
 msgid "Building up: {0}"
 msgstr "Копится: {0}"
 
 #. Key:	WalkMode
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(297)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(297)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(303)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(303)
 msgctxt "ELStatusCatalog,WalkMode"
 msgid "Walk mode"
 msgstr "Шагом"
 
 #. Key:	WalkModeText
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(298)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(298)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(304)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(304)
 msgctxt "ELStatusCatalog,WalkModeText"
 msgid "Slow, quiet steps. N switches it off."
 msgstr "Медленные тихие шаги. N выключает."
@@ -12522,299 +12830,299 @@ msgctxt "ELStatusCatalog,IndebtedText"
 msgid "A Contract Bailiff sealed a debt on you: enemy blows deal 30% more until it fades."
 msgstr "Контрактный Пристав наложил на вас долг: удары врагов наносят на 30% больше, пока печать не спадёт."
 
-#. Key:	Signaled
+#. Key:	Stalled
 #. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(58)
 #: Source/Afterform/Private/UI/ELStatusCatalog.cpp(58)
+msgctxt "ELStatusCatalog,Stalled"
+msgid "Jammed"
+msgstr "Заклинило"
+
+#. Key:	StalledText
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(59)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(59)
+msgctxt "ELStatusCatalog,StalledText"
+msgid "An Error Leech jammed you: your personal resource does not grow until it fades."
+msgstr "Пиявка Ошибки заклинила вас: личный ресурс не растёт, пока это не пройдёт."
+
+#. Key:	HeavyGravity
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(60)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(60)
+msgctxt "ELStatusCatalog,HeavyGravity"
+msgid "Heavy gravity"
+msgstr "Тяжёлая гравитация"
+
+#. Key:	HeavyGravityText
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(61)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(61)
+msgctxt "ELStatusCatalog,HeavyGravityText"
+msgid "A rule of the area: you fall faster and jump lower while it holds."
+msgstr "Правило зоны: пока оно действует, вы падаете быстрее и прыгаете ниже."
+
+#. Key:	Haste
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(62)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(62)
+msgctxt "ELStatusCatalog,Haste"
+msgid "Acceleration"
+msgstr "Ускорение"
+
+#. Key:	HasteText
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(63)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(63)
+msgctxt "ELStatusCatalog,HasteText"
+msgid "A rule of the area: you move faster while it holds - mind where you stop."
+msgstr "Правило зоны: пока оно действует, вы двигаетесь быстрее - следите, где остановитесь."
+
+#. Key:	Signaled
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(64)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(64)
 msgctxt "ELStatusCatalog,Signaled"
 msgid "Signaled"
 msgstr "Отмечен сигналом"
 
 #. Key:	SignaledText
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(59)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(59)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(65)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(65)
 msgctxt "ELStatusCatalog,SignaledText"
 msgid "A Signal Moth marked you: enemy attacks lead your steps and ranged windups are faster."
 msgstr "Сигнальная Моль пометила вас: враги бьют на упреждение, дальние замахи быстрее."
 
 #. Key:	ChainWeight
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(60)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(60)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(66)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(66)
 msgctxt "ELStatusCatalog,ChainWeight"
 msgid "Weight of the Chain"
 msgstr "Тяжесть Цепи"
 
 #. Key:	ChainWeightText
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(61)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(61)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(67)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(67)
 msgctxt "ELStatusCatalog,ChainWeightText"
 msgid "Your posture recovers slowly near the chain."
 msgstr "У цепи ваша стойка восстанавливается медленно."
 
 #. Key:	AmberDomain
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(62)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(62)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(68)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(68)
 msgctxt "ELStatusCatalog,AmberDomain"
 msgid "Amber Domain"
 msgstr "Янтарный Домен"
 
 #. Key:	AmberDomainText
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(63)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(63)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(69)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(69)
 msgctxt "ELStatusCatalog,AmberDomainText"
 msgid "Pressing the same key again and again overloads it until it shorts out. Vary your actions."
 msgstr "Если жать одну клавишу снова и снова, она перегрузится и замкнёт. Чередуйте действия."
 
 #. Key:	Overheated
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(64)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(64)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(70)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(70)
 msgctxt "ELStatusCatalog,Overheated"
 msgid "Overheated"
 msgstr "Перегрев"
 
 #. Key:	OverheatedText
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(65)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(65)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(71)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(71)
 msgctxt "ELStatusCatalog,OverheatedText"
 msgid "The pistols reached 100 Heat and jammed: no shots for 2 seconds."
 msgstr "Пистолеты набрали 100 Нагрева и заклинили: 2 секунды без выстрелов."
 
 #. Key:	Unseen
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(66)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(66)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(72)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(72)
 msgctxt "ELStatusCatalog,Unseen"
 msgid "Unseen"
 msgstr "Незамечен"
 
 #. Key:	UnseenText
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(67)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(67)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(73)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(73)
 msgctxt "ELStatusCatalog,UnseenText"
 msgid "Enemies lost you after Servo Step and chase the false copy or someone else."
 msgstr "После Сервошага враги потеряли вас и гонятся за ложной копией или за другим."
 
 #. Key:	ProtocolSurge
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(68)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(68)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(74)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(74)
 msgctxt "ELStatusCatalog,ProtocolSurge"
 msgid "Cross Protocol"
 msgstr "Перекрёстный Протокол"
 
 #. Key:	ProtocolSurgeText
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(69)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(69)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(75)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(75)
 msgctxt "ELStatusCatalog,ProtocolSurgeText"
 msgid "You switched weapons right after a hit: the next hit of the new weapon deals 50% more."
 msgstr "Вы сменили оружие сразу после попадания: следующее попадание нового оружия на 50% сильнее."
 
 #. Key:	ColdRelease
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(70)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(70)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(76)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(76)
 msgctxt "ELStatusCatalog,ColdRelease"
 msgid "Cold Trigger"
 msgstr "Холодный Спуск"
 
 #. Key:	ColdReleaseText
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(71)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(71)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(77)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(77)
 msgctxt "ELStatusCatalog,ColdReleaseText"
 msgid "The hot pistols rested: the next shot is a critical one (60% more)."
 msgstr "Горячие пистолеты остыли: следующий выстрел критический (на 60% сильнее)."
 
 #. Key:	Quickened
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(72)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(72)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(78)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(78)
 msgctxt "ELStatusCatalog,Quickened"
 msgid "Quick step"
 msgstr "Быстрый шаг"
 
 #. Key:	QuickenedText
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(73)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(73)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(79)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(79)
 msgctxt "ELStatusCatalog,QuickenedText"
 msgid "You run 25% faster for a moment."
 msgstr "На миг вы бежите на 25% быстрее."
 
 #. Key:	OrderAssault
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(74)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(74)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(80)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(80)
 msgctxt "ELStatusCatalog,OrderAssault"
 msgid "Order: Assault"
 msgstr "Приказ: Штурм"
 
 #. Key:	OrderAssaultText
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(75)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(75)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(81)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(81)
 msgctxt "ELStatusCatalog,OrderAssaultText"
 msgid "Callisto's order: you deal 25% more damage and run 25% faster."
 msgstr "Приказ Калисто: вы наносите на 25% больше урона и бежите на 25% быстрее."
 
 #. Key:	OrderShield
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(76)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(76)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(82)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(82)
 msgctxt "ELStatusCatalog,OrderShield"
 msgid "Order: Shield"
 msgstr "Приказ: Щит"
 
 #. Key:	OrderShieldText
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(77)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(77)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(83)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(83)
 msgctxt "ELStatusCatalog,OrderShieldText"
 msgid "Callisto's order: you take 30% less damage."
 msgstr "Приказ Калисто: вы получаете на 30% меньше урона."
 
 #. Key:	UnderBanner
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(78)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(78)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(84)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(84)
 msgctxt "ELStatusCatalog,UnderBanner"
 msgid "Banner of Pressure"
 msgstr "Знамя Давления"
 
 #. Key:	UnderBannerText
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(79)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(79)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(85)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(85)
 msgctxt "ELStatusCatalog,UnderBannerText"
 msgid "Under Morf: your resource comes half again as fast."
 msgstr "Под Морфом: ресурс идёт в полтора раза быстрее."
 
 #. Key:	ShieldPivot
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(80)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(80)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(86)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(86)
 msgctxt "ELStatusCatalog,ShieldPivot"
 msgid "Shield Pivot"
 msgstr "Щитовой Разворот"
 
 #. Key:	ShieldPivotText
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(81)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(81)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(87)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(87)
 msgctxt "ELStatusCatalog,ShieldPivotText"
 msgid "You just blocked: your dodge is free and you keep facing the enemy."
 msgstr "Вы только что блокировали: уклонение бесплатно, вы остаётесь лицом к врагу."
 
 #. Key:	ErrorStep
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(82)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(82)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(88)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(88)
 msgctxt "ELStatusCatalog,ErrorStep"
 msgid "Step Between Errors"
 msgstr "Шаг Между Ошибками"
 
 #. Key:	ErrorStepText
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(83)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(83)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(89)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(89)
 msgctxt "ELStatusCatalog,ErrorStepText"
 msgid "You crossed the edge of a zone: 30% less damage for a moment."
 msgstr "Вы пересекли край зоны: на миг на 30% меньше урона."
 
 #. Key:	SafePassage
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(84)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(84)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(90)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(90)
 msgctxt "ELStatusCatalog,SafePassage"
 msgid "Safe passage"
 msgstr "Безопасный проход"
 
 #. Key:	SafePassageText
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(85)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(85)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(91)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(91)
 msgctxt "ELStatusCatalog,SafePassageText"
 msgid "On Zart's carpet: you run 25% faster, hazard zones do nothing."
 msgstr "На ковре Зарта: вы бежите на 25% быстрее, опасные зоны не вредят."
 
 #. Key:	Sealed
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(86)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(86)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(92)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(92)
 msgctxt "ELStatusCatalog,Sealed"
 msgid "Sealed"
 msgstr "Запечатан"
 
 #. Key:	SealedText
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(87)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(87)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(93)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(93)
 msgctxt "ELStatusCatalog,SealedText"
 msgid "Inside Zart's seal: negative effects build up half as fast, Distortion fades."
 msgstr "В печати Зарта: негативные эффекты копятся вдвое медленнее, Искажение уходит."
 
 #. Key:	ClosedProtocol
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(88)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(88)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(94)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(94)
 msgctxt "ELStatusCatalog,ClosedProtocol"
 msgid "Closed Protocol"
 msgstr "Закрытый Протокол"
 
 #. Key:	ClosedProtocolText
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(89)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(89)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(95)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(95)
 msgctxt "ELStatusCatalog,ClosedProtocolText"
 msgid "Inside the great seal: you take 20% less damage."
 msgstr "В большой печати: вы получаете на 20% меньше урона."
 
 #. Key:	Shielded
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(90)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(90)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(96)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(96)
 msgctxt "ELStatusCatalog,Shielded"
 msgid "Shielded"
 msgstr "Щит"
 
 #. Key:	ShieldedText
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(91)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(91)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(97)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(97)
 msgctxt "ELStatusCatalog,ShieldedText"
 msgid "A shield takes hits before your health does. Damage over time goes past it."
 msgstr "Щит принимает удары раньше здоровья. Урон со временем проходит мимо него."
 
 #. Key:	StandFirst
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(92)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(92)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(98)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(98)
 msgctxt "ELStatusCatalog,StandFirst"
 msgid "Stand First"
 msgstr "Встать Первым"
 
 #. Key:	StandFirstText
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(93)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(93)
+#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(99)
+#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(99)
 msgctxt "ELStatusCatalog,StandFirstText"
 msgid "You struck first: for a moment nothing interrupts you."
 msgstr "Вы ударили первым: на миг ничто вас не прервёт."
-
-#. Key:	ArmCover
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(94)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(94)
-msgctxt "ELStatusCatalog,ArmCover"
-msgid "Pointing Arm"
-msgstr "Указующая Рука"
-
-#. Key:	ArmCoverText
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(95)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(95)
-msgctxt "ELStatusCatalog,ArmCoverText"
-msgid "Under Okin's raised arm: you take 20% less damage and Distortion cannot touch you."
-msgstr "Под поднятой рукой Окина: вы получаете на 20% меньше урона, Искажение вас не трогает."
-
-#. Key:	LampTrail
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(96)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(96)
-msgctxt "ELStatusCatalog,LampTrail"
-msgid "Lamp Step"
-msgstr "Шаг Лампады"
-
-#. Key:	LampTrailText
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(97)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(97)
-msgctxt "ELStatusCatalog,LampTrailText"
-msgid "On Frida's trail of light: negative effects build up half as fast."
-msgstr "На следе света Фриды: негативные эффекты копятся вдвое медленнее."
-
-#. Key:	Veiled
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(98)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(98)
-msgctxt "ELStatusCatalog,Veiled"
-msgid "Prayer Veil"
-msgstr "Молитвенный Покров"
-
-#. Key:	VeiledText
-#. SourceLocation:	Source/Afterform/Private/UI/ELStatusCatalog.cpp(99)
-#: Source/Afterform/Private/UI/ELStatusCatalog.cpp(99)
-msgctxt "ELStatusCatalog,VeiledText"
-msgid "The effect taken off you last cannot build up again for now."
-msgstr "Последний снятый с вас эффект пока не может накопиться снова."
 
 #. Key:	AbyssLanded
 #. SourceLocation:	Source/Afterform/Private/World/ELAbyssDirector.cpp(240)
@@ -12824,113 +13132,120 @@ msgid "Choose your portal"
 msgstr "Выберите портал"
 
 #. Key:	DimensionForge
-#. SourceLocation:	Source/Afterform/Private/World/ELAbyssGenerator.cpp(229)
-#: Source/Afterform/Private/World/ELAbyssGenerator.cpp(229)
+#. SourceLocation:	Source/Afterform/Private/World/ELAbyssGenerator.cpp(233)
+#: Source/Afterform/Private/World/ELAbyssGenerator.cpp(233)
 msgctxt "Afterform,DimensionForge"
 msgid "Forge of Heavenly Chains"
 msgstr "Кузня Небесных Цепей"
 
 #. Key:	DimensionAmber
-#. SourceLocation:	Source/Afterform/Private/World/ELAbyssGenerator.cpp(231)
-#: Source/Afterform/Private/World/ELAbyssGenerator.cpp(231)
+#. SourceLocation:	Source/Afterform/Private/World/ELAbyssGenerator.cpp(235)
+#: Source/Afterform/Private/World/ELAbyssGenerator.cpp(235)
 msgctxt "Afterform,DimensionAmber"
 msgid "Amber Metropolis"
 msgstr "Янтарный Метрополис"
 
 #. Key:	DimensionSilicon
-#. SourceLocation:	Source/Afterform/Private/World/ELAbyssGenerator.cpp(233)
-#: Source/Afterform/Private/World/ELAbyssGenerator.cpp(233)
+#. SourceLocation:	Source/Afterform/Private/World/ELAbyssGenerator.cpp(237)
+#: Source/Afterform/Private/World/ELAbyssGenerator.cpp(237)
 msgctxt "Afterform,DimensionSilicon"
 msgid "Silicon Terraces"
 msgstr "Кремниевые Террасы"
 
 #. Key:	DimensionArchive
-#. SourceLocation:	Source/Afterform/Private/World/ELAbyssGenerator.cpp(235)
-#: Source/Afterform/Private/World/ELAbyssGenerator.cpp(235)
+#. SourceLocation:	Source/Afterform/Private/World/ELAbyssGenerator.cpp(239)
+#: Source/Afterform/Private/World/ELAbyssGenerator.cpp(239)
 msgctxt "Afterform,DimensionArchive"
 msgid "Archive of the Nameless"
 msgstr "Архив Безымянных"
 
+#. Key:	DimensionEntropy
+#. SourceLocation:	Source/Afterform/Private/World/ELAbyssGenerator.cpp(241)
+#: Source/Afterform/Private/World/ELAbyssGenerator.cpp(241)
+msgctxt "Afterform,DimensionEntropy"
+msgid "Entropy Engine"
+msgstr "Двигатель Энтропии"
+
 #. Key:	DimensionNone
-#. SourceLocation:	Source/Afterform/Private/World/ELAbyssGenerator.cpp(237)
-#: Source/Afterform/Private/World/ELAbyssGenerator.cpp(237)
+#. SourceLocation:	Source/Afterform/Private/World/ELAbyssGenerator.cpp(243)
+#: Source/Afterform/Private/World/ELAbyssGenerator.cpp(243)
 msgctxt "Afterform,DimensionNone"
 msgid "not open yet"
 msgstr "ещё не открыто"
 
 #. Key:	WorldMnemora
-#. SourceLocation:	Source/Afterform/Private/World/ELAbyssGenerator.cpp(251)
-#: Source/Afterform/Private/World/ELAbyssGenerator.cpp(251)
+#. SourceLocation:	Source/Afterform/Private/World/ELAbyssGenerator.cpp(257)
+#: Source/Afterform/Private/World/ELAbyssGenerator.cpp(257)
 msgctxt "Afterform,WorldMnemora"
 msgid "Mnemora"
 msgstr "Мнемора"
 
 #. Key:	WorldNarKael
-#. SourceLocation:	Source/Afterform/Private/World/ELAbyssGenerator.cpp(253)
-#: Source/Afterform/Private/World/ELAbyssGenerator.cpp(253)
+#. SourceLocation:	Source/Afterform/Private/World/ELAbyssGenerator.cpp(259)
+#: Source/Afterform/Private/World/ELAbyssGenerator.cpp(259)
 msgctxt "Afterform,WorldNarKael"
 msgid "Nar-Kael"
 msgstr "Нар-Каэль"
 
 #. Key:	WorldEydora
-#. SourceLocation:	Source/Afterform/Private/World/ELAbyssGenerator.cpp(255)
-#: Source/Afterform/Private/World/ELAbyssGenerator.cpp(255)
+#. SourceLocation:	Source/Afterform/Private/World/ELAbyssGenerator.cpp(261)
+#: Source/Afterform/Private/World/ELAbyssGenerator.cpp(261)
 msgctxt "Afterform,WorldEydora"
 msgid "Eydora"
 msgstr "Эйдора"
 
 #. Key:	PortalElite
-#. SourceLocation:	Source/Afterform/Private/World/ELAbyssGenerator.cpp(264)
-#: Source/Afterform/Private/World/ELAbyssGenerator.cpp(264)
+#. SourceLocation:	Source/Afterform/Private/World/ELAbyssGenerator.cpp(270)
+#: Source/Afterform/Private/World/ELAbyssGenerator.cpp(270)
 msgctxt "Afterform,PortalElite"
 msgid "Elite"
 msgstr "Элита"
 
 #. Key:	PortalMerchant
-#. SourceLocation:	Source/Afterform/Private/World/ELAbyssGenerator.cpp(266)
-#: Source/Afterform/Private/World/ELAbyssGenerator.cpp(266)
+#. SourceLocation:	Source/Afterform/Private/World/ELAbyssGenerator.cpp(272)
+#: Source/Afterform/Private/World/ELAbyssGenerator.cpp(272)
 msgctxt "Afterform,PortalMerchant"
 msgid "Merchant"
 msgstr "Торговец"
 
 #. Key:	PortalTreasure
-#. SourceLocation:	Source/Afterform/Private/World/ELAbyssGenerator.cpp(268)
-#: Source/Afterform/Private/World/ELAbyssGenerator.cpp(268)
+#. SourceLocation:	Source/Afterform/Private/World/ELAbyssGenerator.cpp(274)
+#: Source/Afterform/Private/World/ELAbyssGenerator.cpp(274)
 msgctxt "Afterform,PortalTreasure"
 msgid "Treasure"
 msgstr "Сокровище"
 
 #. Key:	PortalEvent
-#. SourceLocation:	Source/Afterform/Private/World/ELAbyssGenerator.cpp(270)
-#: Source/Afterform/Private/World/ELAbyssGenerator.cpp(270)
+#. SourceLocation:	Source/Afterform/Private/World/ELAbyssGenerator.cpp(276)
+#: Source/Afterform/Private/World/ELAbyssGenerator.cpp(276)
 msgctxt "Afterform,PortalEvent"
 msgid "Event"
 msgstr "Событие"
 
 #. Key:	PortalCursed
-#. SourceLocation:	Source/Afterform/Private/World/ELAbyssGenerator.cpp(272)
-#: Source/Afterform/Private/World/ELAbyssGenerator.cpp(272)
+#. SourceLocation:	Source/Afterform/Private/World/ELAbyssGenerator.cpp(278)
+#: Source/Afterform/Private/World/ELAbyssGenerator.cpp(278)
 msgctxt "Afterform,PortalCursed"
 msgid "Cursed"
 msgstr "Проклятый"
 
 #. Key:	PortalBroken
-#. SourceLocation:	Source/Afterform/Private/World/ELAbyssGenerator.cpp(274)
-#: Source/Afterform/Private/World/ELAbyssGenerator.cpp(274)
+#. SourceLocation:	Source/Afterform/Private/World/ELAbyssGenerator.cpp(280)
+#: Source/Afterform/Private/World/ELAbyssGenerator.cpp(280)
 msgctxt "Afterform,PortalBroken"
 msgid "Broken"
 msgstr "Сломанный"
 
 #. Key:	PortalUnstable
-#. SourceLocation:	Source/Afterform/Private/World/ELAbyssGenerator.cpp(276)
-#: Source/Afterform/Private/World/ELAbyssGenerator.cpp(276)
+#. SourceLocation:	Source/Afterform/Private/World/ELAbyssGenerator.cpp(282)
+#: Source/Afterform/Private/World/ELAbyssGenerator.cpp(282)
 msgctxt "Afterform,PortalUnstable"
 msgid "Unstable"
 msgstr "Нестабильный"
 
 #. Key:	PortalNormal
-#. SourceLocation:	Source/Afterform/Private/World/ELAbyssGenerator.cpp(278)
-#: Source/Afterform/Private/World/ELAbyssGenerator.cpp(278)
+#. SourceLocation:	Source/Afterform/Private/World/ELAbyssGenerator.cpp(284)
+#: Source/Afterform/Private/World/ELAbyssGenerator.cpp(284)
 msgctxt "Afterform,PortalNormal"
 msgid "Combat"
 msgstr "Бой"

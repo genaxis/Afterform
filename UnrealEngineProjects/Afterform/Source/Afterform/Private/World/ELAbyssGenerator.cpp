@@ -40,7 +40,7 @@ namespace ELAbyssRules
 		{ EELPortalType::Unstable, 3, 3, 15 }
 	};
 
-	/** Fills a portal from its type and world. Eydora and Mnemora (the Archive) have dimensions; Nar-Kael stays a silhouette (GDD 11.4). */
+	/** Fills a portal from its type and world. All three worlds have dimensions: Eydora three, Mnemora the Archive, Nar-Kael the Entropy Engine. */
 	static FELPortalSpec MakeSpec(EELPortalWorld World, EELPortalType Type, FRandomStream& Random)
 	{
 		FELPortalSpec Spec;
@@ -56,15 +56,16 @@ namespace ELAbyssRules
 				Spec.InstabilityDelta = Row.Instability;
 			}
 		}
-		Spec.bActive = World == EELPortalWorld::Eydora || World == EELPortalWorld::Mnemora;
+		Spec.bActive = World == EELPortalWorld::Eydora || World == EELPortalWorld::Mnemora || World == EELPortalWorld::NarKael;
 		if (World == EELPortalWorld::Eydora)
 		{
 			Spec.Dimension = Random.RandHelper(ELAbyssGenerator::EydoraDimensions);
 		}
 		else
 		{
-			// Mnemora has one open dimension: no random number is drawn, so the layouts of old seeds stay the same.
-			Spec.Dimension = Spec.bActive ? ELAbyssGenerator::ArchiveDimension : -1;
+			// Mnemora and Nar-Kael have one open dimension each: no random number is drawn, so old seeds keep their layouts.
+			Spec.Dimension = World == EELPortalWorld::Mnemora ? ELAbyssGenerator::ArchiveDimension
+				: World == EELPortalWorld::NarKael ? ELAbyssGenerator::EntropyDimension : -1;
 		}
 		Spec.bHidden = Type == EELPortalType::Broken;
 		return Spec;
@@ -215,6 +216,9 @@ FString ELAbyssGenerator::GetDimensionMap(int32 Dimension)
 	case 3:
 		// The first dimension of Mnemora (2026-11-07).
 		return TEXT("/Game/Afterform/Maps/L_ELArchive");
+	case 4:
+		// The first dimension of Nar-Kael (2026-11-08).
+		return TEXT("/Game/Afterform/Maps/L_ELEntropy");
 	default:
 		// The Forge as a dimension of its own since 2026-11-07 (L_ELTestArena stays the testers' arena).
 		return TEXT("/Game/Afterform/Maps/L_ELForge");
@@ -233,6 +237,8 @@ FText ELAbyssGenerator::GetDimensionName(int32 Dimension)
 		return NSLOCTEXT("Afterform", "DimensionSilicon", "Silicon Terraces");
 	case 3:
 		return NSLOCTEXT("Afterform", "DimensionArchive", "Archive of the Nameless");
+	case 4:
+		return NSLOCTEXT("Afterform", "DimensionEntropy", "Entropy Engine");
 	default:
 		return NSLOCTEXT("Afterform", "DimensionNone", "not open yet");
 	}
@@ -240,7 +246,7 @@ FText ELAbyssGenerator::GetDimensionName(int32 Dimension)
 
 EELPortalWorld ELAbyssGenerator::GetDimensionWorld(int32 Dimension)
 {
-	return Dimension == ArchiveDimension ? EELPortalWorld::Mnemora : EELPortalWorld::Eydora;
+	return Dimension == ArchiveDimension ? EELPortalWorld::Mnemora : Dimension == EntropyDimension ? EELPortalWorld::NarKael : EELPortalWorld::Eydora;
 }
 
 FText ELAbyssGenerator::GetWorldName(EELPortalWorld World)

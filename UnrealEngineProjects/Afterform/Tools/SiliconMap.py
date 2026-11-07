@@ -13,6 +13,7 @@ idea:
   The Architect's Workshop (north-east): the mini-boss Architect of False Steps on its dais; its terrace field rises
     on the open floor south of it.
   The Hall of Parallax (north-west): Saint Parallax and its projections on a glass ring.
+  The Lens (north, 18 m): the Guardian, Aspect of Lumar: Lens Without a Center, on an open glass floor.
 
 Blocks are placeholders for the environment kit (tracker sheet ART REPLACEMENT). Distances are meters of the GDD scale.
 Run in the editor (editor closed), after Tools/CreateTestContent.py made the enemies:
@@ -41,6 +42,7 @@ ISLANDS = (
     ("GlassGardens", (140.0, -90.0), (80.0, 110.0), 0.0),
     ("ArchitectsWorkshop", (150.0, 135.0), (120.0, 130.0), 12.0),
     ("HallOfParallax", (-145.0, 130.0), (130.0, 130.0), 12.0),
+    ("TheLens", (0.0, 165.0), (110.0, 90.0), 18.0),
 )
 
 # Ramps and bridges: start, end (x, y, z), width.
@@ -53,6 +55,7 @@ BRIDGES = (
     ((118.0, -50.0, 0.0), (95.0, -50.0, 6.0), 10.0),     # Glass Gardens - Middle (up)
     ((85.0, 50.0, 12.0), (112.0, 80.0, 12.0), 12.0),     # Upper - Workshop
     ((-85.0, 50.0, 12.0), (-112.0, 80.0, 12.0), 12.0),   # Upper - Hall
+    ((0.0, 72.0, 12.0), (0.0, 123.0, 18.0), 14.0),       # Upper - the Lens (up)
 )
 
 # The Prism Steps: floating stones from the sand to the upper terrace (x, y, top height); a route by jumps.
@@ -155,7 +158,7 @@ def build():
     enemy_class = unreal.load_asset(kit.BLUEPRINTS + "/Enemies/BP_ELEnemy").generated_class()
     walker, needlecaster, seed, leaper = kit.enemy("DA_ELEnemyPrismaticWalker"), kit.enemy("DA_ELEnemyTerraceNeedlecaster"), kit.enemy("DA_ELEnemyMirrorSeed"), kit.enemy("DA_ELEnemySiliconLeaper")
     cartographer, refractor = kit.enemy("DA_ELEnemyCartographer"), kit.enemy("DA_ELEnemyObsidianRefractor")
-    architect, saint = kit.enemy("DA_ELEnemyArchitect"), kit.enemy("DA_ELEnemySaintParallax")
+    architect, saint, lens = kit.enemy("DA_ELEnemyArchitect"), kit.enemy("DA_ELEnemySaintParallax"), kit.enemy("DA_ELEnemyLens")
     kit.spawner(kit.M(30.0, -125.0, 0.0), [(walker, 2)], 10.0, "SpawnerSandWalkers", enemy_class)
     kit.spawner(kit.M(150.0, -115.0, 0.0), [(refractor, 1)], 1.0, "SpawnerGardenRefractor", enemy_class)
     kit.spawner(kit.M(140.0, -60.0, 0.0), [(walker, 2)], 8.0, "SpawnerGardenWalkers", enemy_class)
@@ -165,6 +168,13 @@ def build():
     kit.spawner(kit.M(-40.0, 55.0, 12.0), [(cartographer, 1)], 1.0, "SpawnerCartographer", enemy_class)
     kit.spawner(kit.M(150.0, 177.0, 21.2), [(architect, 1)], 0.0, "SpawnerArchitect", enemy_class)
     kit.spawner(kit.M(-145.0, 130.0, 12.0), [(saint, 1)], 0.0, "SpawnerSaintParallax", enemy_class)
+    # The Guardian: the Lens Without a Center on its open glass floor north of the upper terrace; two prism pillars
+    # stand far to its sides, the floor is clear for its false eyes (ring 33 m).
+    kit.spawner(kit.M(0.0, 172.0, 18.0), [(lens, 1)], 0.0, "SpawnerLens", enemy_class)
+    look.block(cylinder, glass, kit.M(0.0, 168.0, 18.05), unreal.Vector(80.0, 80.0, 0.06), "LensFloor", solid=False)
+    for index, x in enumerate((-50.0, 50.0)):
+        look.block(cube, pale, kit.M(x, 195.0, 34.0), unreal.Vector(4.0, 4.0, 32.0), "LensPillar" + str(index), unreal.Rotator(roll=0.0, pitch=0.0, yaw=45.0))
+        look.block(cube, cyan, kit.M(x, 195.0, 50.6), unreal.Vector(4.6, 4.6, 1.0), "LensPillarTop" + str(index), unreal.Rotator(roll=0.0, pitch=0.0, yaw=45.0), solid=False)
 
     # ---------- The goal: the Cartographer, or Saint Parallax in the culmination; exits on the upper terrace ----------
     goal = look.place(unreal.ELDimensionGoal, kit.M(0.0, 50.0, 12.0), unreal.Rotator(roll=0.0, pitch=0.0, yaw=-90.0))

@@ -109,7 +109,20 @@ void AELProjectile::BeginPlay()
 	{
 		CollisionSphere->OnComponentBeginOverlap.AddDynamic(this, &AELProjectile::OnSphereOverlap);
 		CollisionSphere->OnComponentHit.AddDynamic(this, &AELProjectile::OnSphereHit);
+		// Glitch Archer: somewhere between a quarter and a half of the way the shot jerks aside once.
+		if (Settings.GlitchTurn > 0.0f)
+		{
+			const float Flight = Settings.Range / FMath::Max(Settings.Speed, 1.0f);
+			GetWorldTimerManager().SetTimer(GlitchTimer, this, &AELProjectile::Glitch, Flight * FMath::FRandRange(0.25f, 0.5f), false);
+		}
 	}
+}
+
+void AELProjectile::Glitch()
+{
+	const float Turn = Settings.GlitchTurn * (FMath::RandBool() ? 1.0f : -1.0f);
+	Movement->Velocity = Movement->Velocity.RotateAngleAxis(Turn, FVector::UpVector);
+	SetActorRotation(Movement->Velocity.Rotation());
 }
 
 void AELProjectile::OnSphereOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)

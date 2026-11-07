@@ -642,12 +642,27 @@ TArray<FELAbilitySetAbility> AELHeroCharacter::GetSharedAbilities() const
 	return { Dash, Slide };
 }
 
+void AELHeroCharacter::UpdateHeavyGravity()
+{
+	const bool bWanted = HasGameplayTag(ELGameplayTags::StateHeavyGravity);
+	if (bWanted == bHeavyGravityApplied)
+	{
+		return;
+	}
+	// Multiplied in and divided out again, so it stacks fairly with anything else that touches gravity (Rice's hover).
+	bHeavyGravityApplied = bWanted;
+	UCharacterMovementComponent* Movement = GetCharacterMovement();
+	Movement->GravityScale *= bWanted ? HeavyGravityScale : 1.0f / HeavyGravityScale;
+	Movement->JumpZVelocity *= bWanted ? HeavyGravityJump : 1.0f / HeavyGravityJump;
+}
+
 void AELHeroCharacter::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 
 	// Stamina refills by itself, one charge every StaminaRefillSeconds (the same on the owner and on the server).
 	Stamina = FMath::Min(Stamina + DeltaSeconds / StaminaRefillSeconds, MaxStamina);
+	UpdateHeavyGravity();
 	UpdateBodyPose(DeltaSeconds);
 	UpdateMovementFx(DeltaSeconds);
 
@@ -828,6 +843,11 @@ void AELHeroCharacter::UpdateMovementStance(float DeltaSeconds)
 		Multiplier *= FMath::Lerp(MomentumStartScale, MomentumTopScale, RunMomentum);
 	}
 	// Held by an Index Hand: the legs drag.
+	// Entropy Engine: the rule of acceleration.
+	if (HasGameplayTag(ELGameplayTags::StateHaste))
+	{
+		Multiplier *= 1.3f;
+	}
 	if (HasGameplayTag(ELGameplayTags::StateHeld))
 	{
 		Multiplier *= 0.55f;
