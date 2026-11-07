@@ -38,6 +38,7 @@
 #include "World/ELImmersionEdge.h"
 #include "World/ELRewardShard.h"
 #include "World/ELSoulShell.h"
+#include "Core/ELSessionSubsystem.h"
 
 namespace ELCoopTestUtils
 {
@@ -373,8 +374,22 @@ bool FELCoopAttemptTest::RunTest(const FString& Parameters)
 			}
 		}
 		TestNotNull(TEXT("The guest becomes another hero"), GetGameMode()->SwitchHero(Guest, Memory->GuestClass, true));
+		// The host jumps alone first: the team is not ready, so the host is put back on the bridge.
 		for (TActorIterator<AELImmersionEdge> It(FindWorld(true)); It; ++It)
 		{
+			GetHostHero()->SetActorLocation(It->GetActorLocation(), false, nullptr, ETeleportType::TeleportPhysics);
+		}
+	}));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.6f));
+	ADD_LATENT_AUTOMATION_COMMAND(FELCoopStep([this]()
+	{
+		for (TActorIterator<AELImmersionEdge> It(FindWorld(true)); It; ++It)
+		{
+			TestFalse(TEXT("A jump without the team does not start the attempt"), UELRunSubsystem::Get(*It)->IsAttemptRunning());
+			TestTrue(TEXT("The early jumper is back on the bridge"), FVector::Dist(GetHostHero()->GetActorLocation(), It->WaitSpot) < 1500.0f);
+			// Now the guest stands at the end of the bridge and the host jumps again: the dive begins.
+			AELHeroCharacter* Guest = GetGuestHero();
+			Guest->SetActorLocation(It->ReadySpot, false, nullptr, ETeleportType::TeleportPhysics);
 			GetHostHero()->SetActorLocation(It->GetActorLocation(), false, nullptr, ETeleportType::TeleportPhysics);
 		}
 	}));
@@ -628,6 +643,61 @@ bool FELCoopDefeatTest::RunTest(const FString& Parameters)
 	}));
 	ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
 	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(1.0f));
+	return true;
+}
+
+
+/**
+ * Co-op from the menu (owner, 2026-11-07): the host announces its game on the local network, the guest finds it under
+ * Games nearby. Both machines run in one process here, as on two computers of one network.
+ */
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FELCoopFindGameTest, "Afterform.Map.CoopFindGame",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FELCoopFindGameTest::RunTest(const FString& Parameters)
+{
+	ADD_LATENT_AUTOMATION_COMMAND(FEditorLoadMap(TEXT("/Game/Afterform/Maps/L_ELInterworld")));
+	ADD_LATENT_AUTOMATION_COMMAND(FELStartCoopSession());
+	ADD_LATENT_AUTOMATION_COMMAND(FELCoopWait(this, TEXT("both in the hub"), []() { return BothOnMap(TEXT("L_ELInterworld")); }, 0.0));
+	ADD_LATENT_AUTOMATION_COMMAND(FELCoopStep([this]()
+	{
+		UELSessionSubsystem* Host = UELSessionSubsystem::Get(FindWorld(true));
+		if (TestNotNull(TEXT("The host has the session subsystem"), Host))
+		{
+			Host->AnnounceGame();
+		}
+	}));
+	ADD_LATENT_AUTOMATION_COMMAND(FELCoopWait(this, TEXT("the game is announced"), []()
+	{
+		const UELSessionSubsystem* Host = UELSessionSubsystem::Get(FindWorld(true));
+		return Host && Host->IsAnnounced();
+	}, 0.0));
+	ADD_LATENT_AUTOMATION_COMMAND(FELCoopStep([]()
+	{
+		if (UELSessionSubsystem* Guest = UELSessionSubsystem::Get(FindWorld(false)))
+		{
+			Guest->FindGames();
+		}
+	}));
+	ADD_LATENT_AUTOMATION_COMMAND(FELCoopWait(this, TEXT("the search ends"), []()
+	{
+		const UELSessionSubsystem* Guest = UELSessionSubsystem::Get(FindWorld(false));
+		return Guest && Guest->HasSearched() && !Guest->IsSearching();
+	}, 0.0));
+	ADD_LATENT_AUTOMATION_COMMAND(FELCoopStep([this]()
+	{
+		const UELSessionSubsystem* Guest = UELSessionSubsystem::Get(FindWorld(false));
+		TestTrue(TEXT("The guest finds the host's game nearby"), Guest && Guest->GetFoundGames().Num() >= 1);
+		if (Guest && Guest->GetFoundGames().Num() > 0)
+		{
+			TestEqual(TEXT("It names the host's computer"), Guest->GetFoundGames()[0].HostName, FString(FPlatformProcess::ComputerName()));
+		}
+		if (UELSessionSubsystem* Host = UELSessionSubsystem::Get(FindWorld(true)))
+		{
+			Host->EndSession();
+		}
+	}));
+	ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
 	return true;
 }
 

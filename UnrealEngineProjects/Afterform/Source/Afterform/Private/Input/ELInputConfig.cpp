@@ -34,35 +34,40 @@ UELInputConfig* UELInputConfig::CreateDefaultConfig(UObject* Outer)
 		Context->MapKey(Config->MoveAction, EKeys::Gamepad_Left2D);
 	}
 
-	// ---------- Camera ----------
+	// ---------- Camera: the mouse turns by its counts, the right stick by a speed (AELHeroCharacter::InputLookPad) ----------
 	Config->LookAction = Config->MakeAction(TEXT("IA_ELLook"), true);
 	Context->MapKey(Config->LookAction, EKeys::Mouse2D);
-	Context->MapKey(Config->LookAction, EKeys::Gamepad_Right2D);
+	Config->LookPadAction = Config->MakeAction(TEXT("IA_ELLookPad"), true);
+	Context->MapKey(Config->LookPadAction, EKeys::Gamepad_Right2D);
 
 	// ---------- Pace and ping (not abilities) ----------
 	// No run key since 2026-11-02: the run builds up by itself and Shift only dashes (IA_ELDash below).
 	Config->SprintAction = Config->MakeAction(TEXT("IA_ELSprint"), false);
 	Config->WalkAction = Config->MakeAction(TEXT("IA_ELWalk"), false);
 	Context->MapKey(Config->WalkAction, EKeys::N);
+	Context->MapKey(Config->WalkAction, EKeys::Gamepad_DPad_Left);
 	Config->PingAction = Config->MakeAction(TEXT("IA_ELPing"), false);
 	Context->MapKey(Config->PingAction, EKeys::MiddleMouseButton);
 	Context->MapKey(Config->PingAction, EKeys::Gamepad_DPad_Up);
 
 	// ---------- Actions (GDD 21.15 keyboard, 21.16 gamepad) ----------
 	// Movement of 2026-11-02 (the Deadlock way): Shift dashes, Ctrl slides out of a run, Space jumps and jumps again in the
-	// air. E is the hero's own dodge (a roll, a flip, a blink...).
+	// air. E is the hero's own dodge (only some heroes have one since 2026-11-07).
+	// The Xbox layout of 2026-11-07 (every action has a button): A jump, B dodge, X interact, Y Awakening, RB / LB the
+	// abilities Q / X, RT attack (hold = heavy), LT stance or aim, L3 dash, R3 slide, D-pad: up ping, down special,
+	// left walk, right melee; Menu = pause, View = the controls reference.
 	Config->AddAbilityAction(TEXT("IA_ELJump"), ELGameplayTags::InputTagJump, { EKeys::SpaceBar, EKeys::Gamepad_FaceButton_Bottom });
 	Config->AddAbilityAction(TEXT("IA_ELDash"), ELGameplayTags::InputTagDash, { EKeys::LeftShift, EKeys::Gamepad_LeftThumbstick });
 	Config->AddAbilityAction(TEXT("IA_ELSlide"), ELGameplayTags::InputTagSlide, { EKeys::LeftControl, EKeys::Gamepad_RightThumbstick });
 	UInputAction* PrimaryAction = Config->AddAbilityAction(TEXT("IA_ELAttackPrimary"), ELGameplayTags::InputTagAttackPrimary, { EKeys::LeftMouseButton, EKeys::Gamepad_RightTrigger });
 	Config->AddAbilityAction(TEXT("IA_ELAttackHeavy"), ELGameplayTags::InputTagAttackHeavy, { EKeys::LeftMouseButton, EKeys::Gamepad_RightTrigger }, 0.35f, PrimaryAction);
 	Config->AddAbilityAction(TEXT("IA_ELAttackSecondary"), ELGameplayTags::InputTagAttackSecondary, { EKeys::RightMouseButton, EKeys::Gamepad_LeftTrigger });
-	Config->AddAbilityAction(TEXT("IA_ELAttackMelee"), ELGameplayTags::InputTagAttackMelee, { EKeys::V });
-	Config->AddAbilityAction(TEXT("IA_ELAbilityOne"), ELGameplayTags::InputTagAbilityOne, { EKeys::E, EKeys::Gamepad_RightShoulder, EKeys::Gamepad_FaceButton_Right });
-	Config->AddAbilityAction(TEXT("IA_ELAbilityTwo"), ELGameplayTags::InputTagAbilityTwo, { EKeys::Q, EKeys::Gamepad_LeftShoulder });
-	Config->AddAbilityAction(TEXT("IA_ELAbilityThree"), ELGameplayTags::InputTagAbilityThree, { EKeys::X });
-	Config->AddAbilityAction(TEXT("IA_ELSpecial"), ELGameplayTags::InputTagSpecial, { EKeys::C, EKeys::Gamepad_FaceButton_Top });
-	Config->AddAbilityAction(TEXT("IA_ELUltimate"), ELGameplayTags::InputTagUltimate, { EKeys::Z });
+	Config->AddAbilityAction(TEXT("IA_ELAttackMelee"), ELGameplayTags::InputTagAttackMelee, { EKeys::V, EKeys::Gamepad_DPad_Right });
+	Config->AddAbilityAction(TEXT("IA_ELAbilityOne"), ELGameplayTags::InputTagAbilityOne, { EKeys::E, EKeys::Gamepad_FaceButton_Right });
+	Config->AddAbilityAction(TEXT("IA_ELAbilityTwo"), ELGameplayTags::InputTagAbilityTwo, { EKeys::Q, EKeys::Gamepad_RightShoulder });
+	Config->AddAbilityAction(TEXT("IA_ELAbilityThree"), ELGameplayTags::InputTagAbilityThree, { EKeys::X, EKeys::Gamepad_LeftShoulder });
+	Config->AddAbilityAction(TEXT("IA_ELSpecial"), ELGameplayTags::InputTagSpecial, { EKeys::C, EKeys::Gamepad_DPad_Down });
+	Config->AddAbilityAction(TEXT("IA_ELUltimate"), ELGameplayTags::InputTagUltimate, { EKeys::Z, EKeys::Gamepad_FaceButton_Top });
 	Config->AddAbilityAction(TEXT("IA_ELInteract"), ELGameplayTags::InputTagInteract, { EKeys::F, EKeys::Gamepad_FaceButton_Left });
 
 	return Config;

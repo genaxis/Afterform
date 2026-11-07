@@ -57,9 +57,13 @@ public:
 	UPROPERTY()
 	TObjectPtr<UInputAction> MoveAction;
 
-	/** Camera look (2D axis). */
+	/** Camera look with the mouse (2D axis, counts of the mouse). */
 	UPROPERTY()
 	TObjectPtr<UInputAction> LookAction;
+
+	/** Camera look with the right stick (2D axis, -1..1): a turning speed, so it is scaled by time (owner's gamepad test, 2026-11-07). */
+	UPROPERTY()
+	TObjectPtr<UInputAction> LookPadAction;
 
 	/** Sprint while held (Left Shift / left stick click). The normal pace is a jog. */
 	UPROPERTY()

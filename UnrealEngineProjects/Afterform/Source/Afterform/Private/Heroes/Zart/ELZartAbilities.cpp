@@ -137,6 +137,7 @@ UELAbilityZartDodge::UELAbilityZartDodge()
 	DodgeStyle = EELDodgeStyle::Blink;
 	DodgeDistance = 1400.0f;
 	DodgeDuration = 0.18f;
+	CooldownDuration = 4.5f;
 }
 
 void UELAbilityZartDodge::ActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo, const FGameplayEventData* TriggerEventData)

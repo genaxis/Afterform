@@ -23,6 +23,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ForgeLook  # noqa: E402
 import AbyssLook  # noqa: E402
 import InterworldLook  # noqa: E402
+import ForgeMap  # noqa: E402
 
 # GDD 5.6: 1 voxel = 10 cm, heroes are ~5.8 m tall. Distances below are written at human scale and multiplied by S.
 S = 3.0
@@ -1519,8 +1520,8 @@ def create_interworld_map(dummy, hero_blueprints, enemy_blueprint, mode_blueprin
         color = unreal.LinearColor(colors[index][0], colors[index][1], colors[index][2], 1.0)
         make_hero_pedestal(location, hero_blueprints[index], name, color, rotation, True)
 
-    for x, y, text in ((0.0, -48.0, "Circle of Embodiment: stand at a shell, press F"), (0.0, 34.0, "Link of Connection"), (-70.0, 0.0, "Trial Ground: echo dummies"),
-                       (70.0, 0.0, "Obelisk of Return: walk to a crystal, hold F"), (0.0, 112.0, "Immersion Edge: jump to begin the attempt")):
+    for x, y, text in ((0.0, -48.0, "Circle of Embodiment: stand at a shell"), (0.0, 34.0, "Link of Connection"), (-70.0, 0.0, "Trial Ground: echo dummies"),
+                       (70.0, 0.0, "Obelisk of Return: walk to a crystal"), (0.0, 112.0, "Immersion Edge: jump to begin the attempt")):
         label = spawn(unreal.ELHubLabel, M(x, y, 7.0))
         label.set_editor_property("label_text", text)
         label.set_actor_label("Label" + str(int(x)) + "_" + str(int(y)))
@@ -2022,6 +2023,8 @@ def main():
     fill_hero_cards()
     create_interworld_map(create_echo_dummy(), hero_blueprints, enemy_blueprint, mode_blueprint)
     create_abyss_map(mode_blueprint)
+    # The Forge of Heavenly Chains as a dimension of a run (L_ELForge, Tools/ForgeMap.py).
+    ForgeMap.build()
     # Texts written here have no localization key: give them one, or the Russian game shows them in English (LOC-02).
     unreal.SystemLibrary.execute_console_command(None, "Afterform.Loc.KeyAssetTexts")
     log("Done")

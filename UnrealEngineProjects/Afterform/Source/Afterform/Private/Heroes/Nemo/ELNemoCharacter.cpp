@@ -1,6 +1,5 @@
 #include "Heroes/Nemo/ELNemoCharacter.h"
 
-#include "Heroes/ELHeroDodges.h"
 #include "AbilitySystem/Abilities/ELAbilityMovement.h"
 #include "Core/ELGameplayTags.h"
 #include "Engine/World.h"
@@ -33,7 +32,6 @@ AELNemoCharacter::AELNemoCharacter()
 	};
 	AddDefault(UELAbilityJump::StaticClass(), ELGameplayTags::InputTagJump);
 	AddDefault(UELAbilityMantle::StaticClass(), ELGameplayTags::InputTagJump);
-	AddDefault(UELAbilityNemoDodge::StaticClass(), ELGameplayTags::InputTagAbilityOne);
 	AddDefault(UELAbilityNemoSpekCombo::StaticClass(), ELGameplayTags::InputTagAttackPrimary);
 	AddDefault(UELAbilityNemoVexShot::StaticClass(), ELGameplayTags::InputTagAttackPrimary);
 	AddDefault(UELAbilityNemoSpekCut::StaticClass(), ELGameplayTags::InputTagAttackHeavy);
@@ -69,7 +67,6 @@ TArray<FString> AELNemoCharacter::GetControlsHint() const
 		FString(TEXT("LMB|")) + NSLOCTEXT("AfterformControls", "VexBoltsSpekCombo", "Vex bolts / Spek combo").ToString(),
 		FString(TEXT("Hold LMB|")) + NSLOCTEXT("AfterformControls", "VexBeamSpekArcCut1Cell", "Vex beam / Spek arc cut (1 cell)").ToString(),
 		FString(TEXT("RMB|")) + NSLOCTEXT("AfterformControls", "VexAimSpekParry", "Vex aim / Spek parry").ToString(),
-		FString(TEXT("E|")) + NSLOCTEXT("AfterformControls", "Dodge", "Dodge").ToString(),
 		FString(TEXT("Q|")) + NSLOCTEXT("AfterformControls", "ServoStepBlinkLeaveAFalseCopy", "Servo Step: blink, leave a false copy").ToString(),
 		FString(TEXT("X|")) + NSLOCTEXT("AfterformControls", "TrueLineBreakDecoys1Cell", "True Line: break decoys (1 cell)").ToString(),
 		FString(TEXT("Z|")) + NSLOCTEXT("AfterformControls", "AwakeningShellOverload", "Awakening: Shell Overload").ToString(),

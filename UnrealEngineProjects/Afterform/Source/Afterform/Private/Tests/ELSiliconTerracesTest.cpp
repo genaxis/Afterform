@@ -267,6 +267,8 @@ bool FELSiliconTerracesTest::RunTest(const FString& Parameters)
 		if (AELHeroCharacter* Hero = GetHero())
 		{
 			State->HeroStart = Hero->GetActorLocation();
+			// The first dodge is still recovering (3.5-5 s since 2026-11-07): this one only checks where it goes.
+			Hero->GetELAbilitySystem()->RemoveActiveEffectsWithGrantedTags(FGameplayTagContainer(ELGameplayTags::CooldownDodge));
 			TestTrue(TEXT("The hero dodges near the edge"), Hero->GetELAbilitySystem()->TryActivateAbilitiesByTag(FGameplayTagContainer(ELGameplayTags::AbilityDodge)));
 		}
 	}));

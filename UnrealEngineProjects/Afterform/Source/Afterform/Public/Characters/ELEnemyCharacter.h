@@ -173,7 +173,7 @@ public:
 	AELSignalLanes* GetSignalLanes() const { return SignalLanes.Get(); }
 
 	/** The terrace field this boss controls (Architect of False Steps), or null. */
-	AELTerraceField* GetTerraceField() const { return TerraceField.Get(); }
+	AELTerraceField* GetTerraceField() const;
 
 	/** Server: a hero stood at the end of the true path when the warning ended - the sealed boss is exposed. */
 	void ExposeOnTruePath();
@@ -579,8 +579,9 @@ private:
 	/** Server: share of the real damage a decoy's strike deals. */
 	float DecoyDamageScale = 0.0f;
 
-	/** The terrace field of this boss (Architect of False Steps). */
-	TWeakObjectPtr<AELTerraceField> TerraceField;
+	/** The terrace field of this boss (Architect of False Steps). Replicated: the guest's boss bar tells what the field asks. */
+	UPROPERTY(Replicated)
+	TObjectPtr<AELTerraceField> TerraceField;
 
 	/** Projections of this boss (Saint Parallax), and the timer that shuffles them. */
 	TArray<TWeakObjectPtr<AELEnemyCharacter>> Projections;

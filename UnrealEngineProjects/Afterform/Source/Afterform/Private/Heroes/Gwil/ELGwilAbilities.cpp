@@ -81,7 +81,7 @@ UELAbilityGwilDodge::UELAbilityGwilDodge()
 	DodgeHeight = 420.0f;
 	DisplayName = NSLOCTEXT("Afterform", "GwilDodge", "Backflip");
 	HudIcon = TEXT("Roll");
-	CooldownDuration = 0.7f;
+	CooldownDuration = 3.5f;
 }
 
 void UELAbilityGwilDodge::OnDodgeDone()

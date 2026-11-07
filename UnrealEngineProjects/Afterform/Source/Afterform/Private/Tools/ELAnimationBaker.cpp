@@ -45,7 +45,7 @@ namespace ELAnimationBaker
 		};
 
 		TArray<FClipDefinition> Clips = {
-			{ ELVoxelClips::Idle, BreathPeriod, [](float, float Time, FELVoxelPoseInput& In) { In.Time = Time; } },
+			{ ELVoxelClips::Idle, 2.0f * BreathPeriod, [](float, float Time, FELVoxelPoseInput& In) { In.Time = Time; } },
 			{ ELVoxelClips::Walk, 1.25f, Locomotion(0.45f) },
 			{ ELVoxelClips::Jog, 0.75f, Locomotion(1.0f) },
 			{ ELVoxelClips::Run, 0.55f, Locomotion(1.4f) },

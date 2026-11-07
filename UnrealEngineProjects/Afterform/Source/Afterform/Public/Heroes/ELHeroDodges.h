@@ -4,8 +4,9 @@
 #include "AbilitySystem/Abilities/ELAbilityMovement.h"
 #include "ELHeroDodges.generated.h"
 
-// The dodges of the heroes that had the shared one until 2026-11-02 (the owner's decision: every hero escapes in its own way,
-// the Risk of Rain 2 way). Prototype numbers; the dodges of Gwil, Callisto, Frida, Spite and Zart live with their kits.
+// The dodges of Hans, Gark and Lancer (the owner's decision of 2026-11-02: every hero escapes in its own way). Since
+// 2026-11-07 only eight heroes have a dodge at all (Nemo, Okin, Rice and Umas escape with their own skills and the shared
+// dash) and a dodge recovers in 3.5-5 s. Prototype numbers; the dodges of Gwil, Callisto, Frida, Spite and Zart live with their kits.
 
 /** Hans: Iron Roll, a heavy forward combat roll. */
 UCLASS()
@@ -35,44 +36,4 @@ class AFTERFORM_API UELAbilityLancerDodge : public UELAbilityDodge
 
 public:
 	UELAbilityLancerDodge();
-};
-
-/** Nemo: Blink, gone and standing farther on at once. */
-UCLASS()
-class AFTERFORM_API UELAbilityNemoDodge : public UELAbilityDodge
-{
-	GENERATED_BODY()
-
-public:
-	UELAbilityNemoDodge();
-};
-
-/** Okin: Toria Pull, the arm grips the ground ahead and pulls him far. */
-UCLASS()
-class AFTERFORM_API UELAbilityOkinDodge : public UELAbilityDodge
-{
-	GENERATED_BODY()
-
-public:
-	UELAbilityOkinDodge();
-};
-
-/** Rice: Jet Burst, the jetpack throws him fast and far, in the air too. */
-UCLASS()
-class AFTERFORM_API UELAbilityRiceDodge : public UELAbilityDodge
-{
-	GENERATED_BODY()
-
-public:
-	UELAbilityRiceDodge();
-};
-
-/** Umas: Tactical Roll, a low roll to the side. */
-UCLASS()
-class AFTERFORM_API UELAbilityUmasDodge : public UELAbilityDodge
-{
-	GENERATED_BODY()
-
-public:
-	UELAbilityUmasDodge();
 };

@@ -75,6 +75,8 @@ void AELObelisk::Rebuild(const FString& Hero)
 	CrystalMaterials.Reset();
 	ShownHero = Hero;
 	Nodes = ELReturnTree::GetHeroNodes(Hero);
+	// Only nodes that work stand at the Obelisk: the game never shows what is still being made (owner, 2026-11-07).
+	Nodes.RemoveAll([](const FELTreeNode* Node) { return !Node || !ELReturnTree::GetNodeTag(Node->Id).IsValid(); });
 	Focus = nullptr;
 	Charge = 0.0f;
 

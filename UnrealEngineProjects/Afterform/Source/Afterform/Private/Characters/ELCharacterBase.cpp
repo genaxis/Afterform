@@ -62,6 +62,10 @@ AELCharacterBase::AELCharacterBase()
 {
 	PrimaryActorTick.bCanEverTick = true;
 
+	// The world is three times human scale (GDD 5.6): the engine's 150 m of network relevancy would hide enemies, allies and
+	// the goal from a guest while the host still sees them (owner's co-op test, 2026-11-07). 450 m keeps the same feel.
+	SetNetCullDistanceSquared(FMath::Square(45000.0f));
+
 	GetCapsuleComponent()->InitCapsuleSize(126.0f, 288.0f);
 
 	StatusEffects = CreateDefaultSubobject<UELStatusEffectsComponent>(TEXT("StatusEffects"));

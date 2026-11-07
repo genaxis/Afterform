@@ -163,6 +163,12 @@ def _make_bone_parents():
 
 BONE_PARENTS = _make_bone_parents()
 
+# Names of loose cloth parts (no bone of their own): what of them is next to a leg follows the hips instead.
+LOOSE_CLOTH = ("mantle", "stola", "cape", "cloth", "robe", "tabard", "apron", "coat")
+
+# Bones of the legs: loose cloth never follows them.
+LEG_BONES = {"thigh_l", "thigh_r", "calf_l", "calf_r", "foot_l", "foot_r", "ball_l", "ball_r"}
+
 DIRECTIONS = [(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)]
 
 
@@ -304,7 +310,17 @@ def assign_bones(merged, source):
     for position in merged.voxels:
         path = source.part_path.get(position)
         bone = bone_for_path(path) if path else None
-        result[position] = bone or nearest_body_bone(position)
+        if not bone:
+            bone = nearest_body_bone(position)
+            # Loose cloth (Gark's mantle and stola, capes, Nemo's cloth): voxels by the legs hang from the hips (the skirt
+            # bone), never from a thigh or a shin, or the cloth tears apart as the legs move (owner's remark of 2026-11-07).
+            # A belt sits on the pelvis whole.
+            joined = "/".join(name.lower() for name in path) if path else ""
+            if any(word in joined for word in LOOSE_CLOTH) and bone in LEG_BONES:
+                bone = "skirt"
+            elif "belt" in joined:
+                bone = "pelvis"
+        result[position] = bone
     return pair_finger_segments(result)
 
 

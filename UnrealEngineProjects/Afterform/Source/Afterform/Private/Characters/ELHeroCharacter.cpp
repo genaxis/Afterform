@@ -2,6 +2,7 @@
 
 #include "World/ELImpactBurst.h"
 #include "Heroes/ELHeroDodges.h"
+#include "Input/ELPadInput.h"
 #include "AbilitySystem/Abilities/ELAbilityMovement.h"
 #include "AbilitySystem/Attributes/ELHealthSet.h"
 #include "AbilitySystem/Attributes/ELResourceSet.h"
@@ -1032,6 +1033,10 @@ void AELHeroCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCom
 
 	EnhancedInput->BindAction(InputConfig->MoveAction, ETriggerEvent::Triggered, this, &AELHeroCharacter::InputMove);
 	EnhancedInput->BindAction(InputConfig->LookAction, ETriggerEvent::Triggered, this, &AELHeroCharacter::InputLook);
+	if (InputConfig->LookPadAction)
+	{
+		EnhancedInput->BindAction(InputConfig->LookPadAction, ETriggerEvent::Triggered, this, &AELHeroCharacter::InputLookPad);
+	}
 	EnhancedInput->BindAction(InputConfig->WalkAction, ETriggerEvent::Started, this, &AELHeroCharacter::InputWalkToggle);
 	EnhancedInput->BindAction(InputConfig->PingAction, ETriggerEvent::Started, this, &AELHeroCharacter::InputPing);
 
@@ -1051,7 +1056,12 @@ void AELHeroCharacter::InputMove(const FInputActionValue& Value)
 		return;
 	}
 
-	const FVector2D Axis = Value.Get<FVector2D>();
+	// The left stick has a radial dead zone (a worn stick that never rests at zero must not walk the hero by itself).
+	const FVector2D Axis = ELPadInput::ApplyDeadZone(Value.Get<FVector2D>());
+	if (Axis.IsNearlyZero())
+	{
+		return;
+	}
 	const FRotator YawRotation(0.0f, Controller->GetControlRotation().Yaw, 0.0f);
 	AddMovementInput(FRotationMatrix(YawRotation).GetUnitAxis(EAxis::X), Axis.Y);
 	AddMovementInput(FRotationMatrix(YawRotation).GetUnitAxis(EAxis::Y), Axis.X);
@@ -1062,6 +1072,28 @@ void AELHeroCharacter::InputLook(const FInputActionValue& Value)
 	const FVector2D Axis = Value.Get<FVector2D>();
 	AddControllerYawInput(Axis.X);
 	AddControllerPitchInput(-Axis.Y);
+}
+
+void AELHeroCharacter::InputLookPad(const FInputActionValue& Value)
+{
+	const FVector2D Axis = ELPadInput::ApplyDeadZone(Value.Get<FVector2D>());
+	const float Length = Axis.Size();
+	if (Length <= KINDA_SMALL_NUMBER || !GetWorld())
+	{
+		return;
+	}
+	// A curve on the length keeps the direction: small tilts aim finely, a full tilt turns fast.
+	const FVector2D Curved = Axis / Length * FMath::Pow(Length, ELPadInput::LookCurve);
+	const float Seconds = GetWorld()->GetDeltaSeconds();
+	const float Speed = ELPadInput::GetLookSpeed();
+	// Straight into the rotation input, in degrees: AddControllerYawInput would multiply by the legacy mouse scale (x2.5),
+	// which made a full tilt spin the camera at hundreds of degrees a second. The camera manager still clamps the pitch.
+	APlayerController* Player = Cast<APlayerController>(Controller);
+	if (Player && !Player->IsLookInputIgnored())
+	{
+		Player->RotationInput.Yaw += Curved.X * ELPadInput::LookYawSpeed * Speed * Seconds;
+		Player->RotationInput.Pitch += (ELPadInput::IsLookInverted() ? -Curved.Y : Curved.Y) * ELPadInput::LookPitchSpeed * Speed * Seconds;
+	}
 }
 
 void AELHeroCharacter::InputAbilityPressed(FGameplayTag InputTag)

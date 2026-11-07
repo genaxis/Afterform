@@ -1,6 +1,5 @@
 #include "Heroes/Okin/ELOkinCharacter.h"
 
-#include "Heroes/ELHeroDodges.h"
 #include "AbilitySystem/Abilities/ELAbilityMovement.h"
 #include "AbilitySystem/ELAbilitySystemComponent.h"
 #include "AbilitySystemBlueprintLibrary.h"
@@ -52,7 +51,6 @@ AELOkinCharacter::AELOkinCharacter()
 	};
 	AddDefault(UELAbilityJump::StaticClass(), ELGameplayTags::InputTagJump);
 	AddDefault(UELAbilityMantle::StaticClass(), ELGameplayTags::InputTagJump);
-	AddDefault(UELAbilityOkinDodge::StaticClass(), ELGameplayTags::InputTagAbilityOne);
 	AddDefault(UELAbilityOkinToria::StaticClass(), ELGameplayTags::InputTagAttackPrimary);
 	AddDefault(UELAbilityOkinGrip::StaticClass(), ELGameplayTags::InputTagAttackHeavy);
 	AddDefault(UELAbilityOkinGuard::StaticClass(), ELGameplayTags::InputTagAttackSecondary);
@@ -203,7 +201,6 @@ TArray<FString> AELOkinCharacter::GetControlsHint() const
 		FString(TEXT("LMB|")) + NSLOCTEXT("AfterformControls", "ToriaTwoPunchesAndAPalm", "Toria: two punches and a palm").ToString(),
 		FString(TEXT("Hold LMB|")) + NSLOCTEXT("AfterformControls", "LeaderSGripPullAndMarkAnEnemy", "Leader's Grip: pull and mark an enemy").ToString(),
 		FString(TEXT("RMB|")) + NSLOCTEXT("AfterformControls", "GuardWithToria", "Guard with Toria").ToString(),
-		FString(TEXT("E|")) + NSLOCTEXT("AfterformControls", "Dodge", "Dodge").ToString(),
 		FString(TEXT("Q|")) + NSLOCTEXT("AfterformControls", "CommandDashRushAtTheEnemy", "Command Dash: rush at the enemy").ToString(),
 		FString(TEXT("X|")) + NSLOCTEXT("AfterformControls", "PointingArmProtectTheTeam", "Pointing Arm: protect the team").ToString(),
 		FString(TEXT("C|")) + NSLOCTEXT("AfterformControls", "RiftPalmSpendAuthorityOnTheMark", "Rift Palm: spend Authority on the mark").ToString(),

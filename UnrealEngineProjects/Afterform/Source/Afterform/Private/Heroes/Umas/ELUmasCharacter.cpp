@@ -1,6 +1,5 @@
 #include "Heroes/Umas/ELUmasCharacter.h"
 
-#include "Heroes/ELHeroDodges.h"
 #include "AbilitySystem/Abilities/ELAbilityMovement.h"
 #include "Core/ELGameplayTags.h"
 #include "Engine/World.h"
@@ -34,7 +33,6 @@ AELUmasCharacter::AELUmasCharacter()
 	};
 	AddDefault(UELAbilityJump::StaticClass(), ELGameplayTags::InputTagJump);
 	AddDefault(UELAbilityMantle::StaticClass(), ELGameplayTags::InputTagJump);
-	AddDefault(UELAbilityUmasDodge::StaticClass(), ELGameplayTags::InputTagAbilityOne);
 	AddDefault(UELAbilityUmasShot::StaticClass(), ELGameplayTags::InputTagAttackPrimary);
 	AddDefault(UELAbilityUmasAim::StaticClass(), ELGameplayTags::InputTagAttackSecondary);
 	AddDefault(UELAbilityUmasButt::StaticClass(), ELGameplayTags::InputTagAttackMelee);
@@ -105,7 +103,6 @@ TArray<FString> AELUmasCharacter::GetControlsHint() const
 		FString(TEXT("LMB|")) + NSLOCTEXT("AfterformControls", "LefoAHeavyShotHalfWithoutTheScope", "Lefo: a heavy shot (half without the scope)").ToString(),
 		FString(TEXT("RMB|")) + NSLOCTEXT("AfterformControls", "Scope50BreathPrecisionShot", "Scope: 50+ Breath = precision shot").ToString(),
 		FString(TEXT("V|")) + NSLOCTEXT("AfterformControls", "RifleButt", "Rifle butt").ToString(),
-		FString(TEXT("E|")) + NSLOCTEXT("AfterformControls", "Roll", "Roll").ToString(),
 		FString(TEXT("Q|")) + NSLOCTEXT("AfterformControls", "RelocateCoverSlide10MEnemiesLoseYou", "Relocate Cover: slide 10 m, enemies lose you").ToString(),
 		FString(TEXT("X|")) + NSLOCTEXT("AfterformControls", "GibsonKitStayByItForFasterBreath", "Gibson: kit, stay by it for faster Breath").ToString(),
 		FString(TEXT("C|")) + NSLOCTEXT("AfterformControls", "EximaDroneShowsWeakPointsBreaksDecoys", "Exima: drone shows weak points, breaks decoys").ToString(),

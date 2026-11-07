@@ -23,7 +23,6 @@ namespace ELGoalRules
 
 	/** Prices of the shop's services (ECONOMY 19.11). */
 	static constexpr int32 SmallHealPrice = 45;
-	static constexpr int32 CleansePrice = 70;
 	static constexpr int32 ResourcePrice = 75;
 	static const int32 RerollPrices[] = { 35, 60, 90 };
 
@@ -453,8 +452,8 @@ void AELDimensionGoal::OpenShop()
 	};
 	TArray<FELOffer> Offers;
 	Offers.Add(MakeService(EELOfferKind::SmallHeal, ELGoalRules::SmallHealPrice));
-	Offers.Add(MakeService(EELOfferKind::Cleanse, ELGoalRules::CleansePrice));
-	const int32 ArtifactSlots = 2;
+	// No cleansing shelf since 2026-11-07 (owner): by the time the shop opens, the effects have worn off by themselves.
+	const int32 ArtifactSlots = 3;
 	for (int32 Index = 0; Index < ArtifactSlots; ++Index)
 	{
 		// With the artifacts all out, the shelf holds a resource refill instead.

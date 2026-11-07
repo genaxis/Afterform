@@ -9,7 +9,9 @@
 #include "Core/ELSaveSubsystem.h"
 #include "UI/ELControlsReference.h"
 #include "Engine/World.h"
+#include "Core/ELSessionSubsystem.h"
 #include "HAL/IConsoleManager.h"
+#include "HAL/PlatformApplicationMisc.h"
 #include "Kismet/GameplayStatics.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "Misc/CommandLine.h"
@@ -115,6 +117,12 @@ void AELPlayerController::ClientNotifyHit_Implementation(bool bWeakPoint, float 
 void AELPlayerController::BeginPlay()
 {
 	Super::BeginPlay();
+
+	// The co-op pages follow the network search of this machine.
+	if (UELSessionSubsystem* Sessions = IsLocalController() ? UELSessionSubsystem::Get(this) : nullptr)
+	{
+		SessionsHandle = Sessions->OnChanged.AddUObject(this, &AELPlayerController::OnSessionsChanged);
+	}
 
 	// A new map has a new player state: it learns again what the player has returned.
 	ShareReturnTree();
@@ -247,8 +255,30 @@ void AELPlayerController::RunMenuLine(int32 Index, int32 Step)
 	case EELMenuCommand::OpenJoin:
 		Menu.Open(EELMenuPage::Join, this);
 		break;
+	case EELMenuCommand::OpenBrowse:
+		Menu.Open(EELMenuPage::Browse, this);
+		if (UELSessionSubsystem* Sessions = UELSessionSubsystem::Get(this))
+		{
+			Sessions->FindGames();
+		}
+		break;
+	case EELMenuCommand::SearchAgain:
+		if (UELSessionSubsystem* Sessions = UELSessionSubsystem::Get(this))
+		{
+			Sessions->FindGames();
+		}
+		break;
+	case EELMenuCommand::PasteAddress:
+	{
+		FString Clipboard;
+		FPlatformApplicationMisc::ClipboardPaste(Clipboard);
+		Menu.SetAddress(Clipboard);
+		Menu.Refresh(this);
+		break;
+	}
 	case EELMenuCommand::Host:
 	case EELMenuCommand::Join:
+	case EELMenuCommand::JoinFound:
 		if (Save)
 		{
 			// Each player's progress lives on their own machine (GDD 23.3): playing together needs a save here too.
@@ -261,14 +291,34 @@ void AELPlayerController::RunMenuLine(int32 Index, int32 Step)
 			{
 				Run->UseProfile(Save->GetActiveSlot());
 			}
+			UELSessionSubsystem* Sessions = UELSessionSubsystem::Get(this);
 			if (Item.Command == EELMenuCommand::Host)
 			{
-				UGameplayStatics::OpenLevel(this, FName(HubMap), true, TEXT("listen"));
+				// The hub as a listen server, announced on the network once it is loaded.
+				if (Sessions)
+				{
+					Sessions->HostGame(HubMap);
+				}
+				else
+				{
+					UGameplayStatics::OpenLevel(this, FName(HubMap), true, TEXT("listen"));
+				}
+			}
+			else if (Item.Command == EELMenuCommand::JoinFound && Sessions)
+			{
+				Sessions->JoinFound(Item.Slot);
 			}
 			else if (!Menu.GetAddress().IsEmpty())
 			{
 				// The same as the console's "open <address>": the engine connects and loads the host's map.
-				UGameplayStatics::OpenLevel(this, FName(*Menu.GetAddress()));
+				if (Sessions)
+				{
+					Sessions->JoinAddress(Menu.GetAddress());
+				}
+				else
+				{
+					UGameplayStatics::OpenLevel(this, FName(*Menu.GetAddress()));
+				}
 			}
 		}
 		break;
@@ -347,6 +397,10 @@ void AELPlayerController::LeaveToTitle()
 		Save->SetTitleDone(false);
 	}
 	// A host takes the others with it, a guest leaves the host: either way the next map is this machine's own hub.
+	if (UELSessionSubsystem* Sessions = UELSessionSubsystem::Get(this))
+	{
+		Sessions->EndSession();
+	}
 	UGameplayStatics::OpenLevel(this, FName(HubMap));
 }
 
@@ -378,6 +432,14 @@ bool AELPlayerController::HandleMenuKey(const FKey& Key)
 			Menu.Refresh(this);
 			return true;
 		}
+		if (Key == EKeys::V && IsInputKeyDown(EKeys::LeftControl))
+		{
+			FString Clipboard;
+			FPlatformApplicationMisc::ClipboardPaste(Clipboard);
+			Menu.SetAddress(Clipboard);
+			Menu.Refresh(this);
+			return true;
+		}
 	}
 	if (Key == EKeys::Up || Key == EKeys::W || Key == EKeys::Gamepad_DPad_Up || Key == EKeys::Gamepad_LeftStick_Up || Key == EKeys::MouseScrollUp)
 	{
@@ -389,8 +451,8 @@ bool AELPlayerController::HandleMenuKey(const FKey& Key)
 		Menu.Move(1);
 		return true;
 	}
-	const bool bLeft = Key == EKeys::Left || Key == EKeys::A || Key == EKeys::Gamepad_DPad_Left;
-	const bool bRight = Key == EKeys::Right || Key == EKeys::D || Key == EKeys::Gamepad_DPad_Right;
+	const bool bLeft = Key == EKeys::Left || Key == EKeys::A || Key == EKeys::Gamepad_DPad_Left || Key == EKeys::Gamepad_LeftStick_Left;
+	const bool bRight = Key == EKeys::Right || Key == EKeys::D || Key == EKeys::Gamepad_DPad_Right || Key == EKeys::Gamepad_LeftStick_Right;
 	if ((bLeft || bRight) && Menu.GetPage() == EELMenuPage::Controls)
 	{
 		Menu.TurnControlsTab(bLeft ? -1 : 1, this);
@@ -406,7 +468,7 @@ bool AELPlayerController::HandleMenuKey(const FKey& Key)
 		RunMenuLine(Menu.GetSelected());
 		return true;
 	}
-	if (Key == EKeys::Delete && Menu.GetPage() == EELMenuPage::Saves && Menu.GetItems().IsValidIndex(Menu.GetSelected()))
+	if ((Key == EKeys::Delete || Key == EKeys::Gamepad_FaceButton_Top) && Menu.GetPage() == EELMenuPage::Saves && Menu.GetItems().IsValidIndex(Menu.GetSelected()))
 	{
 		const FELMenuItem& Item = Menu.GetItems()[Menu.GetSelected()];
 		if (Item.Command == EELMenuCommand::LoadSave)
@@ -536,8 +598,44 @@ void AELPlayerController::SetFreeCursor(bool bShow)
 	}
 }
 
+void AELPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	if (UELSessionSubsystem* Sessions = UELSessionSubsystem::Get(this))
+	{
+		Sessions->OnChanged.Remove(SessionsHandle);
+	}
+	Super::EndPlay(EndPlayReason);
+}
+
+void AELPlayerController::OnSessionsChanged()
+{
+	if (Menu.GetPage() == EELMenuPage::Browse || Menu.GetPage() == EELMenuPage::Coop)
+	{
+		Menu.Refresh(this);
+	}
+}
+
+void AELPlayerController::NoteInputDevice(const FInputKeyEventArgs& Params)
+{
+	const bool bAnalog = Params.Key.IsAnalog();
+	if (Params.Key.IsGamepadKey())
+	{
+		// A resting stick still sends tiny values: only a firm tilt or a button switches the prompts to the gamepad.
+		if (!bAnalog ? Params.Event == IE_Pressed : FMath::Abs(Params.AmountDepressed) > 0.4f)
+		{
+			bUsingGamepad = true;
+		}
+	}
+	else if (!bAnalog ? Params.Event == IE_Pressed : FMath::Abs(Params.AmountDepressed) > 2.0f)
+	{
+		bUsingGamepad = false;
+	}
+}
+
 bool AELPlayerController::InputKey(const FInputKeyEventArgs& Params)
 {
+	NoteInputDevice(Params);
+
 	// Left Alt: the cursor comes out while it is held; a short tap keeps it out until the next press. A menu keeps it out anyway.
 	if (Params.Key == EKeys::LeftAlt && Menu.IsOpen())
 	{
@@ -572,7 +670,8 @@ bool AELPlayerController::InputKey(const FInputKeyEventArgs& Params)
 	// The controls reference: F2 opens and closes it, Esc closes it. While it is open, presses go to it, never to the hero
 	// (releases still pass, so a key held when it opened does not stay "held" in the game).
 	const bool bEscape = Params.Key == EKeys::Escape || Params.Key == EKeys::Gamepad_Special_Right;
-	if (Params.Event == IE_Pressed && ((Params.Key == EKeys::F2 && !Menu.IsOpen()) || (bEscape && bControlsOpen)))
+	const bool bReferenceKey = Params.Key == EKeys::F2 || Params.Key == EKeys::Gamepad_Special_Left;
+	if (Params.Event == IE_Pressed && ((bReferenceKey && !Menu.IsOpen()) || (bEscape && bControlsOpen)))
 	{
 		SetControlsOpen(!bControlsOpen);
 		return true;
@@ -587,6 +686,12 @@ bool AELPlayerController::InputKey(const FInputKeyEventArgs& Params)
 	}
 
 	// The menu: Esc opens the pause menu and steps back through pages; while a page is open, presses go to it.
+	// The B button steps back in an open menu, like Esc (in the game it is the dodge).
+	if (Params.Event == IE_Pressed && Params.Key == EKeys::Gamepad_FaceButton_Right && Menu.IsOpen() && Menu.GetParentPage() != Menu.GetPage())
+	{
+		OpenMenu(Menu.GetParentPage());
+		return true;
+	}
 	if (Params.Event == IE_Pressed && bEscape)
 	{
 		OpenMenu(Menu.IsOpen() ? Menu.GetParentPage() : EELMenuPage::Pause);

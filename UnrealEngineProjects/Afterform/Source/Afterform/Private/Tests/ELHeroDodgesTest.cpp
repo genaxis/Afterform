@@ -68,8 +68,9 @@ bool FELHeroDodgesTest::RunTest(const FString& Parameters)
 	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(2.0f));
 
 	TSharedPtr<TSet<EELDodgeStyle>> Styles = MakeShared<TSet<EELDodgeStyle>>();
-	for (const TCHAR* Name : { TEXT("Hans"), TEXT("Gwil"), TEXT("Gark"), TEXT("Lancer"), TEXT("Nemo"), TEXT("Rice"), TEXT("Spite"), TEXT("Umas"),
-		TEXT("Zart"), TEXT("Callisto"), TEXT("Okin"), TEXT("Frida") })
+	// Since 2026-11-07 eight heroes have a dodge; Nemo, Rice, Umas and Okin escape with their own skills.
+	for (const TCHAR* Name : { TEXT("Hans"), TEXT("Gwil"), TEXT("Gark"), TEXT("Lancer"), TEXT("Spite"), TEXT("Zart"), TEXT("Callisto"), TEXT("Frida"),
+		TEXT("Nemo"), TEXT("Rice"), TEXT("Umas"), TEXT("Okin") })
 	{
 		const FString Hero = Name;
 		TSharedPtr<FDodgeState> State = MakeShared<FDodgeState>();
@@ -118,10 +119,18 @@ bool FELHeroDodgesTest::RunTest(const FString& Parameters)
 				return;
 			}
 			const UELAbilityDodge* Dodge = Current->GetOwnDodge();
+			const bool bWithout = Hero == TEXT("Nemo") || Hero == TEXT("Rice") || Hero == TEXT("Umas") || Hero == TEXT("Okin");
+			if (bWithout)
+			{
+				TestNull(FString::Printf(TEXT("%s has no dodge"), *Hero), Dodge);
+				TestFalse(FString::Printf(TEXT("%s's E does not protect"), *Hero), State->bProtected);
+				return;
+			}
 			if (!TestNotNull(FString::Printf(TEXT("%s has a dodge of its own"), *Hero), Dodge))
 			{
 				return;
 			}
+			TestTrue(FString::Printf(TEXT("%s's dodge recovers in 3.5 s or more"), *Hero), Dodge->GetCooldownDuration() >= 3.5f);
 			Styles->Add(Dodge->GetDodgeStyle());
 			const float Moved = FVector::Dist2D(Current->GetActorLocation(), State->Start);
 			TestTrue(FString::Printf(TEXT("%s's %s protects while it lasts"), *Hero, *Dodge->GetDisplayName().ToString()), State->bProtected);
@@ -130,7 +139,7 @@ bool FELHeroDodgesTest::RunTest(const FString& Parameters)
 	}
 	ADD_LATENT_AUTOMATION_COMMAND(FELDodgeStep([this, Styles]()
 	{
-		TestTrue(FString::Printf(TEXT("The heroes dodge in many ways (%d styles)"), Styles->Num()), Styles->Num() >= 10);
+		TestTrue(FString::Printf(TEXT("The heroes dodge in many ways (%d styles)"), Styles->Num()), Styles->Num() >= 7);
 	}));
 	ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
 	return true;

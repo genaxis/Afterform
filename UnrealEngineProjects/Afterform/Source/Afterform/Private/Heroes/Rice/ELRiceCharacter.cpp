@@ -1,6 +1,5 @@
 #include "Heroes/Rice/ELRiceCharacter.h"
 
-#include "Heroes/ELHeroDodges.h"
 #include "AbilitySystem/Abilities/ELAbilityMovement.h"
 #include "Core/ELGameplayTags.h"
 #include "Engine/World.h"
@@ -34,7 +33,6 @@ AELRiceCharacter::AELRiceCharacter()
 	};
 	AddDefault(UELAbilityJump::StaticClass(), ELGameplayTags::InputTagJump);
 	AddDefault(UELAbilityMantle::StaticClass(), ELGameplayTags::InputTagJump);
-	AddDefault(UELAbilityRiceDodge::StaticClass(), ELGameplayTags::InputTagAbilityOne);
 	AddDefault(UELAbilityRiceShot::StaticClass(), ELGameplayTags::InputTagAttackPrimary);
 	AddDefault(UELAbilityRiceStream::StaticClass(), ELGameplayTags::InputTagAttackHeavy);
 	AddDefault(UELAbilityRiceAim::StaticClass(), ELGameplayTags::InputTagAttackSecondary);
@@ -98,7 +96,6 @@ TArray<FString> AELRiceCharacter::GetControlsHint() const
 		FString(TEXT("Hold LMB|")) + NSLOCTEXT("AfterformControls", "FireWithoutPause100HeatJams", "Fire without pause (100 Heat jams)").ToString(),
 		FString(TEXT("RMB|")) + NSLOCTEXT("AfterformControls", "Aim", "Aim").ToString(),
 		FString(TEXT("V|")) + NSLOCTEXT("AfterformControls", "Kick", "Kick").ToString(),
-		FString(TEXT("E|")) + NSLOCTEXT("AfterformControls", "Dodge", "Dodge").ToString(),
 		FString(TEXT("Q|")) + NSLOCTEXT("AfterformControls", "ReactiveShiftDash9MHoverInTheAir", "Reactive Shift: dash 9 m, hover in the air").ToString(),
 		FString(TEXT("X|")) + NSLOCTEXT("AfterformControls", "CrossVolleyAFanOf1030Heat", "Cross Volley: a fan of 10 (+30 Heat)").ToString(),
 		FString(TEXT("C|")) + NSLOCTEXT("AfterformControls", "AmberBurst8Shots20Heat", "Amber Burst: 8 shots (20+ Heat)").ToString(),

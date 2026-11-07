@@ -8,6 +8,7 @@
 #include "Core/ELSaveSubsystem.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "World/ELAbyssPortal.h"
 #include "World/ELHubAmbience.h"
@@ -129,18 +130,72 @@ void AELImmersionEdge::Tick(float DeltaSeconds)
 		return;
 	}
 
+	// Count the players' heroes: who fell into the rift, who stands ready at the end of the bridge.
 	const FBox Area = FBox::BuildAABB(GetActorLocation(), Extent);
+	const FBox ReadyArea = FBox::BuildAABB(ReadySpot, ReadyExtent);
+	TArray<AELHeroCharacter*> Jumpers;
+	int32 Total = 0;
+	int32 Ready = 0;
 	for (TActorIterator<AELHeroCharacter> It(GetWorld()); It; ++It)
 	{
-		if (Area.IsInside(It->GetActorLocation()))
+		if (!It->IsPlayerControlled())
 		{
-			bJumped = true;
-			if (UELRunSubsystem* Run = UELRunSubsystem::Get(this))
-			{
-				Run->BeginAttempt();
-			}
-			GameMode->BeginDive(TargetMap);
-			return;
+			continue;
+		}
+		++Total;
+		const FVector Where = It->GetActorLocation();
+		if (Area.IsInside(Where))
+		{
+			Jumpers.Add(*It);
+			++Ready;
+		}
+		else if (ReadyArea.IsInside(Where))
+		{
+			++Ready;
 		}
 	}
+	NoteReady(Ready, Total);
+	if (Jumpers.Num() == 0)
+	{
+		return;
+	}
+
+	if (Ready >= Total)
+	{
+		bJumped = true;
+		if (UELRunSubsystem* Run = UELRunSubsystem::Get(this))
+		{
+			Run->BeginAttempt();
+		}
+		GameMode->BeginDive(TargetMap);
+		return;
+	}
+
+	// Too early: the others are not at the edge yet. The jumper goes back onto the bridge and everyone is told.
+	for (AELHeroCharacter* Hero : Jumpers)
+	{
+		Hero->GetCharacterMovement()->StopMovementImmediately();
+		Hero->TeleportTo(WaitSpot, Hero->GetActorRotation(), false, true);
+	}
+	GameMode->BroadcastMessage(FText::Format(NSLOCTEXT("Afterform", "EdgeNotReady", "The team is not at the Edge yet: {0} of {1}. Everyone stands at the end of the bridge, then jump."),
+		FText::AsNumber(Ready - Jumpers.Num()), FText::AsNumber(Total)), 4.0f);
+	LastReady = Ready - Jumpers.Num();
+}
+
+void AELImmersionEdge::NoteReady(int32 Ready, int32 Total)
+{
+	if (Ready == LastReady)
+	{
+		return;
+	}
+	const bool bTell = Total > 1 && Ready > 0 && LastReady >= 0;
+	LastReady = Ready;
+	AELGameMode* GameMode = GetWorld()->GetAuthGameMode<AELGameMode>();
+	if (!bTell || !GameMode)
+	{
+		return;
+	}
+	const FText Line = Ready >= Total ? NSLOCTEXT("Afterform", "EdgeAllReady", "Everyone is at the Edge: jump to begin the attempt.")
+		: FText::Format(NSLOCTEXT("Afterform", "EdgeWaiting", "At the Edge: {0} of {1}. The jump opens when everyone stands here."), FText::AsNumber(Ready), FText::AsNumber(Total));
+	GameMode->BroadcastMessage(Line, 4.0f);
 }

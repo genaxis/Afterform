@@ -120,6 +120,9 @@ public:
 	/** True while the cursor is out (Left Alt held, or tapped to keep it out). */
 	bool IsFreeCursor() const { return bFreeCursor; }
 
+	/** True when this player touched a gamepad last (the interface then shows its buttons, unless the setting says otherwise). */
+	bool IsUsingGamepad() const { return bUsingGamepad; }
+
 	/** A Left Alt press shorter than this (seconds) keeps the cursor out until the next press; a longer one only while held. */
 	static constexpr float FreeCursorTapTime = 0.25f;
 
@@ -139,6 +142,7 @@ public:
 
 protected:
 	virtual void BeginPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 	virtual void PostProcessInput(const float DeltaTime, const bool bGamePaused) override;
 
 	/** Returns the ability system of the controlled hero (stored on the player state). */
@@ -170,6 +174,18 @@ private:
 
 	/** The cursor is out over the game (Left Alt). */
 	bool bFreeCursor = false;
+
+	/** The device this player touched last: a gamepad (true) or the keyboard and mouse (false). */
+	bool bUsingGamepad = false;
+
+	/** The games nearby changed (a search ended): the open list shows them. */
+	void OnSessionsChanged();
+
+	/** Handle of the session subsystem's change event. */
+	FDelegateHandle SessionsHandle;
+
+	/** Notes which device a key event came from (a firm stick tilt or a button; a real mouse move or a key). */
+	void NoteInputDevice(const FInputKeyEventArgs& Params);
 
 	/** The cursor was tapped out and stays until the next Left Alt press. */
 	bool bFreeCursorPinned = false;

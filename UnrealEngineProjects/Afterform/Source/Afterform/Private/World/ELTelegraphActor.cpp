@@ -55,6 +55,8 @@ AELTelegraphActor::AELTelegraphActor()
 	PrimaryActorTick.bCanEverTick = true;
 	bReplicates = true;
 	SetReplicatingMovement(false);
+	// Three times human scale: a warning must reach a guest as far as its attacker does (see AELCharacterBase).
+	SetNetCullDistanceSquared(FMath::Square(45000.0f));
 
 	USceneComponent* Root = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 	RootComponent = Root;

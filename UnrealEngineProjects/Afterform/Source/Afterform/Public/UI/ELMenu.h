@@ -25,6 +25,9 @@ enum class EELMenuPage : uint8
 	/** Typing the host's address. */
 	Join,
 
+	/** Games found on the local network. */
+	Browse,
+
 	/** Settings of this machine. */
 	Settings,
 
@@ -68,6 +71,18 @@ enum class EELMenuCommand : uint8
 	/** Opens the address page. */
 	OpenJoin,
 
+	/** Opens the list of games nearby and starts a search. */
+	OpenBrowse,
+
+	/** Looks for games nearby again. */
+	SearchAgain,
+
+	/** Joins the found game of the line (its place in the list is the line's Slot). */
+	JoinFound,
+
+	/** Puts the address from the clipboard into the address line. */
+	PasteAddress,
+
 	/** Joins the host at the typed address. */
 	Join,
 
@@ -94,6 +109,18 @@ enum class EELMenuCommand : uint8
 
 	/** Setting: damage numbers over enemies. */
 	DamageNumbers,
+
+	/** Setting: which buttons the interface shows (the device used last, keyboard and mouse, Xbox gamepad). */
+	Prompts,
+
+	/** Setting: dead zone of the gamepad sticks. */
+	PadDeadZone,
+
+	/** Setting: camera speed of the right stick. */
+	PadLookSpeed,
+
+	/** Setting: inverted up and down of the right stick. */
+	PadInvertY,
 
 	/** Opens the controls reference. */
 	OpenControls,
@@ -163,7 +190,7 @@ public:
 	FText GetTitle() const;
 
 	/** A short line of key hints under the page. */
-	FText GetHint() const;
+	FText GetHint(bool bGamepad = false) const;
 
 	/** The lines of the page open now. */
 	const TArray<FELMenuItem>& GetItems() const { return Items; }
@@ -191,6 +218,9 @@ public:
 
 	/** Removes the last character of the address. */
 	void EraseAddress();
+
+	/** Replaces the address (a paste from the clipboard: only digits, dots and a colon are kept). */
+	void SetAddress(const FString& Text);
 
 	/** The tab of the Controls page (a group of keys). */
 	int32 GetControlsTab() const { return ControlsTab; }

@@ -91,6 +91,29 @@ namespace ELVoxelPose
 			return FMath::SmoothStep(Edge0, Edge1, Value);
 		}
 
+		/**
+		 * The timing of a blow over its progress 0..1: a short pull back (anticipation, below 0), a fast strike that
+		 * overshoots a little (above 1) and settles. A heavy blow waits longer before it falls and lands harder.
+		 */
+		float StrikeCurve(float Alpha, bool bHeavy)
+		{
+			const float A = FMath::Clamp(Alpha, 0.0f, 1.0f);
+			const float WindEnd = bHeavy ? 0.34f : 0.2f;
+			const float HitEnd = WindEnd + (bHeavy ? 0.18f : 0.2f);
+			const float Back = bHeavy ? 0.16f : 0.1f;
+			const float Over = bHeavy ? 0.1f : 0.07f;
+			if (A < WindEnd)
+			{
+				return -Back * Ramp(0.0f, WindEnd, A);
+			}
+			if (A < HitEnd)
+			{
+				const float T = (A - WindEnd) / (HitEnd - WindEnd);
+				return FMath::Lerp(-Back, 1.0f + Over, 1.0f - FMath::Pow(1.0f - T, 3.0f));
+			}
+			return FMath::Lerp(1.0f + Over, 1.0f, Ramp(HitEnd, FMath::Min(HitEnd + 0.25f, 1.0f), A));
+		}
+
 		/** Sets both bones of an arm (forearm bent forward by Elbow degrees). */
 		void SetArm(FELVoxelPoseResult& Out, bool bLeft, const FQuat& Upper, float Elbow = 0.0f)
 		{
@@ -857,33 +880,55 @@ namespace ELVoxelPose
 		Out = FELVoxelPoseResult();
 
 		// ---------- Locomotion ----------
+		// A gait in four beats per step: contact (legs apart, body lowest), passing (the swinging leg folds under the body,
+		// body highest), and back. The swinging leg bends most while it travels forward; the hips turn with the leg in
+		// front and the shoulders against them; at a walk the weight shifts over the standing foot; a run pumps the arms.
 		const float Step = FMath::Sin(In.WalkPhase);
+		const float Travel = FMath::Cos(In.WalkPhase);
 		const float Stride = FMath::Clamp(In.Stride, 0.0f, 1.5f);
-		const float LegAmplitude = 30.0f * Stride;
+		const float RunShare = Ramp(0.5f, 1.4f, Stride);
+		const float WalkShare = Stride > 0.05f ? 1.0f - Ramp(0.45f, 1.0f, Stride) : 0.0f;
+		const float LegAmplitude = (28.0f + 8.0f * RunShare) * Stride;
 		const FVector Direction = In.MoveDirection.IsNearlyZero() ? ForwardAxis : In.MoveDirection.GetSafeNormal2D();
 
 		// A leg swings toward the movement direction: the swing axis is perpendicular to it.
 		const FVector LegAxis(Direction.Y, -Direction.X, 0.0f);
 		const FQuat LegLeft(LegAxis, FMath::DegreesToRadians(LegAmplitude * Step));
 		const FQuat LegRight(LegAxis, FMath::DegreesToRadians(-LegAmplitude * Step));
-		const float KneeLeft = 38.0f * Stride * FMath::Max(0.0f, -Step);
-		const float KneeRight = 38.0f * Stride * FMath::Max(0.0f, Step);
-		const float ArmSwing = -0.55f * LegAmplitude * Step * (In.bBackward ? -1.0f : 1.0f);
+		// The left leg travels forward while Travel > 0, the right one while Travel < 0; a standing leg stays a little soft.
+		const float SwingBend = (40.0f + 45.0f * RunShare) * Stride;
+		const float KneeLeft = 6.0f * Stride + SwingBend * FMath::Max(0.0f, Travel) * (0.6f + 0.4f * FMath::Max(0.0f, -Step));
+		const float KneeRight = 6.0f * Stride + SwingBend * FMath::Max(0.0f, -Travel) * (0.6f + 0.4f * FMath::Max(0.0f, Step));
+		const float ArmSwing = -(0.55f + 0.25f * RunShare) * LegAmplitude * Step * (In.bBackward ? -1.0f : 1.0f);
+		const float Elbow = 15.0f + 10.0f * Stride + 55.0f * RunShare;
 		const float Lean = -6.0f * Stride - (Stride > 1.1f ? 8.0f * (Stride - 1.1f) / 0.4f : 0.0f);
 		const float Breath = 1.5f * FMath::Sin(In.Time * 1.6f);
 
-		Out.Rotations.Add(Spine01, Turn(LeftAxis, Lean));
-		Out.Rotations.Add(Spine02, Turn(LeftAxis, Lean + Breath));
-		Out.Rotations.Add(Head, Turn(LeftAxis, In.AimPitch * 0.35f));
-		SetArm(Out, true, HangingArm(true, RelaxedArmAngle, ArmSwing), 15.0f + 25.0f * FMath::Min(Stride, 1.4f) * 0.5f);
-		SetArm(Out, false, HangingArm(false, RelaxedArmAngle, -ArmSwing), 15.0f + 25.0f * FMath::Min(Stride, 1.4f) * 0.5f);
+		// Hips toward the leg in front, shoulders against them (the counter-twist that makes a gait read from far away).
+		const float HipTwist = 7.0f * Stride * Step * (In.bBackward ? -1.0f : 1.0f);
+		const float ShoulderTwist = -1.6f * HipTwist;
+		// The weight over the standing foot at a walk (the body rolls a little toward it).
+		const float WeightRoll = 3.0f * WalkShare * Step;
+
+		// Standing: the weight moves slowly from foot to foot, the head looks around a little (two breaths per loop).
+		const float IdleShare = Stride <= 0.05f ? 1.0f : 0.0f;
+		const float IdleShift = IdleShare * FMath::Sin(In.Time * 0.8f);
+		const float IdleLook = IdleShare * 5.0f * FMath::Sin(In.Time * 0.8f + 1.3f);
+
+		Out.Rotations.Add(Spine01, Turn(UpAxis, HipTwist) * Turn(ForwardAxis, WeightRoll + 1.5f * IdleShift) * Turn(LeftAxis, Lean));
+		Out.Rotations.Add(Spine02, Turn(UpAxis, HipTwist + ShoulderTwist) * Turn(ForwardAxis, -0.5f * WeightRoll) * Turn(LeftAxis, Lean + Breath));
+		Out.Rotations.Add(Head, Turn(UpAxis, IdleLook - 0.6f * (HipTwist + ShoulderTwist)) * Turn(LeftAxis, In.AimPitch * 0.35f - 0.4f * Lean));
+		const FQuat Shoulders = Turn(UpAxis, HipTwist + ShoulderTwist);
+		SetArm(Out, true, Shoulders * HangingArm(true, RelaxedArmAngle - 4.0f * RunShare + 1.5f * Breath, ArmSwing), Elbow + 12.0f * RunShare * FMath::Max(0.0f, Step));
+		SetArm(Out, false, Shoulders * HangingArm(false, RelaxedArmAngle - 4.0f * RunShare + 1.5f * Breath, -ArmSwing), Elbow + 12.0f * RunShare * FMath::Max(0.0f, -Step));
 		SetLeg(Out, true, LegLeft, KneeLeft);
 		SetLeg(Out, false, LegRight, KneeRight);
 
-		// Feet stay level with the ground (a voxel foot reads best flat), with a small toe-off.
-		Out.Rotations.Add(FootL, Turn(LeftAxis, -10.0f * Stride * FMath::Max(0.0f, -Step)));
-		Out.Rotations.Add(FootR, Turn(LeftAxis, -10.0f * Stride * FMath::Max(0.0f, Step)));
-		Out.PelvisOffset = FVector(0.0f, 0.0f, -15.0f * Stride * FMath::Abs(Step));
+		// Feet stay level with the ground (a voxel foot reads best flat): the heel lands, the toes push off behind.
+		Out.Rotations.Add(FootL, Turn(LeftAxis, -14.0f * Stride * FMath::Max(0.0f, -Step) + 6.0f * Stride * FMath::Max(0.0f, Step) * FMath::Max(0.0f, -Travel)));
+		Out.Rotations.Add(FootR, Turn(LeftAxis, -14.0f * Stride * FMath::Max(0.0f, Step) + 6.0f * Stride * FMath::Max(0.0f, -Step) * FMath::Max(0.0f, Travel)));
+		// Lowest at contact, highest at passing; a run has a short flight in the middle of each step.
+		Out.PelvisOffset = FVector(5.0f * WalkShare * Step + 6.0f * IdleShift, 0.0f, -(15.0f + 10.0f * RunShare) * Stride * FMath::Abs(Step) + 8.0f * RunShare * (1.0f - FMath::Abs(Step)));
 
 		float GripLeft = 18.0f;
 		float GripRight = 18.0f;
@@ -974,7 +1019,7 @@ namespace ELVoxelPose
 		}
 
 		const bool bSwinging = In.SwingAlpha >= 0.0f;
-		const float SwingEased = bSwinging ? FMath::InterpEaseInOut(0.0f, 1.0f, FMath::Clamp(In.SwingAlpha, 0.0f, 1.0f), 2.0f) : 0.0f;
+		const float SwingEased = bSwinging ? StrikeCurve(In.SwingAlpha, In.bSwingHeavy) : 0.0f;
 
 		// ---------- Weapon styles ----------
 		if (!bBodyBusy && In.Style == EELVoxelPoseStyle::Sword)
@@ -1434,8 +1479,30 @@ namespace ELVoxelPose
 			BuildMotion(In, Out, GripLeft, GripRight, bPointRight);
 		}
 
+		// ---------- The body behind a blow: the hips drop, the chest drives into it, the front foot steps ----------
+		if (!bBodyBusy && bSwinging && In.MotionAlpha < 0.0f)
+		{
+			const float A = FMath::Clamp(In.SwingAlpha, 0.0f, 1.0f);
+			const float Weight = In.bSwingHeavy ? 1.6f : 1.0f;
+			const float Coil = Ramp(0.0f, In.bSwingHeavy ? 0.34f : 0.2f, A) * (1.0f - Ramp(0.2f, 0.45f, A));
+			const float Drive = Ramp(In.bSwingHeavy ? 0.32f : 0.18f, In.bSwingHeavy ? 0.5f : 0.4f, A) * (1.0f - Ramp(0.65f, 1.0f, A));
+			AddTurn(Out, Spine01, Turn(LeftAxis, (4.0f * Coil - 7.0f * Drive) * Weight));
+			AddTurn(Out, ThighL, Turn(LeftAxis, 10.0f * Drive * Weight));
+			AddTurn(Out, ThighR, Turn(LeftAxis, -6.0f * Drive * Weight));
+			Out.PelvisOffset += FVector(0.0f, 0.0f, (6.0f * Coil - 18.0f * Drive) * Weight);
+		}
+
 		// ---------- Reactions on top of everything ----------
 		BuildReactions(In, Out);
+
+		// ---------- Cloth: a skirt or a mantle hangs between the thighs, a cloak streams back with speed ----------
+		{
+			const FQuat Between = FQuat::Slerp(Existing(Out, ThighL), Existing(Out, ThighR), 0.5f);
+			const float Flutter = FMath::Sin(In.Time * 6.0f + In.WalkPhase) * 2.0f * Stride;
+			const FQuat Lag = Turn(LeftAxis, -(4.0f + 5.0f * RunShare) * Stride + (In.bFalling ? 10.0f : 0.0f) + Flutter);
+			Out.Rotations.Add(TEXT("skirt"), Lag * FQuat::Slerp(FQuat::Identity, Between, 0.45f));
+			Out.Rotations.Add(TEXT("cloak"), Turn(LeftAxis, -(6.0f + 10.0f * RunShare) * Stride - (In.bFalling ? 18.0f : 0.0f) + Flutter) * Existing(Out, Spine02));
+		}
 
 		// ---------- Ping: point at the spot with the free hand ----------
 		if (!bBodyBusy && In.PingAlpha >= 0.0f)

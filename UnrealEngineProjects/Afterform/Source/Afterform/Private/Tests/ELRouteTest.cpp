@@ -220,11 +220,11 @@ bool FELRouteRulesTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Every row can be rolled, the cursed portal's too"), ELArtifacts::RollRarity(ELArtifacts::GetGoalOdds(EELPortalType::Cursed, false, false), 0, 0, Random) != EELRarity::Common);
 
 	// Rarities the registry lacks fall to the nearest below.
-	TArray<EELArtifact> Pool = { EELArtifact::InterworldBoots, EELArtifact::BrokenHalo, EELArtifact::TornCrown };
+	TArray<EELArtifact> Pool = { EELArtifact::VesselOfEchoes, EELArtifact::BrokenHalo, EELArtifact::TornCrown };
 	TestTrue(TEXT("A Legendary roll takes the best below it"), ELArtifacts::TakeByRarity(Pool, EELRarity::Legendary, Random) == EELArtifact::BrokenHalo);
 	TestTrue(TEXT("A cursed roll takes the cursed one"), ELArtifacts::TakeByRarity(Pool, EELRarity::Cursed, Random) == EELArtifact::TornCrown);
 	TestEqual(TEXT("A taken artifact leaves the pool"), Pool.Num(), 1);
-	TestTrue(TEXT("A cursed roll without one takes what is left"), ELArtifacts::TakeByRarity(Pool, EELRarity::Cursed, Random) == EELArtifact::InterworldBoots);
+	TestTrue(TEXT("A cursed roll without one takes what is left"), ELArtifacts::TakeByRarity(Pool, EELRarity::Cursed, Random) == EELArtifact::VesselOfEchoes);
 	TestTrue(TEXT("An empty pool gives nothing"), ELArtifacts::TakeByRarity(Pool, EELRarity::Rare, Random) == EELArtifact::None);
 	TestTrue(TEXT("Clean raises a rarity"), ELArtifacts::RaiseRarity(EELRarity::Uncommon) == EELRarity::Rare);
 	TestTrue(TEXT("A cursed option stays cursed"), ELArtifacts::RaiseRarity(EELRarity::Cursed) == EELRarity::Cursed);

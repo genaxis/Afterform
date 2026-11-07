@@ -250,6 +250,7 @@ UELAbilitySpiteDodge::UELAbilitySpiteDodge()
 	DodgeStyle = EELDodgeStyle::Vanish;
 	DodgeDistance = 1500.0f;
 	DodgeDuration = 0.3f;
+	CooldownDuration = 5.0f;
 }
 
 void UELAbilitySpiteDodge::ActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo, const FGameplayEventData* TriggerEventData)

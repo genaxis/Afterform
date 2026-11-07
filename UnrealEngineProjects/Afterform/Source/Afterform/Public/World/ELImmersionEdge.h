@@ -8,6 +8,8 @@
  * The Immersion Edge of the Interworld (GDD 8.1): an invisible box in the rift under the end of the broken bridge.
  * A hero who jumps off and falls into it starts the run: entering danger is the player's own physical act.
  * This fixes the attempt and its seed (GDD 10.2) and moves everyone to the Abyss.
+ * In co-op the jump waits for the team (owner's test of 2026-11-07): it opens only when every player stands at the end of
+ * the bridge (ReadySpot) or is already falling; a hero who jumps early is put back on the bridge.
  */
 UCLASS()
 class AFTERFORM_API AELImmersionEdge : public AActor
@@ -26,6 +28,18 @@ public:
 	/** Half sizes of the box (cm). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Interworld")
 	FVector Extent = FVector(7000.0f, 6400.0f, 1300.0f);
+
+	/** Middle of the end of the bridge (cm): a player standing here is ready to jump. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Interworld")
+	FVector ReadySpot = FVector(0.0f, 10400.0f, 600.0f);
+
+	/** Half sizes of the ready place (cm). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Interworld")
+	FVector ReadyExtent = FVector(2600.0f, 1400.0f, 1600.0f);
+
+	/** Where a hero who jumped before the team was ready is put back (cm). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Interworld")
+	FVector WaitSpot = FVector(0.0f, 10000.0f, 400.0f);
 
 	/** Map the dive leads to. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Interworld")
@@ -52,6 +66,12 @@ private:
 	/** Tells the player about an unfinished attempt and about a profile that needed repair. */
 	void ShowNotes();
 
+	/** Tells everyone how many stand ready, when that number changes. */
+	void NoteReady(int32 Ready, int32 Total);
+
 	/** True once the attempt has begun. */
 	bool bJumped = false;
+
+	/** Players ready at the last look (-1 = not counted yet). */
+	int32 LastReady = -1;
 };

@@ -328,7 +328,8 @@ UELAbilityDodge::UELAbilityDodge()
 	CancelAbilitiesWithTag.AddTag(ELGameplayTags::AbilityAttackHeavy);
 	CancelAbilitiesWithTag.AddTag(ELGameplayTags::AbilityBlock);
 
-	CooldownDuration = 0.75f;
+	// A dodge is a rare, decisive answer, not a second dash (owner feedback 2026-11-07: 0.75 s was far too fast).
+	CooldownDuration = 4.0f;
 	CooldownTag = ELGameplayTags::CooldownDodge;
 }
 
@@ -520,14 +521,6 @@ void UELAbilityDodge::OnDodgeFinished()
 		bRestoreOrient = false;
 	}
 	OnDodgeDone();
-
-	// The Interworld Boots: the first dodge on a map gives its cooldown back.
-	const UAbilitySystemComponent* AbilitySystem = GetAbilitySystemComponentFromActorInfo();
-	AELPlayerState* Player = ELArtifacts::FindOwner(AbilitySystem);
-	if (Player && Player->HasAuthority() && CooldownTag.IsValid() && Player->TakeFreeDodge())
-	{
-		GetAbilitySystemComponentFromActorInfo()->RemoveActiveEffectsWithGrantedTags(FGameplayTagContainer(CooldownTag));
-	}
 
 	if (IsActive())
 	{

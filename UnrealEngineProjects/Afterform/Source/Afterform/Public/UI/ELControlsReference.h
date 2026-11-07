@@ -3,6 +3,8 @@
 #include "CoreMinimal.h"
 
 class AELHeroCharacter;
+class UELInputConfig;
+struct FGameplayTag;
 struct FKey;
 
 /** One line of the controls reference: the keys, what they do, an optional HUD icon. */
@@ -17,7 +19,7 @@ struct FELControlsRow
 	/** HUD icon of the ability on this key (None = no icon). */
 	FName Icon;
 
-	/** True for controls the GDD plans but the prototype does not have yet (drawn dimmed). */
+	/** True draws the row dimmed (no row is dimmed since 2026-11-07: the reference lists only what the game has). */
 	bool bPlanned = false;
 };
 
@@ -44,6 +46,12 @@ namespace ELControlsReference
 	/** Builds every page for this hero (keys from its input layout, ability names from its ability system). */
 	AFTERFORM_API TArray<FELControlsPage> BuildPages(const AELHeroCharacter* Hero);
 
-	/** Short name of a key for a key cap ("LMB", "Shift", "Space", "RT", "Left stick"). */
+	/** Short name of a key for a key cap ("LMB", "Shift", "Space", "RT", "LS", "D-up"). */
 	AFTERFORM_API FString ShortKeyName(const FKey& Key);
+
+	/** The gamepad buttons of keyboard keys as a hint writes them ("Hold LMB" -> "Hold RT", "Q" -> "RB", "F2" -> "View"); empty when the gamepad has none. */
+	AFTERFORM_API FString GamepadKeys(const UELInputConfig* Config, const FString& KeyboardKeys);
+
+	/** The first key of an input tag in the hero's layout, on the keyboard and mouse or on the gamepad ("E" / "B"). */
+	AFTERFORM_API FString KeyFor(const AELHeroCharacter* Hero, const FGameplayTag& InputTag, bool bGamepad);
 }

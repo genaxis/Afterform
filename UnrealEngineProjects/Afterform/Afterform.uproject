@@ -29,6 +29,18 @@
 		{
 			"Name": "ContentBrowserClassDataSource",
 			"Enabled": false
+		},
+		{
+			"Name": "OnlineSubsystem",
+			"Enabled": true
+		},
+		{
+			"Name": "OnlineSubsystemNull",
+			"Enabled": true
+		},
+		{
+			"Name": "OnlineSubsystemUtils",
+			"Enabled": true
 		}
 	],
 	"Modules": [

@@ -15,7 +15,7 @@
 
 const TArray<EELArtifact>& ELArtifacts::GetAll()
 {
-	static const TArray<EELArtifact> All = { EELArtifact::ExecutionShard, EELArtifact::BrokenHalo, EELArtifact::InterworldBoots, EELArtifact::TornCrown,
+	static const TArray<EELArtifact> All = { EELArtifact::ExecutionShard, EELArtifact::BrokenHalo, EELArtifact::VesselOfEchoes, EELArtifact::TornCrown,
 		EELArtifact::MarkOfFinalStrike, EELArtifact::WeakPointSeal, EELArtifact::AshOfFirstReturn };
 	return All;
 }
@@ -27,8 +27,8 @@ const FELArtifactInfo& ELArtifacts::GetInfo(EELArtifact Artifact)
 			NSLOCTEXT("Afterform", "ArtExecutionText", "Killing an elite releases a short damage wave"), EELRarity::Rare, 310, 1 } },
 		{ EELArtifact::BrokenHalo, { NSLOCTEXT("Afterform", "ArtHalo", "Broken Halo"), NSLOCTEXT("Afterform", "FamDefense", "Defense"),
 			NSLOCTEXT("Afterform", "ArtHaloText", "The first lethal hit in a dimension leaves you at 1 health, shaken"), EELRarity::Rare, 310, 1 } },
-		{ EELArtifact::InterworldBoots, { NSLOCTEXT("Afterform", "ArtBoots", "Interworld Boots"), NSLOCTEXT("Afterform", "FamMobility", "Mobility"),
-			NSLOCTEXT("Afterform", "ArtBootsText", "The first dodge after entering a portal is free"), EELRarity::Common, 120, 0 } },
+		{ EELArtifact::VesselOfEchoes, { NSLOCTEXT("Afterform", "ArtVessel", "Vessel of Echoes"), NSLOCTEXT("Afterform", "FamResource", "Resource"),
+			NSLOCTEXT("Afterform", "ArtVesselText", "Resource gained over the maximum turns into Awakening charge"), EELRarity::Common, 120, 0 } },
 		{ EELArtifact::TornCrown, { NSLOCTEXT("Afterform", "ArtCrown", "Torn Crown"), NSLOCTEXT("Afterform", "FamCursed", "Cursed"),
 			NSLOCTEXT("Afterform", "ArtCrownText", "+25% damage to elites, but elites attack 30% more often"), EELRarity::Cursed, 155, 0 } },
 		{ EELArtifact::MarkOfFinalStrike, { NSLOCTEXT("Afterform", "ArtMark", "Mark of the Final Strike"), NSLOCTEXT("Afterform", "FamAttack2", "Attack"),

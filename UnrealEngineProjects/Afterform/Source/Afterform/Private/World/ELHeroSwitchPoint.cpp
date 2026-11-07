@@ -64,8 +64,11 @@ void AELHeroSwitchPoint::BeginPlay()
 	Super::BeginPlay();
 
 	// The crystals of the test maps are a tester's tool: during a run the hero stays the one chosen in the Interworld.
+	// A guest never knows of the run (it lives on the host), and a built game reaches these maps only in a run, so both
+	// drop them too (owner's co-op test of 2026-11-07: the guest saw pedestals in the dimensions).
 	const UELRunSubsystem* Run = UELRunSubsystem::Get(this);
-	if (!bShowShell && Run && Run->IsAttemptRunning())
+	const bool bInRun = (Run && Run->IsAttemptRunning()) || GetNetMode() == NM_Client || !GIsEditor;
+	if (!bShowShell && bInRun)
 	{
 		Destroy();
 		return;

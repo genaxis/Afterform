@@ -71,9 +71,6 @@ public:
 	/** Server: copies the run's record of this player. */
 	void SetRunRecord(const FELWallet& InWallet, const TArray<EELArtifact>& InArtifacts);
 
-	/** Server: true once per map: the Interworld Boots' free dodge. */
-	bool TakeFreeDodge();
-
 	/** Server: true once per map: the Broken Halo saves the hero. */
 	bool TakeHaloSave();
 
@@ -126,9 +123,6 @@ private:
 
 	/** Server-only handle of the Return Protocol scar effect. */
 	FActiveGameplayEffectHandle ReturnScarHandle;
-
-	/** Server: the free dodge of this map is spent. */
-	bool bFreeDodgeUsed = false;
 
 	/** Server: the Halo's save of this map is spent. */
 	bool bHaloUsed = false;

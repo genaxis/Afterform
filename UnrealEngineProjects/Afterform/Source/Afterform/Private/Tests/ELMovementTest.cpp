@@ -8,6 +8,7 @@
 #include "AbilitySystem/ELAbilitySystemComponent.h"
 #include "Characters/ELCharacterData.h"
 #include "Characters/ELEnemyCharacter.h"
+#include "Core/ELDebugSubsystem.h"
 #include "Characters/ELHeroCharacter.h"
 #include "Characters/ELVoxelAnimator.h"
 #include "Components/CapsuleComponent.h"
@@ -289,9 +290,14 @@ bool FELMovementTest::RunTest(const FString& Parameters)
 	TSharedPtr<float> StaminaBefore = MakeShared<float>(0.0f);
 	ADD_LATENT_AUTOMATION_COMMAND(FELMovementStep([]()
 	{
-		// An open stretch of the arena (the spot of the Nemo and Rice test): nothing stops a long run north.
+		// An open stretch of the arena (the spot of the Nemo and Rice test): nothing stops a long run north. The arena's
+		// enemies stand still, so a Chain Worker walking into the hero never cuts the run short.
 		if (AELHeroCharacter* Hero = GetHero())
 		{
+			if (UELDebugSubsystem* Debug = UELDebugSubsystem::Get(Hero))
+			{
+				Debug->SetEnemiesFrozen(true);
+			}
 			Hero->SetActorLocation(FVector(0.0f, -5000.0f, 400.0f), false, nullptr, ETeleportType::TeleportPhysics);
 		}
 	}));

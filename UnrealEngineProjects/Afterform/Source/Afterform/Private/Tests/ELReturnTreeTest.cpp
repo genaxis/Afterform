@@ -29,6 +29,17 @@
 
 namespace ELReturnTreeTestUtils
 {
+	/** Nodes of a hero whose effect works (the only ones the Obelisk shows). */
+	static int32 BuiltNodes(const TCHAR* Hero)
+	{
+		int32 Count = 0;
+		for (const FELTreeNode* Node : ELReturnTree::GetHeroNodes(Hero))
+		{
+			Count += Node && ELReturnTree::GetNodeTag(Node->Id).IsValid() ? 1 : 0;
+		}
+		return Count;
+	}
+
 	/** Returns the running PIE world, if any. */
 	static UWorld* GetPlayWorld()
 	{
@@ -238,7 +249,9 @@ bool FELReturnTreeMapTest::RunTest(const FString& Parameters)
 	ADD_LATENT_AUTOMATION_COMMAND(FELTreeStep([this]()
 	{
 		UELRunSubsystem* Run = GetRun();
-		TestEqual(TEXT("The tree of Hans stands"), GetObelisk()->GetNodeCount(), 12);
+		// Only nodes that work stand at the Obelisk (owner, 2026-11-07): Hans has three so far.
+		TestEqual(TEXT("The working nodes of Hans stand"), GetObelisk()->GetNodeCount(), BuiltNodes(TEXT("Hans")));
+		TestTrue(TEXT("Hans has working nodes"), BuiltNodes(TEXT("Hans")) > 0);
 		TestTrue(TEXT("A node with a requirement waits for it"), Run->GetNodeState(*ELReturnTree::Find(TEXT("RT_HANS_A02"))) == EELTreeNodeState::Locked);
 		TestTrue(TEXT("A node whose effect is not built is not for sale"), Run->GetNodeState(*ELReturnTree::Find(TEXT("RT_HANS_M01"))) == EELTreeNodeState::NotBuilt);
 		TestTrue(TEXT("The first node is for sale"), Run->GetNodeState(*ELReturnTree::Find(TEXT("RT_HANS_A01"))) == EELTreeNodeState::Available);
@@ -303,7 +316,7 @@ bool FELReturnTreeMapTest::RunTest(const FString& Parameters)
 	ADD_LATENT_AUTOMATION_COMMAND(FELTreeStep([this]()
 	{
 		TestEqual(TEXT("Gwil now"), GetHeroName(), FString(TEXT("Gwil")));
-		TestEqual(TEXT("The tree changes with the hero"), GetObelisk()->GetNodeCount(), 12);
+		TestEqual(TEXT("The tree changes with the hero"), GetObelisk()->GetNodeCount(), BuiltNodes(TEXT("Gwil")));
 		TestTrue(TEXT("Tidal Step"), GetRun()->BuyTreeNode(TEXT("RT_GWIL_M01")));
 		TestTrue(TEXT("Silent Focus"), GetRun()->BuyTreeNode(TEXT("RT_GWIL_E01")));
 		Cast<AELPlayerController>(GetHero()->GetController())->ShareReturnTree();

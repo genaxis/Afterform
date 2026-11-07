@@ -223,6 +223,9 @@ protected:
 	/** Camera input handler. */
 	void InputLook(const FInputActionValue& Value);
 
+	/** Right stick: turns the camera at a speed (degrees per second), with the dead zone, curve and settings of ELPadInput. */
+	void InputLookPad(const FInputActionValue& Value);
+
 	/** Ability input pressed: forwards the tag to the ability system. */
 	void InputAbilityPressed(FGameplayTag InputTag);
 

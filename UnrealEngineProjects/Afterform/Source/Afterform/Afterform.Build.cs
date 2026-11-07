@@ -27,7 +27,11 @@ public class Afterform : ModuleRules
 			"Slate",
 			"SlateCore",
 			"CoreOnline",
-			"EngineSettings"
+			"EngineSettings",
+			"OnlineSubsystem",
+			"OnlineSubsystemUtils",
+			"Sockets",
+			"ApplicationCore"
 		});
 
 		// Editor-only: Play In Editor automation tests and imported art checks (Private/Tests).

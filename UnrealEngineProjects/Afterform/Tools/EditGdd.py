@@ -49,6 +49,11 @@ class GddDocument:
             raise ValueError("%s: expected one paragraph '%s', found %d" % (self.path, text, len(found)))
         return found[0]
 
+    def find_containing(self, part):
+        """The whole text of the one paragraph that contains `part`, or None."""
+        found = [paragraph_text(m.group(0)).strip() for m in PARAGRAPH.finditer(self.xml) if part in paragraph_text(m.group(0))]
+        return found[0] if len(found) == 1 else None
+
     def has(self, text):
         """True if a paragraph with exactly this text exists."""
         return any(paragraph_text(m.group(0)).strip() == text.strip() for m in PARAGRAPH.finditer(self.xml))

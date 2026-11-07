@@ -23,8 +23,8 @@ enum class EELArtifact : uint8
 	/** The first lethal hit in a dimension leaves the hero at 1 health and causes a Return Shock. */
 	BrokenHalo,
 
-	/** The first dodge after entering a portal is free. */
-	InterworldBoots,
+	/** Resource gained over the maximum turns into Awakening charge (replaced the free dodge of the Interworld Boots, 2026-11-07). */
+	VesselOfEchoes,
 
 	/** More damage against elites, but elites attack more often. */
 	TornCrown,
@@ -195,6 +195,9 @@ namespace ELArtifacts
 	/** Radius (cm) and damage of the wave of the Execution Shard. */
 	inline constexpr float WaveRadius = 1800.0f;
 	inline constexpr float WaveDamage = 30.0f;
+
+	/** Awakening charge (of 100) the Vessel of Echoes gives for one full bar of resource over the maximum. */
+	inline constexpr float OverflowChargePerBar = 25.0f;
 
 	/** Seconds of the Ash of the First Return. */
 	inline constexpr float AshSeconds = 6.0f;

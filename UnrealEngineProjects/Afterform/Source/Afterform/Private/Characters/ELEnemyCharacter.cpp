@@ -450,7 +450,7 @@ void AELEnemyCharacter::SetupPhaseSignals(const FELBossPhase& Phase)
 	// The terrace field (Architect of False Steps): laid on the ground near the boss once, a new phase changes its mode.
 	if (Phase.TerraceMode != EELTerraceMode::None)
 	{
-		if (!TerraceField.IsValid())
+		if (!GetTerraceField())
 		{
 			const FVector Feet = GetActorLocation() - FVector(0.0f, 0.0f, GetCapsuleComponent()->GetScaledCapsuleHalfHeight());
 			FVector FieldCenter = Feet + Phase.TerraceFieldOffset;
@@ -464,7 +464,7 @@ void AELEnemyCharacter::SetupPhaseSignals(const FELBossPhase& Phase)
 			Parameters.Owner = this;
 			TerraceField = GetWorld()->SpawnActor<AELTerraceField>(AELTerraceField::StaticClass(), FTransform(FRotator::ZeroRotator, FieldCenter), Parameters);
 		}
-		if (AELTerraceField* Field = TerraceField.Get())
+		if (AELTerraceField* Field = GetTerraceField())
 		{
 			Field->Configure(Phase);
 		}
@@ -474,10 +474,10 @@ void AELEnemyCharacter::SetupPhaseSignals(const FELBossPhase& Phase)
 			EnemyAbilitySystem->SetLooseGameplayTagCount(ELGameplayTags::StateInvulnerable, 1, EGameplayTagReplicationState::TagOnly);
 		}
 	}
-	else if (AELTerraceField* Field = TerraceField.Get())
+	else if (AELTerraceField* Field = GetTerraceField())
 	{
 		Field->Destroy();
-		TerraceField.Reset();
+		TerraceField = nullptr;
 	}
 
 	// Projections (Saint Parallax): the ring of false silhouettes of this phase.
@@ -1023,6 +1023,11 @@ bool AELEnemyCharacter::IsElite() const
 	return EnemyData && EnemyData->bElite;
 }
 
+AELTerraceField* AELEnemyCharacter::GetTerraceField() const
+{
+	return IsValid(TerraceField) ? TerraceField.Get() : nullptr;
+}
+
 bool AELEnemyCharacter::IsBoss() const
 {
 	const EELEnemyRole EnemyRole = GetRole();
@@ -1503,11 +1508,11 @@ void AELEnemyCharacter::CleanUpBossObjects()
 		Lanes->Destroy();
 	}
 	SignalLanes.Reset();
-	if (AELTerraceField* Field = TerraceField.Get())
+	if (AELTerraceField* Field = GetTerraceField())
 	{
 		Field->Destroy();
 	}
-	TerraceField.Reset();
+	TerraceField = nullptr;
 	GetWorldTimerManager().ClearTimer(ShuffleTimer);
 	for (const TWeakObjectPtr<AELEnemyCharacter>& Projection : Projections)
 	{
@@ -1916,6 +1921,7 @@ void AELEnemyCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Ou
 	DOREPLIFETIME(AELEnemyCharacter, bMirrorCopy);
 	DOREPLIFETIME(AELEnemyCharacter, RefractCharges);
 	DOREPLIFETIME(AELEnemyCharacter, bDecoyLooksReal);
+	DOREPLIFETIME(AELEnemyCharacter, TerraceField);
 }
 
 void AELEnemyCharacter::OnRepDecoyLook()

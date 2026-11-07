@@ -112,16 +112,6 @@ void AELPlayerState::SetRunRecord(const FELWallet& InWallet, const TArray<EELArt
 	Artifacts = InArtifacts;
 }
 
-bool AELPlayerState::TakeFreeDodge()
-{
-	if (bFreeDodgeUsed || !HasArtifact(EELArtifact::InterworldBoots))
-	{
-		return false;
-	}
-	bFreeDodgeUsed = true;
-	return true;
-}
-
 bool AELPlayerState::TakeHaloSave()
 {
 	if (bHaloUsed || !HasArtifact(EELArtifact::BrokenHalo))

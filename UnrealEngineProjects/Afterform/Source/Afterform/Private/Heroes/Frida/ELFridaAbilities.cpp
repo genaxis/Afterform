@@ -133,6 +133,7 @@ UELAbilityFridaDodge::UELAbilityFridaDodge()
 	DodgeDistance = 1900.0f;
 	DodgeDuration = 0.5f;
 	DodgeHeight = 220.0f;
+	CooldownDuration = 5.0f;
 }
 
 void UELAbilityFridaDodge::ActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo, const FGameplayEventData* TriggerEventData)

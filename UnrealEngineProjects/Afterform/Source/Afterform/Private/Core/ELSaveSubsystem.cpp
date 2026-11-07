@@ -17,7 +17,8 @@ namespace ELSaveKinds
 	static const TCHAR* Settings = TEXT("SettingsSave");
 
 	/** Settings of this machine that exist so far: all are console values. */
-	static const TCHAR* const SettingNames[] = { TEXT("Afterform.CameraShake"), TEXT("Afterform.DamageNumbers"), TEXT("Afterform.HUDScale") };
+	static const TCHAR* const SettingNames[] = { TEXT("Afterform.CameraShake"), TEXT("Afterform.DamageNumbers"), TEXT("Afterform.HUDScale"),
+		TEXT("Afterform.Prompts"), TEXT("Afterform.Pad.DeadZone"), TEXT("Afterform.Pad.LookSpeed"), TEXT("Afterform.Pad.InvertY") };
 }
 
 UELSaveSubsystem* UELSaveSubsystem::Get(const UObject* WorldContext)

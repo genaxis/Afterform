@@ -274,6 +274,25 @@ protected:
 	/** Small filled pixel diamond (compass markers, ultimate seal). */
 	void DrawDiamond(float CenterX, float CenterY, int32 Radius, const FLinearColor& Color);
 
+	/** A filled pixel disc (the round face buttons of a gamepad). Radius in units. */
+	void DrawDisc(float CenterX, float CenterY, int32 Radius, const FLinearColor& Color);
+
+	/**
+	 * A key prompt centered on CenterX, its top at TopY: the Xbox face buttons A, B, X, Y as colored discs with their
+	 * letter, the other gamepad buttons (LB, RT, L3, D-pad...) as small dark caps, keyboard keys as plain text.
+	 * Returns the width it takes; bDraw = false only measures.
+	 */
+	float DrawKeyGlyph(const FString& Key, float CenterX, float TopY, const FLinearColor& Color, bool bDraw = true);
+
+	/** True when the interface shows gamepad buttons to this player now (setting, or the device touched last). */
+	bool UsesGamepadPrompts() const;
+
+	/** Keyboard keys as a hint writes them, turned into the gamepad buttons when the interface shows those ("Hold F" -> "Hold X"). */
+	FString PromptKeys(const AELHeroCharacter* Hero, const FString& KeyboardKeys) const;
+
+	/** The key of the interaction (F, or X on a gamepad), for texts like "Hold {0} to enter". */
+	FText InteractKeyText(const AELHeroCharacter* Hero) const;
+
 	/** Rounds a screen coordinate down to the UI pixel grid. */
 	float Snap(float Value) const;
 

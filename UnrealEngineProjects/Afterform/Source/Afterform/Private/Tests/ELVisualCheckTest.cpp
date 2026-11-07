@@ -2554,4 +2554,125 @@ bool FELVisualRussianTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+
+/**
+ * The Forge of Heavenly Chains as a dimension (L_ELForge, owner's order of 2026-11-07): the start, the places of the
+ * zone from above, Gark mid-stride (his mantle now hangs from the hips), and the HUD with Xbox prompts.
+ */
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FELVisualForgeTest, "Afterform.Visual.Forge",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FELVisualForgeTest::RunTest(const FString& Parameters)
+{
+	if (!FApp::CanEverRender())
+	{
+		AddInfo(TEXT("No rendering in this run (-nullrhi): visual check skipped."));
+		return true;
+	}
+
+	ADD_LATENT_AUTOMATION_COMMAND(FEditorLoadMap(TEXT("/Game/Afterform/Maps/L_ELForge")));
+	ADD_LATENT_AUTOMATION_COMMAND(FStartPIECommand(false));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(3.0f));
+	ADD_LATENT_AUTOMATION_COMMAND(FELGrayShot(TEXT("K01_Start")));
+
+	// Xbox prompts on the HUD.
+	ADD_LATENT_AUTOMATION_COMMAND(FELVisualStep([]()
+	{
+		if (IConsoleVariable* Prompts = IConsoleManager::Get().FindConsoleVariable(TEXT("Afterform.Prompts")))
+		{
+			Prompts->Set(2, ECVF_SetByCode);
+		}
+	}));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.5f));
+	ADD_LATENT_AUTOMATION_COMMAND(FELVisualShot(TEXT("K02_XboxPrompts")));
+	ADD_LATENT_AUTOMATION_COMMAND(FELVisualStep([]()
+	{
+		if (IConsoleVariable* Prompts = IConsoleManager::Get().FindConsoleVariable(TEXT("Afterform.Prompts")))
+		{
+			Prompts->Set(0, ECVF_SetByCode);
+		}
+	}));
+
+	// Gark walking toward the camera: the mantle must follow the hips, not the legs.
+	ADD_LATENT_AUTOMATION_COMMAND(FELVisualStep([]()
+	{
+		AELHeroCharacter* Hero = GetHero();
+		AELGameMode* GameMode = Hero ? Hero->GetWorld()->GetAuthGameMode<AELGameMode>() : nullptr;
+		UClass* Gark = LoadClass<AELHeroCharacter>(nullptr, TEXT("/Game/Afterform/Blueprints/Characters/BP_ELHeroGark.BP_ELHeroGark_C"));
+		if (GameMode && Gark && !Hero->IsA(Gark))
+		{
+			GameMode->SwitchHero(Hero, Gark, true);
+		}
+	}));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(1.0f));
+	for (int32 Frame = 0; Frame < 3; ++Frame)
+	{
+		ADD_LATENT_AUTOMATION_COMMAND(FELVisualStep([Frame]()
+		{
+			AELHeroCharacter* Hero = GetHero();
+			if (!Hero)
+			{
+				return;
+			}
+			// Side view of a walk: the hero walks east, the camera stands north of it.
+			Hero->SetActorLocation(FVector(-2000.0f + Frame * 60.0f, -4500.0f, Hero->GetSimpleCollisionHalfHeight() + 30.0f), false, nullptr, ETeleportType::TeleportPhysics);
+			Hero->GetController()->SetControlRotation(FRotator(-10.0f, -90.0f, 0.0f));
+		}));
+		ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.25f));
+		for (int32 Tick = 0; Tick < 12 + Frame * 4; ++Tick)
+		{
+			ADD_LATENT_AUTOMATION_COMMAND(FELVisualStep([]()
+			{
+				if (AELHeroCharacter* Hero = GetHero())
+				{
+					Hero->AddMovementInput(FVector(1.0f, 0.0f, 0.0f), 1.0f);
+				}
+			}));
+			ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.03f));
+		}
+		ADD_LATENT_AUTOMATION_COMMAND(FELVisualShot(FString::Printf(TEXT("K03_GarkStride%d"), Frame)));
+	}
+
+	// Free cameras over the places of the zone.
+	auto LookFrom = [](const FVector& Location, const FVector& Target)
+	{
+		AELHeroCharacter* Hero = GetHero();
+		if (!Hero)
+		{
+			return;
+		}
+		APlayerController* PlayerController = Cast<APlayerController>(Hero->GetController());
+		if (ACameraActor* Camera = Hero->GetWorld()->SpawnActor<ACameraActor>(Location, (Target - Location).Rotation()))
+		{
+			Camera->GetCameraComponent()->SetFieldOfView(80.0f);
+			PlayerController->SetViewTarget(Camera);
+		}
+		if (AHUD* Hud = PlayerController->GetHUD())
+		{
+			Hud->bShowHUD = false;
+		}
+	};
+	const TPair<FVector, FVector> Views[] = {
+		{ FVector(0.0f, -22000.0f, 9000.0f), FVector(0.0f, 2000.0f, 0.0f) },
+		{ FVector(2000.0f, -12000.0f, 1500.0f), FVector(0.0f, -2500.0f, 3000.0f) },
+		{ FVector(-8000.0f, -6000.0f, 1500.0f), FVector(-14000.0f, 0.0f, -600.0f) },
+		{ FVector(9000.0f, -1500.0f, 1800.0f), FVector(14000.0f, 3500.0f, 0.0f) },
+		{ FVector(0.0f, 4500.0f, 1500.0f), FVector(0.0f, 11000.0f, 400.0f) },
+		{ FVector(-6000.0f, 11000.0f, 2500.0f), FVector(-12000.0f, 16000.0f, 400.0f) },
+		{ FVector(6000.0f, 11000.0f, 2500.0f), FVector(12500.0f, 16500.0f, 400.0f) },
+	};
+	const TCHAR* Names[] = { TEXT("K04_Overview"), TEXT("K05_AnvilPlain"), TEXT("K06_SlagPits"), TEXT("K07_ChainBridge"), TEXT("K08_ChainNode"),
+		TEXT("K09_GreatFurnace"), TEXT("K10_GuardiansRing") };
+	for (int32 Index = 0; Index < UE_ARRAY_COUNT(Views); ++Index)
+	{
+		const TPair<FVector, FVector> View = Views[Index];
+		ADD_LATENT_AUTOMATION_COMMAND(FELVisualStep([LookFrom, View]() { LookFrom(View.Key, View.Value); }));
+		ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(1.0f));
+		ADD_LATENT_AUTOMATION_COMMAND(FELGrayShot(Names[Index]));
+	}
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.3f));
+	ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
+	return true;
+}
+
 #endif // WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR

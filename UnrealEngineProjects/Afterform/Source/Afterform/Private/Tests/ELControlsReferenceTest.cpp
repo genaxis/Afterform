@@ -91,24 +91,37 @@ bool FELControlsReferenceTest::RunTest(const FString& Parameters)
 		const FELControlsRow* Move = FindRow(Pages[0], TEXT("Move"));
 		TestTrue(TEXT("Movement: W A S D"), Move && Move->Keys == TEXT("W A S D"));
 		const FELControlsRow* Dash = FindRow(Pages[0], TEXT("Dash"));
-		TestTrue(TEXT("Movement: Shift dashes, held it runs"), Dash && Dash->Keys == TEXT("Shift") && Dash->Action.Contains(TEXT("run")));
+		TestTrue(TEXT("Movement: Shift dashes, the run builds up by itself"), Dash && Dash->Keys == TEXT("Shift") && Dash->Action.Contains(TEXT("run")));
 		TestNotNull(TEXT("Movement: the slide has its row"), FindRow(Pages[0], TEXT("Slide")));
-		const FELControlsRow* Dodge = FindRow(Pages[0], TEXT("own dodge"));
-		TestTrue(TEXT("Movement: E is Hans's own dodge, the Iron Roll"), Dodge && Dodge->Keys == TEXT("E") && Dodge->Action.Contains(TEXT("Iron Roll")));
+		const FELControlsRow* Dodge = FindRow(Pages[0], TEXT("Dodge"));
+		TestTrue(TEXT("Movement: E is the dodge, in general words"), Dodge && Dodge->Keys == TEXT("E") && !Dodge->Action.Contains(TEXT("Iron Roll")));
 
+		// General words for every hero (owner, 2026-11-07): no names of Hans's skills here.
 		const FELControlsRow* Heavy = FindRow(Pages[1], TEXT("Heavy attack"));
-		TestTrue(TEXT("Combat: hold LMB = Heavy Strike"), Heavy && Heavy->Keys == TEXT("Hold LMB") && Heavy->Action.Contains(TEXT("Heavy Strike")));
-		const FELControlsRow* Anvil = FindRow(Pages[1], TEXT("Ability 2"));
-		TestTrue(TEXT("Combat: Q = Anvil Strike, with its icon"), Anvil && Anvil->Keys == TEXT("Q") && Anvil->Action.Contains(TEXT("Anvil Strike")) && !Anvil->Icon.IsNone());
+		TestTrue(TEXT("Combat: hold LMB = heavy attack"), Heavy && Heavy->Keys == TEXT("Hold LMB") && !Heavy->Action.Contains(TEXT("Heavy Strike")));
+		const FELControlsRow* Skill = FindRow(Pages[1], TEXT("First skill"));
+		TestTrue(TEXT("Combat: Q = the first skill"), Skill && Skill->Keys == TEXT("Q") && !Skill->Action.Contains(TEXT("Anvil Strike")));
 		const FELControlsRow* Ultimate = FindRow(Pages[1], TEXT("Awakening"));
-		TestTrue(TEXT("Combat: Z = Grace of the Fall"), Ultimate && Ultimate->Keys == TEXT("Z") && Ultimate->Action.Contains(TEXT("Grace of the Fall")));
+		TestTrue(TEXT("Combat: Z = the Awakening"), Ultimate && Ultimate->Keys == TEXT("Z") && !Ultimate->Action.Contains(TEXT("Grace of the Fall")));
 
 		const FELControlsRow* Ping = FindRow(Pages[2], TEXT("Ping"));
 		TestTrue(TEXT("Team: MMB pings"), Ping && Ping->Keys == TEXT("MMB"));
-		const FELControlsRow* Inventory = FindRow(Pages[2], TEXT("Inventory"));
-		TestTrue(TEXT("Planned controls are marked (Tab inventory)"), Inventory && Inventory->bPlanned);
+		for (const FELControlsPage& Page : Pages)
+		{
+			for (const FELControlsRow& Row : Page.Rows)
+			{
+				TestFalse(FString::Printf(TEXT("Nothing unfinished is listed (%s)"), *Row.Action), Row.bPlanned || Row.Action.Contains(TEXT("not in the prototype")));
+			}
+		}
+		// The Xbox page has every action on a button.
 		const FELControlsRow* Jump = FindRow(Pages[4], TEXT("Jump"));
 		TestTrue(TEXT("Gamepad: A jumps"), Jump && Jump->Keys == TEXT("A"));
+		const FELControlsRow* PadUltimate = FindRow(Pages[4], TEXT("Awakening"));
+		TestTrue(TEXT("Gamepad: Y is the Awakening"), PadUltimate && PadUltimate->Keys == TEXT("Y"));
+		const FELControlsRow* PadSkill = FindRow(Pages[4], TEXT("Second skill"));
+		TestTrue(TEXT("Gamepad: LB is the second skill"), PadSkill && PadSkill->Keys == TEXT("LB"));
+		TestEqual(TEXT("Gamepad name of Hold LMB"), ELControlsReference::GamepadKeys(Hero->GetInputConfig(), TEXT("Hold LMB")), FString(TEXT("Hold RT")));
+		TestEqual(TEXT("Gamepad name of F2"), ELControlsReference::GamepadKeys(Hero->GetInputConfig(), TEXT("F2")), FString(TEXT("View")));
 	}));
 
 	// F2 opens the reference and pauses; its keys turn pages; E does not reach the hero.

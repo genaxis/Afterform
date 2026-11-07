@@ -5,8 +5,10 @@
 #include "Core/ELLanguage.h"
 #include "Core/ELSaveSubsystem.h"
 #include "Engine/Engine.h"
+#include "Engine/World.h"
 #include "GameFramework/GameUserSettings.h"
 #include "GameFramework/PlayerController.h"
+#include "Core/ELSessionSubsystem.h"
 #include "HAL/IConsoleManager.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "UI/ELControlsReference.h"
@@ -123,6 +125,15 @@ void FELMenu::Build(const APlayerController* Owner)
 	}
 	case EELMenuPage::Pause:
 		Items.Add(Line(LOCTEXT("Resume", "Resume"), EELMenuCommand::Resume));
+		// A host sees how friends reach it (the game is announced as a game nearby; the address is for the internet).
+		if (Owner && Owner->GetWorld() && Owner->GetWorld()->GetNetMode() == NM_ListenServer)
+		{
+			const TArray<FString> Addresses = UELSessionSubsystem::GetLocalAddresses();
+			FELMenuItem Hosting = Line(LOCTEXT("Hosting", "You host this game"), EELMenuCommand::None, false);
+			Hosting.Detail = Addresses.Num() > 0 ? FText::Format(LOCTEXT("HostingDetail", "Friends: Co-op - Games nearby, or the address {0}"), FText::FromString(FString::Join(Addresses, TEXT(", "))))
+				: LOCTEXT("HostingDetailNoNet", "Friends: Co-op - Games nearby");
+			Items.Add(Hosting);
+		}
 		Items.Add(Line(LOCTEXT("Controls", "Controls"), EELMenuCommand::OpenControls));
 		Items.Add(Line(LOCTEXT("Settings", "Settings"), EELMenuCommand::OpenSettings));
 		Items.Add(Line(LOCTEXT("MainMenu", "Main menu"), EELMenuCommand::LeaveToTitle));
@@ -139,17 +150,60 @@ void FELMenu::Build(const APlayerController* Owner)
 		Items.Add(Line(LOCTEXT("Back", "Back"), EELMenuCommand::Back));
 		break;
 	case EELMenuPage::Coop:
-		Items.Add(Line(LOCTEXT("Host", "Host a game"), EELMenuCommand::Host));
-		Items.Add(Line(LOCTEXT("JoinGame", "Join a game"), EELMenuCommand::OpenJoin));
+	{
+		// Playing together without the console (owner, 2026-11-07): host, find a game nearby, or type an address.
+		FELMenuItem HostLine = Line(LOCTEXT("Host", "Host a game"), EELMenuCommand::Host);
+		const TArray<FString> Addresses = UELSessionSubsystem::GetLocalAddresses();
+		HostLine.Detail = Addresses.Num() > 0 ? FText::Format(LOCTEXT("HostDetail", "Friends see it under Games nearby; by address: {0}"), FText::FromString(FString::Join(Addresses, TEXT(", "))))
+			: LOCTEXT("HostDetailNoNet", "Friends see it under Games nearby");
+		Items.Add(HostLine);
+		FELMenuItem BrowseLine = Line(LOCTEXT("Browse", "Games nearby"), EELMenuCommand::OpenBrowse);
+		BrowseLine.Detail = LOCTEXT("BrowseDetail", "The same network, or a virtual one (Radmin VPN, ZeroTier) over the internet");
+		Items.Add(BrowseLine);
+		Items.Add(Line(LOCTEXT("JoinGame", "Join by address"), EELMenuCommand::OpenJoin));
 		Items.Add(Line(LOCTEXT("Back", "Back"), EELMenuCommand::Back));
 		break;
+	}
+	case EELMenuPage::Browse:
+	{
+		const UELSessionSubsystem* Sessions = UELSessionSubsystem::Get(Owner);
+		if (Sessions && Sessions->IsSearching())
+		{
+			Items.Add(Line(LOCTEXT("Searching", "Looking for games..."), EELMenuCommand::None, false));
+		}
+		else if (Sessions)
+		{
+			const TArray<FELFoundGame>& Games = Sessions->GetFoundGames();
+			for (int32 Index = 0; Index < Games.Num(); ++Index)
+			{
+				FELMenuItem Game = Line(FText::FromString(Games[Index].HostName), EELMenuCommand::JoinFound, Games[Index].Players < Games[Index].MaxPlayers);
+				Game.Detail = FText::Format(LOCTEXT("FoundDetail", "Players: {0} of {1}   ping {2} ms"), ELMenuText::Num(Games[Index].Players), ELMenuText::Num(Games[Index].MaxPlayers), ELMenuText::Num(Games[Index].Ping));
+				Game.Slot = Index;
+				Items.Add(Game);
+			}
+			if (Games.Num() == 0 && Sessions->HasSearched())
+			{
+				FELMenuItem None = Line(LOCTEXT("NoGames", "No games found"), EELMenuCommand::None, false);
+				None.Detail = LOCTEXT("NoGamesDetail", "The host picks Host a game first; a firewall may ask to let the game through");
+				Items.Add(None);
+			}
+		}
+		if (Sessions && !Sessions->GetLastError().IsEmpty())
+		{
+			Items.Add(Line(Sessions->GetLastError(), EELMenuCommand::None, false));
+		}
+		Items.Add(Line(LOCTEXT("SearchAgain", "Search again"), EELMenuCommand::SearchAgain, !Sessions || !Sessions->IsSearching()));
+		Items.Add(Line(LOCTEXT("Back", "Back"), EELMenuCommand::Back));
+		break;
+	}
 	case EELMenuPage::Join:
 	{
 		// The typed address with a cursor mark after it.
 		FELMenuItem AddressLine = Line(LOCTEXT("Address", "Host address"), EELMenuCommand::Join);
 		AddressLine.Value = FText::FromString(Address + TEXT("_"));
-		AddressLine.Detail = LOCTEXT("AddressDetail", "The host first picks Host a game. Same computer: 127.0.0.1; another one: the host's IP (port 7777)");
+		AddressLine.Detail = LOCTEXT("AddressDetailPlain", "The host sees the address on its Co-op page (Host a game); the port is 7777");
 		Items.Add(AddressLine);
+		Items.Add(Line(LOCTEXT("PasteAddress", "Paste the address (Ctrl + V)"), EELMenuCommand::PasteAddress));
 		Items.Add(Line(LOCTEXT("Back", "Back"), EELMenuCommand::Back));
 		break;
 	}
@@ -161,6 +215,10 @@ void FELMenu::Build(const APlayerController* Owner)
 		Items.Add(Setting(LOCTEXT("HudScale", "Interface size"), EELMenuCommand::HudScale));
 		Items.Add(Setting(LOCTEXT("CameraShake", "Camera shake"), EELMenuCommand::CameraShake));
 		Items.Add(Setting(LOCTEXT("DamageNumbers", "Damage numbers"), EELMenuCommand::DamageNumbers));
+		Items.Add(Setting(LOCTEXT("Prompts", "Button prompts"), EELMenuCommand::Prompts));
+		Items.Add(Setting(LOCTEXT("PadDeadZone", "Stick dead zone"), EELMenuCommand::PadDeadZone));
+		Items.Add(Setting(LOCTEXT("PadLookSpeed", "Stick camera speed"), EELMenuCommand::PadLookSpeed));
+		Items.Add(Setting(LOCTEXT("PadInvertY", "Invert stick up / down"), EELMenuCommand::PadInvertY));
 		Items.Add(Line(LOCTEXT("Back", "Back"), EELMenuCommand::Back));
 		break;
 	case EELMenuPage::ConfirmDelete:
@@ -210,7 +268,9 @@ FText FELMenu::GetTitle() const
 	case EELMenuPage::Coop:
 		return LOCTEXT("CoopTitle", "Co-op");
 	case EELMenuPage::Join:
-		return LOCTEXT("JoinTitle", "Join a game");
+		return LOCTEXT("JoinTitle", "Join by address");
+	case EELMenuPage::Browse:
+		return LOCTEXT("BrowseTitle", "Games nearby");
 	case EELMenuPage::Settings:
 		return LOCTEXT("SettingsTitle", "Settings");
 	case EELMenuPage::ConfirmDelete:
@@ -224,14 +284,36 @@ FText FELMenu::GetTitle() const
 	}
 }
 
-FText FELMenu::GetHint() const
+FText FELMenu::GetHint(bool bGamepad) const
 {
+	if (bGamepad)
+	{
+		switch (Page)
+		{
+		case EELMenuPage::Saves:
+			return LOCTEXT("PadHintSaves", "A: load   Y: remove   B: back");
+		case EELMenuPage::Join:
+			return LOCTEXT("PadHintJoin", "A: join   B: back");
+		case EELMenuPage::Settings:
+			return LOCTEXT("PadHintSettings", "D-pad up / down: choose   left / right: change   B: back");
+		case EELMenuPage::ConfirmLeave:
+			return LOCTEXT("HintLeave", "The attempt waits at its last checkpoint: continue it from the Interworld");
+		case EELMenuPage::Title:
+			return LOCTEXT("PadHintTitle", "D-pad: choose   A: confirm");
+		case EELMenuPage::Controls:
+			return LOCTEXT("PadHintControls", "D-pad left / right: another group   B: back");
+		default:
+			return LOCTEXT("PadHintDefault", "A: choose   B: back");
+		}
+	}
 	switch (Page)
 	{
 	case EELMenuPage::Saves:
 		return LOCTEXT("HintSaves", "Enter: load   Delete or RMB: remove   Esc: back");
 	case EELMenuPage::Join:
-		return LOCTEXT("HintJoin", "Digits and dots: address   Enter: join   Esc: back");
+		return LOCTEXT("HintJoinPaste", "Digits and dots: address   Ctrl + V: paste   Enter: join   Esc: back");
+	case EELMenuPage::Browse:
+		return LOCTEXT("HintBrowse", "W S: choose   Enter: join   Esc: back");
 	case EELMenuPage::Settings:
 		return LOCTEXT("HintSettings", "W S: choose   A D: change   Esc: back");
 	case EELMenuPage::ConfirmLeave:
@@ -253,6 +335,7 @@ EELMenuPage FELMenu::GetParentPage() const
 	case EELMenuPage::Coop:
 		return EELMenuPage::Title;
 	case EELMenuPage::Join:
+	case EELMenuPage::Browse:
 		return EELMenuPage::Coop;
 	case EELMenuPage::ConfirmDelete:
 		return EELMenuPage::Saves;
@@ -309,6 +392,15 @@ void FELMenu::TypeAddress(TCHAR Character)
 	}
 }
 
+void FELMenu::SetAddress(const FString& Text)
+{
+	Address.Reset();
+	for (const TCHAR Character : Text.TrimStartAndEnd())
+	{
+		TypeAddress(Character);
+	}
+}
+
 void FELMenu::EraseAddress()
 {
 	Address.LeftChopInline(1);
@@ -325,6 +417,16 @@ namespace ELMenuSettings
 
 	/** Camera shake strengths in the order the arrows go. */
 	static const float ShakeSteps[] = { 0.0f, 0.5f, 1.0f };
+
+	/** Dead zones of the sticks in the order the arrows go. */
+	static const float DeadZoneSteps[] = { 0.1f, 0.15f, 0.2f, 0.25f, 0.3f, 0.35f };
+
+	/** Camera speeds of the right stick in the order the arrows go. */
+	static const float LookSpeedSteps[] = { 0.5f, 0.75f, 1.0f, 1.25f, 1.5f, 2.0f };
+
+	/** Moves a console value one step along a list (no wrap: a speed stops at its ends). */
+	template <int32 Count>
+	static bool StepValue(const TCHAR* Name, const float (&Steps)[Count], int32 Step);
 
 	/** A console value (settings of the game live there and the save subsystem keeps them). */
 	static IConsoleVariable* FindValue(const TCHAR* Name)
@@ -363,6 +465,19 @@ namespace ELMenuSettings
 			Resolutions = { FIntPoint(1280, 720), FIntPoint(1600, 900), FIntPoint(1920, 1080), FIntPoint(2560, 1440), FIntPoint(3840, 2160) };
 		}
 		return Resolutions;
+	}
+
+	template <int32 Count>
+	static bool StepValue(const TCHAR* Name, const float (&Steps)[Count], int32 Step)
+	{
+		IConsoleVariable* Value = FindValue(Name);
+		if (!Value)
+		{
+			return false;
+		}
+		const int32 Index = FMath::Clamp(NearestStep(Steps, Value->GetFloat()) + Step, 0, Count - 1);
+		Value->Set(Steps[Index], ECVF_SetByConsole);
+		return true;
 	}
 
 	bool Change(EELMenuCommand Setting, int32 Step, const APlayerController* Owner)
@@ -436,6 +551,26 @@ namespace ELMenuSettings
 				bConsoleValue = true;
 			}
 			break;
+		case EELMenuCommand::Prompts:
+			if (IConsoleVariable* Value = FindValue(TEXT("Afterform.Prompts")))
+			{
+				Value->Set(((Value->GetInt() + Step) % 3 + 3) % 3, ECVF_SetByConsole);
+				bConsoleValue = true;
+			}
+			break;
+		case EELMenuCommand::PadDeadZone:
+			bConsoleValue = StepValue(TEXT("Afterform.Pad.DeadZone"), DeadZoneSteps, Step);
+			break;
+		case EELMenuCommand::PadLookSpeed:
+			bConsoleValue = StepValue(TEXT("Afterform.Pad.LookSpeed"), LookSpeedSteps, Step);
+			break;
+		case EELMenuCommand::PadInvertY:
+			if (IConsoleVariable* Value = FindValue(TEXT("Afterform.Pad.InvertY")))
+			{
+				Value->Set(Value->GetInt() != 0 ? 0 : 1, ECVF_SetByConsole);
+				bConsoleValue = true;
+			}
+			break;
 		default:
 			return false;
 		}
@@ -493,6 +628,27 @@ namespace ELMenuSettings
 		{
 			const IConsoleVariable* Value = FindValue(TEXT("Afterform.DamageNumbers"));
 			return ELMenuText::OnOff(!Value || Value->GetInt() != 0);
+		}
+		case EELMenuCommand::Prompts:
+		{
+			const IConsoleVariable* Value = FindValue(TEXT("Afterform.Prompts"));
+			const int32 Mode = Value ? Value->GetInt() : 0;
+			return Mode == 1 ? LOCTEXT("PromptsKeyboard", "Keyboard and mouse") : Mode == 2 ? LOCTEXT("PromptsXbox", "Xbox gamepad") : LOCTEXT("PromptsAuto", "Device used last");
+		}
+		case EELMenuCommand::PadDeadZone:
+		{
+			const IConsoleVariable* Value = FindValue(TEXT("Afterform.Pad.DeadZone"));
+			return FText::Format(LOCTEXT("PercentValue", "{0}%"), ELMenuText::Num(FMath::RoundToInt((Value ? Value->GetFloat() : 0.2f) * 100.0f)));
+		}
+		case EELMenuCommand::PadLookSpeed:
+		{
+			const IConsoleVariable* Value = FindValue(TEXT("Afterform.Pad.LookSpeed"));
+			return FText::Format(LOCTEXT("SpeedValue", "x{0}"), FText::AsNumber(Value ? Value->GetFloat() : 1.0f));
+		}
+		case EELMenuCommand::PadInvertY:
+		{
+			const IConsoleVariable* Value = FindValue(TEXT("Afterform.Pad.InvertY"));
+			return ELMenuText::OnOff(Value && Value->GetInt() != 0);
 		}
 		default:
 			return FText::GetEmpty();

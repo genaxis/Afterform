@@ -204,7 +204,8 @@ FString ELAbyssGenerator::GetDimensionMap(int32 Dimension)
 	case 2:
 		return TEXT("/Game/Afterform/Maps/L_ELSiliconTerraces");
 	default:
-		return TEXT("/Game/Afterform/Maps/L_ELTestArena");
+		// The Forge as a dimension of its own since 2026-11-07 (L_ELTestArena stays the testers' arena).
+		return TEXT("/Game/Afterform/Maps/L_ELForge");
 	}
 }
 

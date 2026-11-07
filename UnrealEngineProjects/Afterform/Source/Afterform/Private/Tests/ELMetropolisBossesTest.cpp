@@ -489,6 +489,8 @@ bool FELGuardianLumarTest::RunTest(const FString& Parameters)
 	{
 		if (AELHeroCharacter* Hero = GetHero())
 		{
+			// The test presses faster than a dodge recovers (3.5-5 s since 2026-11-07): only the key's load matters here.
+			Hero->GetELAbilitySystem()->RemoveActiveEffectsWithGrantedTags(FGameplayTagContainer(ELGameplayTags::CooldownDodge));
 			Hero->GetELAbilitySystem()->AbilityInputTagPressed(ELGameplayTags::InputTagAbilityOne);
 			Hero->GetELAbilitySystem()->AbilityInputTagReleased(ELGameplayTags::InputTagAbilityOne);
 		}

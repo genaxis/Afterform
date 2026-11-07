@@ -33,6 +33,7 @@
 #include "Core/ELDebugSubsystem.h"
 #include "DrawDebugHelpers.h"
 #include "UI/ELAbilityTexts.h"
+#include "Input/ELPadInput.h"
 #include "UI/ELControlsReference.h"
 #include "UI/ELStatusCatalog.h"
 #include "World/ELTelegraphActor.h"
@@ -53,10 +54,12 @@ namespace ELHudText
 	static FString KeyCap(const FString& Keys)
 	{
 		static const TCHAR* const Words[] = { TEXT("LMB"), TEXT("RMB"), TEXT("MMB"), TEXT("HOLD"), TEXT("Hold"), TEXT("Space"), TEXT("Mouse"),
-			TEXT("Left"), TEXT("Right"), TEXT("stick"), TEXT("D-pad"), TEXT("up"), TEXT("Menu"), TEXT("View") };
+			TEXT("Left"), TEXT("Right"), TEXT("stick"), TEXT("D-pad"), TEXT("up"), TEXT("Menu"), TEXT("View"), TEXT("D-up"), TEXT("D-down"),
+			TEXT("D-left"), TEXT("D-right") };
 		const FText Caps[] = { LOCTEXT("CapLMB", "LMB"), LOCTEXT("CapRMB", "RMB"), LOCTEXT("CapMMB", "MMB"), LOCTEXT("CapHOLD", "HOLD"), LOCTEXT("CapHold", "Hold"),
 			LOCTEXT("CapSpace", "Space"), LOCTEXT("CapMouse", "Mouse"), LOCTEXT("CapLeft", "Left"), LOCTEXT("CapRight", "Right"), LOCTEXT("CapStick", "stick"),
-			LOCTEXT("CapDPad", "D-pad"), LOCTEXT("CapUp", "up"), LOCTEXT("CapMenu", "Menu"), LOCTEXT("CapView", "View") };
+			LOCTEXT("CapDPad", "D-pad"), LOCTEXT("CapUp", "up"), LOCTEXT("CapMenu", "Menu"), LOCTEXT("CapView", "View"), LOCTEXT("CapDUp", "D-up"),
+			LOCTEXT("CapDDown", "D-down"), LOCTEXT("CapDLeft", "D-left"), LOCTEXT("CapDRight", "D-right") };
 		// Left Ctrl / Alt / Shift are one name ("Левый Ctrl"), not the arrow key Left followed by a key.
 		FString Phrase = Keys;
 		Phrase.ReplaceInline(TEXT("Left Ctrl"), *LOCTEXT("CapLeftCtrl", "Left Ctrl").ToString().Replace(TEXT(" "), TEXT("\u00A0")), ESearchCase::CaseSensitive);
@@ -694,7 +697,7 @@ void AELHUD::DrawDebugPanel()
 	if (!Debug->IsPanelOpen())
 	{
 		// A quiet reminder that the panel exists (development builds only).
-		DrawPixelText(LOCTEXT("CornerKeys", "F1 DEBUG    F2 CONTROLS").ToString(), X, Y, ELHUDStyle::Shaded(ELHUDStyle::Dim, 0.6f), TextScale);
+		DrawPixelText((UsesGamepadPrompts() ? LOCTEXT("CornerKeysPad", "F1 DEBUG    VIEW CONTROLS") : LOCTEXT("CornerKeys", "F1 DEBUG    F2 CONTROLS")).ToString(), X, Y, ELHUDStyle::Shaded(ELHUDStyle::Dim, 0.6f), TextScale);
 		return;
 	}
 
@@ -916,6 +919,110 @@ void AELHUD::DrawDiamond(float CenterX, float CenterY, int32 Radius, const FLine
 		const int32 Half = Radius - FMath::Abs(Row);
 		DrawRect(ELHUDStyle::Faded(Color, DrawOpacity), CenterX - Half * U, CenterY + Row * U, (2 * Half + 1) * U, U);
 	}
+}
+
+void AELHUD::DrawDisc(float CenterX, float CenterY, int32 Radius, const FLinearColor& Color)
+{
+	const float U = Unit;
+	CenterX = Snap(CenterX);
+	CenterY = Snap(CenterY);
+	for (int32 Row = -Radius; Row <= Radius; ++Row)
+	{
+		// The widest run of pixels inside the circle on this row (a little over the radius rounds the edge nicely).
+		const int32 Half = FMath::FloorToInt(FMath::Sqrt(FMath::Max((Radius + 0.4f) * (Radius + 0.4f) - Row * Row, 0.0f)));
+		DrawRect(ELHUDStyle::Faded(Color, DrawOpacity), CenterX - Half * U, CenterY + Row * U, (2 * Half + 1) * U, U);
+	}
+}
+
+bool AELHUD::UsesGamepadPrompts() const
+{
+	return ELPadInput::GetPromptDevice(GetOwningPlayerController()) == ELPadInput::EPromptDevice::Gamepad;
+}
+
+FString AELHUD::PromptKeys(const AELHeroCharacter* Hero, const FString& KeyboardKeys) const
+{
+	return UsesGamepadPrompts() ? ELControlsReference::GamepadKeys(Hero ? Hero->GetInputConfig() : nullptr, KeyboardKeys) : KeyboardKeys;
+}
+
+FText AELHUD::InteractKeyText(const AELHeroCharacter* Hero) const
+{
+	const FString Key = ELControlsReference::KeyFor(Hero, ELGameplayTags::InputTagInteract, UsesGamepadPrompts());
+	return FText::FromString(ELHudText::KeyCap(Key.IsEmpty() ? FString(TEXT("F")) : Key));
+}
+
+float AELHUD::DrawKeyGlyph(const FString& Key, float CenterX, float TopY, const FLinearColor& Color, bool bDraw)
+{
+	const float U = Unit;
+	// The Xbox face buttons in their own colors (green A, red B, blue X, yellow Y).
+	struct FFace { const TCHAR* Name; FLinearColor Color; };
+	static const FFace Faces[] = {
+		{ TEXT("A"), FLinearColor(FColor(0x5C, 0xB8, 0x3A)) }, { TEXT("B"), FLinearColor(FColor(0xD8, 0x43, 0x3A)) },
+		{ TEXT("X"), FLinearColor(FColor(0x3A, 0x7C, 0xD8)) }, { TEXT("Y"), FLinearColor(FColor(0xE6, 0xB4, 0x32)) } };
+	const bool bPad = UsesGamepadPrompts();
+	for (const FFace& Face : Faces)
+	{
+		if (bPad && Key == Face.Name)
+		{
+			const int32 Radius = 6 * TextScale / 2 + 2;
+			if (bDraw)
+			{
+				const float MiddleY = TopY + Radius * U;
+				DrawDisc(CenterX, MiddleY, Radius + 1, ELHUDStyle::Ink);
+				DrawDisc(CenterX, MiddleY, Radius, ELHUDStyle::Shaded(Face.Color, Color.A < 1.0f || Color == ELHUDStyle::Dim ? 0.55f : 1.0f));
+				DrawPixelText(Key, CenterX + U * 0.5f, MiddleY - 7.0f * TextScale, ELHUDStyle::Ink, TextScale, ETextAlign::Center, false);
+			}
+			return (2 * Radius + 3) * U;
+		}
+	}
+	// The D-pad: a small cross with the pressed arm lit.
+	static const TCHAR* const PadArms[] = { TEXT("D-up"), TEXT("D-down"), TEXT("D-left"), TEXT("D-right") };
+	for (int32 Arm = 0; Arm < 4; ++Arm)
+	{
+		if (bPad && Key == PadArms[Arm])
+		{
+			const float Cell = FMath::Max(Snap(4.0f * TextScale), 1.0f);
+			if (bDraw)
+			{
+				const float X0 = Snap(CenterX - Cell * 1.5f);
+				const float Y0 = Snap(TopY + TextScale);
+				const FLinearColor Dark = ELHUDStyle::Faded(FLinearColor(0.1f, 0.09f, 0.12f, 0.95f), DrawOpacity);
+				const FLinearColor Edge = ELHUDStyle::Faded(ELHUDStyle::Ink, DrawOpacity);
+				DrawRect(Edge, X0 + Cell - 1.0f, Y0 - 1.0f, Cell + 2.0f, 3.0f * Cell + 2.0f);
+				DrawRect(Edge, X0 - 1.0f, Y0 + Cell - 1.0f, 3.0f * Cell + 2.0f, Cell + 2.0f);
+				DrawRect(Dark, X0 + Cell, Y0, Cell, 3.0f * Cell);
+				DrawRect(Dark, X0, Y0 + Cell, 3.0f * Cell, Cell);
+				const FVector2D Lit[] = { FVector2D(1, 0), FVector2D(1, 2), FVector2D(0, 1), FVector2D(2, 1) };
+				DrawRect(ELHUDStyle::Faded(Color, DrawOpacity), X0 + Lit[Arm].X * Cell, Y0 + Lit[Arm].Y * Cell, Cell, Cell);
+			}
+			return 3.0f * FMath::Max(Snap(4.0f * TextScale), 1.0f) + 2.0f;
+		}
+	}
+	// The other gamepad buttons: a small dark cap with the short name (LB, RT, L3, Menu...).
+	static const TCHAR* const PadCaps[] = { TEXT("LB"), TEXT("RB"), TEXT("LT"), TEXT("RT"), TEXT("L3"), TEXT("R3"), TEXT("LS"), TEXT("RS"),
+		TEXT("Menu"), TEXT("View") };
+	for (const TCHAR* Cap : PadCaps)
+	{
+		if (bPad && Key == Cap)
+		{
+			const FString Text = ELHudText::KeyCap(Key);
+			const float Width = Snap(MeasurePixelText(Text, TextScale) + 4.0f * U);
+			if (bDraw)
+			{
+				const float X0 = Snap(CenterX - Width * 0.5f);
+				const float Height = Snap(14.0f * TextScale + 2.0f * U);
+				DrawRect(ELHUDStyle::Faded(ELHUDStyle::Ink, DrawOpacity), X0, TopY - U, Width, Height);
+				DrawRect(ELHUDStyle::Faded(FLinearColor(0.16f, 0.15f, 0.2f, 1.0f), DrawOpacity), X0 + U, TopY, Width - 2.0f * U, Height - 2.0f * U);
+				DrawPixelText(Text, CenterX + U * 0.5f, TopY, Color, TextScale, ETextAlign::Center, false);
+			}
+			return Width;
+		}
+	}
+	const FString Text = ELHudText::KeyCap(Key);
+	if (bDraw)
+	{
+		DrawPixelText(Text, CenterX, TopY, Color, TextScale, ETextAlign::Center);
+	}
+	return MeasurePixelText(Text, TextScale);
 }
 
 void AELHUD::DrawShardBar(float X, float Y, float Width, float Height, float Fraction, const FLinearColor& Color, float GhostFraction, bool bStraight)
@@ -1290,7 +1397,7 @@ void AELHUD::DrawMenu()
 		return Needed > Width - 2.0f * Margin - 8.0f * U ? TextScale : BigScale;
 	};
 	const FText Title = Menu.GetTitle();
-	const FString Hint = Menu.GetHint().ToString();
+	const FString Hint = Menu.GetHint(UsesGamepadPrompts()).ToString();
 	// The hint keeps its wide gaps when it fits on one line; only a hint too long for the window is wrapped.
 	const TArray<FString> HintLines = MeasurePixelText(Hint, TextScale) <= Width - 2.0f * Margin ? TArray<FString>{ Hint } : WrapPixelText(Hint, Width - 2.0f * Margin, TextScale);
 	float RowsHeight = 0.0f;
@@ -2157,10 +2264,29 @@ void AELHUD::DrawAbilityBar(const AELHeroCharacter* Hero)
 	const float LineHeight = 18.0f * TextScale;
 	const int32 SealRadius = 13;
 
-	float TotalWidth = 0.0f;
+	// Only the keys this hero has: an empty slot would only say that something is missing (owner, 2026-11-07).
+	TArray<const FSlot*> Present;
 	for (const FSlot& Slot : Slots)
 	{
-		TotalWidth += Slot.GapBefore * U + SlotSize + 2.0f * U;
+		if (AbilitySystem->FindAbilitySpecByInputTag(Slot.InputTag))
+		{
+			Present.Add(&Slot);
+		}
+	}
+	const bool bPadPrompts = UsesGamepadPrompts();
+	auto SlotKey = [Hero, bPadPrompts](const FSlot& Slot)
+	{
+		if (Slot.InputTag == ELGameplayTags::InputTagAttackHeavy)
+		{
+			return FString(TEXT("HOLD"));
+		}
+		return bPadPrompts ? ELControlsReference::KeyFor(Hero, Slot.InputTag, true) : FString(Slot.KeyLabel);
+	};
+
+	float TotalWidth = 0.0f;
+	for (const FSlot* Slot : Present)
+	{
+		TotalWidth += Slot->GapBefore * U + SlotSize + 2.0f * U;
 	}
 	TotalWidth += 6.0f * U + (2.0f * SealRadius + 1.0f) * U;
 
@@ -2212,8 +2338,9 @@ void AELHUD::DrawAbilityBar(const AELHeroCharacter* Hero)
 		PendingTooltip.Anchor = FVector2D(SlotX, SlotY - 2.0f * Unit);
 	};
 
-	for (const FSlot& Slot : Slots)
+	for (const FSlot* SlotEntry : Present)
 	{
+		const FSlot& Slot = *SlotEntry;
 		X += Slot.GapBefore * U;
 		if (bFeedbackShown && Slot.InputTag == Feedback.InputTag)
 		{
@@ -2224,11 +2351,6 @@ void AELHUD::DrawAbilityBar(const AELHeroCharacter* Hero)
 
 		if (!Ability)
 		{
-			// Empty slot: nothing learned on this key yet.
-			DrawFrame(X, Y, SlotSize, SlotSize, ELHUDStyle::Shaded(ELHUDStyle::PanelBorder, 0.6f), FLinearColor(0.02f, 0.02f, 0.03f, 0.6f));
-			DrawIcon(TEXT("Lock"), X + 3.0f * U, Y + 3.0f * U, 16.0f * U, FLinearColor(1.0f, 1.0f, 1.0f, 0.22f));
-			DrawPixelText(ELHudText::SlotCap(Slot.KeyLabel), X + SlotSize * 0.5f, Y + SlotSize + 2.0f * U, ELHUDStyle::Shaded(ELHUDStyle::Dim, 0.7f), TextScale, ETextAlign::Center);
-			X += SlotSize + 2.0f * U;
 			continue;
 		}
 
@@ -2320,9 +2442,18 @@ void AELHUD::DrawAbilityBar(const AELHeroCharacter* Hero)
 		}
 
 		const bool bReady = !bSlotBlocked && bAffordable && Cooldown <= 0.0f;
-		DrawPixelText(ELHudText::SlotCap(Slot.KeyLabel), X + SlotSize * 0.5f, Y + SlotSize + 2.0f * U, bReady ? ELHUDStyle::Text : ELHUDStyle::Dim, TextScale, ETextAlign::Center);
-		const FString KeyLabel = Slot.KeyLabel;
-		PointAtSlot(Ability, KeyLabel == TEXT("HOLD") ? TEXT("Hold LMB") : KeyLabel, KeyLabel == TEXT("HOLD") ? TEXT("Hold LMB") : KeyLabel, X, Y, SlotSize);
+		const FString ShownKey = SlotKey(Slot);
+		if (ShownKey == TEXT("HOLD"))
+		{
+			DrawPixelText(ELHudText::SlotCap(ShownKey), X + SlotSize * 0.5f, Y + SlotSize + 2.0f * U, bReady ? ELHUDStyle::Text : ELHUDStyle::Dim, TextScale, ETextAlign::Center);
+		}
+		else
+		{
+			DrawKeyGlyph(ShownKey, X + SlotSize * 0.5f, Y + SlotSize + 2.0f * U, bReady ? ELHUDStyle::Text : ELHUDStyle::Dim);
+		}
+		// The hint lines of a hero are written with keyboard keys; the tooltip names the key of the device in use.
+		const FString HintKey = Slot.InputTag == ELGameplayTags::InputTagAttackHeavy ? FString(TEXT("Hold LMB")) : FString(Slot.KeyLabel);
+		PointAtSlot(Ability, HintKey, PromptKeys(Hero, HintKey), X, Y, SlotSize);
 		X += SlotSize + 2.0f * U;
 	}
 
@@ -2372,11 +2503,12 @@ void AELHUD::DrawAbilityBar(const AELHeroCharacter* Hero)
 			DrawIcon(TEXT("Ultimate"), SealCenterX - 8.0f * U + U, SealCenterY - 8.0f * U + U, 16.0f * U, IconTint);
 		}
 	}
-	DrawPixelText(TEXT("Z"), SealCenterX + U * 0.5f, Y + SlotSize + 2.0f * U, UltimateSpec ? ELHUDStyle::Gold : ELHUDStyle::Dim, TextScale, ETextAlign::Center);
-	PointAtSlot(Ultimate, TEXT("Z"), TEXT("Z"), SealCenterX - SealRadius * U, SealCenterY - SealRadius * U, (2.0f * SealRadius + 1.0f) * U);
+	const FString UltimateKey = bPadPrompts ? ELControlsReference::KeyFor(Hero, ELGameplayTags::InputTagUltimate, true) : FString(TEXT("Z"));
+	DrawKeyGlyph(UltimateKey, SealCenterX + U * 0.5f, Y + SlotSize + 2.0f * U, UltimateSpec ? ELHUDStyle::Gold : ELHUDStyle::Dim);
+	PointAtSlot(Ultimate, TEXT("Z"), UltimateKey, SealCenterX - SealRadius * U, SealCenterY - SealRadius * U, (2.0f * SealRadius + 1.0f) * U);
 	if (PendingTooltip.bValid && Ultimate && PendingTooltip.Title == Ultimate->GetDisplayName().ToString())
 	{
-		PendingTooltip.Subtitle = FText::Format(LOCTEXT("AwakeningCharge", "Key {0} - Awakening {1}%"), FText::FromString(TEXT("Z")), FMath::FloorToInt(Charge * 100.0f)).ToString();
+		PendingTooltip.Subtitle = FText::Format(LOCTEXT("AwakeningCharge", "Key {0} - Awakening {1}%"), FText::FromString(ELHudText::KeyCap(UltimateKey)), FMath::FloorToInt(Charge * 100.0f)).ToString();
 	}
 
 	if (bFeedbackShown && Feedback.InputTag == ELGameplayTags::InputTagUltimate)
@@ -2771,7 +2903,7 @@ void AELHUD::DrawWorldMarkers(const AELHeroCharacter* Hero)
 		}
 		else if (bInRange)
 		{
-			Label += LOCTEXT("PressF", " - press F").ToString();
+			Label += FText::Format(LOCTEXT("PressKey", " - press {0}"), InteractKeyText(Hero)).ToString();
 		}
 		const float HalfWidth = MeasurePixelText(Label, TextScale) * 0.5f + Unit;
 		const float LineHeight = 16.0f * TextScale;
@@ -2818,7 +2950,7 @@ void AELHUD::DrawWorldMarkers(const AELHeroCharacter* Hero)
 			continue;
 		}
 
-		const FString Label = FText::Format(LOCTEXT("HoldToRestore", "{0} - hold F to restore {1}%"), Shell->GetOwnerHero()->GetDisplayName(), FMath::RoundToInt(Shell->GetRestoreProgress() * 100.0f)).ToString();
+		const FString Label = FText::Format(LOCTEXT("HoldKeyToRestore", "{0} - hold {2} to restore {1}%"), Shell->GetOwnerHero()->GetDisplayName(), FMath::RoundToInt(Shell->GetRestoreProgress() * 100.0f), InteractKeyText(Hero)).ToString();
 		DrawPixelText(Label, Screen.X, Screen.Y, ELHUDStyle::Soul, TextScale, ETextAlign::Center);
 	}
 }
@@ -2977,7 +3109,7 @@ void AELHUD::DrawPortalCard(const AELHeroCharacter* Hero)
 		Lines.Emplace(FText::Format(LOCTEXT("CardReward", "Reward: {0} of 5"), Spec.RewardTier).ToString(), ELHUDStyle::Text);
 		Lines.Emplace(FText::Format(LOCTEXT("CardInstability", "Instability: +{0}"), Spec.InstabilityDelta).ToString(), Spec.InstabilityDelta > 0 ? ELHUDStyle::Danger : ELHUDStyle::Dim);
 	}
-	Lines.Emplace(Spec.bActive ? LOCTEXT("HoldFToEnter", "Hold F to enter").ToString() : LOCTEXT("ClosedThisWorldIsNotOpenYet", "Closed: this world is not open yet").ToString(), Spec.bActive ? ELHUDStyle::Gold : ELHUDStyle::Dim);
+	Lines.Emplace(Spec.bActive ? FText::Format(LOCTEXT("HoldKeyToEnter", "Hold {0} to enter"), InteractKeyText(Hero)).ToString() : LOCTEXT("SealedThisWayDoesNotOpen", "Sealed: this way does not open").ToString(), Spec.bActive ? ELHUDStyle::Gold : ELHUDStyle::Dim);
 
 	float Width = 150.0f * U;
 	for (const TPair<FString, FLinearColor>& Line : Lines)
@@ -3167,7 +3299,7 @@ void AELHUD::DrawTreeCard(const AELHeroCharacter* Hero)
 	}
 	default:
 		Lines.Emplace(FText::Format(LOCTEXT("TreePrice", "Price: {0}"), FText::FromString(Money(Price))).ToString(), State == EELTreeNodeState::TooDear ? ELHUDStyle::Danger : ELHUDStyle::Text);
-		Lines.Emplace(State == EELTreeNodeState::TooDear ? LOCTEXT("NotEnoughInTheBank", "Not enough in the bank").ToString() : LOCTEXT("HoldFToReturnIt", "Hold F to return it").ToString(), State == EELTreeNodeState::TooDear ? ELHUDStyle::Dim : ELHUDStyle::Gold);
+		Lines.Emplace(State == EELTreeNodeState::TooDear ? LOCTEXT("NotEnoughInTheBank", "Not enough in the bank").ToString() : FText::Format(LOCTEXT("HoldKeyToReturnIt", "Hold {0} to return it"), InteractKeyText(Hero)).ToString(), State == EELTreeNodeState::TooDear ? ELHUDStyle::Dim : ELHUDStyle::Gold);
 		break;
 	}
 	Lines.Emplace(FText::Format(LOCTEXT("TreeBank", "Bank: {0}"), FText::FromString(Money(Bank))).ToString(), ELHUDStyle::Soul);
@@ -3229,14 +3361,14 @@ void AELHUD::DrawOfferCard(const AELHeroCharacter* Hero)
 	Lines.Emplace(Nearest->GetOfferText().ToString(), ELHUDStyle::Text);
 	if (Offer.bFreeChoice)
 	{
-		Lines.Emplace(LOCTEXT("HoldFToTakeOnlyOneOfThese", "Hold F to take: only one of these").ToString(), ELHUDStyle::Gold);
+		Lines.Emplace(FText::Format(LOCTEXT("HoldKeyToTakeOnlyOneOfThese", "Hold {0} to take: only one of these"), InteractKeyText(Hero)).ToString(), ELHUDStyle::Gold);
 	}
 	else
 	{
 		const FString Price = Offer.Memories > 0 ? FText::Format(LOCTEXT("OfferPriceMemories", "Price: {0} Echoes, {1} Memories"), ELHudText::Num(Offer.Echoes), ELHudText::Num(Offer.Memories)).ToString()
 			: FText::Format(LOCTEXT("OfferPrice", "Price: {0} Echoes"), ELHudText::Num(Offer.Echoes)).ToString();
 		Lines.Emplace(Price, bCanPay ? ELHUDStyle::Text : ELHUDStyle::Danger);
-		Lines.Emplace(bCanPay ? LOCTEXT("HoldFToBuy", "Hold F to buy").ToString() : LOCTEXT("NotEnoughCurrency", "Not enough currency").ToString(), bCanPay ? ELHUDStyle::Gold : ELHUDStyle::Dim);
+		Lines.Emplace(bCanPay ? FText::Format(LOCTEXT("HoldKeyToBuy", "Hold {0} to buy"), InteractKeyText(Hero)).ToString() : LOCTEXT("NotEnoughCurrency", "Not enough currency").ToString(), bCanPay ? ELHUDStyle::Gold : ELHUDStyle::Dim);
 	}
 
 	const float U = Unit;
@@ -3473,8 +3605,12 @@ void AELHUD::DrawControlsHint(const AELHeroCharacter* Hero)
 		{
 			Action = Line;
 		}
-		Key = ELHudText::KeyCap(Key);
-		KeyColumn = FMath::Max(KeyColumn, MeasurePixelText(Key, TextScale));
+		Key = PromptKeys(Hero, Key);
+		if (Key.IsEmpty())
+		{
+			continue;
+		}
+		KeyColumn = FMath::Max(KeyColumn, DrawKeyGlyph(Key, 0.0f, 0.0f, ELHUDStyle::Text, false));
 		ActionColumn = FMath::Max(ActionColumn, MeasurePixelText(Action, TextScale));
 		Rows.Emplace(Key, Action);
 	}
@@ -3497,9 +3633,12 @@ void AELHUD::DrawControlsHint(const AELHeroCharacter* Hero)
 	{
 		if (!Row.Key.IsEmpty())
 		{
-			// Key cap: small frame with the key name.
-			DrawFrame(X + 4.0f * U, RowY, KeyWidth, RowHeight - U, ELHUDStyle::Shaded(ELHUDStyle::SlotBorder, 0.8f), FLinearColor(0.1f, 0.09f, 0.13f, 0.95f));
-			DrawPixelText(Row.Key, X + 4.0f * U + KeyWidth * 0.5f, RowY + Snap((RowHeight - U - 14.0f * TextScale) * 0.5f), ELHUDStyle::Text, TextScale, ETextAlign::Center, false);
+			// Key cap: small frame with the key name (a gamepad button draws its own shape).
+			if (!UsesGamepadPrompts())
+			{
+				DrawFrame(X + 4.0f * U, RowY, KeyWidth, RowHeight - U, ELHUDStyle::Shaded(ELHUDStyle::SlotBorder, 0.8f), FLinearColor(0.1f, 0.09f, 0.13f, 0.95f));
+			}
+			DrawKeyGlyph(Row.Key, X + 4.0f * U + KeyWidth * 0.5f, RowY + Snap((RowHeight - U - 14.0f * TextScale) * 0.5f), ELHUDStyle::Text);
 		}
 		DrawPixelText(Row.Value, X + 4.0f * U + KeyWidth + 4.0f * U, RowY + Snap((RowHeight - U - 14.0f * TextScale) * 0.5f), ELHUDStyle::Dim, TextScale);
 		RowY += RowHeight;
