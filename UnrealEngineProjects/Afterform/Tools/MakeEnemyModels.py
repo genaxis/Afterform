@@ -51,6 +51,12 @@ COLORS = {
     # Frida: ash white, pale gold, the soft light of Grace.
     "veil_white": (222, 216, 204), "veil_grey": (166, 160, 152), "pale_gold": (226, 196, 120),
     "skin_pale": (216, 190, 168), "skin_shade": (184, 156, 138), "grace_glow": (255, 236, 170),
+    # Archive of the Nameless (Mnemora: ash, silver-blue light, masks; parchment, ink, wax seals, gold leaf).
+    "parchment": (214, 198, 160), "parchment_dark": (166, 148, 108), "parchment_light": (236, 226, 196),
+    "ink": (22, 20, 34), "ink_blue": (40, 46, 78), "ink_light": (70, 76, 112),
+    "wax": (150, 28, 36), "wax_dark": (100, 18, 26),
+    "silver": (170, 182, 200), "silver_dark": (110, 120, 140),
+    "mnemora_glow": (160, 205, 255), "ink_glow": (176, 118, 255),
 }
 NAMES = list(COLORS)
 PALETTE = [COLORS[name] + (255,) for name in NAMES]
@@ -110,7 +116,8 @@ class Model:
                   "cloth": "cloth_dark", "bone": "bone_dark", "ash": "ash_dark", "chain": "chain_dark",
                   "bronze": "bronze_dark", "bronze_light": "bronze", "graphite": "graphite_dark", "graphite_light": "graphite",
                   "amber": "amber_dark", "sandstone": "sandstone_dark", "sandstone_light": "sandstone",
-                  "silicon": "silicon_dark", "silicon_light": "silicon", "obsidian_light": "obsidian"}
+                  "silicon": "silicon_dark", "silicon_light": "silicon", "obsidian_light": "obsidian",
+                  "parchment": "parchment_dark", "parchment_light": "parchment", "ink_light": "ink_blue", "silver": "silver_dark"}
         for path, voxels in self.parts.items():
             if "Glow" in path[-1]:
                 continue
@@ -1604,10 +1611,312 @@ def frida_ashel():
     m.write(r"Frida\Priestess", HERO_ROOT, "CharacterFridaPriestessBellAshel")
 
 
+# =============================================================================================
+# Archive of the Nameless (Mnemora; GDD 15.9: contracts, names, seals, traps of knowledge, hidden paths). Placeholders.
+# =============================================================================================
+
+def page_stack(m, path, x0, x1, y0, y1, z0, z1):
+    """A block of pages: parchment with dark lines of text on its faces."""
+    m.box(path, x0, x1, y0, y1, z0, z1, ["parchment", "parchment", "parchment_light", "parchment_dark"])
+    for z in range(z0 + 1, z1, 2):
+        for x in range(x0 + 1, x1, 3):
+            if (x + z) % 4:
+                m.put(path, x, y0, z, "ink_light")
+
+
+# Contract Bailiff (COMMONENEMY_50022, frontal pressure): a gaunt humanoid with an enormous book shield. 6.4 m.
+# Weak point: the wax seal on its forehead.
+def contract_bailiff():
+    m = Model()
+    coat = ["ink_blue", "ink_blue", "ink", "ink_light"]
+    skin = ["silver_dark", "silver_dark", "ash_dark"]
+    legs(m, 2, 5, (-4, 1, 0, 2), (-2, 1, 3, 18), (-2, 2, 19, 29), "ink", skin, coat)
+    m.box(PELVIS, -6, 5, -3, 2, 30, 34, coat)
+    m.box(PELVIS, -6, 5, -4, -4, 22, 33, coat)                                   # coat tails
+    m.box(ABS, -5, 4, -3, 2, 35, 40, coat)
+    m.box(CHEST, -7, 6, -4, 2, 41, 51, coat)
+    m.band(48, 48, ["wax", "wax_dark"], only={CHEST})
+    m.box(NECK, -1, 0, -2, 0, 52, 53, skin)
+    m.box(HEAD, -3, 2, -4, 2, 54, 62, skin)
+    m.box(HEAD, -4, 3, -3, 3, 60, 64, "ink")                                     # flat cap
+    m.box((BODY, "HeadGlow_0"), -1, 0, -5, -5, 59, 60, "wax")                    # the debt seal on the forehead
+    m.box((BODY, "HeadGlow_0"), -2, -2, -5, -5, 56, 56, "mnemora_glow")
+    m.box((BODY, "HeadGlow_0"), 1, 1, -5, -5, 56, 56, "mnemora_glow")
+    arms(m, (8, 14, -2, 1, 46, 49), (15, 22, -2, 1, 46, 49), (23, 26, -3, 2, 45, 50), coat, skin)
+    # The book shield on the left forearm: a huge closed volume with a wax seal.
+    page_stack(m, arm("L", "Forearm"), 14, 24, -6, -4, 30, 60)
+    m.box(arm("L", "Forearm"), 13, 25, -7, -7, 29, 61, ["ink", "ink_blue"])
+    m.box(arm("L", "ForearmGlow"), 18, 20, -8, -8, 43, 46, "wax")
+    # A stamp in the right hand.
+    m.box(arm("R", "Hand"), -30, -27, -2, 1, 46, 49, "silver")
+    m.box(arm("R", "HandGlow"), -31, -31, -2, 1, 46, 49, "wax")
+    m.shade_bottoms()
+    m.write("ContractBailiff")
+
+
+# Ink Scribe (COMMONENEMY_50023, ranged pressure): a slender scribe with a long quill. 6.8 m. Weak point: the inkwell on
+# its chest.
+def ink_scribe():
+    m = Model()
+    robe = ["ink", "ink_blue", "ink"]
+    skin = ["silver", "silver_dark"]
+    legs(m, 1, 3, (-3, 1, 0, 1), (-1, 1, 2, 22), (-2, 1, 23, 32), "ink", robe, robe)
+    m.box(PELVIS, -5, 4, -3, 3, 22, 36, robe)                                    # long robe
+    m.box(ABS, -4, 3, -2, 2, 37, 43, robe)
+    m.box(CHEST, -5, 4, -3, 2, 44, 54, robe)
+    m.box((BODY, "ChestGlow_0"), -1, 0, -4, -4, 47, 49, "ink_glow")              # inkwell
+    m.box(NECK, -1, 0, -1, 0, 55, 57, skin)
+    m.box(HEAD, -2, 1, -3, 1, 58, 65, skin)
+    m.box(HEAD, -3, 2, -2, 2, 63, 68, robe)                                      # hood
+    m.box((BODY, "HeadGlow_0"), -1, 0, -4, -4, 61, 61, "mnemora_glow")
+    arms(m, (6, 12, -1, 1, 50, 52), (13, 21, -1, 1, 50, 52), (22, 25, -2, 2, 49, 53), robe, skin)
+    # The quill in the right hand, as long as an arm, its tip glowing with ink.
+    m.box(arm("R", "Hand"), -40, -26, 0, 0, 51, 51, "parchment_light")
+    m.box(arm("R", "Hand"), -36, -30, -1, 1, 51, 51, "parchment")
+    m.box(arm("R", "HandGlow"), -42, -41, 0, 0, 51, 51, "ink_glow")
+    # A scroll unrolled from the left hand.
+    page_stack(m, arm("L", "Hand"), 24, 26, -3, -3, 38, 50)
+    m.shade_bottoms()
+    m.write("InkScribe")
+
+
+# Page Leech (COMMONENEMY_50024, status threat): a small flying page with teeth. It hangs 2 m up. Weak point: its mouth.
+def page_leech():
+    m = Model()
+    legs(m, 1, 1, (-1, 0, 18, 19), (0, 0, 20, 21), (-1, 0, 22, 23), "parchment_dark", "parchment_dark", "parchment_dark")
+    m.box(PELVIS, -2, 1, -1, 1, 22, 24, "parchment_dark")
+    m.box(ABS, -2, 1, -1, 1, 25, 26, "parchment")
+    page_stack(m, CHEST, -6, 5, -1, 0, 26, 36)                                   # the page itself
+    m.box(CHEST, -6, 5, 1, 1, 26, 36, "parchment_dark")
+    m.box(NECK, -1, 0, -1, 0, 37, 37, "parchment")
+    m.box(HEAD, -4, 3, -3, 1, 37, 41, "parchment_light")
+    m.box(HEAD, -3, 2, -4, -4, 37, 39, "ink")                                    # mouth
+    for x in (-3, -1, 1):
+        m.put(HEAD, x, -5, 39, "parchment_light")                               # teeth
+        m.put(HEAD, x + 1, -5, 37, "parchment_light")
+    m.box((BODY, "HeadGlow_0"), -2, -2, -4, -4, 40, 40, "ink_glow")
+    m.box((BODY, "HeadGlow_0"), 1, 1, -4, -4, 40, 40, "ink_glow")
+    # Torn page corners as wings.
+    arms(m, (6, 9, 0, 0, 30, 35), (10, 13, 0, 0, 31, 34), (14, 15, 0, 0, 32, 33), "parchment", "parchment_dark")
+    m.shade_bottoms()
+    m.write("PageLeech")
+
+
+# Index Hand (COMMONENEMY_50025, control): a crawling hand made of bookmarks. 2.6 m high, 7 m long. The fingers in
+# front are the arms of the shared skeleton (like the Spark Hound's front legs), the wrist the hips. Weak point: the
+# eye in its palm.
+def index_hand():
+    m = Model()
+    tabs = ["wax", "parchment", "ink_blue", "silver", "parchment_light"]
+    legs(m, 2, 5, (6, 11, 0, 2), (6, 9, 3, 9), (5, 9, 10, 15), "ink", tabs, tabs)
+    m.box(PELVIS, -6, 5, 4, 12, 13, 20, ["silver_dark", "ink_blue"])             # wrist
+    m.box(ABS, -7, 6, -3, 3, 14, 22, ["silver_dark", "silver"])
+    m.box(CHEST, -8, 7, -10, -4, 13, 24, ["silver", "silver_dark"])              # palm
+    m.box((BODY, "ChestGlow_0"), -2, 1, -11, -11, 17, 20, "mnemora_glow")       # the eye in the palm
+    m.box(NECK, -2, 1, -12, -11, 20, 22, "silver_dark")
+    m.box(HEAD, -3, 2, -16, -13, 19, 24, tabs)                                   # thumb
+    # Bookmarks hanging from every finger.
+    arms(m, (8, 13, -9, -6, 20, 23), (14, 20, -9, -6, 20, 23), (21, 26, -10, -5, 19, 24), tabs, ["ink", "wax"])
+    for x in (12, 18, 24):
+        m.box(arm("L", "Forearm") if x < 21 else arm("L", "Hand"), x, x, -7, -7, 14, 19, "wax")
+        m.box(arm("R", "Forearm") if x < 21 else arm("R", "Hand"), -1 - x, -1 - x, -7, -7, 14, 19, "parchment_light")
+    m.shade_bottoms()
+    m.write("IndexHand")
+
+
+# Editor of Names (ELITEENEMY_60011, control + status): a tall faceless archivist carrying scissors. 8.2 m, a gold elite
+# band. Weak point: the blank face.
+def editor_of_names():
+    m = Model()
+    robe = ["ink", "ink_blue", "ink_light"]
+    legs(m, 2, 4, (-3, 1, 0, 1), (-1, 1, 2, 30), (-2, 1, 31, 42), "ink", robe, robe)
+    m.box(PELVIS, -6, 5, -4, 4, 28, 46, robe)
+    m.box(ABS, -5, 4, -3, 3, 47, 54, robe)
+    m.box(CHEST, -7, 6, -4, 3, 55, 68, robe)
+    m.band(66, 66, ["gold", "gold_dark"], only={CHEST})
+    m.box(NECK, -1, 0, -1, 0, 69, 71, "silver_dark")
+    m.box(HEAD, -3, 2, -3, 2, 72, 81, ["silver", "silver"])
+    m.box((BODY, "HeadGlow_0"), -2, 1, -4, -4, 74, 79, "parchment_light")       # the blank face
+    m.box(HEAD, -4, 3, -2, 3, 80, 82, "ink")
+    arms(m, (8, 15, -2, 1, 63, 66), (16, 25, -2, 1, 63, 66), (26, 29, -3, 2, 62, 67), robe, "silver_dark")
+    # Great scissors in the right hand, the blades open.
+    m.box(arm("R", "Hand"), -46, -30, -1, 0, 66, 67, "silver")
+    m.box(arm("R", "Hand"), -46, -30, -1, 0, 61, 62, "silver")
+    m.box(arm("R", "Hand"), -33, -31, -1, 0, 62, 66, "silver_dark")
+    m.box(arm("R", "HandGlow"), -47, -45, -1, 0, 63, 65, "ink_glow")
+    # Cut-out name slips hanging from the belt.
+    for x in (-5, -1, 3):
+        page_stack(m, PELVIS, x, x + 1, -5, -5, 36, 44)
+    m.shade_bottoms()
+    m.write("EditorOfNames")
+
+
+# Librarian of Oaths (ELITEENEMY_60012, support): a massive librarian carrying a book-chain. 8.8 m, very wide.
+# Weak point: the oath book on its back.
+def librarian_of_oaths():
+    m = Model()
+    robe = ["ink_blue", "ink_blue", "ink", "parchment_dark"]
+    legs(m, 3, 9, (-6, 3, 0, 3), (-3, 2, 4, 20), (-3, 3, 21, 33), "ink", robe, robe)
+    m.box(PELVIS, -11, 10, -5, 5, 30, 40, robe)
+    m.box(ABS, -10, 9, -4, 4, 41, 50, robe)
+    m.box(CHEST, -12, 11, -6, 5, 51, 70, robe)
+    m.band(68, 69, ["gold", "gold_dark"], only={CHEST})
+    page_stack(m, CHEST, -6, 5, 6, 8, 52, 68)                                    # the oath book on the back
+    m.box((BODY, "ChestGlow_0"), -2, 1, 9, 9, 58, 62, "mnemora_glow")
+    m.box(NECK, -2, 1, -2, 1, 71, 73, "silver_dark")
+    m.box(HEAD, -5, 4, -5, 3, 74, 84, ["silver", "silver_dark"])
+    m.box(HEAD, -5, 4, -6, -6, 76, 81, "parchment")                              # a mask of pages
+    m.box((BODY, "HeadGlow_0"), -3, -2, -7, -7, 79, 79, "mnemora_glow")
+    m.box((BODY, "HeadGlow_0"), 1, 2, -7, -7, 79, 79, "mnemora_glow")
+    arms(m, (13, 21, -3, 2, 63, 68), (22, 31, -3, 2, 63, 68), (32, 37, -4, 3, 62, 69), robe, "silver_dark")
+    # The book-chain: links of small volumes hanging from both hands.
+    for z in range(40, 62, 4):
+        page_stack(m, arm("L", "Hand"), 34, 36, -1, 0, z, z + 2)
+        page_stack(m, arm("R", "Hand"), -37, -35, -1, 0, z, z + 2)
+    m.shade_bottoms()
+    m.write("LibrarianOfOaths")
+
+
+# Sealed Witness (MINIBOSSENEMY_70006): a figure enclosed in a sarcophagus of pages. 11 m. It does not walk. Weak point:
+# the face behind the slit of the sarcophagus.
+def sealed_witness():
+    m = Model()
+    legs(m, 2, 6, (-4, 2, 0, 3), (-2, 1, 4, 24), (-2, 2, 25, 38), "ink", "silver_dark", "silver_dark")
+    m.box(PELVIS, -8, 7, -4, 4, 36, 44, "silver_dark")
+    m.box(ABS, -7, 6, -4, 4, 45, 54, "silver_dark")
+    m.box(CHEST, -9, 8, -5, 4, 55, 74, "silver_dark")
+    m.box(NECK, -2, 1, -2, 1, 75, 77, "silver_dark")
+    m.box(HEAD, -5, 4, -5, 4, 78, 90, "silver")
+    # The sarcophagus of pages around the body (on the chest and hips: it moves with them).
+    page_stack(m, CHEST, -13, 12, -8, -6, 50, 104)
+    page_stack(m, PELVIS, -13, 12, -8, -6, 20, 49)
+    m.box(CHEST, -13, 12, 5, 7, 50, 104, ["parchment_dark", "parchment"])
+    m.box(CHEST, -14, -13, -7, 6, 50, 104, ["parchment_dark", "ink_blue"])
+    m.box(CHEST, 13, 14, -7, 6, 50, 104, ["parchment_dark", "ink_blue"])
+    m.box(CHEST, -14, 14, -8, 7, 105, 108, ["wax", "wax_dark"])                  # wax lid
+    m.box((BODY, "HeadGlow_0"), -3, 2, -9, -9, 83, 85, "mnemora_glow")          # the slit with the face behind it
+    for z in (60, 72, 94):
+        m.box((BODY, "ChestGlowSeal_0"), -2, 1, -9, -9, z, z + 2, "wax")
+    arms(m, (10, 17, -2, 2, 68, 72), (18, 26, -2, 2, 68, 72), (27, 31, -3, 3, 67, 73), "silver_dark", "silver")
+    m.shade_bottoms()
+    m.write("SealedWitness")
+
+
+# Judge of Unwritten Names (BOSSENEMY_80006): a faceless judge holding paper scales. 14 m. Weak point: the blank face.
+def judge():
+    m = Model()
+    robe = ["ink", "ink", "ink_blue", "wax_dark"]
+    legs(m, 3, 7, (-5, 3, 0, 3), (-3, 2, 4, 40), (-3, 3, 41, 58), "ink", robe, robe)
+    m.box(PELVIS, -11, 10, -6, 6, 38, 64, robe)                                  # the judge's robe
+    m.box(ABS, -9, 8, -5, 5, 65, 76, robe)
+    m.box(CHEST, -12, 11, -6, 5, 77, 100, robe)
+    m.box(CHEST, -12, 11, -7, -7, 88, 100, ["wax", "wax_dark"])                  # red stole
+    m.band(98, 99, ["gold", "gold_dark"], only={CHEST})
+    m.box(NECK, -2, 1, -2, 1, 101, 104, "silver_dark")
+    m.box(HEAD, -5, 4, -5, 4, 105, 120, "silver")
+    m.box((BODY, "HeadGlow_0"), -4, 3, -6, -6, 107, 117, "parchment_light")     # no face: a blank page
+    m.box(HEAD, -7, 6, -4, 6, 118, 128, ["ink", "ink_blue"])                     # the high cap
+    arms(m, (13, 22, -3, 2, 92, 97), (23, 34, -3, 2, 92, 97), (35, 40, -4, 3, 91, 98), robe, "silver")
+    # Paper scales held in the left hand: a beam, two pans of pages.
+    m.box(arm("L", "Hand"), 38, 39, -1, 0, 98, 112, "gold")
+    m.box(arm("L", "Hand"), 28, 50, -1, 0, 112, 113, "gold")
+    for x in (28, 49):
+        m.box(arm("L", "Hand"), x, x, -1, 0, 100, 111, "silver_dark")
+        page_stack(m, arm("L", "Hand"), x - 4, x + 4, -3, 2, 97, 99)
+    m.box(arm("L", "HandGlow"), 38, 39, -2, -2, 113, 115, "ink_glow")
+    # A gavel in the right hand.
+    m.box(arm("R", "Hand"), -44, -41, -2, 1, 90, 106, ["ink", "wax_dark"])
+    m.box(arm("R", "Hand"), -47, -38, -3, 2, 106, 111, ["ink_blue", "ink"])
+    m.shade_bottoms()
+    m.write("Judge")
+
+
+# Contract: a scroll on a lectern with a wax seal (a phase anchor of the Sealed Witness). 3 m.
+def contract(name="Contract", seal="wax", glow="mnemora_glow"):
+    m = Model()
+    post = ("Anchor_0",)
+    m.box(post, -6, 5, -5, 4, 0, 2, ["ink", "ink_blue"])
+    m.box(post, -2, 1, -2, 1, 3, 18, ["ink_blue", "ink"])
+    m.box(post, -7, 6, -4, 3, 19, 21, ["ink", "ink_light"])
+    page_stack(m, post, -6, 5, -3, -2, 22, 30)                                   # the scroll on the lectern
+    m.box(post, -7, 6, -4, 3, 22, 23, "parchment_dark")
+    m.box(post, -7, 6, -4, 3, 30, 31, "parchment_dark")
+    m.box(post, -1, 0, -4, -4, 24, 27, seal)
+    m.box(("AnchorGlow_0",), -1, 0, -5, -5, 25, 26, glow)
+    m.shade_bottoms()
+    m.write(name)
+
+
+# The law seal: a stone tablet with a lit seal (the object of GDD 15.9 that suspends a law). 3.6 m.
+def law_seal():
+    m = Model()
+    post = ("Anchor_0",)
+    m.box(post, -6, 5, -4, 3, 0, 2, ["silver_dark", "ink"])
+    m.box(post, -5, 4, -2, 1, 3, 34, ["silver", "silver_dark"])
+    m.carve([post], lambda x, y, z: z <= 30 or abs(x + 0.5) <= 5.0 - (z - 30) * 1.2)
+    for z in range(8, 28, 3):
+        m.box(post, -3, 2, -3, -3, z, z, "ink_light")
+    m.box(("AnchorGlow_0",), -2, 1, -3, -3, 29, 32, "ink_glow")
+    m.shade_bottoms()
+    m.write("LawSeal")
+
+
+# Aspect of Ordis: Nameless Judgment (GUARDIANENEMY_90006): enormous scales assembled from masks and documents. 18 m,
+# a static body. Weak point: the mask at the pivot of the beam.
+def ordis():
+    m = Model()
+    body = ("Body_0",)
+    m.box(body, -12, 11, -12, 11, 0, 5, ["ink", "ink_blue"])                     # base
+    m.box(body, -4, 3, -4, 3, 6, 140, ["silver", "silver_dark"])                 # pillar
+    m.band(40, 42, ["gold", "gold_dark"], only={body})
+    m.band(100, 102, ["gold", "gold_dark"], only={body})
+    m.box(body, -60, 59, -3, 2, 140, 145, ["gold", "gold_dark", "silver"])       # the beam
+    for x0 in (-60, 49):
+        m.box(body, x0 + 5, x0 + 6, -1, 0, 100, 139, "silver_dark")             # cords
+        page_stack(m, body, x0, x0 + 11, -6, 5, 92, 99)                          # pans heaped with documents
+        for x in range(x0 + 1, x0 + 11, 4):
+            m.box(body, x, x + 2, -7, -7, 95, 98, "parchment_light")
+    # Masks along the pillar and the beam.
+    for z in (30, 60, 90, 120):
+        m.box(body, -3, 2, -6, -5, z, z + 6, ["silver", "parchment_light"])
+        m.put(body, -2, -7, z + 4, "ink")
+        m.put(body, 1, -7, z + 4, "ink")
+    m.box(body, -6, 5, -7, -5, 146, 158, ["silver", "parchment_light"])          # the great mask at the pivot
+    m.box(("BodyGlow_0",), -3, -2, -8, -8, 153, 154, "mnemora_glow")
+    m.box(("BodyGlow_0",), 1, 2, -8, -8, 153, 154, "mnemora_glow")
+    m.shade_bottoms()
+    m.write("Ordis")
+
+
+def ordis_beacon():
+    """
+    Landmark pillar of the Aspect of Ordis (GDD 15.12: visible from afar): a silver socket and a pale glowing column,
+    10 m tall like Tarvel's; the game stretches it upward. The Handle at the bottom puts the model origin on the ground.
+    """
+    m = Model()
+    m.box(("Handle_0",), -1, 0, -1, 0, 0, 0, "silver_dark")
+    m.box(("Socket_0",), -5, 4, -5, 4, 1, 2, ["silver", "silver_dark"])
+    m.box(("BeaconGlow_0",), -3, 2, -3, 2, 3, 99, ["mnemora_glow", "mnemora_glow", "ink_glow"])
+    m.write("OrdisBeacon")
+
+
 if __name__ == "__main__":
     frida()
     frida_oriss()
     frida_ashel()
+    contract_bailiff()
+    ink_scribe()
+    page_leech()
+    index_hand()
+    editor_of_names()
+    librarian_of_oaths()
+    sealed_witness()
+    judge()
+    contract()
+    contract("FalseContract", seal="ink", glow="ink_glow")
+    law_seal()
+    ordis()
+    ordis_beacon()
     architect()
     saint_parallax()
     prismatic_walker()

@@ -211,6 +211,7 @@ UELAbilityDash::UELAbilityDash()
 	ActivationBlockedTags.AddTag(ELGameplayTags::StateMantling);
 	ActivationBlockedTags.AddTag(ELGameplayTags::StateDodging);
 	ActivationBlockedTags.AddTag(ELGameplayTags::StateDashing);
+	ActivationBlockedTags.AddTag(ELGameplayTags::StateHeld);
 	CancelAbilitiesWithTag.AddTag(ELGameplayTags::AbilityAttackLight);
 	CancelAbilitiesWithTag.AddTag(ELGameplayTags::AbilityBlock);
 	CancelAbilitiesWithTag.AddTag(ELGameplayTags::AbilitySlide);
@@ -271,6 +272,7 @@ UELAbilitySlide::UELAbilitySlide()
 	ActivationBlockedTags.AddTag(ELGameplayTags::StateDodging);
 	ActivationBlockedTags.AddTag(ELGameplayTags::StateDashing);
 	ActivationBlockedTags.AddTag(ELGameplayTags::StateAttacking);
+	ActivationBlockedTags.AddTag(ELGameplayTags::StateHeld);
 	CancelAbilitiesWithTag.AddTag(ELGameplayTags::AbilityBlock);
 	CooldownDuration = Cooldown;
 	CooldownTag = ELGameplayTags::CooldownSlide;
@@ -323,6 +325,7 @@ UELAbilityDodge::UELAbilityDodge()
 	HudIcon = TEXT("Dodge");
 	SetAssetTags(FGameplayTagContainer(ELGameplayTags::AbilityDodge));
 	ActivationOwnedTags.AddTag(ELGameplayTags::StateDodging);
+	ActivationBlockedTags.AddTag(ELGameplayTags::StateHeld);
 
 	CancelAbilitiesWithTag.AddTag(ELGameplayTags::AbilityAttackLight);
 	CancelAbilitiesWithTag.AddTag(ELGameplayTags::AbilityAttackHeavy);

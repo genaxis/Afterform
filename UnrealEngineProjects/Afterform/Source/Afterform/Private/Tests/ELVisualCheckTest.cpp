@@ -2714,7 +2714,7 @@ bool FELVisualForgeTest::RunTest(const FString& Parameters)
 }
 
 
-/** The open Amber Metropolis and Silicon Terraces (L_ELAmber, L_ELSilicon, 2026-11-07): the start and the places from above. */
+/** The open dimensions (L_ELAmber, L_ELSilicon, L_ELArchive, 2026-11-07): the start and the places from above. */
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FELVisualDimensionsTest, "Afterform.Visual.Dimensions",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
@@ -2761,6 +2761,16 @@ bool FELVisualDimensionsTest::RunTest(const FString& Parameters)
 			{ FVector(0.0f, -2000.0f, 3500.0f), FVector(0.0f, 5000.0f, 1200.0f) },
 			{ FVector(9000.0f, 6000.0f, 4500.0f), FVector(15000.0f, 15000.0f, 1200.0f) },
 			{ FVector(-8000.0f, 6000.0f, 4500.0f), FVector(-14500.0f, 13000.0f, 1200.0f) } } },
+		// The Archive of the Nameless: overview, start, the Stacks, the Hidden Pages, the gallery, the Crypt, the Court, the Scales.
+		{ TEXT("/Game/Afterform/Maps/L_ELArchive"), TEXT("D3"), {
+			{ FVector(0.0f, -25000.0f, 11000.0f), FVector(0.0f, 3000.0f, 0.0f) },
+			{ FVector(0.0f, -16000.0f, 1500.0f), FVector(0.0f, 0.0f, 1500.0f) },
+			{ FVector(8000.0f, -14000.0f, 2500.0f), FVector(15000.0f, -9000.0f, 0.0f) },
+			{ FVector(-6000.0f, -16000.0f, 2000.0f), FVector(-11500.0f, -7000.0f, 600.0f) },
+			{ FVector(0.0f, -2000.0f, 3500.0f), FVector(0.0f, 5000.0f, 1200.0f) },
+			{ FVector(9000.0f, 6000.0f, 4500.0f), FVector(15000.0f, 13500.0f, 1200.0f) },
+			{ FVector(-8000.0f, 6000.0f, 4500.0f), FVector(-14500.0f, 12500.0f, 1200.0f) },
+			{ FVector(0.0f, 8000.0f, 4000.0f), FVector(0.0f, 17200.0f, 2500.0f) } } },
 	};
 	for (const FMapViews& Map : Maps)
 	{

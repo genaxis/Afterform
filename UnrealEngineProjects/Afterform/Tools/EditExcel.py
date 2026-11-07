@@ -123,8 +123,9 @@ class Workbook:
         return [html.unescape("".join(re.findall(r"<(?:\w+:)?t[^>]*>(.*?)</(?:\w+:)?t>", item, re.DOTALL))) for item in items]
 
     def add_row(self, sheet, values, skip_if_present=True):
-        """Adds a row of texts after the last row of the sheet, styled like that last row. Skips a row already there."""
-        if skip_if_present and values and self.find_text(sheet, values[1] if len(values) > 1 else values[0]):
+        """Adds a row of texts after the last row of the sheet, styled like that last row. Skips a row already there:
+        one whose longest text (the most distinctive one; a group name like "Common" repeats on many rows) is on the sheet."""
+        if skip_if_present and values and self.find_text(sheet, max((v or "" for v in values), key=len)):
             return
         name = self._sheet_file(sheet)
         xml = self.files[name].decode("utf-8")

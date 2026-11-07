@@ -394,11 +394,12 @@ namespace ELAnimationBaker
 		BakeEnemy(TEXT("/Game/Afterform/Data/Enemies/DA_ELEnemyTarvel.DA_ELEnemyTarvel"), TEXT("Tarvel"));
 		BakeEnemy(TEXT("/Game/Afterform/Data/Enemies/DA_ELEnemyAnchorAcolyte.DA_ELEnemyAnchorAcolyte"), TEXT("AnchorAcolyte"));
 		BakeEnemy(TEXT("/Game/Afterform/Data/Enemies/DA_ELEnemyHookExecutioner.DA_ELEnemyHookExecutioner"), TEXT("HookExecutioner"));
-		// Amber Metropolis.
-		// Amber Metropolis and Silicon Terraces.
+		// Amber Metropolis, Silicon Terraces and the Archive of the Nameless.
 		for (const TCHAR* Name : { TEXT("AmberBruiser"), TEXT("VoltSpearman"), TEXT("SignalMoth"), TEXT("StreetSparkHound"), TEXT("TerminalWarden"), TEXT("GlassLineSniper"), TEXT("Conductor"),
 			TEXT("PrismaticWalker"), TEXT("TerraceNeedlecaster"), TEXT("MirrorSeed"), TEXT("SiliconLeaper"), TEXT("Cartographer"), TEXT("ObsidianRefractor"),
-			TEXT("Architect"), TEXT("SaintParallax") })
+			TEXT("Architect"), TEXT("SaintParallax"),
+			TEXT("ContractBailiff"), TEXT("InkScribe"), TEXT("PageLeech"), TEXT("IndexHand"), TEXT("EditorOfNames"), TEXT("LibrarianOfOaths"),
+			TEXT("SealedWitness"), TEXT("Judge") })
 		{
 			BakeEnemy(*FString::Printf(TEXT("/Game/Afterform/Data/Enemies/DA_ELEnemy%s.DA_ELEnemy%s"), Name, Name), Name);
 		}

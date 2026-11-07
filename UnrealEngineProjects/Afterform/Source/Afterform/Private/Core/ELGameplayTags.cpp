@@ -56,6 +56,9 @@ namespace ELGameplayTags
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(StateJolted, "State.Jolted", "A Shock jolt: no action can start for a fraction of a second.");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(StateShockImmune, "State.ShockImmune", "Just stunned by Shock: immune to another Shock stun for a while (no stunlock).");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(StateShockDrain, "State.ShockDrain", "After a Shock stun: ability cooldowns last 30% longer.");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(StateHeld, "State.Held", "Held by an Index Hand: no dash, slide or dodge, slower steps.");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(StateRedacted, "State.Redacted", "Cut out by an Editor of Names: enemy plates, the compass and target markers are gone for a while.");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(StateIndebted, "State.Indebted", "A debt seal of a Contract Bailiff: enemy blows deal 30% more until it fades.");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(StateSignaled, "State.Signaled", "Marked by a Signal Moth: enemy attacks lead the hero and ranged windups are shorter.");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(StateCarapaceCrack, "State.CarapaceCrack", "Three stacks of Hans's Fracture: hits deal 25% more health and posture damage.");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(StateChainBound, "State.ChainBound", "Inside Hans's chain zone (Grace of the Fall): slowed, every hit of Hans adds Fracture.");

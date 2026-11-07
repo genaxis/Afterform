@@ -12,6 +12,7 @@
 #include "GameFramework/GameStateBase.h"
 #include "Math/RandomStream.h"
 #include "Net/UnrealNetwork.h"
+#include "World/ELAbyssGenerator.h"
 #include "World/ELAbyssPortal.h"
 #include "World/ELEnemySpawner.h"
 #include "World/ELRewardShard.h"
@@ -53,6 +54,7 @@ namespace ELGoalRules
 		Spec.Type = EELPortalType::Elite;
 		Spec.bActive = true;
 		Spec.Dimension = Dimension;
+		Spec.World = ELAbyssGenerator::GetDimensionWorld(Dimension);
 		Spec.RiskTier = FMath::Min(Depth + 2, 5);
 		Spec.RewardTier = FMath::Min(Depth + 2, 5);
 		Spec.InstabilityDelta = 5;

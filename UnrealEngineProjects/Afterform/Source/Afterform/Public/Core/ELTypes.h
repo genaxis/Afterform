@@ -90,6 +90,42 @@ enum class EELTrafficSignal : uint8
 };
 
 /**
+ * A law of the Archive of the Nameless (GDD 15.9: the Judge of Unwritten Names imposes conditions - "do not jump",
+ * "do not heal", "do not stand close" - and punishes violations, but a readable alternative always exists).
+ */
+UENUM(BlueprintType)
+enum class EELLaw : uint8
+{
+	/** No law. */
+	None UMETA(DisplayName = "None"),
+
+	/** Do not jump (walk, dash or slide instead). */
+	NoJump UMETA(DisplayName = "Do not jump"),
+
+	/** Do not heal (any rise of health is a violation; shields are allowed). */
+	NoHeal UMETA(DisplayName = "Do not heal"),
+
+	/** Do not stand close to the judge (keep the distance of the law; fight from range or through its seals). */
+	NoClose UMETA(DisplayName = "Do not stand close"),
+
+	/** Do not dash or dodge (move and block instead). */
+	NoDash UMETA(DisplayName = "Do not dash"),
+
+	/** Do not stand still (keep moving; standing about 2.5 s is a violation). */
+	KeepMoving UMETA(DisplayName = "Keep moving")
+};
+
+/** Names and hints of the laws (Characters/ELEnemyCharacter.cpp). */
+namespace ELLaws
+{
+	/** The law as the HUD writes it ("DO NOT JUMP"). */
+	AFTERFORM_API FText GetName(EELLaw Law);
+
+	/** The bit of a law in a replicated mask. */
+	inline uint8 Bit(EELLaw Law) { return Law == EELLaw::None ? 0 : uint8(1u << (uint8(Law) - 1)); }
+}
+
+/**
  * What the terrace field of the Architect of False Steps does in a phase (GDD 15.9: raises and lowers platforms,
  * creates dangerous angles, changes engagement range).
  */
@@ -422,6 +458,18 @@ struct AFTERFORM_API FELEnemyAttack
 	 */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|EnemyAttack", meta = (ClampMin = "0"))
 	float MarkSeconds = 0.0f;
+
+	/** Index Hand (Archive of the Nameless): a hero hit is held for this many seconds - no dash, slide or dodge, slower steps. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|EnemyAttack", meta = (ClampMin = "0"))
+	float HoldSeconds = 0.0f;
+
+	/** Editor of Names: a hero hit loses enemy plates, the compass and target markers for this many seconds. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|EnemyAttack", meta = (ClampMin = "0"))
+	float RedactSeconds = 0.0f;
+
+	/** Contract Bailiff: a hero hit carries a debt seal for this many seconds - enemy blows deal 30% more. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|EnemyAttack", meta = (ClampMin = "0"))
+	float DebtSeconds = 0.0f;
 
 	/**
 	 * Mother Traffic Core: the attack is used only while this traffic signal is lit (None = always). A hero hit by a

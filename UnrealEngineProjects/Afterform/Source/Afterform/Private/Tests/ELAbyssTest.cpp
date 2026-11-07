@@ -62,7 +62,7 @@ bool FELAbyssGenerationTest::RunTest(const FString& Parameters)
 				}
 				if (Spec.bActive && (Spec.Dimension < 0 || Spec.Dimension >= ELAbyssGenerator::DimensionCount))
 				{
-					AddError(FString::Printf(TEXT("Seed %d: an open portal leads nowhere"), Seed));
+					AddError(FString::Printf(TEXT("Seed %d: an open portal leads nowhere (world %d, dimension %d)"), Seed, int32(Spec.World), Spec.Dimension));
 				}
 			}
 			Damaged[Risk] += Broken;
@@ -295,7 +295,7 @@ bool FELAbyssMapTest::RunTest(const FString& Parameters)
 		TestEqual(TEXT("All portals of the layout stand"), Portals, Director->GetLayout().Portals.Num());
 		if (TestNotNull(TEXT("An open portal"), Open) && TestNotNull(TEXT("A silhouette"), Closed))
 		{
-			TestFalse(TEXT("Mnemora and Nar-Kael have no dimension yet"), Closed->GetSpec().bActive);
+			TestFalse(TEXT("Nar-Kael has no dimension yet"), Closed->GetSpec().bActive);
 			Closed->bHeldByTest = true;
 			Open->bHeldByTest = true;
 			const FVector Spot = Open->GetActorLocation() + Open->GetActorForwardVector() * 500.0f + FVector(0.0f, 0.0f, Hero->GetSimpleCollisionHalfHeight() + 10.0f);

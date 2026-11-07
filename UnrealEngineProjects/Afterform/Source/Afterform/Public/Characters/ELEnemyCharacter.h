@@ -175,6 +175,16 @@ public:
 	/** The terrace field this boss controls (Architect of False Steps), or null. */
 	AELTerraceField* GetTerraceField() const;
 
+	/** Laws in force (bits of ELLaws::Bit) and the ones a broken seal suspended; replicated for the HUD. */
+	uint8 GetActiveLaws() const { return ActiveLaws; }
+	uint8 GetSuspendedLaws() const { return SuspendedLaws; }
+
+	/** True while the current phase is a Verdict (break one law, keep the other). */
+	bool IsLawVerdict() const;
+
+	/** Server, tests and debugging: puts these laws (bits of ELLaws::Bit) in force now; the next set comes a full interval later. */
+	void ForceLaws(uint8 Laws);
+
 	/** Server: a hero stood at the end of the true path when the warning ended - the sealed boss is exposed. */
 	void ExposeOnTruePath();
 
@@ -578,6 +588,59 @@ private:
 
 	/** Server: share of the real damage a decoy's strike deals. */
 	float DecoyDamageScale = 0.0f;
+
+	/** Laws in force and suspended laws (bits of ELLaws::Bit). */
+	UPROPERTY(Replicated)
+	uint8 ActiveLaws = 0;
+
+	UPROPERTY(Replicated)
+	uint8 SuspendedLaws = 0;
+
+	/** What the boss remembers of each hero to judge it. */
+	struct FELLawWatch
+	{
+		float LastHealth = -1.0f;
+		float StillTime = 0.0f;
+		float LastViolation[8] = { -100.0f, -100.0f, -100.0f, -100.0f, -100.0f, -100.0f, -100.0f, -100.0f };
+	};
+	TMap<TWeakObjectPtr<AELHeroCharacter>, FELLawWatch> LawWatch;
+
+	/** Seconds to the next laws. */
+	float LawTimer = 0.0f;
+
+	/** Server: judges the heroes in the arena against the laws in force; draws new laws in time. */
+	void UpdateLaws(float DeltaSeconds);
+
+	/** Server: draws the laws of the phase. */
+	void PickLaws(const FELBossPhase& Phase);
+
+	/** Server: the punishment of a broken law (unblockable damage and Weakening), Scale 2 for two at once. */
+	void PunishHero(AELHeroCharacter* Hero, EELLaw Law, float Scale);
+
+	/** Server: one law broken, the other kept - the Verdict opens the boss for a moment. */
+	void OpenForVerdict(AELHeroCharacter* Hero);
+
+	/** Server: the Verdict window ended - sealed again if the phase still judges. */
+	void CloseVerdict();
+
+	/** Server: lifts the suspension of the laws. */
+	void EndLawSuspension();
+
+	FTimerHandle VerdictTimer;
+	FTimerHandle SuspensionTimer;
+	FTimerHandle SealRewriteTimer;
+
+	/** False contracts of the phase (Sealed Witness). */
+	TArray<TWeakObjectPtr<AELEnemyCharacter>> FalseAnchors;
+
+	/** Server: writes one false contract at a spot. */
+	void SpawnFalseAnchor(FVector Spot);
+
+	/** Server: a false contract broke - the ink lashes back, it is written again. */
+	void OnFalseAnchorDied(AELEnemyCharacter* Anchor);
+
+	/** Server: writes the law seals again after a suspension. */
+	void RewriteSeals();
 
 	/** The terrace field of this boss (Architect of False Steps). Replicated: the guest's boss bar tells what the field asks. */
 	UPROPERTY(Replicated)

@@ -475,13 +475,30 @@ def create_silicon_set(surface_master, glass_master, sky_master):
                   {"ZenithColor": linear("#16202E"), "HorizonColor": linear("#8C8270"), "SmokeColor": linear("#4E4A5E")})
 
 
+def create_archive_set(surface_master, glass_master, sky_master):
+    """Archive of the Nameless (ArtData PALETTES: parchment, ink, stone dust; accents red seals and blue archival light)."""
+    surface("MI_ELArchiveFloor", surface_master, "#2A2822", "#4A453A", "#8FB5D9", PlateAmount=0.75, PatchAmount=0.35, VoxelAmount=0.3, CrackWidth=0.08,
+            CrackDark=0.3, CrackGlow=0.25, PulseSpeed=0.6, RoughnessLow=0.75, RoughnessHigh=0.92)
+    surface("MI_ELArchiveStone", surface_master, "#1C1E24", "#3A3D46", "#8FB5D9", PlateAmount=0.85, PatchAmount=0.3, CrackWidth=0.1, CrackGlow=0.2,
+            PulseSpeed=0.5, RoughnessLow=0.7, RoughnessHigh=0.9)
+    surface("MI_ELArchiveParchment", surface_master, "#8A7A5C", "#C9B992", None, PlateAmount=0.3, PatchAmount=0.7, VoxelAmount=0.4, CrackDark=0.35,
+            RoughnessLow=0.85, RoughnessHigh=0.97)
+    surface("MI_ELArchiveBlueGlow", surface_master, "#0C1A2B", "#16304A", "#8FB5D9", FlatGlow=0.9, PulseSpeed=0.9)
+    surface("MI_ELArchiveSealGlow", surface_master, "#3A0808", "#5C1010", "#E0443A", FlatGlow=0.9, PulseSpeed=1.6)
+    surface("MI_ELArchiveArenaFloor", surface_master, "#15171D", "#2A2E38", "#8FB5D9", PlateAmount=0.6, PatchAmount=0.3, VoxelAmount=0.3, CrackWidth=0.12,
+            CrackDark=0.15, CrackGlow=0.7, PulseSpeed=0.8, RoughnessLow=0.6, RoughnessHigh=0.85)
+    make_instance("MI_ELSkyArchive", sky_master, {"SmokeScale": 0.4},
+                  {"ZenithColor": linear("#05070C"), "HorizonColor": linear("#2A3346"), "SmokeColor": linear("#3A352C")})
+
+
 def create_dimension_sets_only():
-    """Only the Amber and Silicon sets, on the masters already made (env EL_MATERIAL_SETS=dimensions): nothing else is rebuilt."""
+    """Only the Amber, Silicon and Archive sets, on the masters already made (env EL_MATERIAL_SETS=dimensions): nothing else is rebuilt."""
     surface_master = unreal.load_asset(MATERIALS + "/M_ELSurface")
     glass_master = unreal.load_asset(MATERIALS + "/M_ELGlass")
     sky_master = unreal.load_asset(MATERIALS + "/M_ELSkyDome")
     create_amber_set(surface_master, glass_master, sky_master)
     create_silicon_set(surface_master, glass_master, sky_master)
+    create_archive_set(surface_master, glass_master, sky_master)
     log("Done")
 
 
@@ -498,6 +515,7 @@ def main():
     create_abyss_set(surface_master, glass_master, sky_master)
     create_amber_set(surface_master, glass_master, sky_master)
     create_silicon_set(surface_master, glass_master, sky_master)
+    create_archive_set(surface_master, glass_master, sky_master)
     log("Done")
 
 

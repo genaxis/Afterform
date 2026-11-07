@@ -46,8 +46,14 @@ namespace ELAbyssGenerator
 	/** Half width of a portal's island in cells. */
 	static constexpr int32 IslandHalfCells = 2;
 
-	/** Number of dimensions that exist as maps. */
-	static constexpr int32 DimensionCount = 3;
+	/** Number of dimensions that exist as maps: 0-2 of Eydora, 3 = the Archive of the Nameless (Mnemora). */
+	static constexpr int32 DimensionCount = 4;
+
+	/** Number of Eydora's dimensions (the first ones of the list). */
+	static constexpr int32 EydoraDimensions = 3;
+
+	/** The dimension of Mnemora that exists as a map (the Archive of the Nameless). */
+	static constexpr int32 ArchiveDimension = 3;
 
 	/** Instability from which a damaged portal becomes likely (GDD 11.2, 9.8: above "Cracks"). */
 	static constexpr float RiskyInstability = 50.0f;
@@ -57,6 +63,9 @@ namespace ELAbyssGenerator
 
 	/** Map of a dimension. */
 	AFTERFORM_API FString GetDimensionMap(int32 Dimension);
+
+	/** The world a dimension belongs to (the portal of a "Deeper" exit shows it). */
+	AFTERFORM_API EELPortalWorld GetDimensionWorld(int32 Dimension);
 
 	/** Name of a dimension for the card. */
 	AFTERFORM_API FText GetDimensionName(int32 Dimension);

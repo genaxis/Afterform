@@ -332,7 +332,12 @@ void AELHUD::DrawHUD()
 	if (Hero && !bTitle)
 	{
 		DrawScreenEdges(Hero);
-		DrawWorldMarkers(Hero);
+		// An Editor of Names cut out the markers (State.Redacted): no plates, compass or target marks for a while.
+		const bool bRedacted = Hero->HasGameplayTag(ELGameplayTags::StateRedacted);
+		if (!bRedacted)
+		{
+			DrawWorldMarkers(Hero);
+		}
 		DrawHeroCard(Hero);
 		DrawPortalCard(Hero);
 		DrawGoalPanel();
@@ -343,7 +348,10 @@ void AELHUD::DrawHUD()
 		DrawWorldPings(Hero);
 		DrawCrosshair(Hero);
 		DrawStamina(Hero);
-		DrawCompass(Hero);
+		if (!bRedacted)
+		{
+			DrawCompass(Hero);
+		}
 		DrawBossBar(Hero);
 		if (Hero->IsInSoulForm())
 		{
@@ -1888,6 +1896,29 @@ void AELHUD::DrawBossBar(const AELHeroCharacter* Hero)
 			Y += LineHeight + 2.0f * U;
 			DrawPixelText(Phase->bProjectionsLookReal ? LOCTEXT("ProjectionsFindTheShadowAndTheLitLens", "PROJECTIONS: FIND THE SHADOW AND THE LIT LENS").ToString() : LOCTEXT("ProjectionsPaleWarningsAreFalse", "PROJECTIONS: PALE WARNINGS ARE FALSE").ToString(),
 				Canvas->ClipX * 0.5f, Y, ELHUDStyle::Shaded(Mirage, 0.9f), TextScale, ETextAlign::Center);
+		}
+	}
+
+	// The laws of the Archive (Judge of Unwritten Names, Aspect of Ordis): each law on its line, a suspended one dim.
+	if (const uint8 Laws = Boss->GetActiveLaws())
+	{
+		const FLinearColor Ink(0.85f, 0.35f, 0.95f);
+		for (const EELLaw Law : { EELLaw::NoJump, EELLaw::NoHeal, EELLaw::NoClose, EELLaw::NoDash, EELLaw::KeepMoving })
+		{
+			if (!(Laws & ELLaws::Bit(Law)))
+			{
+				continue;
+			}
+			Y += LineHeight + 2.0f * U;
+			const bool bSuspended = (Boss->GetSuspendedLaws() & ELLaws::Bit(Law)) != 0;
+			const FString Line = bSuspended ? FText::Format(LOCTEXT("LawSuspendedLine", "LAW: {0} (SUSPENDED)"), ELLaws::GetName(Law)).ToString()
+				: FText::Format(LOCTEXT("LawLine", "LAW: {0}"), ELLaws::GetName(Law)).ToString();
+			DrawPixelText(Line, Canvas->ClipX * 0.5f, Y, bSuspended ? ELHUDStyle::Dim : Ink, TextScale, ETextAlign::Center);
+		}
+		if (Boss->IsLawVerdict() && !Boss->HasGameplayTag(ELGameplayTags::StateOpen))
+		{
+			Y += LineHeight + 2.0f * U;
+			DrawPixelText(LOCTEXT("VerdictHint", "VERDICT: BREAK ONE LAW, KEEP THE OTHER").ToString(), Canvas->ClipX * 0.5f, Y, ELHUDStyle::Gold, TextScale, ETextAlign::Center);
 		}
 	}
 

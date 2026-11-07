@@ -26,6 +26,9 @@ import InterworldLook  # noqa: E402
 import ForgeMap  # noqa: E402
 import AmberMap  # noqa: E402
 import SiliconMap  # noqa: E402
+import ArchiveMap  # noqa: E402
+import ArchiveRoster  # noqa: E402
+import types  # noqa: E402
 
 # GDD 5.6: 1 voxel = 10 cm, heroes are ~5.8 m tall. Distances below are written at human scale and multiplied by S.
 S = 3.0
@@ -2006,6 +2009,9 @@ def main():
     enemies = create_enemies()
     amber = create_amber_enemies()
     silicon = create_silicon_enemies()
+    # The Archive of the Nameless (Tools/ArchiveRoster.py gets the shared helpers of this script).
+    ArchiveRoster.create(types.SimpleNamespace(S=S, ROOT=ROOT, make_enemy=make_enemy, make_attack=make_attack, weak_point=weak_point,
+                                               phase=phase, save=asset_library.save_loaded_asset, log=log))
     hans = create_hans()
     gwil = create_gwil()
     gark = create_gark()
@@ -2030,6 +2036,8 @@ def main():
     # The Amber Metropolis and the Silicon Terraces as dimensions of a run (L_ELAmber, L_ELSilicon).
     AmberMap.build()
     SiliconMap.build()
+    # The Archive of the Nameless (L_ELArchive).
+    ArchiveMap.build()
     # Texts written here have no localization key: give them one, or the Russian game shows them in English (LOC-02).
     unreal.SystemLibrary.execute_console_command(None, "Afterform.Loc.KeyAssetTexts")
     log("Done")

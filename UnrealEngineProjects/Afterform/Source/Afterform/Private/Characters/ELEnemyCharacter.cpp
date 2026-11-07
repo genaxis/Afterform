@@ -939,6 +939,7 @@ void AELEnemyCharacter::Tick(float DeltaSeconds)
 		UpdateTrafficSignals(DeltaSeconds);
 		UpdateAmberDomain(DeltaSeconds);
 		UpdateDecoys(DeltaSeconds);
+		UpdateLaws(DeltaSeconds);
 	}
 	// Slowed (Gwil's Ebb arrow, the snare on elites) or held in Hans's chain zone: 30% slower.
 	if (EnemyData)
@@ -1385,6 +1386,23 @@ void AELEnemyCharacter::EnterPhase(int32 PhaseIndex)
 
 	// Anchors of the previous phase that would re-forge have no phase to return to any more.
 	GetWorldTimerManager().ClearTimer(ReforgeTimer);
+	// Law seals belong to their phase: they go with it (a seal broken later would count as a plain anchor).
+	const FELBossPhase* LeftPhase = GetPhase(PhaseIndex - 1);
+	if (LeftPhase && LeftPhase->bAnchorsSuspendLaws)
+	{
+		for (const TWeakObjectPtr<AELEnemyCharacter>& Seal : Anchors)
+		{
+			if (AELEnemyCharacter* Valid = Seal.Get())
+			{
+				Valid->OnEnemyDied.RemoveAll(this);
+				Valid->Destroy();
+			}
+		}
+		Anchors.Reset();
+		AnchorsAlive = 0;
+		GetWorldTimerManager().ClearTimer(SealRewriteTimer);
+		GetWorldTimerManager().ClearTimer(SuspensionTimer);
+	}
 	SpawnAnchors(*Phase);
 
 	// The signal lanes and traffic signals of the phase (Conductor, Mother Traffic Core).
@@ -1417,12 +1435,50 @@ void AELEnemyCharacter::EnterPhase(int32 PhaseIndex)
 		}
 	}
 
+	// The laws of the phase come a moment after its name; a Verdict seals the boss until a law is broken the right way.
+	ActiveLaws = 0;
+	SuspendedLaws = 0;
+	LawTimer = Phase->LawsAtOnce > 0 ? 2.5f : 0.0f;
+	GetWorldTimerManager().ClearTimer(VerdictTimer);
+	if (Phase->bLawVerdict)
+	{
+		EnemyAbilitySystem->SetLooseGameplayTagCount(ELGameplayTags::StateInvulnerable, 1, EGameplayTagReplicationState::TagOnly);
+	}
+
 	Announce(FText::Format(NSLOCTEXT("Afterform", "BossPhase", "{0}: {1}"), GetDisplayName(), Phase->Name), 3.0f);
 }
 
 void AELEnemyCharacter::OnAnchorDied(AELEnemyCharacter* Anchor)
 {
 	AnchorsAlive = FMath::Max(AnchorsAlive - 1, 0);
+
+	// A law seal (Judge of Unwritten Names, Aspect of Ordis): breaking it suspends one law in force for a while; when
+	// all are broken they are written again after the suspension. The boss is never protected by them.
+	const FELBossPhase* SealPhase = GetPhase(CurrentPhase);
+	if (SealPhase && SealPhase->bAnchorsSuspendLaws && IsAlive())
+	{
+		TArray<EELLaw> Candidates;
+		for (const EELLaw Law : { EELLaw::NoJump, EELLaw::NoHeal, EELLaw::NoClose, EELLaw::NoDash, EELLaw::KeepMoving })
+		{
+			if ((ActiveLaws & ELLaws::Bit(Law)) && !(SuspendedLaws & ELLaws::Bit(Law)))
+			{
+				Candidates.Add(Law);
+			}
+		}
+		if (Candidates.Num() > 0)
+		{
+			const EELLaw Suspended = Candidates[FMath::RandRange(0, Candidates.Num() - 1)];
+			SuspendedLaws |= ELLaws::Bit(Suspended);
+			GetWorldTimerManager().SetTimer(SuspensionTimer, this, &AELEnemyCharacter::EndLawSuspension, SealPhase->LawSuspendTime, false);
+			Announce(FText::Format(NSLOCTEXT("Afterform", "LawSuspended", "A seal is broken: the law \"{0}\" is suspended"), ELLaws::GetName(Suspended)), 3.0f);
+		}
+		if (AnchorsAlive == 0)
+		{
+			GetWorldTimerManager().SetTimer(SealRewriteTimer, this, &AELEnemyCharacter::RewriteSeals, SealPhase->LawSuspendTime + 2.0f, false);
+		}
+		return;
+	}
+
 	if (AnchorsAlive > 0 || !EnemyAbilitySystem || !IsAlive())
 	{
 		return;
@@ -1455,10 +1511,39 @@ void AELEnemyCharacter::SpawnAnchors(const FELBossPhase& Phase)
 	Anchors.RemoveAll([](const TWeakObjectPtr<AELEnemyCharacter>& Anchor) { return !Anchor.IsValid() || !Anchor->IsAlive(); });
 	const FVector Feet = GetActorLocation() - FVector(0.0f, 0.0f, GetCapsuleComponent()->GetScaledCapsuleHalfHeight());
 	const float StartAngle = FMath::FRandRange(0.0f, 360.0f);
-	for (int32 Index = 0; Index < Phase.AnchorCount; ++Index)
+	// False contracts (Sealed Witness) stand in the same ring; which places are real is drawn anew each time.
+	const int32 FalseCount = Phase.FalseAnchorData ? Phase.FalseAnchorCount : 0;
+	const int32 Total = Phase.AnchorCount + FalseCount;
+	TArray<bool> IsReal;
+	IsReal.Init(false, Total);
+	for (int32 Real = 0; Real < Phase.AnchorCount; ++Real)
 	{
-		const float Angle = FMath::DegreesToRadians(StartAngle + 360.0f * Index / Phase.AnchorCount);
+		int32 Pick = FMath::RandRange(0, Total - 1);
+		while (IsReal[Pick])
+		{
+			Pick = (Pick + 1) % Total;
+		}
+		IsReal[Pick] = true;
+	}
+	// The false contracts of the previous phase are torn up: every phase writes its own set.
+	for (const TWeakObjectPtr<AELEnemyCharacter>& Old : FalseAnchors)
+	{
+		if (AELEnemyCharacter* Valid = Old.Get())
+		{
+			Valid->OnEnemyDied.RemoveAll(this);
+			Valid->Destroy();
+		}
+	}
+	FalseAnchors.Reset();
+	for (int32 Index = 0; Index < Total; ++Index)
+	{
+		const float Angle = FMath::DegreesToRadians(StartAngle + 360.0f * Index / Total);
 		const FVector Spot = Feet + FVector(FMath::Cos(Angle), FMath::Sin(Angle), 0.0f) * Phase.AnchorDistance;
+		if (!IsReal[Index])
+		{
+			SpawnFalseAnchor(Spot);
+			continue;
+		}
 		const FTransform SpawnTransform(FRotator(0.0f, FMath::RadiansToDegrees(Angle) + 180.0f, 0.0f), Spot + FVector(0.0f, 0.0f, 400.0f));
 		AELEnemyCharacter* Anchor = GetWorld()->SpawnActorDeferred<AELEnemyCharacter>(AELEnemyCharacter::StaticClass(), SpawnTransform, nullptr, nullptr, ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn);
 		if (Anchor)
@@ -1466,11 +1551,331 @@ void AELEnemyCharacter::SpawnAnchors(const FELBossPhase& Phase)
 			Anchor->SetEnemyData(Phase.AnchorData);
 			Anchor->FinishSpawning(SpawnTransform);
 			Anchor->OnEnemyDied.AddUObject(this, &AELEnemyCharacter::OnAnchorDied);
+			// The behavior that tells a real contract when they all look alike: a line of ink to the boss.
+			if (Phase.bTetherRealAnchors)
+			{
+				Anchor->SetLinkPartner(this);
+			}
 			Anchors.Add(Anchor);
 			++AnchorsAlive;
 		}
 	}
-	if (AnchorsAlive > 0)
+	if (AnchorsAlive > 0 && !Phase.bAnchorsSuspendLaws)
+	{
+		EnemyAbilitySystem->SetLooseGameplayTagCount(ELGameplayTags::StateInvulnerable, 1, EGameplayTagReplicationState::TagOnly);
+	}
+}
+
+FText ELLaws::GetName(EELLaw Law)
+{
+	switch (Law)
+	{
+	case EELLaw::NoJump:
+		return NSLOCTEXT("Afterform", "LawNoJump", "DO NOT JUMP");
+	case EELLaw::NoHeal:
+		return NSLOCTEXT("Afterform", "LawNoHeal", "DO NOT HEAL");
+	case EELLaw::NoClose:
+		return NSLOCTEXT("Afterform", "LawNoClose", "DO NOT STAND CLOSE");
+	case EELLaw::NoDash:
+		return NSLOCTEXT("Afterform", "LawNoDash", "DO NOT DASH");
+	case EELLaw::KeepMoving:
+		return NSLOCTEXT("Afterform", "LawKeepMoving", "DO NOT STAND STILL");
+	default:
+		return FText::GetEmpty();
+	}
+}
+
+bool AELEnemyCharacter::IsLawVerdict() const
+{
+	const FELBossPhase* Phase = GetPhase(CurrentPhase);
+	return Phase && Phase->bLawVerdict && Phase->LawsAtOnce > 0;
+}
+
+void AELEnemyCharacter::ForceLaws(uint8 Laws)
+{
+	if (!HasAuthority())
+	{
+		return;
+	}
+	const FELBossPhase* Phase = GetPhase(CurrentPhase);
+	ActiveLaws = Laws;
+	SuspendedLaws = 0;
+	LawTimer = Phase ? Phase->LawInterval : 12.0f;
+	// Earlier breaches do not count against the new laws.
+	LawWatch.Reset();
+}
+
+void AELEnemyCharacter::SpawnFalseAnchor(FVector Spot)
+{
+	const FELBossPhase* Phase = GetPhase(CurrentPhase);
+	if (!HasAuthority() || !IsAlive() || !Phase || !Phase->FalseAnchorData)
+	{
+		return;
+	}
+	// A contract written again after a phase change must not add to the new phase's set.
+	FalseAnchors.RemoveAll([](const TWeakObjectPtr<AELEnemyCharacter>& Anchor) { return !Anchor.IsValid() || !Anchor->IsAlive(); });
+	if (FalseAnchors.Num() >= Phase->FalseAnchorCount)
+	{
+		return;
+	}
+	const FRotator Facing = (GetActorLocation() - Spot).GetSafeNormal2D().Rotation();
+	const FTransform SpawnTransform(Facing, Spot + FVector(0.0f, 0.0f, 400.0f));
+	AELEnemyCharacter* Anchor = GetWorld()->SpawnActorDeferred<AELEnemyCharacter>(AELEnemyCharacter::StaticClass(), SpawnTransform, nullptr, nullptr, ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn);
+	if (Anchor)
+	{
+		Anchor->SetEnemyData(Phase->FalseAnchorData);
+		Anchor->FinishSpawning(SpawnTransform);
+		Anchor->OnEnemyDied.AddUObject(this, &AELEnemyCharacter::OnFalseAnchorDied);
+		FalseAnchors.Add(Anchor);
+	}
+}
+
+void AELEnemyCharacter::OnFalseAnchorDied(AELEnemyCharacter* Anchor)
+{
+	const FELBossPhase* Phase = GetPhase(CurrentPhase);
+	if (!Anchor || !Phase || !IsAlive() || !EnemyAbilitySystem)
+	{
+		return;
+	}
+	// The ink of a false contract lashes the heroes near it: Weakening and a blow no guard stops.
+	const FVector Where = Anchor->GetActorLocation();
+	for (TActorIterator<AELHeroCharacter> It(GetWorld()); It; ++It)
+	{
+		UAbilitySystemComponent* HeroAbilitySystem = It->GetAbilitySystemComponent();
+		if (!HeroAbilitySystem || !It->IsAlive() || FVector::Dist2D(It->GetActorLocation(), Where) > 1500.0f)
+		{
+			continue;
+		}
+		FGameplayEffectContextHandle Context = EnemyAbilitySystem->MakeEffectContext();
+		Context.AddOrigin(Where);
+		FGameplayEffectSpecHandle Spec = EnemyAbilitySystem->MakeOutgoingSpec(UELDamageEffect::StaticClass(), 1.0f, Context);
+		if (Spec.IsValid())
+		{
+			Spec.Data->SetSetByCallerMagnitude(ELGameplayTags::DataDamage, Phase->FalseAnchorBacklash);
+			Spec.Data->SetSetByCallerMagnitude(ELGameplayTags::DataPosture, 10.0f);
+			Spec.Data->AddDynamicAssetTag(ELGameplayTags::DamageTypeUnblockable);
+			EnemyAbilitySystem->ApplyGameplayEffectSpecToTarget(*Spec.Data.Get(), HeroAbilitySystem);
+		}
+		if (UELStatusEffectsComponent* Effects = It->GetStatusEffects())
+		{
+			Effects->AddBuildup(EELStatusEffect::Weakening, 80.0f, this);
+		}
+		if (AELPlayerController* PlayerController = Cast<AELPlayerController>(It->GetController()))
+		{
+			PlayerController->ClientShowMessage(NSLOCTEXT("Afterform", "FalseContract", "A false contract: the ink lashes back. Find the one tied to the Witness."), 3.0f);
+		}
+	}
+	// Written again a few seconds later at the same place, while the phase holds.
+	const FVector Spot = Where - FVector(0.0f, 0.0f, Anchor->GetSimpleCollisionHalfHeight());
+	FTimerHandle Rewrite;
+	GetWorldTimerManager().SetTimer(Rewrite, FTimerDelegate::CreateUObject(this, &AELEnemyCharacter::SpawnFalseAnchor, Spot), 6.0f, false);
+}
+
+void AELEnemyCharacter::RewriteSeals()
+{
+	const FELBossPhase* Phase = GetPhase(CurrentPhase);
+	if (HasAuthority() && IsAlive() && Phase && Phase->bAnchorsSuspendLaws && AnchorsAlive == 0)
+	{
+		SpawnAnchors(*Phase);
+	}
+}
+
+void AELEnemyCharacter::EndLawSuspension()
+{
+	SuspendedLaws = 0;
+}
+
+void AELEnemyCharacter::PickLaws(const FELBossPhase& Phase)
+{
+	TArray<EELLaw> Pool = Phase.Laws;
+	Pool.Remove(EELLaw::None);
+	// A new set never repeats the whole old one, so the change is seen.
+	const uint8 Previous = ActiveLaws;
+	for (int32 Try = 0; Try < 4; ++Try)
+	{
+		uint8 Picked = 0;
+		TArray<EELLaw> Left = Pool;
+		for (int32 Count = 0; Count < Phase.LawsAtOnce && Left.Num() > 0; ++Count)
+		{
+			const int32 Index = FMath::RandRange(0, Left.Num() - 1);
+			Picked |= ELLaws::Bit(Left[Index]);
+			Left.RemoveAt(Index);
+		}
+		ActiveLaws = Picked;
+		if (Picked != Previous || Pool.Num() <= Phase.LawsAtOnce)
+		{
+			break;
+		}
+	}
+	SuspendedLaws = 0;
+	FString Names;
+	for (const EELLaw Law : Pool)
+	{
+		if (ActiveLaws & ELLaws::Bit(Law))
+		{
+			Names += (Names.IsEmpty() ? FString() : FString(TEXT(", "))) + ELLaws::GetName(Law).ToString();
+		}
+	}
+	Announce(FText::Format(NSLOCTEXT("Afterform", "NewLaws", "{0} decrees: {1}"), GetDisplayName(), FText::FromString(Names)), 3.0f);
+}
+
+void AELEnemyCharacter::UpdateLaws(float DeltaSeconds)
+{
+	const FELBossPhase* Phase = GetPhase(CurrentPhase);
+	if (!HasAuthority() || !IsAlive() || bDecoy || !Phase || Phase->LawsAtOnce <= 0 || Phase->Laws.Num() == 0)
+	{
+		if (HasAuthority() && ActiveLaws != 0)
+		{
+			ActiveLaws = 0;
+			SuspendedLaws = 0;
+		}
+		return;
+	}
+
+	// Judgment begins when a hero enters the court.
+	bool bAnyone = false;
+	for (TActorIterator<AELHeroCharacter> It(GetWorld()); It; ++It)
+	{
+		bAnyone |= It->IsAlive() && FVector::Dist2D(It->GetActorLocation(), GetActorLocation()) <= GetAggroRange();
+	}
+	if (!bAnyone)
+	{
+		return;
+	}
+	LawTimer -= DeltaSeconds;
+	if (LawTimer <= 0.0f)
+	{
+		PickLaws(*Phase);
+		LawTimer = Phase->LawInterval;
+	}
+
+	const float Now = GetWorld()->GetTimeSeconds();
+	const uint8 InForce = ActiveLaws & ~SuspendedLaws;
+	for (TActorIterator<AELHeroCharacter> It(GetWorld()); It; ++It)
+	{
+		AELHeroCharacter* Hero = *It;
+		if (!Hero->IsAlive() || Hero->IsInSoulForm() || FVector::Dist2D(Hero->GetActorLocation(), GetActorLocation()) > GetAggroRange() * 1.1f)
+		{
+			continue;
+		}
+		FELLawWatch& Watch = LawWatch.FindOrAdd(Hero);
+		const float Health = Hero->GetHealth();
+		const bool bHealed = Watch.LastHealth >= 0.0f && Health > Watch.LastHealth + 0.5f;
+		Watch.LastHealth = Health;
+		const bool bStill = Hero->GetVelocity().Size2D() < 250.0f;
+		Watch.StillTime = bStill ? Watch.StillTime + DeltaSeconds : 0.0f;
+
+		TArray<EELLaw> Broken;
+		for (const EELLaw Law : { EELLaw::NoJump, EELLaw::NoHeal, EELLaw::NoClose, EELLaw::NoDash, EELLaw::KeepMoving })
+		{
+			if (!(InForce & ELLaws::Bit(Law)))
+			{
+				continue;
+			}
+			bool bViolated = false;
+			switch (Law)
+			{
+			case EELLaw::NoJump:
+				bViolated = Hero->GetCharacterMovement()->IsFalling() && Hero->GetVelocity().Z > 900.0f;
+				break;
+			case EELLaw::NoHeal:
+				bViolated = bHealed;
+				break;
+			case EELLaw::NoClose:
+				bViolated = FVector::Dist2D(Hero->GetActorLocation(), GetActorLocation()) < Phase->LawCloseRadius;
+				break;
+			case EELLaw::NoDash:
+				bViolated = Hero->HasGameplayTag(ELGameplayTags::StateDashing) || Hero->HasGameplayTag(ELGameplayTags::StateDodging);
+				break;
+			case EELLaw::KeepMoving:
+				bViolated = Watch.StillTime > 2.5f;
+				if (bViolated)
+				{
+					Watch.StillTime = 0.0f;
+				}
+				break;
+			default:
+				break;
+			}
+			// One violation of a law counts once in 1.5 s (a held step inside the circle is one breach, not sixty).
+			float& Last = Watch.LastViolation[uint8(Law)];
+			if (bViolated && Now - Last > 1.5f)
+			{
+				Last = Now;
+				Broken.Add(Law);
+			}
+		}
+		if (Broken.Num() == 0)
+		{
+			continue;
+		}
+
+		if (Phase->bLawVerdict && FMath::CountBits(InForce) >= 2)
+		{
+			// The Verdict: exactly one law broken lately (and the others kept) opens the Judge; two at once are punished twice.
+			int32 Recent = 0;
+			for (const EELLaw Law : { EELLaw::NoJump, EELLaw::NoHeal, EELLaw::NoClose, EELLaw::NoDash, EELLaw::KeepMoving })
+			{
+				Recent += (InForce & ELLaws::Bit(Law)) && Now - Watch.LastViolation[uint8(Law)] < 2.0f ? 1 : 0;
+			}
+			if (Recent == 1)
+			{
+				OpenForVerdict(Hero);
+			}
+			else
+			{
+				PunishHero(Hero, Broken[0], 2.0f);
+			}
+			continue;
+		}
+		PunishHero(Hero, Broken[0], 1.0f);
+	}
+}
+
+void AELEnemyCharacter::PunishHero(AELHeroCharacter* Hero, EELLaw Law, float Scale)
+{
+	const FELBossPhase* Phase = GetPhase(CurrentPhase);
+	UAbilitySystemComponent* HeroAbilitySystem = Hero ? Hero->GetAbilitySystemComponent() : nullptr;
+	if (!Phase || !HeroAbilitySystem || !EnemyAbilitySystem)
+	{
+		return;
+	}
+	FGameplayEffectContextHandle Context = EnemyAbilitySystem->MakeEffectContext();
+	Context.AddOrigin(GetActorLocation());
+	FGameplayEffectSpecHandle Spec = EnemyAbilitySystem->MakeOutgoingSpec(UELDamageEffect::StaticClass(), 1.0f, Context);
+	if (Spec.IsValid())
+	{
+		Spec.Data->SetSetByCallerMagnitude(ELGameplayTags::DataDamage, Phase->LawPunishDamage * Scale);
+		Spec.Data->SetSetByCallerMagnitude(ELGameplayTags::DataPosture, 15.0f * Scale);
+		Spec.Data->AddDynamicAssetTag(ELGameplayTags::DamageTypeUnblockable);
+		EnemyAbilitySystem->ApplyGameplayEffectSpecToTarget(*Spec.Data.Get(), HeroAbilitySystem);
+	}
+	if (UELStatusEffectsComponent* Effects = Hero->GetStatusEffects())
+	{
+		Effects->AddBuildup(EELStatusEffect::Weakening, 70.0f * Scale, this);
+	}
+	if (AELPlayerController* PlayerController = Cast<AELPlayerController>(Hero->GetController()))
+	{
+		PlayerController->ClientShowMessage(FText::Format(NSLOCTEXT("Afterform", "LawBroken", "You broke the law \"{0}\": the court punishes"), ELLaws::GetName(Law)), 2.5f);
+	}
+}
+
+void AELEnemyCharacter::OpenForVerdict(AELHeroCharacter* Hero)
+{
+	const FELBossPhase* Phase = GetPhase(CurrentPhase);
+	if (!Phase || !EnemyAbilitySystem || HasGameplayTag(ELGameplayTags::StateOpen))
+	{
+		return;
+	}
+	EnemyAbilitySystem->SetLooseGameplayTagCount(ELGameplayTags::StateInvulnerable, 0, EGameplayTagReplicationState::TagOnly);
+	EnemyAbilitySystem->ApplyTimedTags(FGameplayTagContainer(ELGameplayTags::StateOpen), Phase->ExposeWindow, true);
+	GetWorldTimerManager().SetTimer(VerdictTimer, this, &AELEnemyCharacter::CloseVerdict, Phase->ExposeWindow, false);
+	Announce(FText::Format(NSLOCTEXT("Afterform", "VerdictOpen", "One law broken, the other kept: {0} is open!"), GetDisplayName()), 3.0f);
+}
+
+void AELEnemyCharacter::CloseVerdict()
+{
+	if (IsAlive() && EnemyAbilitySystem && IsLawVerdict())
 	{
 		EnemyAbilitySystem->SetLooseGameplayTagCount(ELGameplayTags::StateInvulnerable, 1, EGameplayTagReplicationState::TagOnly);
 	}
@@ -1499,6 +1904,20 @@ void AELEnemyCharacter::CleanUpBossObjects()
 	}
 	Anchors.Reset();
 	AnchorsAlive = 0;
+	for (const TWeakObjectPtr<AELEnemyCharacter>& Anchor : FalseAnchors)
+	{
+		if (AELEnemyCharacter* Valid = Anchor.Get())
+		{
+			Valid->OnEnemyDied.RemoveAll(this);
+			Valid->Destroy();
+		}
+	}
+	FalseAnchors.Reset();
+	ActiveLaws = 0;
+	SuspendedLaws = 0;
+	GetWorldTimerManager().ClearTimer(VerdictTimer);
+	GetWorldTimerManager().ClearTimer(SuspensionTimer);
+	GetWorldTimerManager().ClearTimer(SealRewriteTimer);
 	GetWorldTimerManager().ClearTimer(ReforgeTimer);
 	ClearChainWeight();
 	GetWorldTimerManager().ClearTimer(SignalExposeTimer);
@@ -1662,10 +2081,15 @@ void AELEnemyCharacter::BeginPlay()
 			HomeLocation = Ground.ImpactPoint;
 		}
 
-		// The first phase's lanes and signals start with the fight (later phases start them in EnterPhase).
+		// The first phase's lanes and signals start with the fight (later phases start them in EnterPhase), and so do its
+		// anchors (the Sealed Witness's contracts stand from the start).
 		if (const FELBossPhase* FirstPhase = GetPhase(0))
 		{
 			SetupPhaseSignals(*FirstPhase);
+			if (!bDecoy && FirstPhase->AnchorCount > 0)
+			{
+				SpawnAnchors(*FirstPhase);
+			}
 		}
 	}
 }
@@ -1926,6 +2350,8 @@ void AELEnemyCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Ou
 	DOREPLIFETIME(AELEnemyCharacter, RefractCharges);
 	DOREPLIFETIME(AELEnemyCharacter, bDecoyLooksReal);
 	DOREPLIFETIME(AELEnemyCharacter, TerraceField);
+	DOREPLIFETIME(AELEnemyCharacter, ActiveLaws);
+	DOREPLIFETIME(AELEnemyCharacter, SuspendedLaws);
 }
 
 void AELEnemyCharacter::OnRepDecoyLook()

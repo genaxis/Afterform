@@ -150,6 +150,12 @@ void UELDamageExecution::Execute_Implementation(const FGameplayEffectCustomExecu
 	FinalDamage *= UELStatusEffectsComponent::GetOutgoingDamageMultiplier(SourceAbilitySystem)
 		* UELStatusEffectsComponent::GetIncomingDamageMultiplier(TargetAbilitySystem, bFire);
 
+	// A debt seal (Contract Bailiff): the hero pays 30% more for every enemy blow while it lasts.
+	if (TargetAbilitySystem->HasMatchingGameplayTag(ELGameplayTags::StateIndebted) && Cast<AELEnemyCharacter>(SourceActor))
+	{
+		FinalDamage *= 1.3f;
+	}
+
 	// 3. Precise hits on a weak point.
 	if (Spec.GetDynamicAssetTags().HasTag(ELGameplayTags::DamageWeakPoint))
 	{

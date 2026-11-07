@@ -412,6 +412,25 @@ void UELAbilityEnemyAttack::OnRelease()
 						HeroAbilitySystem->ApplyTimedTags(FGameplayTagContainer(ELGameplayTags::StateSignaled), Attack.MarkSeconds, true);
 					}
 				}
+				// The Archive of the Nameless: a hand that holds the legs, scissors that cut out the interface, a debt seal.
+				if (!bDodged && (Attack.HoldSeconds > 0.0f || Attack.RedactSeconds > 0.0f || Attack.DebtSeconds > 0.0f))
+				{
+					if (UELAbilitySystemComponent* HeroAbilitySystem = Cast<UELAbilitySystemComponent>(Hero->GetAbilitySystemComponent()))
+					{
+						if (Attack.HoldSeconds > 0.0f)
+						{
+							HeroAbilitySystem->ApplyTimedTags(FGameplayTagContainer(ELGameplayTags::StateHeld), Attack.HoldSeconds, true);
+						}
+						if (Attack.RedactSeconds > 0.0f)
+						{
+							HeroAbilitySystem->ApplyTimedTags(FGameplayTagContainer(ELGameplayTags::StateRedacted), Attack.RedactSeconds, true);
+						}
+						if (Attack.DebtSeconds > 0.0f)
+						{
+							HeroAbilitySystem->ApplyTimedTags(FGameplayTagContainer(ELGameplayTags::StateIndebted), Attack.DebtSeconds, true);
+						}
+					}
+				}
 				if (Attack.PullStrength > 0.0f && !bDodged)
 				{
 					if (!Attack.bDragToEdge || !DragTowardEdge(Hero, Attack.PullStrength, Attack.DragDistance))

@@ -827,6 +827,11 @@ void AELHeroCharacter::UpdateMovementStance(float DeltaSeconds)
 	{
 		Multiplier *= FMath::Lerp(MomentumStartScale, MomentumTopScale, RunMomentum);
 	}
+	// Held by an Index Hand: the legs drag.
+	if (HasGameplayTag(ELGameplayTags::StateHeld))
+	{
+		Multiplier *= 0.55f;
+	}
 	// The green signal of the Mother Traffic Core: a high-speed window.
 	if (HasGameplayTag(ELGameplayTags::StateGreenWave))
 	{

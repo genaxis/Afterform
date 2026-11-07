@@ -40,7 +40,7 @@ namespace ELAbyssRules
 		{ EELPortalType::Unstable, 3, 3, 15 }
 	};
 
-	/** Fills a portal from its type and world. Only Eydora has dimensions so far: other worlds stay silhouettes (GDD 11.4). */
+	/** Fills a portal from its type and world. Eydora and Mnemora (the Archive) have dimensions; Nar-Kael stays a silhouette (GDD 11.4). */
 	static FELPortalSpec MakeSpec(EELPortalWorld World, EELPortalType Type, FRandomStream& Random)
 	{
 		FELPortalSpec Spec;
@@ -56,8 +56,16 @@ namespace ELAbyssRules
 				Spec.InstabilityDelta = Row.Instability;
 			}
 		}
-		Spec.bActive = World == EELPortalWorld::Eydora;
-		Spec.Dimension = Spec.bActive ? Random.RandHelper(ELAbyssGenerator::DimensionCount) : -1;
+		Spec.bActive = World == EELPortalWorld::Eydora || World == EELPortalWorld::Mnemora;
+		if (World == EELPortalWorld::Eydora)
+		{
+			Spec.Dimension = Random.RandHelper(ELAbyssGenerator::EydoraDimensions);
+		}
+		else
+		{
+			// Mnemora has one open dimension: no random number is drawn, so the layouts of old seeds stay the same.
+			Spec.Dimension = Spec.bActive ? ELAbyssGenerator::ArchiveDimension : -1;
+		}
 		Spec.bHidden = Type == EELPortalType::Broken;
 		return Spec;
 	}
@@ -204,6 +212,9 @@ FString ELAbyssGenerator::GetDimensionMap(int32 Dimension)
 		return TEXT("/Game/Afterform/Maps/L_ELAmber");
 	case 2:
 		return TEXT("/Game/Afterform/Maps/L_ELSilicon");
+	case 3:
+		// The first dimension of Mnemora (2026-11-07).
+		return TEXT("/Game/Afterform/Maps/L_ELArchive");
 	default:
 		// The Forge as a dimension of its own since 2026-11-07 (L_ELTestArena stays the testers' arena).
 		return TEXT("/Game/Afterform/Maps/L_ELForge");
@@ -220,9 +231,16 @@ FText ELAbyssGenerator::GetDimensionName(int32 Dimension)
 		return NSLOCTEXT("Afterform", "DimensionAmber", "Amber Metropolis");
 	case 2:
 		return NSLOCTEXT("Afterform", "DimensionSilicon", "Silicon Terraces");
+	case 3:
+		return NSLOCTEXT("Afterform", "DimensionArchive", "Archive of the Nameless");
 	default:
 		return NSLOCTEXT("Afterform", "DimensionNone", "not open yet");
 	}
+}
+
+EELPortalWorld ELAbyssGenerator::GetDimensionWorld(int32 Dimension)
+{
+	return Dimension == ArchiveDimension ? EELPortalWorld::Mnemora : EELPortalWorld::Eydora;
 }
 
 FText ELAbyssGenerator::GetWorldName(EELPortalWorld World)

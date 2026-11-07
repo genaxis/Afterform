@@ -230,6 +230,62 @@ struct AFTERFORM_API FELBossPhase
 	/** Radius of the ring the boss and its projections stand on, around the boss's starting point, in cm. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Parallax", meta = (ClampMin = "0"))
 	float ProjectionRingRadius = 2700.0f;
+
+	// ---------- Archive of the Nameless: contracts and laws ----------
+
+	/**
+	 * Sealed Witness: false contracts standing among the real anchors (the real ones are AnchorCount). Breaking a false
+	 * one lashes the heroes near it with ink and it is written again after a few seconds; only the real ones open the boss.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Archive", meta = (ClampMin = "0"))
+	int32 FalseAnchorCount = 0;
+
+	/** Data of a false contract (its look tells it apart, or, in Blind Name, does not). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Archive")
+	TObjectPtr<UELEnemyData> FalseAnchorData;
+
+	/** Damage of the ink that lashes the heroes near a broken false contract. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Archive", meta = (ClampMin = "0"))
+	float FalseAnchorBacklash = 12.0f;
+
+	/** The real contracts are tied to the boss by a line of ink (the behavior that tells them when they look alike). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Archive")
+	bool bTetherRealAnchors = false;
+
+	/** Laws the boss draws from (Judge of Unwritten Names, Aspect of Ordis). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Archive")
+	TArray<EELLaw> Laws;
+
+	/** Laws in force at once (0 = no laws in this phase). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Archive", meta = (ClampMin = "0"))
+	int32 LawsAtOnce = 0;
+
+	/** Seconds between new laws. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Archive", meta = (ClampMin = "1"))
+	float LawInterval = 12.0f;
+
+	/** "Do not stand close": the distance of the law, cm. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Archive", meta = (ClampMin = "0"))
+	float LawCloseRadius = 1800.0f;
+
+	/** Damage of a punishment (unblockable), with a Weakening buildup. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Archive", meta = (ClampMin = "0"))
+	float LawPunishDamage = 14.0f;
+
+	/**
+	 * Verdict: the boss is sealed; a hero who breaks exactly one of the laws in force and keeps the other opens it for
+	 * ExposeWindow seconds; breaking both at once is punished twice.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Archive")
+	bool bLawVerdict = false;
+
+	/** The phase anchors are law seals: they do not protect the boss; breaking one suspends a law for LawSuspendTime. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Archive")
+	bool bAnchorsSuspendLaws = false;
+
+	/** Seconds a broken law seal suspends a law (the seals are written again after it). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Archive", meta = (ClampMin = "0"))
+	float LawSuspendTime = 10.0f;
 };
 
 /**
