@@ -43,6 +43,24 @@ protected:
 	/** Returns a push away from nearby enemies. */
 	FVector ComputeSeparation(const AELEnemyCharacter* Enemy) const;
 
+	/**
+	 * The walking direction made safe at edges (owner, 2026-11-07: enemies walked straight into the abyss after the hero):
+	 * ground is looked for a little ahead; with none, the nearest direction to the side that still has ground, or none
+	 * at all, so the enemy waits at the edge facing its target. Knockbacks, pulls and leaps still throw enemies over.
+	 */
+	FVector KeepOnGround(const AELEnemyCharacter* Enemy, const FVector& Direction) const;
+
+	/** True when there is ground under a point (cm), no deeper than a step down. */
+	bool HasGroundAt(const AELEnemyCharacter* Enemy, const FVector& Point) const;
+
+	/** How far ahead of its body an enemy looks for ground (cm). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|AI")
+	float LedgeLookAhead = 260.0f;
+
+	/** Deepest drop an enemy walks down by itself (cm): about two human meters at the world's scale. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|AI")
+	float LedgeMaxDrop = 650.0f;
+
 	/** Picks the attack to use at this distance (INDEX_NONE if none reaches): never the same one twice when there is a choice. */
 	int32 ChooseAttack(const AELEnemyCharacter* Enemy, float DistanceToTarget) const;
 

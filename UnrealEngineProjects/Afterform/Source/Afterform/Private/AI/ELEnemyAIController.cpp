@@ -6,7 +6,9 @@
 #include "Characters/ELHeroCharacter.h"
 #include "Core/ELDebugSubsystem.h"
 #include "Core/ELGameplayTags.h"
+#include "Components/CapsuleComponent.h"
 #include "EngineUtils.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "World/ELSpiteTricks.h"
 
 AELEnemyAIController::AELEnemyAIController()
@@ -75,7 +77,8 @@ void AELEnemyAIController::Tick(float DeltaSeconds)
 
 	// Rooted (Gwil's Coral Snare): the enemy can still turn and attack, but not walk.
 	const bool bRooted = Enemy->HasGameplayTag(ELGameplayTags::StateRooted);
-	const FVector MoveDirection = bRooted ? FVector::ZeroVector : (ComputeMoveDirection(Enemy, Target, Distance) + ComputeSeparation(Enemy)).GetSafeNormal2D();
+	const FVector Wanted = bRooted ? FVector::ZeroVector : (ComputeMoveDirection(Enemy, Target, Distance) + ComputeSeparation(Enemy)).GetSafeNormal2D();
+	const FVector MoveDirection = KeepOnGround(Enemy, Wanted);
 	if (!MoveDirection.IsNearlyZero())
 	{
 		Enemy->AddMovementInput(MoveDirection, 1.0f);
@@ -84,6 +87,41 @@ void AELEnemyAIController::Tick(float DeltaSeconds)
 	{
 		Enemy->FaceLocation(Target->GetActorLocation());
 	}
+}
+
+bool AELEnemyAIController::HasGroundAt(const AELEnemyCharacter* Enemy, const FVector& Point) const
+{
+	const float HalfHeight = Enemy->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+	const FVector Start(Point.X, Point.Y, Point.Z + 150.0f);
+	const FVector End(Point.X, Point.Y, Point.Z - HalfHeight - LedgeMaxDrop);
+	FCollisionObjectQueryParams Objects;
+	Objects.AddObjectTypesToQuery(ECC_WorldStatic);
+	Objects.AddObjectTypesToQuery(ECC_WorldDynamic);
+	FCollisionQueryParams Params(SCENE_QUERY_STAT(ELLedgeCheck), false, Enemy);
+	FHitResult Hit;
+	return GetWorld()->LineTraceSingleByObjectType(Hit, Start, End, Objects, Params) && Hit.ImpactNormal.Z > 0.6f;
+}
+
+FVector AELEnemyAIController::KeepOnGround(const AELEnemyCharacter* Enemy, const FVector& Direction) const
+{
+	// Only a walking enemy minds the edge; flyers (no gravity) and enemies in the air keep their way.
+	const UCharacterMovementComponent* Movement = Enemy->GetCharacterMovement();
+	if (Direction.IsNearlyZero() || !Movement || !Movement->IsMovingOnGround() || Movement->GravityScale <= 0.0f)
+	{
+		return Direction;
+	}
+	const FVector Feet = Enemy->GetActorLocation();
+	const float Reach = Enemy->GetCapsuleComponent()->GetScaledCapsuleRadius() + LedgeLookAhead;
+	// Straight on first, then ever wider to both sides: the enemy walks along the edge toward its target.
+	for (const float Angle : { 0.0f, 35.0f, -35.0f, 70.0f, -70.0f, 100.0f, -100.0f })
+	{
+		const FVector Try = Direction.RotateAngleAxis(Angle, FVector::UpVector);
+		if (HasGroundAt(Enemy, Feet + Try * Reach))
+		{
+			return Try;
+		}
+	}
+	return FVector::ZeroVector;
 }
 
 int32 AELEnemyAIController::ChooseAttack(const AELEnemyCharacter* Enemy, float DistanceToTarget) const

@@ -41,10 +41,10 @@ ISLANDS = (
     ("Landing", (0.0, -165.0), (80.0, 60.0), 0.0),
     ("AnvilPlain", (0.0, -40.0), (150.0, 120.0), 0.0),
     ("SlagPits", (-140.0, -10.0), (90.0, 110.0), -6.0),
-    ("ChainBridgeIsland", (140.0, 35.0), (90.0, 90.0), 0.0),
+    ("ChainBridgeIsland", (140.0, 35.0), (100.0, 96.0), 0.0),
     ("ChainNode", (0.0, 105.0), (120.0, 70.0), 4.0),
-    ("GreatFurnace", (-120.0, 160.0), (90.0, 80.0), 4.0),
-    ("GuardiansRing", (125.0, 165.0), (80.0, 80.0), 4.0),
+    ("GreatFurnace", (-120.0, 162.0), (100.0, 96.0), 4.0),
+    ("GuardiansRing", (125.0, 168.0), (84.0, 86.0), 4.0),
 )
 
 # Bridges between islands: start (x, y, z), end (x, y, z), width; meters. A slope means a ramp.
@@ -64,12 +64,14 @@ SHORTCUT = (((-40.0, -100.0, 0.0), (-62.0, -125.0, 0.0)), ((-68.0, -132.0, 0.0),
 SHORTCUT_LEDGE = ("SlagLedge", (-105.0, -160.0), (30.0, 22.0), 0.0)
 
 # Furnaces: (x, y, height of the ground, turn of the mouth): warm pools of light and landmarks.
-FURNACES = ((-178.0, 20.0, -6.0, 0.0), (-170.0, -55.0, -6.0, 20.0), (-150.0, 190.0, 4.0, -60.0), (40.0, 132.0, 4.0, -90.0),
-            (70.0, -90.0, 0.0, 150.0), (182.0, 50.0, 0.0, 180.0))
+# Never on an arena: a boss fights on open ground (owner, 2026-11-07: "the bosses stand inside objects").
+FURNACES = ((-178.0, 20.0, -6.0, 0.0), (-170.0, -55.0, -6.0, 20.0), (-120.0, 214.0, 4.0, -90.0), (40.0, 132.0, 4.0, -90.0),
+            (70.0, -90.0, 0.0, 150.0), (192.0, 75.0, 0.0, 180.0))
 
 # Big chains down from the sky: (x, y, height of the ground, links).
-CHAINS = ((0.0, -25.0, 60.0, 22), (-120.0, 160.0, 4.0, 18), (125.0, 165.0, 4.0, 18), (-140.0, -10.0, -6.0, 16),
-          (140.0, 35.0, 0.0, 16), (60.0, -110.0, 0.0, 14), (-60.0, 60.0, 0.0, 14))
+# Off the arenas too: on island corners, over the gaps and on the Great Anchor.
+CHAINS = ((0.0, -25.0, 60.0, 22), (-162.0, 120.0, 4.0, 18), (162.0, 128.0, 4.0, 18), (-140.0, -10.0, -6.0, 16),
+          (185.0, -8.0, 0.0, 16), (60.0, -110.0, 0.0, 14), (-60.0, 60.0, 0.0, 14))
 
 
 def M(x, y, z=0.0):
@@ -256,10 +258,10 @@ def build():
     ring(cube, cylinder, iron, arena_floor, (140.0, 35.0), 0.0, "WardenArena", 12, 2.7, 4.8)
     for index in range(3):
         angle = math.radians(index * 120.0 + 60.0)
-        look.block(cube, rust, M(140.0 + math.cos(angle) * 7.0, 35.0 + math.sin(angle) * 7.0, 1.2), unreal.Vector(4.2, 4.2, 2.4), "WardenIsland" + str(index))
+        look.block(cube, rust, M(140.0 + math.cos(angle) * 18.0, 35.0 + math.sin(angle) * 18.0, 1.2), unreal.Vector(4.2, 4.2, 2.4), "WardenIsland" + str(index))
     ring(cube, cylinder, hot, arena_floor, (-120.0, 160.0), 4.0, "TalosArena", 10, 3.0, 3.6)
-    look.block(cylinder, iron, M(-108.0, 168.0, 12.0), unreal.Vector(4.8, 4.8, 16.0), "TalosPillar")
-    ring(cube, cylinder, iron, chain_gold, (125.0, 165.0), 4.0, "GuardianRing", 16, 0.9, 9.0)
+    look.block(cylinder, iron, M(-98.0, 176.0, 12.0), unreal.Vector(4.8, 4.8, 16.0), "TalosPillar")
+    ring(cube, cylinder, iron, chain_gold, (125.0, 168.0), 4.0, "GuardianRing", 16, 0.9, 9.0)
 
     # ---------- Enemies (GDD 25.7: elite camps, a mini-boss, packs; nothing at the start) ----------
     enemy_class = unreal.load_asset(BLUEPRINTS + "/Enemies/BP_ELEnemy").generated_class()
@@ -276,7 +278,7 @@ def build():
     spawner(M(-18.0, 98.0, 4.0), [(worker, 2), (shooter, 1)], 10.0, "SpawnerNodeEscort", enemy_class)
     spawner(M(10.0, 118.0, 5.8), [(herald, 1)], 1.0, "SpawnerNodeHerald", enemy_class)
     spawner(M(-120.0, 160.0, 4.0), [(talos, 1)], 0.0, "SpawnerTalos", enemy_class)
-    spawner(M(125.0, 165.0, 4.0), [(tarvel, 1)], 0.0, "SpawnerGuardian", enemy_class)
+    spawner(M(125.0, 168.0, 4.0), [(tarvel, 1)], 0.0, "SpawnerGuardian", enemy_class)
 
     # ---------- The goal: the Herald, or Talos Varlo in the culmination; the exits gather at the Chain Node ----------
     goal = look.place(unreal.ELDimensionGoal, M(0.0, 92.0, 4.0), unreal.Rotator(roll=0.0, pitch=0.0, yaw=-90.0))

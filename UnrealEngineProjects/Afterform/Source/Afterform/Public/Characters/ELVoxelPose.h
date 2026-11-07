@@ -72,6 +72,15 @@ struct AFTERFORM_API FELVoxelPoseInput
 
 	/** Landing after a fall: progress 0..1 (negative = none). */
 	float LandAlpha = -1.0f;
+
+	/**
+	 * Where in its flight an airborne body is, from its vertical speed: 0 = leaving the ground fast, 0.5 = the top of
+	 * the jump, 1 = falling fast. The Fall clip is baked over this range and played at the matching time.
+	 */
+	float AirAlpha = 0.5f;
+
+	/** The second jump in the air (a tuck with the legs cycling and an arm swing): progress 0..1 (negative = none). */
+	float AirJumpAlpha = -1.0f;
 };
 
 /** A pose: target rotation of bones in the model's axes, plus root and pelvis offsets. */
@@ -122,6 +131,12 @@ namespace ELVoxelPose
 	constexpr float HitReactLength = 0.3f;
 	constexpr float HitStaggerLength = 0.55f;
 	constexpr float LandLength = 0.32f;
+
+	/** Length (seconds) of the second jump's motion. */
+	constexpr float AirJumpLength = 0.42f;
+
+	/** Vertical speed (cm/s) that counts as "fast" for the arc of a jump: the jump's own launch speed, about. */
+	constexpr float AirArcSpeed = 2000.0f;
 
 	/** True for motions that move only the upper body (the legs keep walking). */
 	AFTERFORM_API bool IsUpperBodyMotion(FName Motion);

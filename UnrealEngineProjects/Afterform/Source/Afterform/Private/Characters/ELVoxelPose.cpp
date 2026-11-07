@@ -836,12 +836,19 @@ namespace ELVoxelPose
 			}
 			if (In.LandAlpha >= 0.0f)
 			{
-				// Knees give a little and the body sinks, then straightens.
-				const float Land = Envelope(In.LandAlpha, 0.0f, 0.18f, 0.25f, 1.0f);
-				SetLeg(Out, true, Turn(LeftAxis, 28.0f * Land) * Existing(Out, ThighL), 52.0f * Land);
-				SetLeg(Out, false, Turn(LeftAxis, 24.0f * Land) * Existing(Out, ThighR), 52.0f * Land);
-				AddTurn(Out, Spine01, Turn(LeftAxis, -10.0f * Land));
-				Out.PelvisOffset += FVector(0.0f, 0.0f, -50.0f * Land);
+				// The knees take the weight, the body sinks and leans in, the arms come forward to catch the balance, then
+				// everything straightens with a small overshoot.
+				const float Land = Envelope(In.LandAlpha, 0.0f, 0.15f, 0.22f, 1.0f);
+				const float Rebound = FMath::Sin(Ramp(0.45f, 1.0f, In.LandAlpha) * UE_PI) * 0.15f;
+				SetLeg(Out, true, Turn(LeftAxis, 36.0f * Land) * Existing(Out, ThighL), 68.0f * Land);
+				SetLeg(Out, false, Turn(LeftAxis, 30.0f * Land) * Existing(Out, ThighR), 68.0f * Land);
+				AddTurn(Out, Spine01, Turn(LeftAxis, -16.0f * Land + 4.0f * Rebound));
+				AddTurn(Out, Spine02, Turn(LeftAxis, -6.0f * Land));
+				AddTurn(Out, UpperArmL, Turn(LeftAxis, 25.0f * Land));
+				AddTurn(Out, UpperArmR, Turn(LeftAxis, 25.0f * Land));
+				AddTurn(Out, LowerArmL, Turn(LeftAxis, 40.0f * Land));
+				AddTurn(Out, LowerArmR, Turn(LeftAxis, 40.0f * Land));
+				Out.PelvisOffset += FVector(0.0f, 0.0f, -70.0f * Land + 12.0f * Rebound);
 			}
 		}
 	}
@@ -1010,12 +1017,53 @@ namespace ELVoxelPose
 			SetArm(Out, false, HangingArm(false, 60.0f, 20.0f * Crouch), 40.0f);
 			Out.PelvisOffset = FVector(0.0f, 0.0f, -75.0f * Crouch);
 		}
+		else if (In.AirJumpAlpha >= 0.0f)
+		{
+			// The second jump: the legs cycle once (a scissor kick off the air), the arms swing from low to high and the
+			// body tucks around the push, then opens for the new arc.
+			const float T = FMath::Clamp(In.AirJumpAlpha, 0.0f, 1.0f);
+			const float Cycle = 2.0f * UE_PI * T;
+			const float Tuck = FMath::Sin(T * UE_PI);
+			SetLeg(Out, true, Turn(LeftAxis, 25.0f + 50.0f * FMath::Sin(Cycle)), 55.0f + 35.0f * FMath::Cos(Cycle) + 20.0f * Tuck);
+			SetLeg(Out, false, Turn(LeftAxis, 25.0f + 50.0f * FMath::Sin(Cycle + UE_PI)), 55.0f + 35.0f * FMath::Cos(Cycle + UE_PI) + 20.0f * Tuck);
+			const float Swing = T < 0.45f ? FMath::Lerp(-35.0f, 115.0f, Ramp(0.0f, 0.45f, T)) : FMath::Lerp(115.0f, 35.0f, Ramp(0.45f, 1.0f, T));
+			SetArm(Out, true, Turn(UpAxis, -12.0f) * ForwardArm(true, Swing), 25.0f + 20.0f * Tuck);
+			SetArm(Out, false, Turn(UpAxis, 12.0f) * ForwardArm(false, Swing), 25.0f + 20.0f * Tuck);
+			Out.Rotations.Add(Spine01, Turn(LeftAxis, -14.0f * Tuck));
+			Out.Rotations.Add(Spine02, Turn(LeftAxis, -10.0f * Tuck));
+			Out.Rotations.Add(Head, Turn(LeftAxis, 8.0f * Tuck));
+			Out.PelvisOffset = FVector(0.0f, 0.0f, 25.0f * Tuck);
+		}
 		else if (In.bFalling)
 		{
-			SetLeg(Out, true, Turn(LeftAxis, 30.0f), 40.0f);
-			SetLeg(Out, false, Turn(LeftAxis, -10.0f), 45.0f);
-			SetArm(Out, true, HangingArm(true, 45.0f, 10.0f), 20.0f);
-			SetArm(Out, false, HangingArm(false, 45.0f, 10.0f), 20.0f);
+			// The arc of a jump in three key poses blended by the vertical speed: the push (a knee driven up, the other
+			// leg trailing, the arms thrown up), the top (gathered, arms opening), the drop (legs reaching for the ground,
+			// arms wide for balance, the eyes down).
+			const float A = FMath::Clamp(In.AirAlpha, 0.0f, 1.0f);
+			const float Up = 1.0f - Ramp(0.0f, 0.5f, A);
+			const float Down = Ramp(0.5f, 1.0f, A);
+			const float Top = 1.0f - Up - Down;
+			const float ThighFront = 58.0f * Up + 38.0f * Top + 14.0f * Down;
+			const float ThighBack = 12.0f * Up + 30.0f * Top - 6.0f * Down;
+			const float KneeFront = 85.0f * Up + 62.0f * Top + 18.0f * Down;
+			const float KneeBack = 40.0f * Up + 58.0f * Top + 30.0f * Down;
+			SetLeg(Out, true, Turn(LeftAxis, ThighFront), KneeFront);
+			SetLeg(Out, false, Turn(LeftAxis, ThighBack), KneeBack);
+			const float ArmPitch = 45.0f * Up + 5.0f * Top - 10.0f * Down;
+			const FQuat ArmLeftUp = Turn(UpAxis, -10.0f) * ForwardArm(true, ArmPitch);
+			const FQuat ArmRightUp = Turn(UpAxis, 10.0f) * ForwardArm(false, ArmPitch);
+			const FQuat ArmLeftWide = HangingArm(true, 18.0f, 15.0f);
+			const FQuat ArmRightWide = HangingArm(false, 18.0f, 15.0f);
+			const float Wide = Ramp(0.3f, 0.9f, A);
+			SetArm(Out, true, FQuat::Slerp(ArmLeftUp, ArmLeftWide, Wide), 30.0f - 10.0f * Down);
+			SetArm(Out, false, FQuat::Slerp(ArmRightUp, ArmRightWide, Wide), 30.0f - 10.0f * Down);
+			// A small flutter of the arms on a long fall keeps the body alive.
+			AddTurn(Out, UpperArmL, Turn(ForwardAxis, 4.0f * Down * FMath::Sin(In.Time * 9.0f)));
+			AddTurn(Out, UpperArmR, Turn(ForwardAxis, -4.0f * Down * FMath::Sin(In.Time * 9.0f + 1.0f)));
+			Out.Rotations.Add(Spine01, Turn(LeftAxis, -8.0f * Up + 6.0f * Down));
+			Out.Rotations.Add(Spine02, Turn(LeftAxis, -6.0f * Up + 4.0f * Down));
+			Out.Rotations.Add(Head, Turn(LeftAxis, 6.0f * Up - 14.0f * Down));
+			Out.PelvisOffset = FVector::ZeroVector;
 		}
 
 		const bool bSwinging = In.SwingAlpha >= 0.0f;

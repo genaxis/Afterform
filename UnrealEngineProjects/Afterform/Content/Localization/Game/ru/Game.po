@@ -4,8 +4,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Game\n"
-"POT-Creation-Date: 2026-11-06 20:12\n"
-"PO-Revision-Date: 2026-11-06 20:12\n"
+"POT-Creation-Date: 2026-11-07 06:45\n"
+"PO-Revision-Date: 2026-11-07 06:45\n"
 "Language-Team: \n"
 "Language: ru\n"
 "MIME-Version: 1.0\n"
@@ -993,376 +993,376 @@ msgctxt "AfterformData,DA_ELHeroZart.WeaponNames"
 msgid "Musta, Nori"
 msgstr "Муста, Нори"
 
-#. Key:	L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_0.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_0.HeroName
-#: /Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_0.HeroName
-msgctxt "AfterformData,L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_0.HeroName"
-msgid "Hans"
-msgstr "Ханс"
-
-#. Key:	L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_1.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_1.HeroName
-#: /Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_1.HeroName
-msgctxt "AfterformData,L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_1.HeroName"
-msgid "Gwil"
-msgstr "Гвил"
-
-#. Key:	L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_10.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_10.HeroName
-#: /Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_10.HeroName
-msgctxt "AfterformData,L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_10.HeroName"
-msgid "Nemo"
-msgstr "Немо"
-
-#. Key:	L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_11.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_11.HeroName
-#: /Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_11.HeroName
-msgctxt "AfterformData,L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_11.HeroName"
-msgid "Rice"
-msgstr "Райс"
-
-#. Key:	L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_12.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_12.HeroName
-#: /Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_12.HeroName
-msgctxt "AfterformData,L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_12.HeroName"
+#. Key:	L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_14.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_14.HeroName
+#: /Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_14.HeroName
+msgctxt "AfterformData,L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_14.HeroName"
 msgid "Spite"
 msgstr "Спайт"
 
-#. Key:	L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_13.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_13.HeroName
-#: /Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_13.HeroName
-msgctxt "AfterformData,L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_13.HeroName"
+#. Key:	L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_15.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_15.HeroName
+#: /Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_15.HeroName
+msgctxt "AfterformData,L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_15.HeroName"
 msgid "Umas"
 msgstr "Умас"
 
-#. Key:	L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_16.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_16.HeroName
-#: /Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_16.HeroName
-msgctxt "AfterformData,L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_16.HeroName"
+#. Key:	L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_18.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_18.HeroName
+#: /Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_18.HeroName
+msgctxt "AfterformData,L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_18.HeroName"
 msgid "Callisto"
 msgstr "Калисто"
 
-#. Key:	L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_17.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_17.HeroName
-#: /Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_17.HeroName
-msgctxt "AfterformData,L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_17.HeroName"
+#. Key:	L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_19.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_19.HeroName
+#: /Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_19.HeroName
+msgctxt "AfterformData,L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_19.HeroName"
 msgid "Zart"
 msgstr "Зарт"
 
-#. Key:	L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_20.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_20.HeroName
-#: /Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_20.HeroName
-msgctxt "AfterformData,L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_20.HeroName"
-msgid "Okin"
-msgstr "Окин"
-
-#. Key:	L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_21.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_21.HeroName
-#: /Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_21.HeroName
-msgctxt "AfterformData,L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_21.HeroName"
-msgid "Frida"
-msgstr "Фрида"
-
-#. Key:	L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_4.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_4.HeroName
-#: /Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_4.HeroName
-msgctxt "AfterformData,L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_4.HeroName"
-msgid "Gark"
-msgstr "Гарк"
-
-#. Key:	L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_5.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_5.HeroName
-#: /Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_5.HeroName
-msgctxt "AfterformData,L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_5.HeroName"
-msgid "Lancer"
-msgstr "Лансер"
-
-#. Key:	L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_0.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_0.HeroName
-#: /Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_0.HeroName
-msgctxt "AfterformData,L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_0.HeroName"
+#. Key:	L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_2.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_2.HeroName
+#: /Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_2.HeroName
+msgctxt "AfterformData,L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_2.HeroName"
 msgid "Hans"
 msgstr "Ханс"
 
-#. Key:	L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_1.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_1.HeroName
-#: /Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_1.HeroName
-msgctxt "AfterformData,L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_1.HeroName"
-msgid "Gwil"
-msgstr "Гвил"
-
-#. Key:	L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_10.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_10.HeroName
-#: /Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_10.HeroName
-msgctxt "AfterformData,L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_10.HeroName"
+#. Key:	L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_22.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_22.HeroName
+#: /Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_22.HeroName
+msgctxt "AfterformData,L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_22.HeroName"
 msgid "Okin"
 msgstr "Окин"
 
-#. Key:	L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_11.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_11.HeroName
-#: /Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_11.HeroName
-msgctxt "AfterformData,L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_11.HeroName"
+#. Key:	L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_23.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_23.HeroName
+#: /Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_23.HeroName
+msgctxt "AfterformData,L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_23.HeroName"
 msgid "Frida"
 msgstr "Фрида"
 
-#. Key:	L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_2.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_2.HeroName
-#: /Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_2.HeroName
-msgctxt "AfterformData,L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_2.HeroName"
+#. Key:	L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_3.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_3.HeroName
+#: /Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_3.HeroName
+msgctxt "AfterformData,L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_3.HeroName"
+msgid "Gwil"
+msgstr "Гвил"
+
+#. Key:	L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_6.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_6.HeroName
+#: /Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_6.HeroName
+msgctxt "AfterformData,L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_6.HeroName"
 msgid "Gark"
 msgstr "Гарк"
 
-#. Key:	L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_3.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_3.HeroName
-#: /Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_3.HeroName
-msgctxt "AfterformData,L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_3.HeroName"
+#. Key:	L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_7.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_7.HeroName
+#: /Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_7.HeroName
+msgctxt "AfterformData,L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_7.HeroName"
 msgid "Lancer"
 msgstr "Лансер"
 
-#. Key:	L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_4.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_4.HeroName
-#: /Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_4.HeroName
-msgctxt "AfterformData,L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_4.HeroName"
+#. Key:	L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_8.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_8.HeroName
+#: /Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_8.HeroName
+msgctxt "AfterformData,L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_8.HeroName"
 msgid "Nemo"
 msgstr "Немо"
 
-#. Key:	L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_5.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_5.HeroName
-#: /Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_5.HeroName
-msgctxt "AfterformData,L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_5.HeroName"
+#. Key:	L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_9.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_9.HeroName
+#: /Game/Afterform/Maps/L_ELAmberMetropolis.L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_9.HeroName
+msgctxt "AfterformData,L_ELAmberMetropolis:PersistentLevel.ELHeroSwitchPoint_9.HeroName"
 msgid "Rice"
 msgstr "Райс"
 
-#. Key:	L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_6.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_6.HeroName
-#: /Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_6.HeroName
-msgctxt "AfterformData,L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_6.HeroName"
+#. Key:	L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_12.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_12.HeroName
+#: /Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_12.HeroName
+msgctxt "AfterformData,L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_12.HeroName"
+msgid "Hans"
+msgstr "Ханс"
+
+#. Key:	L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_13.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_13.HeroName
+#: /Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_13.HeroName
+msgctxt "AfterformData,L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_13.HeroName"
+msgid "Gwil"
+msgstr "Гвил"
+
+#. Key:	L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_14.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_14.HeroName
+#: /Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_14.HeroName
+msgctxt "AfterformData,L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_14.HeroName"
+msgid "Gark"
+msgstr "Гарк"
+
+#. Key:	L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_15.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_15.HeroName
+#: /Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_15.HeroName
+msgctxt "AfterformData,L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_15.HeroName"
+msgid "Lancer"
+msgstr "Лансер"
+
+#. Key:	L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_16.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_16.HeroName
+#: /Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_16.HeroName
+msgctxt "AfterformData,L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_16.HeroName"
+msgid "Nemo"
+msgstr "Немо"
+
+#. Key:	L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_17.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_17.HeroName
+#: /Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_17.HeroName
+msgctxt "AfterformData,L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_17.HeroName"
+msgid "Rice"
+msgstr "Райс"
+
+#. Key:	L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_18.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_18.HeroName
+#: /Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_18.HeroName
+msgctxt "AfterformData,L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_18.HeroName"
 msgid "Spite"
 msgstr "Спайт"
 
-#. Key:	L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_7.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_7.HeroName
-#: /Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_7.HeroName
-msgctxt "AfterformData,L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_7.HeroName"
+#. Key:	L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_19.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_19.HeroName
+#: /Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_19.HeroName
+msgctxt "AfterformData,L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_19.HeroName"
 msgid "Umas"
 msgstr "Умас"
 
-#. Key:	L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_8.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_8.HeroName
-#: /Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_8.HeroName
-msgctxt "AfterformData,L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_8.HeroName"
+#. Key:	L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_20.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_20.HeroName
+#: /Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_20.HeroName
+msgctxt "AfterformData,L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_20.HeroName"
 msgid "Callisto"
 msgstr "Калисто"
 
-#. Key:	L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_9.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_9.HeroName
-#: /Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_9.HeroName
-msgctxt "AfterformData,L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_9.HeroName"
+#. Key:	L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_21.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_21.HeroName
+#: /Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_21.HeroName
+msgctxt "AfterformData,L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_21.HeroName"
 msgid "Zart"
 msgstr "Зарт"
 
-#. Key:	L_ELInterworld:PersistentLevel.ELHubLabel_0.LabelText
-#. SourceLocation:	/Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHubLabel_0.LabelText
-#: /Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHubLabel_0.LabelText
-msgctxt "AfterformData,L_ELInterworld:PersistentLevel.ELHubLabel_0.LabelText"
+#. Key:	L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_22.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_22.HeroName
+#: /Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_22.HeroName
+msgctxt "AfterformData,L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_22.HeroName"
+msgid "Okin"
+msgstr "Окин"
+
+#. Key:	L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_23.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_23.HeroName
+#: /Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_23.HeroName
+msgctxt "AfterformData,L_ELInterworld:PersistentLevel.ELHeroSwitchPoint_23.HeroName"
+msgid "Frida"
+msgstr "Фрида"
+
+#. Key:	L_ELInterworld:PersistentLevel.ELHubLabel_5.LabelText
+#. SourceLocation:	/Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHubLabel_5.LabelText
+#: /Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHubLabel_5.LabelText
+msgctxt "AfterformData,L_ELInterworld:PersistentLevel.ELHubLabel_5.LabelText"
 msgid "Circle of Embodiment: stand at a shell"
 msgstr "Круг Воплощения: встаньте у оболочки"
 
-#. Key:	L_ELInterworld:PersistentLevel.ELHubLabel_1.LabelText
-#. SourceLocation:	/Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHubLabel_1.LabelText
-#: /Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHubLabel_1.LabelText
-msgctxt "AfterformData,L_ELInterworld:PersistentLevel.ELHubLabel_1.LabelText"
+#. Key:	L_ELInterworld:PersistentLevel.ELHubLabel_6.LabelText
+#. SourceLocation:	/Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHubLabel_6.LabelText
+#: /Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHubLabel_6.LabelText
+msgctxt "AfterformData,L_ELInterworld:PersistentLevel.ELHubLabel_6.LabelText"
 msgid "Link of Connection"
 msgstr "Звено Связи"
 
-#. Key:	L_ELInterworld:PersistentLevel.ELHubLabel_2.LabelText
-#. SourceLocation:	/Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHubLabel_2.LabelText
-#: /Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHubLabel_2.LabelText
-msgctxt "AfterformData,L_ELInterworld:PersistentLevel.ELHubLabel_2.LabelText"
+#. Key:	L_ELInterworld:PersistentLevel.ELHubLabel_7.LabelText
+#. SourceLocation:	/Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHubLabel_7.LabelText
+#: /Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHubLabel_7.LabelText
+msgctxt "AfterformData,L_ELInterworld:PersistentLevel.ELHubLabel_7.LabelText"
 msgid "Trial Ground: echo dummies"
 msgstr "Площадка Испытаний: эхо-манекены"
 
-#. Key:	L_ELInterworld:PersistentLevel.ELHubLabel_3.LabelText
-#. SourceLocation:	/Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHubLabel_3.LabelText
-#: /Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHubLabel_3.LabelText
-msgctxt "AfterformData,L_ELInterworld:PersistentLevel.ELHubLabel_3.LabelText"
+#. Key:	L_ELInterworld:PersistentLevel.ELHubLabel_8.LabelText
+#. SourceLocation:	/Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHubLabel_8.LabelText
+#: /Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHubLabel_8.LabelText
+msgctxt "AfterformData,L_ELInterworld:PersistentLevel.ELHubLabel_8.LabelText"
 msgid "Obelisk of Return: walk to a crystal"
 msgstr "Обелиск Возвращения: подойдите к кристаллу"
 
-#. Key:	L_ELInterworld:PersistentLevel.ELHubLabel_4.LabelText
-#. SourceLocation:	/Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHubLabel_4.LabelText
-#: /Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHubLabel_4.LabelText
-msgctxt "AfterformData,L_ELInterworld:PersistentLevel.ELHubLabel_4.LabelText"
+#. Key:	L_ELInterworld:PersistentLevel.ELHubLabel_9.LabelText
+#. SourceLocation:	/Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHubLabel_9.LabelText
+#: /Game/Afterform/Maps/L_ELInterworld.L_ELInterworld:PersistentLevel.ELHubLabel_9.LabelText
+msgctxt "AfterformData,L_ELInterworld:PersistentLevel.ELHubLabel_9.LabelText"
 msgid "Immersion Edge: jump to begin the attempt"
 msgstr "Край Погружения: прыгните, чтобы начать попытку"
 
-#. Key:	L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_10.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_10.HeroName
-#: /Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_10.HeroName
-msgctxt "AfterformData,L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_10.HeroName"
-msgid "Nemo"
-msgstr "Немо"
-
-#. Key:	L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_11.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_11.HeroName
-#: /Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_11.HeroName
-msgctxt "AfterformData,L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_11.HeroName"
-msgid "Rice"
-msgstr "Райс"
-
-#. Key:	L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_12.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_12.HeroName
-#: /Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_12.HeroName
-msgctxt "AfterformData,L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_12.HeroName"
-msgid "Spite"
-msgstr "Спайт"
-
-#. Key:	L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_13.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_13.HeroName
-#: /Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_13.HeroName
-msgctxt "AfterformData,L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_13.HeroName"
-msgid "Umas"
-msgstr "Умас"
-
-#. Key:	L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_16.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_16.HeroName
-#: /Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_16.HeroName
-msgctxt "AfterformData,L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_16.HeroName"
-msgid "Callisto"
-msgstr "Калисто"
-
-#. Key:	L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_17.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_17.HeroName
-#: /Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_17.HeroName
-msgctxt "AfterformData,L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_17.HeroName"
-msgid "Zart"
-msgstr "Зарт"
-
-#. Key:	L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_2.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_2.HeroName
-#: /Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_2.HeroName
-msgctxt "AfterformData,L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_2.HeroName"
+#. Key:	L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_0.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_0.HeroName
+#: /Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_0.HeroName
+msgctxt "AfterformData,L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_0.HeroName"
 msgid "Hans"
 msgstr "Ханс"
 
-#. Key:	L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_20.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_20.HeroName
-#: /Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_20.HeroName
-msgctxt "AfterformData,L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_20.HeroName"
-msgid "Okin"
-msgstr "Окин"
-
-#. Key:	L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_21.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_21.HeroName
-#: /Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_21.HeroName
-msgctxt "AfterformData,L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_21.HeroName"
-msgid "Frida"
-msgstr "Фрида"
-
-#. Key:	L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_3.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_3.HeroName
-#: /Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_3.HeroName
-msgctxt "AfterformData,L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_3.HeroName"
+#. Key:	L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_1.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_1.HeroName
+#: /Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_1.HeroName
+msgctxt "AfterformData,L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_1.HeroName"
 msgid "Gwil"
 msgstr "Гвил"
 
-#. Key:	L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_4.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_4.HeroName
-#: /Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_4.HeroName
-msgctxt "AfterformData,L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_4.HeroName"
-msgid "Gark"
-msgstr "Гарк"
-
-#. Key:	L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_5.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_5.HeroName
-#: /Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_5.HeroName
-msgctxt "AfterformData,L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_5.HeroName"
-msgid "Lancer"
-msgstr "Лансер"
-
-#. Key:	L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_0.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_0.HeroName
-#: /Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_0.HeroName
-msgctxt "AfterformData,L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_0.HeroName"
-msgid "Hans"
-msgstr "Ханс"
-
-#. Key:	L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_1.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_1.HeroName
-#: /Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_1.HeroName
-msgctxt "AfterformData,L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_1.HeroName"
-msgid "Gwil"
-msgstr "Гвил"
-
-#. Key:	L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_10.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_10.HeroName
-#: /Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_10.HeroName
-msgctxt "AfterformData,L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_10.HeroName"
-msgid "Nemo"
-msgstr "Немо"
-
-#. Key:	L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_11.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_11.HeroName
-#: /Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_11.HeroName
-msgctxt "AfterformData,L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_11.HeroName"
-msgid "Rice"
-msgstr "Райс"
-
-#. Key:	L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_12.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_12.HeroName
-#: /Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_12.HeroName
-msgctxt "AfterformData,L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_12.HeroName"
+#. Key:	L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_14.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_14.HeroName
+#: /Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_14.HeroName
+msgctxt "AfterformData,L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_14.HeroName"
 msgid "Spite"
 msgstr "Спайт"
 
-#. Key:	L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_13.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_13.HeroName
-#: /Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_13.HeroName
-msgctxt "AfterformData,L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_13.HeroName"
+#. Key:	L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_15.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_15.HeroName
+#: /Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_15.HeroName
+msgctxt "AfterformData,L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_15.HeroName"
 msgid "Umas"
 msgstr "Умас"
 
-#. Key:	L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_16.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_16.HeroName
-#: /Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_16.HeroName
-msgctxt "AfterformData,L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_16.HeroName"
+#. Key:	L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_18.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_18.HeroName
+#: /Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_18.HeroName
+msgctxt "AfterformData,L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_18.HeroName"
 msgid "Callisto"
 msgstr "Калисто"
 
-#. Key:	L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_17.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_17.HeroName
-#: /Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_17.HeroName
-msgctxt "AfterformData,L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_17.HeroName"
+#. Key:	L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_19.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_19.HeroName
+#: /Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_19.HeroName
+msgctxt "AfterformData,L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_19.HeroName"
 msgid "Zart"
 msgstr "Зарт"
 
-#. Key:	L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_20.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_20.HeroName
-#: /Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_20.HeroName
-msgctxt "AfterformData,L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_20.HeroName"
+#. Key:	L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_22.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_22.HeroName
+#: /Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_22.HeroName
+msgctxt "AfterformData,L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_22.HeroName"
 msgid "Okin"
 msgstr "Окин"
 
-#. Key:	L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_21.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_21.HeroName
-#: /Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_21.HeroName
-msgctxt "AfterformData,L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_21.HeroName"
+#. Key:	L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_23.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_23.HeroName
+#: /Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_23.HeroName
+msgctxt "AfterformData,L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_23.HeroName"
 msgid "Frida"
 msgstr "Фрида"
 
-#. Key:	L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_4.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_4.HeroName
-#: /Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_4.HeroName
-msgctxt "AfterformData,L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_4.HeroName"
+#. Key:	L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_6.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_6.HeroName
+#: /Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_6.HeroName
+msgctxt "AfterformData,L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_6.HeroName"
 msgid "Gark"
 msgstr "Гарк"
 
-#. Key:	L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_5.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_5.HeroName
-#: /Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_5.HeroName
-msgctxt "AfterformData,L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_5.HeroName"
+#. Key:	L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_7.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_7.HeroName
+#: /Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_7.HeroName
+msgctxt "AfterformData,L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_7.HeroName"
 msgid "Lancer"
 msgstr "Лансер"
+
+#. Key:	L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_8.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_8.HeroName
+#: /Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_8.HeroName
+msgctxt "AfterformData,L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_8.HeroName"
+msgid "Nemo"
+msgstr "Немо"
+
+#. Key:	L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_9.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_9.HeroName
+#: /Game/Afterform/Maps/L_ELSiliconTerraces.L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_9.HeroName
+msgctxt "AfterformData,L_ELSiliconTerraces:PersistentLevel.ELHeroSwitchPoint_9.HeroName"
+msgid "Rice"
+msgstr "Райс"
+
+#. Key:	L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_14.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_14.HeroName
+#: /Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_14.HeroName
+msgctxt "AfterformData,L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_14.HeroName"
+msgid "Spite"
+msgstr "Спайт"
+
+#. Key:	L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_15.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_15.HeroName
+#: /Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_15.HeroName
+msgctxt "AfterformData,L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_15.HeroName"
+msgid "Umas"
+msgstr "Умас"
+
+#. Key:	L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_18.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_18.HeroName
+#: /Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_18.HeroName
+msgctxt "AfterformData,L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_18.HeroName"
+msgid "Callisto"
+msgstr "Калисто"
+
+#. Key:	L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_19.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_19.HeroName
+#: /Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_19.HeroName
+msgctxt "AfterformData,L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_19.HeroName"
+msgid "Zart"
+msgstr "Зарт"
+
+#. Key:	L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_2.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_2.HeroName
+#: /Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_2.HeroName
+msgctxt "AfterformData,L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_2.HeroName"
+msgid "Hans"
+msgstr "Ханс"
+
+#. Key:	L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_22.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_22.HeroName
+#: /Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_22.HeroName
+msgctxt "AfterformData,L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_22.HeroName"
+msgid "Okin"
+msgstr "Окин"
+
+#. Key:	L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_23.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_23.HeroName
+#: /Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_23.HeroName
+msgctxt "AfterformData,L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_23.HeroName"
+msgid "Frida"
+msgstr "Фрида"
+
+#. Key:	L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_3.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_3.HeroName
+#: /Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_3.HeroName
+msgctxt "AfterformData,L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_3.HeroName"
+msgid "Gwil"
+msgstr "Гвил"
+
+#. Key:	L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_6.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_6.HeroName
+#: /Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_6.HeroName
+msgctxt "AfterformData,L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_6.HeroName"
+msgid "Gark"
+msgstr "Гарк"
+
+#. Key:	L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_7.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_7.HeroName
+#: /Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_7.HeroName
+msgctxt "AfterformData,L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_7.HeroName"
+msgid "Lancer"
+msgstr "Лансер"
+
+#. Key:	L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_8.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_8.HeroName
+#: /Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_8.HeroName
+msgctxt "AfterformData,L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_8.HeroName"
+msgid "Nemo"
+msgstr "Немо"
+
+#. Key:	L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_9.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_9.HeroName
+#: /Game/Afterform/Maps/L_ELTestArena.L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_9.HeroName
+msgctxt "AfterformData,L_ELTestArena:PersistentLevel.ELHeroSwitchPoint_9.HeroName"
+msgid "Rice"
+msgstr "Райс"
 
 #. Key:	AbilityBlock
 #. SourceLocation:	Source/Afterform/Private/AbilitySystem/Abilities/ELAbilityBlock.cpp(16)
@@ -1491,92 +1491,92 @@ msgid "You fell into the abyss"
 msgstr "Вы упали в пропасть"
 
 #. Key:	BossOverheated
-#. SourceLocation:	Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(1329)
-#: Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(1329)
+#. SourceLocation:	Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(1332)
+#: Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(1332)
 msgctxt "Afterform,BossOverheated"
 msgid "{0}'s furnaces overheat: strike the furnace!"
 msgstr "Печи перегреты ({0}): бейте по печи!"
 
 #. Key:	BossPhase
-#. SourceLocation:	Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(1417)
-#: Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(1417)
+#. SourceLocation:	Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(1420)
+#: Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(1420)
 msgctxt "Afterform,BossPhase"
 msgid "{0}: {1}"
 msgstr "{0}: {1}"
 
 #. Key:	BossExposed
-#. SourceLocation:	Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(1434)
-#: Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(1434)
+#. SourceLocation:	Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(1437)
+#: Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(1437)
 msgctxt "Afterform,BossExposed"
 msgid "The anchors are broken: {0} is exposed!"
 msgstr "Якоря разбиты: {0} открыт!"
 
 #. Key:	BossReforged
-#. SourceLocation:	Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(1484)
-#: Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(1484)
+#. SourceLocation:	Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(1487)
+#: Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(1487)
 msgctxt "Afterform,BossReforged"
 msgid "The chain re-forges: {0} is bound again!"
 msgstr "Цепь перекована: {0} снова скован!"
 
 #. Key:	EnemyFallbackName
-#. SourceLocation:	Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(1615)
-#: Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(1615)
+#. SourceLocation:	Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(1618)
+#: Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(1618)
 msgctxt "Afterform,EnemyFallbackName"
 msgid "Enemy"
 msgstr "Враг"
 
 #. Key:	BossDefeated
-#. SourceLocation:	Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(1903)
-#: Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(1903)
+#. SourceLocation:	Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(1907)
+#: Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(1907)
 msgctxt "Afterform,BossDefeated"
 msgid "{0} is defeated"
 msgstr "Повержен: {0}"
 
 #. Key:	CascadeWarning
-#. SourceLocation:	Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(236)
-#: Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(236)
+#. SourceLocation:	Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(239)
+#: Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(239)
 msgctxt "Afterform,CascadeWarning"
 msgid "{0}: the Amber Cascade - dodge it, or break it with an Awakening!"
 msgstr "{0}: Янтарный Каскад - уклонитесь или сорвите его Пробуждением!"
 
 #. Key:	ChainBroken
-#. SourceLocation:	Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(293)
-#: Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(293)
+#. SourceLocation:	Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(296)
+#: Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(296)
 msgctxt "Afterform,ChainBroken"
 msgid "{0}'s Awakening breaks the Amber Chain!"
 msgstr "Пробуждение ({0}) рвёт Янтарную Цепь!"
 
 #. Key:	SignalRedText
-#. SourceLocation:	Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(585)
-#: Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(585)
+#. SourceLocation:	Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(588)
+#: Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(588)
 msgctxt "Afterform,SignalRedText"
 msgid "RED - walk, do not run"
 msgstr "КРАСНЫЙ - идите, не бегите"
 
 #. Key:	SignalYellowText
-#. SourceLocation:	Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(589)
-#: Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(589)
+#. SourceLocation:	Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(592)
+#: Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(592)
 msgctxt "Afterform,SignalYellowText"
 msgid "YELLOW - targeting lines"
 msgstr "ЖЁЛТЫЙ - линии прицела"
 
 #. Key:	SignalGreenText
-#. SourceLocation:	Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(593)
-#: Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(593)
+#. SourceLocation:	Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(596)
+#: Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(596)
 msgctxt "Afterform,SignalGreenText"
 msgid "GREEN - speed and dash enemies"
 msgstr "ЗЕЛЁНЫЙ - скорость и рывки врагов"
 
 #. Key:	SignalExposed
-#. SourceLocation:	Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(684)
-#: Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(684)
+#. SourceLocation:	Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(687)
+#: Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(687)
 msgctxt "Afterform,SignalExposed"
 msgid "A clean signal: {0}'s core is exposed!"
 msgstr "Чистый сигнал: ядро открыто ({0})!"
 
 #. Key:	TruePathExposed
-#. SourceLocation:	Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(713)
-#: Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(713)
+#. SourceLocation:	Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(716)
+#: Source/Afterform/Private/Characters/ELEnemyCharacter.cpp(716)
 msgctxt "Afterform,TruePathExposed"
 msgid "The true path is read: {0} is exposed!"
 msgstr "Истинный путь прочитан: {0} открыт!"
@@ -12530,106 +12530,106 @@ msgid "Choose your portal"
 msgstr "Выберите портал"
 
 #. Key:	DimensionForge
-#. SourceLocation:	Source/Afterform/Private/World/ELAbyssGenerator.cpp(217)
-#: Source/Afterform/Private/World/ELAbyssGenerator.cpp(217)
+#. SourceLocation:	Source/Afterform/Private/World/ELAbyssGenerator.cpp(218)
+#: Source/Afterform/Private/World/ELAbyssGenerator.cpp(218)
 msgctxt "Afterform,DimensionForge"
 msgid "Forge of Heavenly Chains"
 msgstr "Кузня Небесных Цепей"
 
 #. Key:	DimensionAmber
-#. SourceLocation:	Source/Afterform/Private/World/ELAbyssGenerator.cpp(219)
-#: Source/Afterform/Private/World/ELAbyssGenerator.cpp(219)
+#. SourceLocation:	Source/Afterform/Private/World/ELAbyssGenerator.cpp(220)
+#: Source/Afterform/Private/World/ELAbyssGenerator.cpp(220)
 msgctxt "Afterform,DimensionAmber"
 msgid "Amber Metropolis"
 msgstr "Янтарный Метрополис"
 
 #. Key:	DimensionSilicon
-#. SourceLocation:	Source/Afterform/Private/World/ELAbyssGenerator.cpp(221)
-#: Source/Afterform/Private/World/ELAbyssGenerator.cpp(221)
+#. SourceLocation:	Source/Afterform/Private/World/ELAbyssGenerator.cpp(222)
+#: Source/Afterform/Private/World/ELAbyssGenerator.cpp(222)
 msgctxt "Afterform,DimensionSilicon"
 msgid "Silicon Terraces"
 msgstr "Кремниевые Террасы"
 
 #. Key:	DimensionNone
-#. SourceLocation:	Source/Afterform/Private/World/ELAbyssGenerator.cpp(223)
-#: Source/Afterform/Private/World/ELAbyssGenerator.cpp(223)
+#. SourceLocation:	Source/Afterform/Private/World/ELAbyssGenerator.cpp(224)
+#: Source/Afterform/Private/World/ELAbyssGenerator.cpp(224)
 msgctxt "Afterform,DimensionNone"
 msgid "not open yet"
 msgstr "ещё не открыто"
 
 #. Key:	WorldMnemora
-#. SourceLocation:	Source/Afterform/Private/World/ELAbyssGenerator.cpp(232)
-#: Source/Afterform/Private/World/ELAbyssGenerator.cpp(232)
+#. SourceLocation:	Source/Afterform/Private/World/ELAbyssGenerator.cpp(233)
+#: Source/Afterform/Private/World/ELAbyssGenerator.cpp(233)
 msgctxt "Afterform,WorldMnemora"
 msgid "Mnemora"
 msgstr "Мнемора"
 
 #. Key:	WorldNarKael
-#. SourceLocation:	Source/Afterform/Private/World/ELAbyssGenerator.cpp(234)
-#: Source/Afterform/Private/World/ELAbyssGenerator.cpp(234)
+#. SourceLocation:	Source/Afterform/Private/World/ELAbyssGenerator.cpp(235)
+#: Source/Afterform/Private/World/ELAbyssGenerator.cpp(235)
 msgctxt "Afterform,WorldNarKael"
 msgid "Nar-Kael"
 msgstr "Нар-Каэль"
 
 #. Key:	WorldEydora
-#. SourceLocation:	Source/Afterform/Private/World/ELAbyssGenerator.cpp(236)
-#: Source/Afterform/Private/World/ELAbyssGenerator.cpp(236)
+#. SourceLocation:	Source/Afterform/Private/World/ELAbyssGenerator.cpp(237)
+#: Source/Afterform/Private/World/ELAbyssGenerator.cpp(237)
 msgctxt "Afterform,WorldEydora"
 msgid "Eydora"
 msgstr "Эйдора"
 
 #. Key:	PortalElite
-#. SourceLocation:	Source/Afterform/Private/World/ELAbyssGenerator.cpp(245)
-#: Source/Afterform/Private/World/ELAbyssGenerator.cpp(245)
+#. SourceLocation:	Source/Afterform/Private/World/ELAbyssGenerator.cpp(246)
+#: Source/Afterform/Private/World/ELAbyssGenerator.cpp(246)
 msgctxt "Afterform,PortalElite"
 msgid "Elite"
 msgstr "Элита"
 
 #. Key:	PortalMerchant
-#. SourceLocation:	Source/Afterform/Private/World/ELAbyssGenerator.cpp(247)
-#: Source/Afterform/Private/World/ELAbyssGenerator.cpp(247)
+#. SourceLocation:	Source/Afterform/Private/World/ELAbyssGenerator.cpp(248)
+#: Source/Afterform/Private/World/ELAbyssGenerator.cpp(248)
 msgctxt "Afterform,PortalMerchant"
 msgid "Merchant"
 msgstr "Торговец"
 
 #. Key:	PortalTreasure
-#. SourceLocation:	Source/Afterform/Private/World/ELAbyssGenerator.cpp(249)
-#: Source/Afterform/Private/World/ELAbyssGenerator.cpp(249)
+#. SourceLocation:	Source/Afterform/Private/World/ELAbyssGenerator.cpp(250)
+#: Source/Afterform/Private/World/ELAbyssGenerator.cpp(250)
 msgctxt "Afterform,PortalTreasure"
 msgid "Treasure"
 msgstr "Сокровище"
 
 #. Key:	PortalEvent
-#. SourceLocation:	Source/Afterform/Private/World/ELAbyssGenerator.cpp(251)
-#: Source/Afterform/Private/World/ELAbyssGenerator.cpp(251)
+#. SourceLocation:	Source/Afterform/Private/World/ELAbyssGenerator.cpp(252)
+#: Source/Afterform/Private/World/ELAbyssGenerator.cpp(252)
 msgctxt "Afterform,PortalEvent"
 msgid "Event"
 msgstr "Событие"
 
 #. Key:	PortalCursed
-#. SourceLocation:	Source/Afterform/Private/World/ELAbyssGenerator.cpp(253)
-#: Source/Afterform/Private/World/ELAbyssGenerator.cpp(253)
+#. SourceLocation:	Source/Afterform/Private/World/ELAbyssGenerator.cpp(254)
+#: Source/Afterform/Private/World/ELAbyssGenerator.cpp(254)
 msgctxt "Afterform,PortalCursed"
 msgid "Cursed"
 msgstr "Проклятый"
 
 #. Key:	PortalBroken
-#. SourceLocation:	Source/Afterform/Private/World/ELAbyssGenerator.cpp(255)
-#: Source/Afterform/Private/World/ELAbyssGenerator.cpp(255)
+#. SourceLocation:	Source/Afterform/Private/World/ELAbyssGenerator.cpp(256)
+#: Source/Afterform/Private/World/ELAbyssGenerator.cpp(256)
 msgctxt "Afterform,PortalBroken"
 msgid "Broken"
 msgstr "Сломанный"
 
 #. Key:	PortalUnstable
-#. SourceLocation:	Source/Afterform/Private/World/ELAbyssGenerator.cpp(257)
-#: Source/Afterform/Private/World/ELAbyssGenerator.cpp(257)
+#. SourceLocation:	Source/Afterform/Private/World/ELAbyssGenerator.cpp(258)
+#: Source/Afterform/Private/World/ELAbyssGenerator.cpp(258)
 msgctxt "Afterform,PortalUnstable"
 msgid "Unstable"
 msgstr "Нестабильный"
 
 #. Key:	PortalNormal
-#. SourceLocation:	Source/Afterform/Private/World/ELAbyssGenerator.cpp(259)
-#: Source/Afterform/Private/World/ELAbyssGenerator.cpp(259)
+#. SourceLocation:	Source/Afterform/Private/World/ELAbyssGenerator.cpp(260)
+#: Source/Afterform/Private/World/ELAbyssGenerator.cpp(260)
 msgctxt "Afterform,PortalNormal"
 msgid "Combat"
 msgstr "Бой"

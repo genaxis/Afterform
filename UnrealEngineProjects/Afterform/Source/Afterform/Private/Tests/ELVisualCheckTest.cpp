@@ -2633,6 +2633,44 @@ bool FELVisualForgeTest::RunTest(const FString& Parameters)
 		ADD_LATENT_AUTOMATION_COMMAND(FELVisualShot(FString::Printf(TEXT("K03_GarkStride%d"), Frame)));
 	}
 
+	// The jump (owner, 2026-11-07): the push, the top, the drop and the second jump, seen from the side.
+	ADD_LATENT_AUTOMATION_COMMAND(FELVisualStep([]()
+	{
+		if (AELHeroCharacter* Hero = GetHero())
+		{
+			Hero->SetActorLocation(FVector(-2000.0f, -4500.0f, Hero->GetSimpleCollisionHalfHeight() + 30.0f), false, nullptr, ETeleportType::TeleportPhysics);
+			Hero->GetCharacterMovement()->StopMovementImmediately();
+			Hero->GetController()->SetControlRotation(FRotator(-5.0f, -90.0f, 0.0f));
+			Hero->SetActorRotation(FRotator(0.0f, 0.0f, 0.0f));
+		}
+	}));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.6f));
+	ADD_LATENT_AUTOMATION_COMMAND(FELVisualStep([]()
+	{
+		if (AELHeroCharacter* Hero = GetHero())
+		{
+			Hero->GetELAbilitySystem()->AbilityInputTagPressed(ELGameplayTags::InputTagJump);
+			Hero->GetELAbilitySystem()->AbilityInputTagReleased(ELGameplayTags::InputTagJump);
+		}
+	}));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.1f));
+	ADD_LATENT_AUTOMATION_COMMAND(FELVisualShot(TEXT("J01_JumpPush")));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.25f));
+	ADD_LATENT_AUTOMATION_COMMAND(FELVisualShot(TEXT("J02_JumpTop")));
+	ADD_LATENT_AUTOMATION_COMMAND(FELVisualStep([]()
+	{
+		if (AELHeroCharacter* Hero = GetHero())
+		{
+			Hero->GetELAbilitySystem()->AbilityInputTagPressed(ELGameplayTags::InputTagJump);
+			Hero->GetELAbilitySystem()->AbilityInputTagReleased(ELGameplayTags::InputTagJump);
+		}
+	}));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.15f));
+	ADD_LATENT_AUTOMATION_COMMAND(FELVisualShot(TEXT("J03_SecondJump")));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.55f));
+	ADD_LATENT_AUTOMATION_COMMAND(FELVisualShot(TEXT("J04_JumpDrop")));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(1.0f));
+
 	// Free cameras over the places of the zone.
 	auto LookFrom = [](const FVector& Location, const FVector& Target)
 	{
@@ -2672,6 +2710,75 @@ bool FELVisualForgeTest::RunTest(const FString& Parameters)
 	}
 	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.3f));
 	ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
+	return true;
+}
+
+
+/** The open Amber Metropolis and Silicon Terraces (L_ELAmber, L_ELSilicon, 2026-11-07): the start and the places from above. */
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FELVisualDimensionsTest, "Afterform.Visual.Dimensions",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FELVisualDimensionsTest::RunTest(const FString& Parameters)
+{
+	if (!FApp::CanEverRender())
+	{
+		AddInfo(TEXT("No rendering in this run (-nullrhi): visual check skipped."));
+		return true;
+	}
+	auto LookFrom = [](const FVector& Location, const FVector& Target)
+	{
+		AELHeroCharacter* Hero = GetHero();
+		if (!Hero)
+		{
+			return;
+		}
+		APlayerController* PlayerController = Cast<APlayerController>(Hero->GetController());
+		if (ACameraActor* Camera = Hero->GetWorld()->SpawnActor<ACameraActor>(Location, (Target - Location).Rotation()))
+		{
+			Camera->GetCameraComponent()->SetFieldOfView(80.0f);
+			PlayerController->SetViewTarget(Camera);
+		}
+		if (AHUD* Hud = PlayerController->GetHUD())
+		{
+			Hud->bShowHUD = false;
+		}
+	};
+	struct FMapViews { const TCHAR* Map; const TCHAR* Prefix; TArray<TPair<FVector, FVector>> Views; };
+	const FMapViews Maps[] = {
+		{ TEXT("/Game/Afterform/Maps/L_ELAmber"), TEXT("D1"), {
+			{ FVector(0.0f, -24000.0f, 10000.0f), FVector(0.0f, 2000.0f, 0.0f) },
+			{ FVector(0.0f, -15000.0f, 1500.0f), FVector(0.0f, 0.0f, 1500.0f) },
+			{ FVector(-6000.0f, -2000.0f, 2500.0f), FVector(-12000.0f, -6000.0f, 0.0f) },
+			{ FVector(6000.0f, -8000.0f, 3000.0f), FVector(12800.0f, -1000.0f, 0.0f) },
+			{ FVector(0.0f, 3000.0f, 3000.0f), FVector(0.0f, 10000.0f, 300.0f) },
+			{ FVector(-6000.0f, 9000.0f, 3500.0f), FVector(-12200.0f, 15200.0f, 300.0f) },
+			{ FVector(6000.0f, 9000.0f, 3500.0f), FVector(12600.0f, 15600.0f, 300.0f) } } },
+		{ TEXT("/Game/Afterform/Maps/L_ELSilicon"), TEXT("D2"), {
+			{ FVector(0.0f, -25000.0f, 11000.0f), FVector(0.0f, 2000.0f, 0.0f) },
+			{ FVector(0.0f, -16000.0f, 1500.0f), FVector(0.0f, 0.0f, 1500.0f) },
+			{ FVector(8000.0f, -14000.0f, 2500.0f), FVector(14000.0f, -9000.0f, 0.0f) },
+			{ FVector(-6000.0f, -16000.0f, 2000.0f), FVector(-11000.0f, -6000.0f, 800.0f) },
+			{ FVector(0.0f, -2000.0f, 3500.0f), FVector(0.0f, 5000.0f, 1200.0f) },
+			{ FVector(9000.0f, 6000.0f, 4500.0f), FVector(15000.0f, 15000.0f, 1200.0f) },
+			{ FVector(-8000.0f, 6000.0f, 4500.0f), FVector(-14500.0f, 13000.0f, 1200.0f) } } },
+	};
+	for (const FMapViews& Map : Maps)
+	{
+		ADD_LATENT_AUTOMATION_COMMAND(FEditorLoadMap(Map.Map));
+		ADD_LATENT_AUTOMATION_COMMAND(FStartPIECommand(false));
+		ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(3.0f));
+		ADD_LATENT_AUTOMATION_COMMAND(FELVisualShot(FString(Map.Prefix) + TEXT("0_Start")));
+		for (int32 Index = 0; Index < Map.Views.Num(); ++Index)
+		{
+			const TPair<FVector, FVector> View = Map.Views[Index];
+			ADD_LATENT_AUTOMATION_COMMAND(FELVisualStep([LookFrom, View]() { LookFrom(View.Key, View.Value); }));
+			ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(1.0f));
+			ADD_LATENT_AUTOMATION_COMMAND(FELVisualShot(FString::Printf(TEXT("%s%d_View"), Map.Prefix, Index + 1)));
+		}
+		ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.3f));
+		ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
+		ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(1.0f));
+	}
 	return true;
 }
 

@@ -79,6 +79,9 @@ AELEnemyCharacter::AELEnemyCharacter()
 	DefaultAbilities.Add(AttackEntry);
 
 	GetCharacterMovement()->RotationRate = FRotator(0.0f, 400.0f, 0.0f);
+	// A walking enemy never steps off a ledge by itself (the AI also turns away from edges, AELEnemyAIController::KeepOnGround);
+	// blows, pulls and leaps still throw it over.
+	GetCharacterMovement()->bCanWalkOffLedges = false;
 	// A big enemy passing between the hero and the camera must not yank the camera into the hero's back (GDD 4.2).
 	GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);
 	// Movement keeps simulating without an AI controller (corpses fall, a charge or a launch still carries the body).
@@ -1704,11 +1707,12 @@ void AELEnemyCharacter::ApplyLook()
 			FacingMesh->SetVisibility(false);
 		}
 
-		// Landmark pillar: its model's origin is at its bottom, so it stands on the enemy's feet.
+		// Landmark pillar: its model's origin is at its bottom. It rises from a little over the head into the sky, so it is
+		// seen across the area without running through the body (owner, 2026-11-07: "a beam stands in the boss").
 		if (UStaticMesh* Landmark = EnemyData->LandmarkModel)
 		{
 			LandmarkMesh->SetStaticMesh(Landmark);
-			LandmarkMesh->SetRelativeLocation(FVector(0.0f, 0.0f, -GetCapsuleComponent()->GetUnscaledCapsuleHalfHeight()));
+			LandmarkMesh->SetRelativeLocation(FVector(0.0f, 0.0f, GetCapsuleComponent()->GetUnscaledCapsuleHalfHeight() * 1.35f));
 			LandmarkMesh->SetRelativeScale3D(EnemyData->LandmarkScale);
 			LandmarkMesh->SetVisibility(true);
 

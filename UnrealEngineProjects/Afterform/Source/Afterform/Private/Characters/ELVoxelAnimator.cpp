@@ -18,6 +18,7 @@ namespace ELVoxelClips
 	const FName Jog(TEXT("Jog"));
 	const FName Run(TEXT("Run"));
 	const FName Fall(TEXT("Fall"));
+	const FName AirJump(TEXT("AirJump"));
 	const FName Dodge(TEXT("Dodge"));
 	const FName Mantle(TEXT("Mantle"));
 	const FName Stunned(TEXT("Stunned"));
@@ -343,6 +344,23 @@ void UELVoxelAnimator::GatherInput(float DeltaTime, FELVoxelPoseInput& In)
 	In.bBackward = ForwardSpeed < -10.0f;
 	In.bFalling = Movement && Movement->IsFalling() && MantleTime < 0.0f;
 
+	// The arc of a jump follows the vertical speed; a sudden rise while already in the air is the second jump.
+	In.AirAlpha = FMath::Clamp(0.5f - Velocity.Z / (2.0f * ELVoxelPose::AirArcSpeed), 0.0f, 1.0f);
+	if (In.bFalling && bWasFalling && Velocity.Z - LastVerticalSpeed > 900.0f)
+	{
+		AirJumpElapsed = 0.0f;
+	}
+	else if (AirJumpElapsed >= 0.0f)
+	{
+		AirJumpElapsed += DeltaTime;
+		if (AirJumpElapsed >= ELVoxelPose::AirJumpLength || !In.bFalling)
+		{
+			AirJumpElapsed = -1.0f;
+		}
+	}
+	LastVerticalSpeed = Velocity.Z;
+	In.AirJumpAlpha = AirJumpElapsed >= 0.0f ? AirJumpElapsed / ELVoxelPose::AirJumpLength : -1.0f;
+
 	// A real fall (not a hop) ends with a landing crouch; the harder the fall, the deeper it is.
 	if (In.bFalling)
 	{
@@ -588,10 +606,16 @@ void UELVoxelAnimator::PoseFromClips(const FELVoxelPoseInput& In, TArray<FTransf
 		FullBody = ELVoxelClips::Dodge;
 		FullBodyTime = In.DodgeAlpha;
 	}
+	else if (In.AirJumpAlpha >= 0.0f && FindClip(ELVoxelClips::AirJump))
+	{
+		FullBody = ELVoxelClips::AirJump;
+		FullBodyTime = In.AirJumpAlpha;
+	}
 	else if (In.bFalling)
 	{
+		// The jump's arc: the clip is played at the point of the flight the vertical speed gives.
 		FullBody = ELVoxelClips::Fall;
-		FullBodyTime = -1.0f;
+		FullBodyTime = In.AirAlpha;
 	}
 	const UAnimSequence* FullClip = FindClip(FullBody);
 	if (FullClip)
@@ -608,7 +632,7 @@ void UELVoxelAnimator::PoseFromClips(const FELVoxelPoseInput& In, TArray<FTransf
 		SampleClip(Clip, Time, StatePose);
 
 		// Falling keeps the arms of the current action (shooting while jumping).
-		const bool bLegsOnly = LastFullBody == ELVoxelClips::Fall && ActionWeight > 0.5f;
+		const bool bLegsOnly = (LastFullBody == ELVoxelClips::Fall || LastFullBody == ELVoxelClips::AirJump) && ActionWeight > 0.5f;
 		if (bLegsOnly)
 		{
 			TArray<bool> LowerMask = UpperBodyMask;

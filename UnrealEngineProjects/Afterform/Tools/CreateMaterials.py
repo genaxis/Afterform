@@ -13,6 +13,8 @@ Everything lands in /Game/Afterform/Materials:
 Running it again rebuilds the graphs and overwrites the values.
 """
 
+import os
+
 import unreal
 
 MATERIALS = "/Game/Afterform/Materials"
@@ -438,6 +440,51 @@ def create_forge_set(surface_master):
     surface("MI_ELForgeChainGold", surface_master, "#6E6048", "#A8966E", "#F1DFA3", PlateAmount=0.8, PatchAmount=0.4, CrackWidth=0.14, CrackGlow=0.4, PulseSpeed=0.9, Metallic=0.2)
 
 
+def create_amber_set(surface_master, glass_master, sky_master):
+    """Amber Metropolis (ArtData PALETTES: dark bronze, amber, graphite; accent electric turquoise; conductive veins)."""
+    surface("MI_ELAmberStreet", surface_master, "#17181B", "#2C2D31", "#2FE0D0", PlateAmount=0.6, PatchAmount=0.35, VoxelAmount=0.3, CrackWidth=0.1,
+            CrackDark=0.3, CrackGlow=0.35, PulseSpeed=1.1, Metallic=0.15, RoughnessLow=0.55, RoughnessHigh=0.8)
+    surface("MI_ELAmberTower", surface_master, "#1C130B", "#4A3220", "#FFA23A", PlateAmount=0.85, PatchAmount=0.3, HeatStart=0.66, HeatGlow=0.9,
+            CrackWidth=0.08, CrackGlow=0.2, PulseSpeed=0.5, Metallic=0.35, RoughnessLow=0.45, RoughnessHigh=0.7)
+    surface("MI_ELAmberGlowBlock", surface_master, "#7A3E08", "#C66A12", "#FFB347", FlatGlow=0.55, PlateAmount=0.4, CrackWidth=0.1, CrackGlow=0.6, PulseSpeed=0.7)
+    surface("MI_ELAmberConduit", surface_master, "#06201E", "#0B3533", "#2FE0D0", FlatGlow=0.9, PulseSpeed=1.8)
+    surface("MI_ELAmberBronzeMetal", surface_master, "#2A1A0C", "#6B4A26", None, PlateAmount=0.5, PatchAmount=0.7, Metallic=0.55, RoughnessLow=0.4, RoughnessHigh=0.65)
+    surface("MI_ELAmberArenaFloor", surface_master, "#1E1610", "#3A2A1A", "#FFA23A", PlateAmount=0.55, PatchAmount=0.4, VoxelAmount=0.3, CrackWidth=0.12,
+            CrackDark=0.2, CrackGlow=0.8, PulseSpeed=1.0, Metallic=0.2)
+    make_instance("MI_ELAmberGlass", glass_master, {"Glow": 0.35, "OpacityInner": 0.35, "OpacityEdge": 0.85},
+                  {"InnerColor": linear("#C66A12"), "EdgeColor": linear("#FFB347")})
+    make_instance("MI_ELSkyAmber", sky_master, {"SmokeScale": 0.45},
+                  {"ZenithColor": linear("#06090C"), "HorizonColor": linear("#3A1E08"), "SmokeColor": linear("#1E2A2A")})
+
+
+def create_silicon_set(surface_master, glass_master, sky_master):
+    """Silicon Terraces (ArtData PALETTES: sandstone, glass, pale silicon; accents cold cyan and mirage purple)."""
+    surface("MI_ELSiliconSandFloor", surface_master, "#6B5A3E", "#9A845E", None, PlateAmount=0.25, PatchAmount=0.8, VoxelAmount=0.35,
+            CrackDark=0.4, RoughnessLow=0.8, RoughnessHigh=0.95)
+    surface("MI_ELSiliconTerraceStone", surface_master, "#7E7462", "#B4A889", "#5FE6FF", PlateAmount=0.7, PatchAmount=0.35, VoxelAmount=0.3,
+            CrackWidth=0.08, CrackDark=0.2, CrackGlow=0.25, PulseSpeed=0.8, RoughnessLow=0.7, RoughnessHigh=0.9)
+    surface("MI_ELSiliconPaleStone", surface_master, "#6D7480", "#A9B2BF", "#9B6BFF", PlateAmount=0.8, PatchAmount=0.3, CrackWidth=0.1, CrackGlow=0.3,
+            PulseSpeed=0.6, Metallic=0.15, RoughnessLow=0.35, RoughnessHigh=0.6)
+    surface("MI_ELSiliconCyanGlow", surface_master, "#0B2A33", "#10404D", "#5FE6FF", FlatGlow=0.9, PulseSpeed=1.4)
+    surface("MI_ELSiliconMirageGlow", surface_master, "#1A0F2E", "#2B1A4A", "#9B6BFF", FlatGlow=0.9, PulseSpeed=2.2)
+    surface("MI_ELSiliconArenaFloor", surface_master, "#5E6670", "#8C96A3", "#5FE6FF", PlateAmount=0.6, PatchAmount=0.3, VoxelAmount=0.3, CrackWidth=0.12,
+            CrackDark=0.1, CrackGlow=0.7, PulseSpeed=0.9, Metallic=0.2, RoughnessLow=0.3, RoughnessHigh=0.55)
+    make_instance("MI_ELSiliconGlassPlate", glass_master, {"Glow": 0.3, "OpacityInner": 0.25, "OpacityEdge": 0.9},
+                  {"InnerColor": linear("#5FE6FF"), "EdgeColor": linear("#C9F6FF")})
+    make_instance("MI_ELSkySilicon", sky_master, {"SmokeScale": 0.3},
+                  {"ZenithColor": linear("#16202E"), "HorizonColor": linear("#8C8270"), "SmokeColor": linear("#4E4A5E")})
+
+
+def create_dimension_sets_only():
+    """Only the Amber and Silicon sets, on the masters already made (env EL_MATERIAL_SETS=dimensions): nothing else is rebuilt."""
+    surface_master = unreal.load_asset(MATERIALS + "/M_ELSurface")
+    glass_master = unreal.load_asset(MATERIALS + "/M_ELGlass")
+    sky_master = unreal.load_asset(MATERIALS + "/M_ELSkyDome")
+    create_amber_set(surface_master, glass_master, sky_master)
+    create_silicon_set(surface_master, glass_master, sky_master)
+    log("Done")
+
+
 def main():
     texture = import_noise()
     surface_master = create_surface(texture)
@@ -449,7 +496,12 @@ def main():
     create_forge_set(surface_master)
     create_interworld_set(surface_master, sky_master)
     create_abyss_set(surface_master, glass_master, sky_master)
+    create_amber_set(surface_master, glass_master, sky_master)
+    create_silicon_set(surface_master, glass_master, sky_master)
     log("Done")
 
 
-main()
+if os.environ.get("EL_MATERIAL_SETS") == "dimensions":
+    create_dimension_sets_only()
+else:
+    main()

@@ -137,6 +137,7 @@ namespace ELVoxelClips
 	AFTERFORM_API extern const FName Jog;
 	AFTERFORM_API extern const FName Run;
 	AFTERFORM_API extern const FName Fall;
+	AFTERFORM_API extern const FName AirJump;
 	AFTERFORM_API extern const FName Dodge;
 	AFTERFORM_API extern const FName Mantle;
 	AFTERFORM_API extern const FName Stunned;
@@ -412,5 +413,11 @@ private:
 	float LandElapsed = -1.0f;
 	float LandStrength = 0.0f;
 	float LastFallSpeed = 0.0f;
+
+	/** Seconds since the second jump in the air started (negative = none). */
+	float AirJumpElapsed = -1.0f;
+
+	/** Vertical speed of the last frame (cm/s): a sudden rise in the air is the second jump. */
+	float LastVerticalSpeed = 0.0f;
 	bool bWasFalling = false;
 };

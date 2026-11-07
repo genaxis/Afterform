@@ -199,10 +199,11 @@ FString ELAbyssGenerator::GetDimensionMap(int32 Dimension)
 {
 	switch (Dimension)
 	{
+	// The open dimensions of 2026-11-07; L_ELAmberMetropolis and L_ELSiliconTerraces stay the testers' arenas.
 	case 1:
-		return TEXT("/Game/Afterform/Maps/L_ELAmberMetropolis");
+		return TEXT("/Game/Afterform/Maps/L_ELAmber");
 	case 2:
-		return TEXT("/Game/Afterform/Maps/L_ELSiliconTerraces");
+		return TEXT("/Game/Afterform/Maps/L_ELSilicon");
 	default:
 		// The Forge as a dimension of its own since 2026-11-07 (L_ELTestArena stays the testers' arena).
 		return TEXT("/Game/Afterform/Maps/L_ELForge");

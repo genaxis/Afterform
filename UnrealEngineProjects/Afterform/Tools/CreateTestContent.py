@@ -24,6 +24,8 @@ import ForgeLook  # noqa: E402
 import AbyssLook  # noqa: E402
 import InterworldLook  # noqa: E402
 import ForgeMap  # noqa: E402
+import AmberMap  # noqa: E402
+import SiliconMap  # noqa: E402
 
 # GDD 5.6: 1 voxel = 10 cm, heroes are ~5.8 m tall. Distances below are written at human scale and multiplied by S.
 S = 3.0
@@ -2025,6 +2027,9 @@ def main():
     create_abyss_map(mode_blueprint)
     # The Forge of Heavenly Chains as a dimension of a run (L_ELForge, Tools/ForgeMap.py).
     ForgeMap.build()
+    # The Amber Metropolis and the Silicon Terraces as dimensions of a run (L_ELAmber, L_ELSilicon).
+    AmberMap.build()
+    SiliconMap.build()
     # Texts written here have no localization key: give them one, or the Russian game shows them in English (LOC-02).
     unreal.SystemLibrary.execute_console_command(None, "Afterform.Loc.KeyAssetTexts")
     log("Done")

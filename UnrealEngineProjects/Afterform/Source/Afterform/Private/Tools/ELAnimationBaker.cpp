@@ -49,7 +49,9 @@ namespace ELAnimationBaker
 			{ ELVoxelClips::Walk, 1.25f, Locomotion(0.45f) },
 			{ ELVoxelClips::Jog, 0.75f, Locomotion(1.0f) },
 			{ ELVoxelClips::Run, 0.55f, Locomotion(1.4f) },
-			{ ELVoxelClips::Fall, 1.0f, [](float, float Time, FELVoxelPoseInput& In) { In.bFalling = true; In.Time = Time; } },
+			// The arc of a jump, scrubbed by the vertical speed (ELVoxelPoseInput::AirAlpha), and the second jump.
+			{ ELVoxelClips::Fall, 1.0f, [](float Alpha, float Time, FELVoxelPoseInput& In) { In.bFalling = true; In.AirAlpha = Alpha; In.Time = Time; } },
+			{ ELVoxelClips::AirJump, ELVoxelPose::AirJumpLength, [](float Alpha, float, FELVoxelPoseInput& In) { In.bFalling = true; In.AirJumpAlpha = Alpha; } },
 			{ ELVoxelClips::Dodge, 0.3f, [](float Alpha, float, FELVoxelPoseInput& In) { In.DodgeAlpha = Alpha; } },
 			{ ELVoxelClips::Mantle, 0.65f, [](float Alpha, float, FELVoxelPoseInput& In) { In.MantleAlpha = Alpha; } },
 			{ ELVoxelClips::Stunned, 2.0f * UE_PI / 5.0f, [](float, float Time, FELVoxelPoseInput& In) { In.bStunned = true; In.Time = Time; } },
