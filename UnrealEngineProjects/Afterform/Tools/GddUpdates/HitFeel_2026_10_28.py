@@ -1,9 +1,9 @@
 """
 GDD update of 2026-10-28, both languages (python -X utf8 Tools/GddUpdates/HitFeel_2026_10_28.py). Safe to run again.
 14.7: the "gold standard" of Hans and Gwil, stage 1 (asked by the user: quality hitboxes and impact from blows) -
-melee hit sectors, soft targeting and the hit feel, prototype values as in UELGameplayAbility::FindTargetsInArc,
-UELAbilityMeleeCombo, AELCharacterBase::PlayHitImpact, UELAbilitySystemComponent::ClassifyImpact / ApplyKnockback,
-AELImpactBurst, AELHeroCharacter::AddCameraTrauma and the HUD's damage numbers.
+melee hit sectors, soft targeting and the hit feel, prototype values as in UGameplayAbility_AF::FindTargetsInArc,
+UAbilityMeleeCombo_AF, ACharacterBase_AF::PlayHitImpact, UAbilitySystemComponent_AF::ClassifyImpact / ApplyKnockback,
+AImpactBurst_AF, AHeroCharacter_AF::AddCameraTrauma and the HUD's damage numbers.
 """
 
 import os

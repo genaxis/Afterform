@@ -1,0 +1,113 @@
+#include "Heroes/Umas/UmasCharacter_AF.h"
+
+#include "AbilitySystem/Abilities/AbilityMovement_AF.h"
+#include "Core/GameplayTags_AF.h"
+#include "Engine/World.h"
+#include "Heroes/Gwil/GwilAbilities_AF.h"
+#include "Heroes/Umas/UmasAbilities_AF.h"
+#include "Heroes/Umas/UmasSkills_AF.h"
+
+AUmasCharacter_AF::AUmasCharacter_AF()
+{
+	BodyColor = FLinearColor(0.24f, 0.3f, 0.24f);
+	DefaultHeroName = NSLOCTEXT("Afterform", "UmasName", "Umas");
+	DefaultResourceName = NSLOCTEXT("Afterform", "UmasResource", "Breath");
+	DefaultResourceColor = FLinearColor(0.55f, 0.9f, 0.85f);
+
+	// Umas's starting values: no guard and the slowest of the ranged heroes; he wins by preparation.
+	DefaultAttributes.MaxHealth = 90.0f;
+	DefaultAttributes.MaxPosture = 75.0f;
+	DefaultAttributes.MaxResource = 100.0f;
+	DefaultAttributes.StartResource = 0.0f;
+	DefaultAttributes.BlockReduction = 0.0f;
+	DefaultAttributes.MoveSpeed = 1740.0f;
+
+	// Replace Hans's kit inherited from the parent with Umas's.
+	DefaultAbilities.Reset();
+	auto AddDefault = [this](TSubclassOf<UGameplayAbility_AF> AbilityClass, const FGameplayTag& InputTag)
+	{
+		FAbilitySetAbility_AF Entry;
+		Entry.Ability = AbilityClass;
+		Entry.InputTag = InputTag;
+		DefaultAbilities.Add(Entry);
+	};
+	AddDefault(UAbilityJump_AF::StaticClass(), GameplayTags_AF::InputTagJump);
+	AddDefault(UAbilityMantle_AF::StaticClass(), GameplayTags_AF::InputTagJump);
+	AddDefault(UAbilityUmasShot_AF::StaticClass(), GameplayTags_AF::InputTagAttackPrimary);
+	AddDefault(UAbilityUmasAim_AF::StaticClass(), GameplayTags_AF::InputTagAttackSecondary);
+	AddDefault(UAbilityUmasButt_AF::StaticClass(), GameplayTags_AF::InputTagAttackMelee);
+	AddDefault(UAbilityUmasBreath_AF::StaticClass(), FGameplayTag());
+	// Active abilities (Q, X), the special action (C) and the Awakening (Z): prototype kit of GDD 18.11.
+	AddDefault(UAbilityUmasRelocate_AF::StaticClass(), GameplayTags_AF::InputTagAbilityTwo);
+	AddDefault(UAbilityUmasKit_AF::StaticClass(), GameplayTags_AF::InputTagAbilityThree);
+	AddDefault(UAbilityUmasDrone_AF::StaticClass(), GameplayTags_AF::InputTagSpecial);
+	AddDefault(UAbilityUmasOneLine_AF::StaticClass(), GameplayTags_AF::InputTagUltimate);
+}
+
+void AUmasCharacter_AF::NoteStillness(float Seconds, bool bMoved)
+{
+	if (bMoved)
+	{
+		StillTime = 0.0f;
+		bFirstBreathReady = false;
+		return;
+	}
+	const bool bWasStill = StillTime >= 0.5f;
+	StillTime += Seconds;
+	// A complete stop arms the first shot; it stays spent until he moves and stops again.
+	if (!bWasStill && StillTime >= 0.5f)
+	{
+		bFirstBreathReady = true;
+	}
+}
+
+bool AUmasCharacter_AF::ConsumeFirstBreath()
+{
+	const bool bReady = bFirstBreathReady;
+	bFirstBreathReady = false;
+	return bReady;
+}
+
+void AUmasCharacter_AF::NotePrecisionShot(float Spent)
+{
+	PrecisionSpent = Spent;
+	PrecisionTime = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.0f;
+	bLongRelocate = true;
+}
+
+float AUmasCharacter_AF::ConsumeFinalExhale()
+{
+	if (PrecisionSpent <= 0.0f || !GetWorld() || GetWorld()->GetTimeSeconds() - PrecisionTime > 1.5f)
+	{
+		return 0.0f;
+	}
+	const float Back = PrecisionSpent * 0.5f;
+	PrecisionSpent = 0.0f;
+	return Back;
+}
+
+bool AUmasCharacter_AF::ConsumeLongRelocate()
+{
+	const bool bLong = bLongRelocate;
+	bLongRelocate = false;
+	return bLong;
+}
+
+TArray<FString> AUmasCharacter_AF::GetControlsHint() const
+{
+	return {
+		FString(TEXT("WASD|")) + NSLOCTEXT("AfterformControls", "MoveJog", "Move (jog)").ToString(),
+		FString(TEXT("Shift|")) + NSLOCTEXT("AfterformControls", "HoldToRun", "Hold to run").ToString(),
+		FString(TEXT("N|")) + NSLOCTEXT("AfterformControls", "WalkOnOff", "Walk on / off").ToString(),
+		FString(TEXT("Space|")) + NSLOCTEXT("AfterformControls", "JumpClimbABoxOrFence", "Jump, climb a box or fence").ToString(),
+		FString(TEXT("LMB|")) + NSLOCTEXT("AfterformControls", "LefoAHeavyShotHalfWithoutTheScope", "Lefo: a heavy shot (half without the scope)").ToString(),
+		FString(TEXT("RMB|")) + NSLOCTEXT("AfterformControls", "Scope50BreathPrecisionShot", "Scope: 50+ Breath = precision shot").ToString(),
+		FString(TEXT("V|")) + NSLOCTEXT("AfterformControls", "RifleButt", "Rifle butt").ToString(),
+		FString(TEXT("Q|")) + NSLOCTEXT("AfterformControls", "RelocateCoverSlide10MEnemiesLoseYou", "Relocate Cover: slide 10 m, enemies lose you").ToString(),
+		FString(TEXT("X|")) + NSLOCTEXT("AfterformControls", "GibsonKitStayByItForFasterBreath", "Gibson: kit, stay by it for faster Breath").ToString(),
+		FString(TEXT("C|")) + NSLOCTEXT("AfterformControls", "EximaDroneShowsWeakPointsBreaksDecoys", "Exima: drone shows weak points, breaks decoys").ToString(),
+		FString(TEXT("Z|")) + NSLOCTEXT("AfterformControls", "AwakeningOneLine", "Awakening: One Line").ToString(),
+		FString(TEXT("MMB|")) + NSLOCTEXT("AfterformControls", "PingAPlaceOrAnEnemy", "Ping a place or an enemy").ToString(),
+		FString(TEXT("F|")) + NSLOCTEXT("AfterformControls", "InteractRestoreAllySwitchHero", "Interact, restore ally, switch hero").ToString(),
+	};
+}

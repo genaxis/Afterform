@@ -1,0 +1,15 @@
+{
+ "kind": "weapon",
+ "parts": [
+  "BlackSteel",
+  "Body",
+  "GlowViolet",
+  "Gold",
+  "Magma",
+  "Metal_1",
+  "Metal_2",
+  "Metal_3",
+  "Spearhead"
+ ],
+ "sockets": {}
+}

@@ -1,8 +1,8 @@
 """
 GDD update of 2026-10-28: prototype of the Dimension Guardian Aspect of Tarvel: Unbreakable Chain (section 15),
 both languages (python -X utf8 Tools/GddUpdates/GuardianTarvel_2026_10_28.py). Safe to run again.
-The numbers match Tools/CreateTestContent.py (DA_ELEnemyTarvel, DA_ELEnemyTarvelLink) and the hero posture values
-in Source/Everlost (AELHeroCharacter, AELCharacterBase::ChainWeightRegenScale / ChainWeightDelayScale).
+The numbers match Tools/CreateTestContent.py (DA_EnemyTarvel, DA_EnemyTarvelLink) and the hero posture values
+in Source/Everlost (AHeroCharacter_AF, ACharacterBase_AF::ChainWeightRegenScale / ChainWeightDelayScale).
 """
 
 import os

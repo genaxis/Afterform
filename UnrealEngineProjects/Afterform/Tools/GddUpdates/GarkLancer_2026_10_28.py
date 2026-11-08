@@ -1,6 +1,6 @@
 """
 GDD update of 2026-10-28, both languages (python -X utf8 Tools/GddUpdates/GarkLancer_2026_10_28.py). Safe to run again.
-The prototype kits of Gark and Lancer approved by the user (Heroes/Gark/ELGarkSkills.cpp, Heroes/Lancer/ELLancerSkills.cpp):
+The prototype kits of Gark and Lancer approved by the user (Heroes/Gark/GarkSkills_AF.cpp, Heroes/Lancer/LancerSkills_AF.cpp):
 - 18.5 / 18.8: the kits, written after the "Resource: ..." line of each hero;
 - 21.15: the C key line lists the heroes that keep their third active ability on C.
 """

@@ -13,13 +13,13 @@ def create(ctx):
     S = ctx.S
     make_enemy, make_attack, weak_point, phase, save, log = ctx.make_enemy, ctx.make_attack, ctx.weak_point, ctx.phase, ctx.save, ctx.log
     art = ctx.ROOT + "/Art/Enemies/"
-    circle = unreal.ELTelegraphShape.CIRCLE
-    line = unreal.ELTelegraphShape.LINE
-    bleeding = unreal.ELStatusEffect.BLEEDING
-    weakening = unreal.ELStatusEffect.WEAKENING
-    on_targets = unreal.ELAttackPlacement.ON_TARGETS
-    radial = unreal.ELAttackPlacement.RADIAL
-    copy = unreal.ELCopyKind
+    circle = unreal.TelegraphShape_AF.CIRCLE
+    line = unreal.TelegraphShape_AF.LINE
+    bleeding = unreal.StatusEffect_AF.BLEEDING
+    weakening = unreal.StatusEffect_AF.WEAKENING
+    on_targets = unreal.AttackPlacement_AF.ON_TARGETS
+    radial = unreal.AttackPlacement_AF.RADIAL
+    copy = unreal.CopyKind_AF
     wet = unreal.LinearColor(0.18, 0.2, 0.24, 1.0)
     red = unreal.LinearColor(0.45, 0.08, 0.12, 1.0)
 
@@ -28,7 +28,7 @@ def create(ctx):
     # hero is Robbed for 8 s (steps x0.8) and loses 15% of the resource; the thief grows bolder (Empowered) with its loot,
     # and everything comes back early if it dies. Weak point: the stolen mask over its face.
     thief = make_enemy(
-        "DA_ELEnemyFaceThief", "COMMONENEMY_50030", "Face Thief", unreal.ELEnemyRole.STATUS_THREAT,
+        "DA_EnemyFaceThief", "COMMONENEMY_50030", "Face Thief", unreal.EnemyRole_AF.STATUS_THREAT,
         {"max_health": 30.0, "max_posture": 20.0, "move_speed": 440.0 * S},
         {"hit": {"damage": 6.0, "posture_damage": 8.0}, "shape": circle, "size": 110.0 * S, "reach": 100.0 * S,
          "trigger_distance": 190.0 * S, "windup_time": 0.7, "recovery_time": 0.8, "cooldown": 2.4, "steal_seconds": 8.0},
@@ -38,7 +38,7 @@ def create(ctx):
     # Frontal pressure (COMMONENEMY_50031: blocks bridges, inflicts Bleeding). The hook rakes a long line in front.
     # Weak point: the face behind the sack.
     butcher = make_enemy(
-        "DA_ELEnemyBridgeButcher", "COMMONENEMY_50031", "Bridge Butcher", unreal.ELEnemyRole.FRONTLINE,
+        "DA_EnemyBridgeButcher", "COMMONENEMY_50031", "Bridge Butcher", unreal.EnemyRole_AF.FRONTLINE,
         {"max_health": 90.0, "max_posture": 70.0, "move_speed": 240.0 * S},
         {"hit": {"damage": 14.0, "posture_damage": 26.0}, "shape": line, "size": 120.0 * S, "reach": 300.0 * S,
          "trigger_distance": 320.0 * S, "windup_time": 1.1, "recovery_time": 1.1, "cooldown": 1.6,
@@ -49,7 +49,7 @@ def create(ctx):
     # Ranged pressure (COMMONENEMY_50032: spits a mask projectile that attaches to the player). A masked hero cannot
     # awaken for 6 s. Weak point: the mask.
     eel = make_enemy(
-        "DA_ELEnemyMaskedEel", "COMMONENEMY_50032", "Masked Eel", unreal.ELEnemyRole.RANGED,
+        "DA_EnemyMaskedEel", "COMMONENEMY_50032", "Masked Eel", unreal.EnemyRole_AF.RANGED,
         {"max_health": 35.0, "max_posture": 20.0, "move_speed": 280.0 * S},
         {"hit": {"damage": 9.0, "posture_damage": 8.0}, "shape": line, "size": 30.0 * S, "reach": 1300.0 * S,
          "trigger_distance": 1300.0 * S, "windup_time": 1.2, "recovery_time": 0.8, "cooldown": 2.4,
@@ -60,7 +60,7 @@ def create(ctx):
     # Space control (COMMONENEMY_50033: knocks the player from narrow bridges and creates water zones). The pole sweeps
     # the hero toward the nearest edge and leaves a pool of river water (Weakening). Weak point: the face in the hood.
     ferryman = make_enemy(
-        "DA_ELEnemySorrowfulFerryman", "COMMONENEMY_50033", "Sorrowful Ferryman", unreal.ELEnemyRole.AREA_CONTROL,
+        "DA_EnemySorrowfulFerryman", "COMMONENEMY_50033", "Sorrowful Ferryman", unreal.EnemyRole_AF.AREA_CONTROL,
         {"max_health": 60.0, "max_posture": 45.0, "move_speed": 220.0 * S},
         {"hit": {"damage": 10.0, "posture_damage": 18.0}, "shape": circle, "size": 180.0 * S, "reach": 140.0 * S,
          "trigger_distance": 260.0 * S, "windup_time": 1.2, "recovery_time": 1.0, "cooldown": 2.2,
@@ -74,7 +74,7 @@ def create(ctx):
     # Every enemy that falls within 45 m gives it a face: blows +12%, armour +4%, back 15% of its health (five at most).
     # Weak point: the pale mask in the middle of the fan on its back.
     collector = make_enemy(
-        "DA_ELEnemyCollectorOfFaces", "ELITEENEMY_60015", "Collector of Faces", unreal.ELEnemyRole.SUPPORT,
+        "DA_EnemyCollectorOfFaces", "ELITEENEMY_60015", "Collector of Faces", unreal.EnemyRole_AF.SUPPORT,
         {"max_health": 200.0, "max_posture": 140.0, "move_speed": 220.0 * S, "damage_reduction": 0.1},
         {"hit": {"damage": 14.0, "posture_damage": 16.0}, "shape": line, "size": 50.0 * S, "reach": 900.0 * S,
          "trigger_distance": 1000.0 * S, "windup_time": 1.3, "recovery_time": 1.0, "cooldown": 2.0,
@@ -90,7 +90,7 @@ def create(ctx):
     # Bleeding). Its first striker is its opponent; blows of anyone else do 30% and bleed them; more than five blows in
     # 2 s bleed too. Weak point: the heart glowing through its breastplate.
     duelist = make_enemy(
-        "DA_ELEnemyDuelistOfTheRedRiver", "ELITEENEMY_60016", "Duelist of the Red River", unreal.ELEnemyRole.FRONTLINE,
+        "DA_EnemyDuelistOfTheRedRiver", "ELITEENEMY_60016", "Duelist of the Red River", unreal.EnemyRole_AF.FRONTLINE,
         {"max_health": 220.0, "max_posture": 160.0, "move_speed": 330.0 * S, "damage_reduction": 0.1},
         {"hit": {"damage": 16.0, "posture_damage": 22.0}, "shape": line, "size": 60.0 * S, "reach": 420.0 * S,
          "trigger_distance": 440.0 * S, "windup_time": 0.9, "recovery_time": 0.9, "cooldown": 1.3,
@@ -103,13 +103,13 @@ def create(ctx):
 
     # ---------- Mini-boss: Masked Toll Collector ----------
     toll_mask = make_enemy(
-        "DA_ELEnemyTollMask", "MINIBOSSENEMY_70008_MASK", "Toll Mask", unreal.ELEnemyRole.SUPPORT,
+        "DA_EnemyTollMask", "MINIBOSSENEMY_70008_MASK", "Toll Mask", unreal.EnemyRole_AF.SUPPORT,
         {"max_health": 45.0, "max_posture": 999.0, "move_speed": 0.0},
         {"hit": {"damage": 0.0, "posture_damage": 0.0}, "shape": circle, "size": 30.0, "reach": 0.0,
          "trigger_distance": 0.0, "windup_time": 1.0, "recovery_time": 1.0, "cooldown": 99.0},
         0.0, 0.0, unreal.LinearColor(0.85, 0.82, 0.76, 1.0), unreal.Vector(1.0, 1.0, 0.6),
         weak_point(0.0, 0.0, 10.0, 15.0))
-    toll_mask.set_editor_property("static_model", unreal.load_asset(art + "TollCollector/SM_ELTollMask"))
+    toll_mask.set_editor_property("static_model", unreal.load_asset(art + "TollCollector/SM_TollMask"))
     save(toll_mask)
 
     gate = {"hit": {"damage": 18.0, "posture_damage": 28.0}, "shape": line, "size": 120.0 * S, "reach": 900.0 * S,
@@ -134,7 +134,7 @@ def create(ctx):
     #   under it bleeds. Foreign Faces - the masks left standing become its faces. Right of Passage - the bridge steadies.
     # Weak point: the face on its chest.
     tollkeeper = make_enemy(
-        "DA_ELEnemyTollCollector", "MINIBOSSENEMY_70008", "Masked Toll Collector", unreal.ELEnemyRole.MINI_BOSS,
+        "DA_EnemyTollCollector", "MINIBOSSENEMY_70008", "Masked Toll Collector", unreal.EnemyRole_AF.MINI_BOSS,
         {"max_health": 800.0, "max_posture": 320.0, "move_speed": 120.0 * S, "damage_reduction": 0.1},
         gate, 1500.0 * S, 0.0, wet, unreal.Vector(2.2, 2.2, 2.08),
         weak_point(40.0, 0.0, 50.0, 26.0))
@@ -180,7 +180,7 @@ def create(ctx):
     #   too; Executioner's Face - its own form, which punishes chaotic repetition of blows with Bleeding.
     # Weak point: its own face, deep in the hood.
     executioner = make_enemy(
-        "DA_ELEnemyBorrowedExecutioner", "BOSSENEMY_80008", "Reflection of Gark: Borrowed Executioner", unreal.ELEnemyRole.BOSS,
+        "DA_EnemyBorrowedExecutioner", "BOSSENEMY_80008", "Reflection of Gark: Borrowed Executioner", unreal.EnemyRole_AF.BOSS,
         {"max_health": 1600.0, "max_posture": 360.0, "move_speed": 110.0 * S, "damage_reduction": 0.1},
         axe, 3000.0 * S, 0.0, red, unreal.Vector(2.3, 2.3, 2.26),
         weak_point(23.0, 0.0, 175.0, 24.0))
@@ -201,8 +201,8 @@ def create(ctx):
              "trigger_distance": 1800.0 * S, "windup_time": 1.6, "recovery_time": 0.7, "cooldown": 1.5,
              "placement": on_targets, "marker_count": 4, "marker_scatter": 400.0 * S,
              "leave_zone_seconds": 6.0, "leave_zone_radius": 150.0 * S, "leave_zone_effect": weakening, "leave_zone_buildup": 35.0}
-    no_jump, no_heal, no_close, no_dash, keep_moving = (unreal.ELLaw.NO_JUMP, unreal.ELLaw.NO_HEAL, unreal.ELLaw.NO_CLOSE,
-                                                        unreal.ELLaw.NO_DASH, unreal.ELLaw.KEEP_MOVING)
+    no_jump, no_heal, no_close, no_dash, keep_moving = (unreal.Law_AF.NO_JUMP, unreal.Law_AF.NO_HEAL, unreal.Law_AF.NO_CLOSE,
+                                                        unreal.Law_AF.NO_DASH, unreal.Law_AF.KEEP_MOVING)
 
     def accusing_phase(name, starts, attacks, laws, at_once, interval):
         entry = phase(name, starts, attacks)
@@ -220,13 +220,13 @@ def create(ctx):
     # for 6 s. A broken law sinks the ground under the offender into the river. The 15.2 m column of water is centred on
     # the capsule (576 cm x 2.65); the mask sits 5.3 m over the center. Weak point: the mask.
     river = make_enemy(
-        "DA_ELEnemyOrdisRiver", "GUARDIANENEMY_90008", "Aspect of Ordis: The River That Accuses", unreal.ELEnemyRole.GUARDIAN,
+        "DA_EnemyOrdisRiver", "GUARDIANENEMY_90008", "Aspect of Ordis: The River That Accuses", unreal.EnemyRole_AF.GUARDIAN,
         {"max_health": 2000.0, "max_posture": 420.0, "move_speed": 0.0, "damage_reduction": 0.15},
         tide, 3200.0 * S, 0.0, red, unreal.Vector(3.5, 3.5, 2.65),
         weak_point(57.0, 0.0, 177.0, 34.0))
     river.set_editor_property("stationary", True)
-    river.set_editor_property("static_model", unreal.load_asset(art + "OrdisRiver/SM_ELOrdisRiver"))
-    river.set_editor_property("landmark_model", unreal.load_asset(art + "OrdisRiver/SM_ELRiverBeacon"))
+    river.set_editor_property("static_model", unreal.load_asset(art + "OrdisRiver/SM_OrdisRiver"))
+    river.set_editor_property("landmark_model", unreal.load_asset(art + "OrdisRiver/SM_RiverBeacon"))
     river.set_editor_property("landmark_scale", unreal.Vector(6.0, 6.0, 12.0))
     river.set_editor_property("phases", [
         accusing_phase("Accusation", 1.0, [tide, hands], [no_dash, keep_moving, no_jump], 1, 10.0),

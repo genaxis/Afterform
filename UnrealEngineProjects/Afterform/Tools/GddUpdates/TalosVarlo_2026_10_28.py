@@ -1,7 +1,7 @@
 """
 GDD update of 2026-10-28: prototype of the dimension boss Talos Varlo (section 15), both languages
 (python -X utf8 Tools/GddUpdates/TalosVarlo_2026_10_28.py). Safe to run again.
-The numbers match Tools/CreateTestContent.py (DA_ELEnemyTalosVarlo).
+The numbers match Tools/CreateTestContent.py (DA_EnemyTalosVarlo).
 """
 
 import os

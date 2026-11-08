@@ -1,5 +1,5 @@
 """
-The Archive of the Nameless as a dimension of a run (owner's order of 2026-11-07): map L_ELArchive, about 420 x 400 m
+The Archive of the Nameless as a dimension of a run (owner's order of 2026-11-07): map L_Archive, about 420 x 400 m
 (GDD 25.7), world Mnemora.
 
 Archive towers, contracts, hidden paths, names on walls (ArtData PALETTES: parchment, ink, stone dust; accents red
@@ -33,7 +33,7 @@ import ForgeLook as look  # noqa: E402
 import ForgeMap as kit  # noqa: E402
 import MapDressing as dressing  # noqa: E402
 
-MAP_PATH = "/Game/Afterform/Maps/L_ELArchive"
+MAP_PATH = "/Game/Afterform/Maps/L_Archive"
 
 # Ground: name, middle (x, y), size (x, y), height of the top (m).
 ISLANDS = (
@@ -84,16 +84,16 @@ def build():
     cube = unreal.load_asset("/Engine/BasicShapes/Cube.Cube")
     cylinder = unreal.load_asset("/Engine/BasicShapes/Cylinder.Cylinder")
     sphere = unreal.load_asset("/Engine/BasicShapes/Sphere.Sphere")
-    floor = look.load("MI_ELArchiveFloor")
-    stone = look.load("MI_ELArchiveStone")
-    parchment = look.load("MI_ELArchiveParchment")
-    blue = look.load("MI_ELArchiveBlueGlow")
-    seal = look.load("MI_ELArchiveSealGlow")
-    ink = look.load("MI_ELArchiveInk")
-    arena = look.load("MI_ELArchiveArenaFloor")
+    floor = look.load("MI_ArchiveFloor")
+    stone = look.load("MI_ArchiveStone")
+    parchment = look.load("MI_ArchiveParchment")
+    blue = look.load("MI_ArchiveBlueGlow")
+    seal = look.load("MI_ArchiveSealGlow")
+    ink = look.load("MI_ArchiveInk")
+    arena = look.load("MI_ArchiveArenaFloor")
 
     look.place_lights(LIGHT)
-    look.place_sky(sphere, "MI_ELSkyArchive")
+    look.place_sky(sphere, "MI_SkyArchive")
 
     # ---------- Ground ----------
     for name, middle, size, height in ISLANDS:
@@ -130,8 +130,8 @@ def build():
 
     # ---------- Weakening: ink pools ----------
     for index, (x, y, z, radius) in enumerate(((-40.0, -150.0, 0.0, 10.0), (-60.0, -40.0, 6.0, 8.0))):
-        pool = look.place(unreal.ELStatusZone, kit.M(x, y, z + 0.1))
-        pool.set_editor_property("effect", unreal.ELStatusEffect.WEAKENING)
+        pool = look.place(unreal.StatusZone_AF, kit.M(x, y, z + 0.1))
+        pool.set_editor_property("effect", unreal.StatusEffect_AF.WEAKENING)
         pool.set_editor_property("buildup_per_second", 30.0)
         pool.set_editor_property("radius", radius * 100.0)
         pool.set_actor_label("InkPool" + str(index))
@@ -154,11 +154,11 @@ def build():
         look.block(cube, blue, kit.M(x, 195.0, 50.4), unreal.Vector(4.6, 4.6, 0.8), "ScalesPillarTop" + str(index), solid=False)
 
     # ---------- Enemies ----------
-    enemy_class = unreal.load_asset(kit.BLUEPRINTS + "/Enemies/BP_ELEnemy").generated_class()
-    bailiff, scribe, leech, hand = (kit.enemy("DA_ELEnemyContractBailiff"), kit.enemy("DA_ELEnemyInkScribe"),
-                                    kit.enemy("DA_ELEnemyPageLeech"), kit.enemy("DA_ELEnemyIndexHand"))
-    editor, librarian = kit.enemy("DA_ELEnemyEditorOfNames"), kit.enemy("DA_ELEnemyLibrarianOfOaths")
-    witness, judge, ordis = kit.enemy("DA_ELEnemySealedWitness"), kit.enemy("DA_ELEnemyJudge"), kit.enemy("DA_ELEnemyOrdis")
+    enemy_class = unreal.load_asset(kit.BLUEPRINTS + "/Enemies/BP_Enemy").generated_class()
+    bailiff, scribe, leech, hand = (kit.enemy("DA_EnemyContractBailiff"), kit.enemy("DA_EnemyInkScribe"),
+                                    kit.enemy("DA_EnemyPageLeech"), kit.enemy("DA_EnemyIndexHand"))
+    editor, librarian = kit.enemy("DA_EnemyEditorOfNames"), kit.enemy("DA_EnemyLibrarianOfOaths")
+    witness, judge, ordis = kit.enemy("DA_EnemySealedWitness"), kit.enemy("DA_EnemyJudge"), kit.enemy("DA_EnemyOrdis")
     kit.spawner(kit.M(30.0, -130.0, 0.0), [(bailiff, 2), (scribe, 1)], 10.0, "SpawnerHallBailiffs", enemy_class)
     kit.spawner(kit.M(-30.0, -105.0, 0.0), [(scribe, 2)], 8.0, "SpawnerHallScribes", enemy_class)
     kit.spawner(kit.M(129.0, -92.0, 0.0), [(leech, 3)], 6.0, "SpawnerStacksLeeches", enemy_class)
@@ -172,7 +172,7 @@ def build():
     kit.spawner(kit.M(0.0, 172.0, 18.0), [(ordis, 1)], 0.0, "SpawnerOrdis", enemy_class)
 
     # ---------- The goal: the Editor of Names, or the Judge in the culmination; exits on the upper gallery ----------
-    goal = look.place(unreal.ELDimensionGoal, kit.M(0.0, 50.0, 12.0), unreal.Rotator(roll=0.0, pitch=0.0, yaw=-90.0))
+    goal = look.place(unreal.DimensionGoal_AF, kit.M(0.0, 50.0, 12.0), unreal.Rotator(roll=0.0, pitch=0.0, yaw=-90.0))
     goal.set_editor_property("elite_enemy", editor)
     goal.set_editor_property("boss_enemy", judge)
     goal.set_actor_label("DimensionGoal")
@@ -182,12 +182,12 @@ def build():
                    unreal.Color(r=170, g=200, b=255, a=255), lights=((0.0, -50.0, 20.0, 24000.0, 60.0), (0.0, 35.0, 26.0, 24000.0, 55.0)))
     dressing.place_event(kit.M(60.0, -165.0, 0.0), 0.0, [bailiff, leech], enemy_class)
 
-    abyss = look.place(unreal.ELFallZone, kit.M(0.0, 0.0, -50.0))
+    abyss = look.place(unreal.FallZone_AF, kit.M(0.0, 0.0, -50.0))
     abyss.set_editor_property("extent", unreal.Vector(60000.0, 60000.0, 2000.0))
     abyss.set_actor_label("Abyss")
 
     world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
-    mode = unreal.load_asset(kit.BLUEPRINTS + "/Core/BP_ELGameMode")
+    mode = unreal.load_asset(kit.BLUEPRINTS + "/Core/BP_GameMode")
     world.get_world_settings().set_editor_property("default_game_mode", mode.generated_class())
     levels.save_current_level()
     unreal.log("[AfterformArchive] Map " + MAP_PATH)

@@ -1,7 +1,7 @@
 """
 GDD update of 2026-10-28, both languages (python -X utf8 Tools/GddUpdates/TerracesBosses_2026_10_28.py). Safe to run again.
-15, Silicon Terraces: prototypes of the mini-boss Architect of False Steps (the terrace field, AELTerraceField) and of the
-boss Saint Parallax (projections, AELEnemyCharacter::ShuffleProjections / MirrorAttack) - my interpretation of GDD 15.9,
+15, Silicon Terraces: prototypes of the mini-boss Architect of False Steps (the terrace field, ATerraceField_AF) and of the
+boss Saint Parallax (projections, AEnemyCharacter_AF::ShuffleProjections / MirrorAttack) - my interpretation of GDD 15.9,
 numbers as in Tools/CreateTestContent.py (create_architect, create_saint).
 """
 

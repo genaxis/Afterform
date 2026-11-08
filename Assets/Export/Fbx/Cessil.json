@@ -1,0 +1,17 @@
+{
+ "kind": "weapon",
+ "parts": [
+  "Body",
+  "Cylinder",
+  "Door",
+  "Door_1",
+  "GlowBlue",
+  "GlowBlue_1",
+  "MetalBlack",
+  "MetalBlack_1",
+  "MetalBlack_2",
+  "MetalBlue",
+  "VelvetVinous"
+ ],
+ "sockets": {}
+}

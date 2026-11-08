@@ -1,0 +1,11 @@
+{
+ "kind": "weapon",
+ "parts": [
+  "Blade",
+  "Body",
+  "Garda",
+  "GlowOrange",
+  "Handle"
+ ],
+ "sockets": {}
+}

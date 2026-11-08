@@ -1,7 +1,7 @@
 """
 GDD update of 2026-10-28, both languages (python -X utf8 Tools/GddUpdates/ForgeRoster_2026_10_28.py). Safe to run again.
-- 14.12: prototype values of Bleeding (match Source/Everlost/Private/Characters/ELStatusEffectsComponent.cpp);
-- 15, Forge of Celestial Chains: the fall rule (AELFallZone, AELCharacterBase::HandleFallIntoAbyss), the Anchor Acolyte
+- 14.12: prototype values of Bleeding (match Source/Everlost/Private/Characters/StatusEffectsComponent_AF.cpp);
+- 15, Forge of Celestial Chains: the fall rule (AFallZone_AF, ACharacterBase_AF::HandleFallIntoAbyss), the Anchor Acolyte
   and the Celestial Hook-Executioner prototypes (match Tools/CreateTestContent.py).
 """
 

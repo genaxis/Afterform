@@ -1,5 +1,5 @@
 """
-The Entropy Engine as a dimension of a run (owner's order of 2026-11-08): map L_ELEntropy, about 420 x 400 m (GDD 25.7),
+The Entropy Engine as a dimension of a run (owner's order of 2026-11-08): map L_Entropy, about 420 x 400 m (GDD 25.7),
 world Nar-Kael - the violation of the laws of form: geometry is unstable, space fractures, colours shift, while the
 fight stays fair (ArtData PALETTES: black metal, dark graphite; red, cyan and purple; entropy mechanisms, changing rules,
 spatial modifiers). Every place has one idea:
@@ -30,7 +30,7 @@ import ForgeLook as look  # noqa: E402
 import ForgeMap as kit  # noqa: E402
 import MapDressing as dressing  # noqa: E402
 
-MAP_PATH = "/Game/Afterform/Maps/L_ELEntropy"
+MAP_PATH = "/Game/Afterform/Maps/L_Entropy"
 
 # Ground: name, middle (x, y), size (x, y), height of the top (m).
 ISLANDS = (
@@ -85,15 +85,15 @@ def build():
     cube = unreal.load_asset("/Engine/BasicShapes/Cube.Cube")
     cylinder = unreal.load_asset("/Engine/BasicShapes/Cylinder.Cylinder")
     sphere = unreal.load_asset("/Engine/BasicShapes/Sphere.Sphere")
-    floor = look.load("MI_ELEntropyFloor")
-    machine = look.load("MI_ELEntropyMachine")
-    violet = look.load("MI_ELEntropyRiftGlow")
-    red = look.load("MI_ELEntropyRedGlow")
-    cyan = look.load("MI_ELEntropyCyanGlow")
-    arena = look.load("MI_ELEntropyArenaFloor")
+    floor = look.load("MI_EntropyFloor")
+    machine = look.load("MI_EntropyMachine")
+    violet = look.load("MI_EntropyRiftGlow")
+    red = look.load("MI_EntropyRedGlow")
+    cyan = look.load("MI_EntropyCyanGlow")
+    arena = look.load("MI_EntropyArenaFloor")
 
     look.place_lights(LIGHT)
-    look.place_sky(sphere, "MI_ELSkyEntropy")
+    look.place_sky(sphere, "MI_SkyEntropy")
 
     # ---------- Ground ----------
     for name, middle, size, height in ISLANDS:
@@ -121,8 +121,8 @@ def build():
 
     # ---------- Distortion: glitch pools ----------
     for index, (x, y, z, radius) in enumerate(((-40.0, -150.0, 0.0, 10.0), (150.0, -138.0, 0.0, 7.0), (-60.0, -40.0, 6.0, 8.0))):
-        pool = look.place(unreal.ELStatusZone, kit.M(x, y, z + 0.1))
-        pool.set_editor_property("effect", unreal.ELStatusEffect.DISTORTION)
+        pool = look.place(unreal.StatusZone_AF, kit.M(x, y, z + 0.1))
+        pool.set_editor_property("effect", unreal.StatusEffect_AF.DISTORTION)
         pool.set_editor_property("buildup_per_second", 30.0)
         pool.set_editor_property("radius", radius * 100.0)
         pool.set_actor_label("GlitchPool" + str(index))
@@ -144,11 +144,11 @@ def build():
         look.block(cube, red, kit.M(x, 195.0, 50.4 if index == 0 else 41.6), unreal.Vector(4.6, 4.6, 0.8), "VoidPillarEnd" + str(index), solid=False)
 
     # ---------- Enemies ----------
-    enemy_class = unreal.load_asset(kit.BLUEPRINTS + "/Enemies/BP_ELEnemy").generated_class()
-    piston, archer, bit, leech = (kit.enemy("DA_ELEnemyPistonOfLawlessness"), kit.enemy("DA_ELEnemyGlitchArcher"),
-                                  kit.enemy("DA_ELEnemyRecursiveBit"), kit.enemy("DA_ELEnemyErrorLeech"))
-    gear, engineer = kit.enemy("DA_ELEnemyRulebreakersGear"), kit.enemy("DA_ELEnemyParadoxEngineer")
-    mechanic, core, law = kit.enemy("DA_ELEnemyInvertedMechanic"), kit.enemy("DA_ELEnemyEntropyCore"), kit.enemy("DA_ELEnemyLawThatNeverExisted")
+    enemy_class = unreal.load_asset(kit.BLUEPRINTS + "/Enemies/BP_Enemy").generated_class()
+    piston, archer, bit, leech = (kit.enemy("DA_EnemyPistonOfLawlessness"), kit.enemy("DA_EnemyGlitchArcher"),
+                                  kit.enemy("DA_EnemyRecursiveBit"), kit.enemy("DA_EnemyErrorLeech"))
+    gear, engineer = kit.enemy("DA_EnemyRulebreakersGear"), kit.enemy("DA_EnemyParadoxEngineer")
+    mechanic, core, law = kit.enemy("DA_EnemyInvertedMechanic"), kit.enemy("DA_EnemyEntropyCore"), kit.enemy("DA_EnemyLawThatNeverExisted")
     kit.spawner(kit.M(30.0, -130.0, 0.0), [(piston, 2), (archer, 1)], 10.0, "SpawnerArrivalPistons", enemy_class)
     kit.spawner(kit.M(-30.0, -105.0, 0.0), [(archer, 2)], 8.0, "SpawnerArrivalArchers", enemy_class)
     kit.spawner(kit.M(129.0, -95.0, 0.0), [(leech, 3)], 6.0, "SpawnerHallsLeeches", enemy_class)
@@ -161,7 +161,7 @@ def build():
     kit.spawner(kit.M(0.0, 172.0, 18.0), [(law, 1)], 0.0, "SpawnerLaw", enemy_class)
 
     # ---------- The goal: the Rulebreaker's Gear, or the Core in the culmination ----------
-    goal = look.place(unreal.ELDimensionGoal, kit.M(0.0, 50.0, 12.0), unreal.Rotator(roll=0.0, pitch=0.0, yaw=-90.0))
+    goal = look.place(unreal.DimensionGoal_AF, kit.M(0.0, 50.0, 12.0), unreal.Rotator(roll=0.0, pitch=0.0, yaw=-90.0))
     goal.set_editor_property("elite_enemy", gear)
     goal.set_editor_property("boss_enemy", core)
     goal.set_actor_label("DimensionGoal")
@@ -171,12 +171,12 @@ def build():
                    unreal.Color(r=200, g=90, b=255, a=255), lights=((0.0, -50.0, 20.0, 24000.0, 60.0), (0.0, 35.0, 26.0, 24000.0, 55.0)))
     dressing.place_event(kit.M(60.0, -165.0, 0.0), 0.0, [piston, leech], enemy_class)
 
-    abyss = look.place(unreal.ELFallZone, kit.M(0.0, 0.0, -50.0))
+    abyss = look.place(unreal.FallZone_AF, kit.M(0.0, 0.0, -50.0))
     abyss.set_editor_property("extent", unreal.Vector(60000.0, 60000.0, 2000.0))
     abyss.set_actor_label("Abyss")
 
     world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
-    mode = unreal.load_asset(kit.BLUEPRINTS + "/Core/BP_ELGameMode")
+    mode = unreal.load_asset(kit.BLUEPRINTS + "/Core/BP_GameMode")
     world.get_world_settings().set_editor_property("default_game_mode", mode.generated_class())
     levels.save_current_level()
     unreal.log("[AfterformEntropy] Map " + MAP_PATH)

@@ -34,7 +34,7 @@ Placeholders for the team's 2D artist: nothing goes into the game. Output (one f
   Hearts/<Hero>/Preview/Heart<Hero>_<Fill>_x6.gif        the animation six times larger, to watch
   Hearts/HeartSheet.png, Hearts/HeartSheet.gif           all heroes and states on one sheet, still and moving
   Hearts/ReadMe_Rus.txt, ReadMe_Eng.txt
-(Hearts = D:/Gamedev/Assets/Source/Aseprite/Hearts.) The game textures will be T_ELIcon_Heart<Hero>_<Fill>.
+(Hearts = D:/Gamedev/Assets/Source/Aseprite/Hearts.) The game textures will be T_Icon_Heart<Hero>_<Fill>.
 """
 
 import math

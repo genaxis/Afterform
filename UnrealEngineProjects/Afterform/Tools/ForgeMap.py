@@ -1,6 +1,6 @@
 """
 The Forge of Heavenly Chains as a dimension of a run (task LVL-03, owner's order of 2026-11-07: "make the dimensions,
-start with the Forge"): map L_ELForge, an open zone of about 350 x 380 m (GDD 25.7) instead of the test arena.
+start with the Forge"): map L_Forge, an open zone of about 350 x 380 m (GDD 25.7) instead of the test arena.
 
 Islands of forged iron hang over the abyss under the Heavenly Chains, joined by iron bridges (GDD 15.9: chains,
 anchors, forge heat). Every place has one idea:
@@ -31,7 +31,7 @@ import unreal
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 import ForgeLook as look  # noqa: E402
 
-MAP_PATH = "/Game/Afterform/Maps/L_ELForge"
+MAP_PATH = "/Game/Afterform/Maps/L_Forge"
 ROOT = "/Game/Afterform"
 DATA_ENEMIES = ROOT + "/Data/Enemies/"
 BLUEPRINTS = ROOT + "/Blueprints"
@@ -112,14 +112,14 @@ def walkway(cube, top, iron, start, end, width, label):
 
 def furnace(cube, cylinder, index, x, y, z, turn):
     """A furnace of black iron with a molten mouth and a chimney (ForgeLook.place_furnace on any ground height)."""
-    iron = look.load("MI_ELChainIron")
-    hot = look.load("MI_ELForgeHotIron")
+    iron = look.load("MI_ChainIron")
+    hot = look.load("MI_ForgeHotIron")
     rotation = unreal.Rotator(roll=0.0, pitch=0.0, yaw=turn)
     forward = unreal.Vector(math.cos(math.radians(turn)), math.sin(math.radians(turn)), 0.0)
     base = M(x, y, z)
     label = "Furnace" + str(index)
     look.block(cube, iron, base + unreal.Vector(0.0, 0.0, 1200.0), unreal.Vector(20.0, 24.0, 24.0), label, rotation)
-    look.block(cube, look.load("MI_ELMoltenCore"), base + forward * 1005.0 + unreal.Vector(0.0, 0.0, 500.0), unreal.Vector(0.2, 13.0, 10.0), label + "Mouth", rotation, solid=False)
+    look.block(cube, look.load("MI_MoltenCore"), base + forward * 1005.0 + unreal.Vector(0.0, 0.0, 500.0), unreal.Vector(0.2, 13.0, 10.0), label + "Mouth", rotation, solid=False)
     look.block(cube, hot, base + unreal.Vector(0.0, 0.0, 2500.0), unreal.Vector(23.0, 27.0, 1.5), label + "Rim", rotation)
     look.block(cylinder, iron, base + unreal.Vector(0.0, 0.0, 4200.0), unreal.Vector(8.0, 8.0, 32.0), label + "Chimney")
     look.block(cylinder, hot, base + unreal.Vector(0.0, 0.0, 5800.0), unreal.Vector(9.0, 9.0, 1.5), label + "ChimneyTop")
@@ -134,7 +134,7 @@ def furnace(cube, cylinder, index, x, y, z, turn):
 
 def chain(cube, index, x, y, z, links):
     """A Heavenly Chain: links turned 90 degrees to each other, rising from the ground into the smoke."""
-    iron = look.load("MI_ELChainIron")
+    iron = look.load("MI_ChainIron")
     for link in range(links):
         look.block(cube, iron, M(x, y, z + 3.0 + link * 6.2), unreal.Vector(1.8, 4.5, 7.5), "Chain%dLink%d" % (index, link),
                    unreal.Rotator(roll=0.0, pitch=0.0, yaw=(link % 2) * 90.0 + index * 17.0), solid=False)
@@ -142,10 +142,10 @@ def chain(cube, index, x, y, z, links):
 
 def spawner(location, entries, radius, label, enemy_class):
     """A place enemies stand at (radius in meters)."""
-    point = look.place(unreal.ELEnemySpawner, location)
+    point = look.place(unreal.EnemySpawner_AF, location)
     wave = []
     for data, count in entries:
-        entry = unreal.ELSpawnEntry()
+        entry = unreal.SpawnEntry_AF()
         entry.set_editor_property("enemy_data", data)
         entry.set_editor_property("count", count)
         wave.append(entry)
@@ -186,14 +186,14 @@ def build():
     cube = unreal.load_asset("/Engine/BasicShapes/Cube.Cube")
     cylinder = unreal.load_asset("/Engine/BasicShapes/Cylinder.Cylinder")
     sphere = unreal.load_asset("/Engine/BasicShapes/Sphere.Sphere")
-    floor = look.load("MI_ELForgeFloor")
-    iron = look.load("MI_ELChainIron")
-    rust = look.load("MI_ELForgeRust")
-    hot = look.load("MI_ELForgeHotIron")
-    gold = look.load("MI_ELMemoryGold")
-    arena_floor = look.load("MI_ELForgeArenaFloor")
-    chain_gold = look.load("MI_ELForgeChainGold")
-    molten = look.load("MI_ELMoltenCore")
+    floor = look.load("MI_ForgeFloor")
+    iron = look.load("MI_ChainIron")
+    rust = look.load("MI_ForgeRust")
+    hot = look.load("MI_ForgeHotIron")
+    gold = look.load("MI_MemoryGold")
+    arena_floor = look.load("MI_ForgeArenaFloor")
+    chain_gold = look.load("MI_ForgeChainGold")
+    molten = look.load("MI_MoltenCore")
 
     # ---------- Light, sky, smoke (ArtData, sheet LIGHT) ----------
     look.place_lights(look.LIGHT)
@@ -230,17 +230,17 @@ def build():
         look.block(cube, iron, M(x, y, 1.5), unreal.Vector(length, 1.8, 3.0), "Cover" + str(index), unreal.Rotator(roll=0.0, pitch=0.0, yaw=yaw))
     for index, (x, y, size, height) in enumerate(((-55.0, -80.0, 6.0, 4.5), (55.0, -30.0, 5.0, 2.4), (-20.0, 10.0, 7.0, 6.0))):
         look.block(cube, rust, M(x, y, height * 0.5), unreal.Vector(size, size, height), "Anvil" + str(index))
-    vent = look.place(unreal.ELStatusZone, M(30.0, -20.0, 0.1))
-    vent.set_editor_property("effect", unreal.ELStatusEffect.POISON)
+    vent = look.place(unreal.StatusZone_AF, M(30.0, -20.0, 0.1))
+    vent.set_editor_property("effect", unreal.StatusEffect_AF.POISON)
     vent.set_editor_property("buildup_per_second", 45.0)
     vent.set_editor_property("radius", 900.0)
     vent.set_actor_label("ToxicVent")
-    look.block(cylinder, look.load("MI_ELForgeRust"), M(30.0, -20.0, 0.05), unreal.Vector(18.0, 18.0, 0.1), "ToxicVentFloor", solid=False)
+    look.block(cylinder, look.load("MI_ForgeRust"), M(30.0, -20.0, 0.05), unreal.Vector(18.0, 18.0, 0.1), "ToxicVentFloor", solid=False)
 
     # ---------- Slag Pits: burning ground by the furnaces, raised posts for the shooters ----------
     for index, (x, y) in enumerate(((-165.0, 15.0), (-158.0, -48.0))):
-        fire = look.place(unreal.ELStatusZone, M(x, y, -5.9))
-        fire.set_editor_property("effect", unreal.ELStatusEffect.BURNING)
+        fire = look.place(unreal.StatusZone_AF, M(x, y, -5.9))
+        fire.set_editor_property("effect", unreal.StatusEffect_AF.BURNING)
         fire.set_editor_property("buildup_per_second", 55.0)
         fire.set_editor_property("radius", 1000.0)
         fire.set_actor_label("SlagFire" + str(index))
@@ -264,10 +264,10 @@ def build():
     ring(cube, cylinder, iron, chain_gold, (125.0, 168.0), 4.0, "GuardianRing", 16, 0.9, 9.0)
 
     # ---------- Enemies (GDD 25.7: elite camps, a mini-boss, packs; nothing at the start) ----------
-    enemy_class = unreal.load_asset(BLUEPRINTS + "/Enemies/BP_ELEnemy").generated_class()
-    worker, overseer, shooter, runner = enemy("DA_ELEnemyChainWorker"), enemy("DA_ELEnemyForgeOverseer"), enemy("DA_ELEnemyFurnaceShooter"), enemy("DA_ELEnemySparkRunner")
-    herald, acolyte, hook = enemy("DA_ELEnemyChainHerald"), enemy("DA_ELEnemyAnchorAcolyte"), enemy("DA_ELEnemyHookExecutioner")
-    warden, talos, tarvel = enemy("DA_ELEnemyChainWarden"), enemy("DA_ELEnemyTalosVarlo"), enemy("DA_ELEnemyTarvel")
+    enemy_class = unreal.load_asset(BLUEPRINTS + "/Enemies/BP_Enemy").generated_class()
+    worker, overseer, shooter, runner = enemy("DA_EnemyChainWorker"), enemy("DA_EnemyForgeOverseer"), enemy("DA_EnemyFurnaceShooter"), enemy("DA_EnemySparkRunner")
+    herald, acolyte, hook = enemy("DA_EnemyChainHerald"), enemy("DA_EnemyAnchorAcolyte"), enemy("DA_EnemyHookExecutioner")
+    warden, talos, tarvel = enemy("DA_EnemyChainWarden"), enemy("DA_EnemyTalosVarlo"), enemy("DA_EnemyTarvel")
     spawner(M(-20.0, -70.0, 0.0), [(worker, 3)], 12.0, "SpawnerPlainWorkers", enemy_class)
     spawner(M(40.0, -5.0, 0.0), [(runner, 3)], 10.0, "SpawnerPlainRunners", enemy_class)
     spawner(M(-50.0, 0.0, 0.0), [(overseer, 1), (shooter, 2)], 14.0, "SpawnerPlainHeavy", enemy_class)
@@ -281,7 +281,7 @@ def build():
     spawner(M(125.0, 168.0, 4.0), [(tarvel, 1)], 0.0, "SpawnerGuardian", enemy_class)
 
     # ---------- The goal: the Herald, or Talos Varlo in the culmination; the exits gather at the Chain Node ----------
-    goal = look.place(unreal.ELDimensionGoal, M(0.0, 92.0, 4.0), unreal.Rotator(roll=0.0, pitch=0.0, yaw=-90.0))
+    goal = look.place(unreal.DimensionGoal_AF, M(0.0, 92.0, 4.0), unreal.Rotator(roll=0.0, pitch=0.0, yaw=-90.0))
     goal.set_editor_property("elite_enemy", herald)
     goal.set_editor_property("boss_enemy", talos)
     goal.set_actor_label("DimensionGoal")
@@ -293,12 +293,12 @@ def build():
                    unreal.Color(r=255, g=140, b=70, a=255), lights=((0.0, -40.0, 18.0, 26000.0, 60.0), (0.0, 105.0, 22.0, 24000.0, 50.0)))
     dressing.place_event(M(55.0, -85.0, 0.0), 0.0, [worker, runner], enemy_class)
 
-    abyss = look.place(unreal.ELFallZone, M(0.0, 0.0, -50.0))
+    abyss = look.place(unreal.FallZone_AF, M(0.0, 0.0, -50.0))
     abyss.set_editor_property("extent", unreal.Vector(60000.0, 60000.0, 2000.0))
     abyss.set_actor_label("Abyss")
 
     world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
-    mode = unreal.load_asset(BLUEPRINTS + "/Core/BP_ELGameMode")
+    mode = unreal.load_asset(BLUEPRINTS + "/Core/BP_GameMode")
     world.get_world_settings().set_editor_property("default_game_mode", mode.generated_class())
     levels.save_current_level()
     unreal.log("[AfterformForge] Map " + MAP_PATH)

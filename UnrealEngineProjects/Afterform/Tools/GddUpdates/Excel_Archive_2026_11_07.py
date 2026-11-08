@@ -1,6 +1,6 @@
 """
 Excel update of 2026-11-07 (third round), both languages. Safe to run again: the built Archive of the Nameless (map
-L_ELArchive), its enemies with prototype values (Tools/ArchiveRoster.py), the new states, contracts and laws.
+L_Archive), its enemies with prototype values (Tools/ArchiveRoster.py), the new states, contracts and laws.
 """
 
 import os
@@ -17,7 +17,7 @@ ARCHIVE_RUS = "Архив Безымянных"
 GAME_DATA = {
     "Eng": {
         "ENEMIES": [
-            [ARCHIVE_ENG, "Common", "", "Prototype area (L_ELArchive, 2026-11-07, about 420 x 400 m): Reading Hall (start, ink pools of Weakening), the Stacks (aisles between shelf walls), Hidden Pages (jumps), Index Terrace (6 m), Upper Gallery (12 m, goal and exits), the Crypt, the Courtroom, the Scales (18 m)."],
+            [ARCHIVE_ENG, "Common", "", "Prototype area (L_Archive, 2026-11-07, about 420 x 400 m): Reading Hall (start, ink pools of Weakening), the Stacks (aisles between shelf walls), Hidden Pages (jumps), Index Terrace (6 m), Upper Gallery (12 m, goal and exits), the Crypt, the Courtroom, the Scales (18 m)."],
             [ARCHIVE_ENG, "Common", "Contract Bailiff", "Contract Bailiff, prototype: 70 health, 6.4 m; a stamp blow in front (12 damage) puts the debt seal on the hero: enemy blows +30% for 6 s, Weakening. Weak point: the wax seal on the forehead."],
             [ARCHIVE_ENG, "Common", "Ink Scribe", "Ink Scribe, prototype: 40 health, keeps 27 m away; writes a line 39 m long that cuts after 1 s (11 damage). Weak point: the ink pot on the chest."],
             [ARCHIVE_ENG, "Common", "Page Leech", "Page Leech, prototype: 20 health, fast; leaps onto the hero (landing marker under it, 4 damage, heavy Weakening). Weak point: the mouth."],
@@ -33,13 +33,13 @@ GAME_DATA = {
             [ARCHIVE_ENG, "Guardian", "Aspect of Ordis: Nameless Judgment", "Aspect of Ordis, prototype: 2200 health, 15% less damage, 15.8 m scales of masks and documents, stands still, pillar of light; masks in five spokes, a weighing blow around it, documents that cut out the interface. Phases: Scales of Deeds (one law), Nameless Sentence (two laws, 4 masks of judgment suspend laws), Judgment (Verdict)."],
         ],
         "PROTOTYPE NOTES": [
-            ["15.9", "Archive of the Nameless, prototype (2026-11-07): map L_ELArchive, the Mnemora portal leads there; goal: the Editor of Names, culmination: the Judge of Unwritten Names. Scripts: Tools/ArchiveRoster.py (enemies), Tools/ArchiveMap.py (map)."],
+            ["15.9", "Archive of the Nameless, prototype (2026-11-07): map L_Archive, the Mnemora portal leads there; goal: the Editor of Names, culmination: the Judge of Unwritten Names. Scripts: Tools/ArchiveRoster.py (enemies), Tools/ArchiveMap.py (map)."],
             ["14.12", "Archive states, prototype: Held 2 s (no dash, slide, dodge; steps x0.55), Cut out 6 s (no enemy plates, compass, target marks), debt seal 6 s (enemy blows x1.3). They show as icons on the status row."],
         ],
     },
     "Rus": {
         "ENEMIES": [
-            [ARCHIVE_RUS, "Обычные и элита", "", "Зона прототипа (L_ELArchive, 2026-11-07, примерно 420 x 400 м): Читальный зал (старт, чернильные лужи Ослабления), Стеллажи (проходы между стенами полок), Скрытые страницы (прыжки), Индексная терраса (6 м), Верхняя галерея (12 м, цель и выходы), Склеп, Зал Суда, Весы (18 м)."],
+            [ARCHIVE_RUS, "Обычные и элита", "", "Зона прототипа (L_Archive, 2026-11-07, примерно 420 x 400 м): Читальный зал (старт, чернильные лужи Ослабления), Стеллажи (проходы между стенами полок), Скрытые страницы (прыжки), Индексная терраса (6 м), Верхняя галерея (12 м, цель и выходы), Склеп, Зал Суда, Весы (18 м)."],
             [ARCHIVE_RUS, "Обычные и элита", "Контрактный Пристав", "Контрактный Пристав, прототип: 70 здоровья, 6,4 м; удар печатью вперёд (12 урона) ставит герою печать долга: удары врагов +30% на 6 с, Ослабление. Слабое место: восковая печать на лбу."],
             [ARCHIVE_RUS, "Обычные и элита", "Чернильный Писарь", "Чернильный Писарь, прототип: 40 здоровья, держится в 27 м; пишет линию длиной 39 м, она режет через 1 с (11 урона). Слабое место: чернильница на груди."],
             [ARCHIVE_RUS, "Обычные и элита", "Страничная Пиявка", "Страничная Пиявка, прототип: 20 здоровья, быстрая; прыгает на героя (метка приземления под ней, 4 урона, сильное Ослабление). Слабое место: рот."],
@@ -55,7 +55,7 @@ GAME_DATA = {
             [ARCHIVE_RUS, "Хранитель", "Аспект Ордис: Безымянный Приговор", "Аспект Ордис, прототип: 2200 здоровья, урон по нему на 15% меньше, весы из масок и документов 15,8 м, стоит на месте, столп света; маски пятью лучами, удар взвешивания вокруг, документы, вырезающие интерфейс. Фазы: Весы деяний (один закон), Безымянный приговор (два закона, 4 маски суда снимают законы), Суд (Вердикт)."],
         ],
         "PROTOTYPE NOTES": [
-            ["15.9", "Архив Безымянных, прототип (2026-11-07): карта L_ELArchive, туда ведёт портал Мнеморы; цель — Редактор Имён, кульминация — Судья Ненаписанных Имён. Скрипты: Tools/ArchiveRoster.py (враги), Tools/ArchiveMap.py (карта)."],
+            ["15.9", "Архив Безымянных, прототип (2026-11-07): карта L_Archive, туда ведёт портал Мнеморы; цель — Редактор Имён, кульминация — Судья Ненаписанных Имён. Скрипты: Tools/ArchiveRoster.py (враги), Tools/ArchiveMap.py (карта)."],
             ["14.12", "Состояния Архива, прототип: Схвачен 2 с (нет рывка, скольжения, уклонения; шаги x0,55), Вырезан 6 с (нет плашек врагов, компаса, меток целей), печать долга 6 с (удары врагов x1,3). Показываются значками в ряду состояний."],
         ],
     },
@@ -64,27 +64,27 @@ GAME_DATA = {
 TRACKER = {
     "Eng": {
         "DECISIONS": [
-            ("2026-11-07", "The Archive of the Nameless is the first open dimension of Mnemora (L_ELArchive): the Mnemora portal opens; Nar-Kael stays sealed", "Owner: build the Archive of the Nameless"),
+            ("2026-11-07", "The Archive of the Nameless is the first open dimension of Mnemora (L_Archive): the Mnemora portal opens; Nar-Kael stays sealed", "Owner: build the Archive of the Nameless"),
             ("2026-11-07", "Boss laws always have a readable alternative; the Verdict opens the Judge when exactly one of two laws is broken", "GDD 15.9: violations are punished, but a readable alternative exists"),
         ],
         "ART REPLACEMENT": [
-            ["Environment", "L_ELArchive (reading hall, stacks, hidden pages, gallery, crypt, courtroom, scales)", "Script Tools/ArchiveMap.py, engine cubes", "Replace with the Archive of the Nameless environment kit", "Modeler3D", "M3", "To do"],
+            ["Environment", "L_Archive (reading hall, stacks, hidden pages, gallery, crypt, courtroom, scales)", "Script Tools/ArchiveMap.py, engine cubes", "Replace with the Archive of the Nameless environment kit", "Modeler3D", "M3", "To do"],
         ],
     },
     "Rus": {
         "DECISIONS": [
-            ("2026-11-07", "Архив Безымянных — первое открытое измерение Мнеморы (L_ELArchive): портал Мнеморы открывается; Нар-Каэль остаётся запечатан", "Автор: сделать Архив Безымянных"),
+            ("2026-11-07", "Архив Безымянных — первое открытое измерение Мнеморы (L_Archive): портал Мнеморы открывается; Нар-Каэль остаётся запечатан", "Автор: сделать Архив Безымянных"),
             ("2026-11-07", "У законов босса всегда есть читаемая альтернатива; Приговор открывает Судью, когда нарушен ровно один из двух законов", "GDD 15.9: нарушения наказываются, но есть читаемая альтернатива"),
         ],
         "ART REPLACEMENT": [
-            ["Окружение", "L_ELArchive (читальный зал, стеллажи, скрытые страницы, галерея, склеп, зал суда, весы)", "Скрипт Tools/ArchiveMap.py, кубы движка", "Заменить набором окружения Архива Безымянных", "Modeler3D", "M3", "К работе"],
+            ["Окружение", "L_Archive (читальный зал, стеллажи, скрытые страницы, галерея, склеп, зал суда, весы)", "Скрипт Tools/ArchiveMap.py, кубы движка", "Заменить набором окружения Архива Безымянных", "Modeler3D", "M3", "К работе"],
         ],
     },
 }
 
 # One row per placeholder model, like the other enemies (made by Tools/MakeEnemyModels.py).
-MODELS = ["SK_ELContractBailiff", "SK_ELInkScribe", "SK_ELPageLeech", "SK_ELIndexHand", "SK_ELEditorOfNames", "SK_ELLibrarianOfOaths",
-          "SK_ELSealedWitness", "SK_ELJudge", "SM_ELContract", "SM_ELFalseContract", "SM_ELLawSeal", "SM_ELOrdis", "SM_ELOrdisBeacon"]
+MODELS = ["SK_ContractBailiff", "SK_InkScribe", "SK_PageLeech", "SK_IndexHand", "SK_EditorOfNames", "SK_LibrarianOfOaths",
+          "SK_SealedWitness", "SK_Judge", "SM_Contract", "SM_FalseContract", "SM_LawSeal", "SM_Ordis", "SM_OrdisBeacon"]
 for model in MODELS:
     skeletal = model.startswith("SK_")
     TRACKER["Eng"]["ART REPLACEMENT"].append(["Enemy model" if skeletal else "Enemy or effect model", model, "Script, placeholder", "Replace with a final model", "Modeler3D", "M2", "To do"])

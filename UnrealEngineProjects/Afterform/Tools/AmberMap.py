@@ -1,6 +1,6 @@
 """
-The Amber Metropolis as a dimension of a run (owner's order of 2026-11-07: "make the other dimensions"): map L_ELAmber,
-an open city of about 360 x 370 m (GDD 25.7) instead of the test plaza L_ELAmberMetropolis (it stays for the tests).
+The Amber Metropolis as a dimension of a run (owner's order of 2026-11-07: "make the other dimensions"): map L_Amber,
+an open city of about 360 x 370 m (GDD 25.7) instead of the test plaza L_AmberMetropolis (it stays for the tests).
 
 Districts stand on islands over the abyss; the gaps between them are the city's rifts, crossed by bridges and an
 elevated line (GDD 15.9: ranged pressure, terminals, electrical zones, urban networks; ArtData PALETTES: dark bronze,
@@ -32,7 +32,7 @@ import ForgeLook as look  # noqa: E402
 import ForgeMap as kit  # noqa: E402
 import MapDressing as dressing  # noqa: E402
 
-MAP_PATH = "/Game/Afterform/Maps/L_ELAmber"
+MAP_PATH = "/Game/Afterform/Maps/L_Amber"
 
 # Districts: name, middle (x, y), size (x, y), height of the top (m).
 ISLANDS = (
@@ -120,17 +120,17 @@ def build():
     cube = unreal.load_asset("/Engine/BasicShapes/Cube.Cube")
     cylinder = unreal.load_asset("/Engine/BasicShapes/Cylinder.Cylinder")
     sphere = unreal.load_asset("/Engine/BasicShapes/Sphere.Sphere")
-    street = look.load("MI_ELAmberStreet")
-    tower = look.load("MI_ELAmberTower")
-    glow_block = look.load("MI_ELAmberGlowBlock")
-    conduit = look.load("MI_ELAmberConduit")
-    bronze = look.load("MI_ELAmberBronzeMetal")
-    arena = look.load("MI_ELAmberArenaFloor")
-    rods = look.load("MI_ELAmberGroundRod") if unreal.EditorAssetLibrary.does_asset_exist(look.MATERIALS + "MI_ELAmberGroundRod") else bronze
-    lamps = [look.load("MI_ELTrafficLamp" + name) for name in ("Red", "Yellow", "Green")]
+    street = look.load("MI_AmberStreet")
+    tower = look.load("MI_AmberTower")
+    glow_block = look.load("MI_AmberGlowBlock")
+    conduit = look.load("MI_AmberConduit")
+    bronze = look.load("MI_AmberBronzeMetal")
+    arena = look.load("MI_AmberArenaFloor")
+    rods = look.load("MI_AmberGroundRod") if unreal.EditorAssetLibrary.does_asset_exist(look.MATERIALS + "MI_AmberGroundRod") else bronze
+    lamps = [look.load("MI_TrafficLamp" + name) for name in ("Red", "Yellow", "Green")]
 
     look.place_lights(LIGHT)
-    look.place_sky(sphere, "MI_ELSkyAmber")
+    look.place_sky(sphere, "MI_SkyAmber")
 
     # ---------- Ground: districts, rifts, bridges ----------
     for name, middle, size, height in ISLANDS:
@@ -159,15 +159,15 @@ def build():
 
     # ---------- Electrical zones (GDD 14.13: a source and a counterplay) ----------
     for index, (x, y, z, radius) in enumerate(((10.0, -40.0, 0.0, 7.0), (-125.0, -85.0, 0.0, 9.0), (-95.0, -10.0, 0.0, 7.0))):
-        puddle = look.place(unreal.ELStatusZone, kit.M(x, y, z + 0.1))
-        puddle.set_editor_property("effect", unreal.ELStatusEffect.SHOCK)
+        puddle = look.place(unreal.StatusZone_AF, kit.M(x, y, z + 0.1))
+        puddle.set_editor_property("effect", unreal.StatusEffect_AF.SHOCK)
         puddle.set_editor_property("buildup_per_second", 50.0)
         puddle.set_editor_property("radius", radius * 100.0)
         puddle.set_actor_label("LiveWirePuddle" + str(index))
         look.block(cylinder, conduit, kit.M(x, y, z + 0.04), unreal.Vector(radius * 2.0, radius * 2.0, 0.05), "LiveWirePuddleFloor" + str(index), solid=False)
     for index, (x, y, z) in enumerate(((-140.0, -40.0, 0.0), (-30.0, 95.0, 3.0), (100.0, -70.0, 0.0))):
-        rod = look.place(unreal.ELStatusZone, kit.M(x, y, z + 0.1))
-        rod.set_editor_property("effect", unreal.ELStatusEffect.SHOCK)
+        rod = look.place(unreal.StatusZone_AF, kit.M(x, y, z + 0.1))
+        rod.set_editor_property("effect", unreal.StatusEffect_AF.SHOCK)
         rod.set_editor_property("drains", True)
         rod.set_editor_property("buildup_per_second", 120.0)
         rod.set_editor_property("radius", 650.0)
@@ -196,7 +196,7 @@ def build():
         look.block(cylinder, bronze, kit.M(x, y, 9.0), unreal.Vector(1.2, 1.2, 12.0), "TrafficPole" + str(index))
         look.block(cube, lamps[index % 3], kit.M(x, y, 15.5), unreal.Vector(2.4, 2.4, 2.4), "TrafficPoleLamp" + str(index))
     # The Amber Domain: an amber floor 66 m across, network pylons on its edge.
-    look.block(cylinder, look.load("MI_ELAmberDomainFloor") if unreal.EditorAssetLibrary.does_asset_exist(look.MATERIALS + "MI_ELAmberDomainFloor") else arena,
+    look.block(cylinder, look.load("MI_AmberDomainFloor") if unreal.EditorAssetLibrary.does_asset_exist(look.MATERIALS + "MI_AmberDomainFloor") else arena,
                kit.M(126.0, 156.0, 3.01), unreal.Vector(66.0, 66.0, 0.02), "AmberDomainFloor")
     for index in range(10):
         angle = math.radians(index * 36.0)
@@ -206,10 +206,10 @@ def build():
         look.block(cube, glow_block, kit.M(x, y, 18.6), unreal.Vector(3.0, 3.0, 1.8), "AmberPylonCap" + str(index))
 
     # ---------- Enemies ----------
-    enemy_class = unreal.load_asset(kit.BLUEPRINTS + "/Enemies/BP_ELEnemy").generated_class()
-    bruiser, spearman, moth, hound = kit.enemy("DA_ELEnemyAmberBruiser"), kit.enemy("DA_ELEnemyVoltSpearman"), kit.enemy("DA_ELEnemySignalMoth"), kit.enemy("DA_ELEnemyStreetSparkHound")
-    warden, sniper = kit.enemy("DA_ELEnemyTerminalWarden"), kit.enemy("DA_ELEnemyGlassLineSniper")
-    conductor, core, lumar = kit.enemy("DA_ELEnemyConductor"), kit.enemy("DA_ELEnemyTrafficCore"), kit.enemy("DA_ELEnemyLumar")
+    enemy_class = unreal.load_asset(kit.BLUEPRINTS + "/Enemies/BP_Enemy").generated_class()
+    bruiser, spearman, moth, hound = kit.enemy("DA_EnemyAmberBruiser"), kit.enemy("DA_EnemyVoltSpearman"), kit.enemy("DA_EnemySignalMoth"), kit.enemy("DA_EnemyStreetSparkHound")
+    warden, sniper = kit.enemy("DA_EnemyTerminalWarden"), kit.enemy("DA_EnemyGlassLineSniper")
+    conductor, core, lumar = kit.enemy("DA_EnemyConductor"), kit.enemy("DA_EnemyTrafficCore"), kit.enemy("DA_EnemyLumar")
     kit.spawner(kit.M(0.0, -75.0, 0.0), [(bruiser, 2)], 10.0, "SpawnerAvenueBruisers", enemy_class)
     kit.spawner(kit.M(8.0, -15.0, 0.0), [(spearman, 2), (moth, 1)], 12.0, "SpawnerSignalLine", enemy_class)
     kit.spawner(kit.M(38.0, 60.0, 12.2), [(sniper, 1)], 0.0, "SpawnerGlassLineSniper", enemy_class)
@@ -223,7 +223,7 @@ def build():
     kit.spawner(kit.M(126.0, 156.0, 3.0), [(lumar, 1)], 0.0, "SpawnerLumar", enemy_class)
 
     # ---------- The goal: the Terminal Warden, or the Traffic Core in the culmination; exits at the hub ----------
-    goal = look.place(unreal.ELDimensionGoal, kit.M(0.0, 70.0, 3.0), unreal.Rotator(roll=0.0, pitch=0.0, yaw=-90.0))
+    goal = look.place(unreal.DimensionGoal_AF, kit.M(0.0, 70.0, 3.0), unreal.Rotator(roll=0.0, pitch=0.0, yaw=-90.0))
     goal.set_editor_property("elite_enemy", warden)
     goal.set_editor_property("boss_enemy", core)
     goal.set_actor_label("DimensionGoal")
@@ -233,12 +233,12 @@ def build():
                    unreal.Color(r=255, g=170, b=80, a=255), lights=((0.0, -55.0, 18.0, 24000.0, 60.0), (0.0, 88.0, 20.0, 24000.0, 55.0)))
     dressing.place_event(kit.M(32.0, -150.0, 0.0), 0.0, [bruiser, hound], enemy_class)
 
-    abyss = look.place(unreal.ELFallZone, kit.M(0.0, 0.0, -50.0))
+    abyss = look.place(unreal.FallZone_AF, kit.M(0.0, 0.0, -50.0))
     abyss.set_editor_property("extent", unreal.Vector(60000.0, 60000.0, 2000.0))
     abyss.set_actor_label("Abyss")
 
     world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
-    mode = unreal.load_asset(kit.BLUEPRINTS + "/Core/BP_ELGameMode")
+    mode = unreal.load_asset(kit.BLUEPRINTS + "/Core/BP_GameMode")
     world.get_world_settings().set_editor_property("default_game_mode", mode.generated_class())
     levels.save_current_level()
     unreal.log("[AfterformAmber] Map " + MAP_PATH)

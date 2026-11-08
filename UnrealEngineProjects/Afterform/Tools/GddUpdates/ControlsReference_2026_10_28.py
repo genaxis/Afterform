@@ -1,7 +1,7 @@
 """
 GDD update of 2026-10-28, both languages (python -X utf8 Tools/GddUpdates/ControlsReference_2026_10_28.py). Safe to run again.
 21.15: the controls reference on F2 (asked by the user: a paged reference of every keyboard and mouse input; remapping later),
-as in Source/Everlost/Private/UI/ELControlsReference.cpp and AELPlayerController::InputKey.
+as in Source/Everlost/Private/UI/ControlsReference_AF.cpp and APlayerController_AF::InputKey.
 """
 
 import os

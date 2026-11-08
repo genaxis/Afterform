@@ -1,5 +1,5 @@
 """
-The upper layer of the Interworld, the Abode of Echoes (GDD 8.1, ArtData PALETTES 5.3.2), on L_ELInterworld: the floating platform
+The upper layer of the Interworld, the Abode of Echoes (GDD 8.1, ArtData PALETTES 5.3.2), on L_Interworld: the floating platform
 and its light. A draft of the level (task LVL-02): disks and blocks stand in for the final voxel art.
 
 The five zones (meters, X east, Y north): Circle of Embodiment in the south, Link of Connection in the middle, Trial Ground in the
@@ -17,7 +17,7 @@ import unreal
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ForgeLook as look  # noqa: E402
 
-MAP_PATH = "/Game/Afterform/Maps/L_ELInterworld"
+MAP_PATH = "/Game/Afterform/Maps/L_Interworld"
 
 # Cold light of nowhere: the shape of the stone. The second light comes from the depth below, in the violet of the rift.
 LIGHT = {
@@ -45,8 +45,8 @@ FIRES = ((-14.0, -48.0), (14.0, -48.0), (-14.0, 34.0), (14.0, 34.0), (-11.0, 70.
 FLOOR_THICKNESS = 8.0
 
 # Disks: (x, y, radius, material, label).
-DISKS = ((0.0, -95.0, 42.0, "MI_ELInterworldRune", "CircleOfEmbodiment"), (0.0, 0.0, 38.0, "MI_ELInterworldFloor", "LinkOfConnection"),
-         (-95.0, 0.0, 30.0, "MI_ELInterworldFloor", "TrialGround"), (95.0, 0.0, 26.0, "MI_ELInterworldPath", "ObeliskGround"))
+DISKS = ((0.0, -95.0, 42.0, "MI_InterworldRune", "CircleOfEmbodiment"), (0.0, 0.0, 38.0, "MI_InterworldFloor", "LinkOfConnection"),
+         (-95.0, 0.0, 30.0, "MI_InterworldFloor", "TrialGround"), (95.0, 0.0, 26.0, "MI_InterworldPath", "ObeliskGround"))
 # Bridges: (x, y, length along X, length along Y, label).
 BRIDGES = ((0.0, -46.0, 18.0, 24.0, "BridgeSouth"), (-52.0, 0.0, 34.0, 16.0, "BridgeWest"), (52.0, 0.0, 34.0, 16.0, "BridgeEast"),
            (0.0, 75.0, 26.0, 80.0, "BridgeToTheEdge"))
@@ -66,19 +66,19 @@ def place_floor(cube, cylinder, cone):
     """The walkable pieces, and the rock that hangs under each disk."""
     for x, y, radius, material, label in DISKS:
         look.block(cylinder, look.load(material), m(x, y, -FLOOR_THICKNESS / 2.0), unreal.Vector(radius * 2.0, radius * 2.0, FLOOR_THICKNESS), label)
-        look.block(cone, look.load("MI_ELBetweenStone"), m(x, y, -FLOOR_THICKNESS - radius * 0.55), unreal.Vector(radius * 1.9, radius * 1.9, radius * 1.1),
+        look.block(cone, look.load("MI_BetweenStone"), m(x, y, -FLOOR_THICKNESS - radius * 0.55), unreal.Vector(radius * 1.9, radius * 1.9, radius * 1.1),
                    label + "Rock", unreal.Rotator(roll=180.0, pitch=0.0, yaw=0.0), solid=False)
     for x, y, length_x, length_y, label in BRIDGES:
-        look.block(cube, look.load("MI_ELInterworldPath"), m(x, y, -3.0), unreal.Vector(length_x, length_y, 6.0), label)
+        look.block(cube, look.load("MI_InterworldPath"), m(x, y, -3.0), unreal.Vector(length_x, length_y, 6.0), label)
 
 
 def place_soul_trace(cube):
     """
     Turquoise traces of souls in the floor, from the Circle to the Edge (2026-11-02: no longer a dashed line, which read
     as a road marking). Small, uneven glints wander along a winding way, thick in some places and thin in others, the way
-    footprints of light would; souls drifting above them come from AELHubAmbience.
+    footprints of light would; souls drifting above them come from AHubAmbience_AF.
     """
-    trace = look.load("MI_ELSoulTrace")
+    trace = look.load("MI_SoulTrace")
     y = -50.0
     index = 0
     while y < 114.0:
@@ -93,8 +93,8 @@ def place_soul_trace(cube):
 
 
 def place_fires(cylinder, cube):
-    iron = look.load("MI_ELChainIron")
-    gold = look.load("MI_ELMemoryFire")
+    iron = look.load("MI_ChainIron")
+    gold = look.load("MI_MemoryFire")
     for index, (x, y) in enumerate(FIRES):
         look.block(cylinder, iron, m(x, y, 3.0), unreal.Vector(1.2, 1.2, 6.0), "FirePost" + str(index))
         look.block(cube, gold, m(x, y, 7.0), unreal.Vector(1.6, 1.6, 1.6), "MemoryFire" + str(index), unreal.Rotator(roll=45.0, pitch=35.0, yaw=0.0), solid=False)
@@ -107,8 +107,8 @@ def place_fires(cylinder, cube):
 
 
 def place_arches(cube):
-    stone = look.load("MI_ELBetweenStone")
-    seam = look.load("MI_ELRunicSeam")
+    stone = look.load("MI_BetweenStone")
+    seam = look.load("MI_RunicSeam")
     for index, y in enumerate(ARCHES):
         for side in (-1.0, 1.0):
             look.block(cube, stone, m(side * 15.0, y, 13.0), unreal.Vector(4.0, 5.0, 26.0), "ArchPost%d_%d" % (index, side > 0.0))
@@ -117,23 +117,23 @@ def place_arches(cube):
 
 def place_rift(cube, cylinder):
     """The Immersion Edge: broken bridge ends, a far ring over the rift and the light of the depth. Nothing here can be stood on."""
-    stone = look.load("MI_ELInterworldPath")
+    stone = look.load("MI_InterworldPath")
     # Pieces of the bridge that fell and hang in the rift.
     for index, (x, y, z, turn) in enumerate(((-34.0, 128.0, -9.0, 12.0), (30.0, 140.0, -16.0, -18.0), (-20.0, 165.0, -24.0, 28.0), (38.0, 182.0, -30.0, -8.0))):
         look.block(cube, stone, m(x, y, z), unreal.Vector(18.0, 12.0, 3.0), "BrokenBridge" + str(index), unreal.Rotator(roll=index * 6.0 - 8.0, pitch=8.0, yaw=turn), solid=False)
     # A giant ring of stone segments: the mark of the Edge, seen from the Link of Connection (GDD 4.6: far landmarks).
-    seam = look.load("MI_ELRunicSeam")
+    seam = look.load("MI_RunicSeam")
     center = m(0.0, 260.0, 30.0)
     for index in range(20):
         angle = math.radians(index * 18.0)
         location = center + unreal.Vector(math.cos(angle) * 9000.0, 0.0, math.sin(angle) * 9000.0)
         look.block(cube, seam, location, unreal.Vector(30.0, 12.0, 26.0), "EdgeRing" + str(index), unreal.Rotator(roll=0.0, pitch=-index * 18.0, yaw=0.0), solid=False)
     # The depth glows far below, so the rift has a bottom to look at and never one to reach.
-    look.block(cylinder, look.load("MI_ELRiftGlow"), m(0.0, 240.0, -420.0), unreal.Vector(420.0, 420.0, 1.0), "RiftGlow", solid=False)
+    look.block(cylinder, look.load("MI_RiftGlow"), m(0.0, 240.0, -420.0), unreal.Vector(420.0, 420.0, 1.0), "RiftGlow", solid=False)
 
 
 def place_chains(cube):
-    iron = look.load("MI_ELChainIron")
+    iron = look.load("MI_ChainIron")
     for chain, (x, y) in enumerate(CHAINS):
         for link in range(CHAIN_LINKS):
             look.block(cube, iron, m(x, y, -6.0 + link * 13.0), unreal.Vector(3.0, 7.0, 12.0), "HubChain%dLink%d" % (chain, link),
@@ -142,13 +142,13 @@ def place_chains(cube):
 
 def place_obelisk(cube):
     """Obelisk of Return: the tallest thing on the platform. The Return Tree is not built yet: for now it only marks the place."""
-    look.block(cube, look.load("MI_ELObeliskStone"), m(95.0, 0.0, 30.0), unreal.Vector(9.0, 9.0, 60.0), "ObeliskOfReturn")
-    look.block(cube, look.load("MI_ELMemoryGold"), m(95.0, 0.0, 66.0), unreal.Vector(5.0, 5.0, 5.0), "ObeliskCrystal", unreal.Rotator(roll=45.0, pitch=35.0, yaw=0.0), solid=False)
+    look.block(cube, look.load("MI_ObeliskStone"), m(95.0, 0.0, 30.0), unreal.Vector(9.0, 9.0, 60.0), "ObeliskOfReturn")
+    look.block(cube, look.load("MI_MemoryGold"), m(95.0, 0.0, 66.0), unreal.Vector(5.0, 5.0, 5.0), "ObeliskCrystal", unreal.Rotator(roll=45.0, pitch=35.0, yaw=0.0), solid=False)
 
 
 def place_shards(cube):
     """Debris of different worlds hanging around the platform; it stands apart so that it never stops a hero."""
-    materials = ("MI_ELBetweenStone", "MI_ELAshBone", "MI_ELLivingRoot", "MI_ELChaosFracture")
+    materials = ("MI_BetweenStone", "MI_AshBone", "MI_LivingRoot", "MI_ChaosFracture")
     for index in range(26):
         angle = math.radians(index * 137.5)
         radius = 150.0 + (index * 37 % 90)
@@ -165,7 +165,7 @@ def dress_interworld():
     cone = unreal.load_asset("/Engine/BasicShapes/Cone.Cone")
     sphere = unreal.load_asset("/Engine/BasicShapes/Sphere.Sphere")
     look.place_lights(LIGHT)
-    look.place_sky(sphere, "MI_ELSkyInterworld")
+    look.place_sky(sphere, "MI_SkyInterworld")
     place_floor(cube, cylinder, cone)
     place_soul_trace(cube)
     place_fires(cylinder, cube)

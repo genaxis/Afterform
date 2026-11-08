@@ -1,10 +1,10 @@
 """
 GDD update of 2026-10-28, both languages (python -X utf8 Tools/GddUpdates/HeroUiAnimation_2026_10_28.py). Safe to run again.
 The "gold standard" of Hans and Gwil, stage 3 (asked by the user: a clear UI and animation):
-- 21.5: what a press of an ability key answers (the name, or the in-world reason), as UELAbilitySystemComponent::NoteAbilityPress;
-- 21.22: hits on one target add up into one number (AELPlayerController::ClientNotifyHit), enemy plates never overlap
-  (AELHUD::DrawEnemyPlates);
-- 14.7: every skill has its own motion, hit reactions and the landing crouch (ELVoxelPose, UELVoxelAnimator).
+- 21.5: what a press of an ability key answers (the name, or the in-world reason), as UAbilitySystemComponent_AF::NoteAbilityPress;
+- 21.22: hits on one target add up into one number (APlayerController_AF::ClientNotifyHit), enemy plates never overlap
+  (AHUD_AF::DrawEnemyPlates);
+- 14.7: every skill has its own motion, hit reactions and the landing crouch (VoxelPose_AF, UVoxelAnimator_AF).
 """
 
 import os

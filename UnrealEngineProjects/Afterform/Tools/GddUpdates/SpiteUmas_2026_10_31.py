@@ -1,6 +1,6 @@
 """
 GDD update of 2026-10-31, both languages (python -X utf8 Tools/GddUpdates/SpiteUmas_2026_10_31.py). Safe to run again.
-The prototype kits of Spite and Umas approved by the user (Heroes/Spite/ELSpiteSkills.cpp, Heroes/Umas/ELUmasSkills.cpp):
+The prototype kits of Spite and Umas approved by the user (Heroes/Spite/SpiteSkills_AF.cpp, Heroes/Umas/UmasSkills_AF.cpp):
 - 18.10 / 18.11: the kits, written after the "Resource: ..." line of each hero;
 - 13.10: the rifle that pierced the core is Lefo (the model and 18.11; Gibson is the bag);
 - 21.15: the C key line names the special actions of Spite and Umas.

@@ -1,8 +1,8 @@
 """
 GDD update of 2026-10-28, both languages (python -X utf8 Tools/GddUpdates/HudCrowdStatus_2026_10_28.py). Safe to run again.
 Asked by the user: buff/debuff icons without words and a cursor (Left Alt) to read them, a reworked pixel font, new health
-bars, enemy plates that do not fill the screen or blink in a crowd. Prototype values as in ELStatusCatalog,
-AELPlayerController::SetFreeCursor, AELHUD (DrawStatusRow, DrawShardRow, DrawResourcePips, DrawEnemyPlates, UpdateScale).
+bars, enemy plates that do not fill the screen or blink in a crowd. Prototype values as in StatusCatalog_AF,
+APlayerController_AF::SetFreeCursor, AHUD_AF (DrawStatusRow, DrawShardRow, DrawResourcePips, DrawEnemyPlates, UpdateScale).
 - 21.4: the hero block (health shards, posture, resource pips);
 - 21.6: status tiles and tooltips;
 - 21.15: Left Alt;

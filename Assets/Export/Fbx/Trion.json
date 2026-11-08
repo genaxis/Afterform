@@ -1,0 +1,17 @@
+{
+ "kind": "weapon",
+ "parts": [
+  "Body",
+  "Bronze_1",
+  "GlowRed_1",
+  "GlowTurquoise_10",
+  "GlowTurquoise_11",
+  "GlowTurquoise_13",
+  "GlowTurquoise_14",
+  "GlowTurquoise_15",
+  "GlowTurquoise_17",
+  "GlowTurquoise_20",
+  "GreatPoleaxe"
+ ],
+ "sockets": {}
+}

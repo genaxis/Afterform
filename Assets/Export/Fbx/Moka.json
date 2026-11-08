@@ -1,0 +1,18 @@
+{
+ "kind": "weapon",
+ "parts": [
+  "Body",
+  "Door",
+  "Door_1",
+  "Grenade",
+  "Grenade_1",
+  "Rope_4",
+  "Rope_5",
+  "Rope_6",
+  "Rope_7",
+  "Rope_8",
+  "VelvetBrown",
+  "Wall"
+ ],
+ "sockets": {}
+}

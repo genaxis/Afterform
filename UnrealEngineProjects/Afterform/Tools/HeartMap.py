@@ -1,5 +1,5 @@
 """
-The Heart of the Rift (GDD 26.4-26.6): map L_ELHeart, the finale, entered from the Interworld once three Guardians have
+The Heart of the Rift (GDD 26.4-26.6): map L_Heart, the finale, entered from the Interworld once three Guardians have
 fallen. A round platform of ash stone, 160 m across, hangs in the Rift. Three wide bands of light cross its floor, one
 per world (Eydora green, Mnemora silver-blue, Nar-Kael violet); a ring of pale gold - the Interworld - runs around the
 middle, where the Heart stands. The heroes arrive on a pier in the south. Broken pieces of the three worlds drift around:
@@ -24,7 +24,7 @@ import ForgeLook as look  # noqa: E402
 import ForgeMap as kit  # noqa: E402
 import MapDressing as dressing  # noqa: E402
 
-MAP_PATH = "/Game/Afterform/Maps/L_ELHeart"
+MAP_PATH = "/Game/Afterform/Maps/L_Heart"
 
 # Radius of the platform (m) and the pier of arrival: middle (x, y), size (x, y).
 PLATFORM_RADIUS = 80.0
@@ -50,12 +50,12 @@ def build():
     cube = unreal.load_asset("/Engine/BasicShapes/Cube.Cube")
     cylinder = unreal.load_asset("/Engine/BasicShapes/Cylinder.Cylinder")
     sphere = unreal.load_asset("/Engine/BasicShapes/Sphere.Sphere")
-    floor = look.load("MI_ELHeartFloor")
-    stone = look.load("MI_ELHeartStone")
-    glow = {key: look.load("MI_ELHeartGlow" + key) for key in ("Eydora", "Mnemora", "NarKael", "Gold")}
+    floor = look.load("MI_HeartFloor")
+    stone = look.load("MI_HeartStone")
+    glow = {key: look.load("MI_HeartGlow" + key) for key in ("Eydora", "Mnemora", "NarKael", "Gold")}
 
     look.place_lights(LIGHT)
-    look.place_sky(sphere, "MI_ELSkyHeart")
+    look.place_sky(sphere, "MI_SkyHeart")
 
     # ---------- The platform and the pier ----------
     diameter = PLATFORM_RADIUS * 2.0
@@ -98,21 +98,21 @@ def build():
     start.set_actor_label("PlayerStart")
 
     # ---------- The Heart and the goal ----------
-    enemy_class = unreal.load_asset(kit.BLUEPRINTS + "/Enemies/BP_ELEnemy").generated_class()
-    heart = kit.enemy("DA_ELEnemyRiftHeart")
+    enemy_class = unreal.load_asset(kit.BLUEPRINTS + "/Enemies/BP_Enemy").generated_class()
+    heart = kit.enemy("DA_EnemyRiftHeart")
     kit.spawner(kit.M(0.0, 0.0, 0.0), [(heart, 1)], 0.0, "SpawnerHeart", enemy_class)
     # The goal faces the Heart: after it falls, the way home stands between the pier and the place it stood.
-    goal = look.place(unreal.ELDimensionGoal, kit.M(0.0, -48.0, 0.0), unreal.Rotator(roll=0.0, pitch=0.0, yaw=90.0))
+    goal = look.place(unreal.DimensionGoal_AF, kit.M(0.0, -48.0, 0.0), unreal.Rotator(roll=0.0, pitch=0.0, yaw=90.0))
     goal.set_editor_property("elite_enemy", heart)
     goal.set_editor_property("boss_enemy", heart)
     goal.set_actor_label("DimensionGoal")
 
-    abyss = look.place(unreal.ELFallZone, kit.M(0.0, 0.0, -60.0))
+    abyss = look.place(unreal.FallZone_AF, kit.M(0.0, 0.0, -60.0))
     abyss.set_editor_property("extent", unreal.Vector(60000.0, 60000.0, 2000.0))
     abyss.set_actor_label("Abyss")
 
     world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
-    mode = unreal.load_asset(kit.BLUEPRINTS + "/Core/BP_ELGameMode")
+    mode = unreal.load_asset(kit.BLUEPRINTS + "/Core/BP_GameMode")
     world.get_world_settings().set_editor_property("default_game_mode", mode.generated_class())
     levels.save_current_level()
     unreal.log("[AfterformHeart] Map " + MAP_PATH)

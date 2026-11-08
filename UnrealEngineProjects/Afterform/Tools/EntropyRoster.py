@@ -20,22 +20,22 @@ def create_lens(ctx):
     """
     S = ctx.S
     art = ctx.ROOT + "/Art/Enemies/"
-    circle = unreal.ELTelegraphShape.CIRCLE
-    line = unreal.ELTelegraphShape.LINE
-    distortion = unreal.ELStatusEffect.DISTORTION
+    circle = unreal.TelegraphShape_AF.CIRCLE
+    line = unreal.TelegraphShape_AF.LINE
+    distortion = unreal.StatusEffect_AF.DISTORTION
     rays = {"hit": {"damage": 16.0, "posture_damage": 18.0}, "shape": line, "size": 50.0 * S, "reach": 1500.0 * S,
             "trigger_distance": 1600.0 * S, "windup_time": 1.5, "recovery_time": 1.0, "cooldown": 1.2,
-            "placement": unreal.ELAttackPlacement.RADIAL, "marker_count": 6, "status_effect": distortion, "status_buildup": 30.0}
+            "placement": unreal.AttackPlacement_AF.RADIAL, "marker_count": 6, "status_effect": distortion, "status_buildup": 30.0}
     focus = {"hit": {"damage": 20.0, "posture_damage": 22.0}, "shape": line, "size": 40.0 * S, "reach": 1800.0 * S,
              "trigger_distance": 1800.0 * S, "windup_time": 1.8, "recovery_time": 1.0, "cooldown": 1.4, "track_time": 1.0,
              "status_effect": distortion, "status_buildup": 40.0}
     mirage = {"hit": {"damage": 14.0, "posture_damage": 14.0}, "shape": circle, "size": 520.0 * S, "reach": 0.0,
               "trigger_distance": 1800.0 * S, "windup_time": 2.0, "recovery_time": 1.0, "cooldown": 1.6,
-              "placement": unreal.ELAttackPlacement.MIRAGE_FIELD, "island_radius": 130.0 * S, "false_islands": 2,
+              "placement": unreal.AttackPlacement_AF.MIRAGE_FIELD, "island_radius": 130.0 * S, "false_islands": 2,
               "status_effect": distortion, "status_buildup": 35.0}
     shards = {"hit": {"damage": 12.0, "posture_damage": 12.0}, "shape": circle, "size": 120.0 * S, "reach": 0.0,
               "trigger_distance": 1800.0 * S, "windup_time": 1.6, "recovery_time": 0.7, "cooldown": 1.5,
-              "placement": unreal.ELAttackPlacement.ON_TARGETS, "marker_count": 4, "marker_scatter": 380.0 * S, "redact_seconds": 4.0}
+              "placement": unreal.AttackPlacement_AF.ON_TARGETS, "marker_count": 4, "marker_scatter": 380.0 * S, "redact_seconds": 4.0}
     # The 11.6 m eye is centred on the capsule (576 cm x 2.0); the pupil spots lie on its front, ~4.7 m out (cm, X forward).
     spots = [unreal.Vector(455.0, 0.0, 20.0), unreal.Vector(380.0, 230.0, 180.0), unreal.Vector(380.0, -230.0, 180.0),
              unreal.Vector(400.0, 200.0, -170.0), unreal.Vector(400.0, -200.0, -170.0), unreal.Vector(330.0, 0.0, 340.0)]
@@ -53,13 +53,13 @@ def create_lens(ctx):
         return entry
 
     lens = ctx.make_enemy(
-        "DA_ELEnemyLens", "GUARDIANENEMY_90003", "Aspect of Lumar: Lens Without a Center", unreal.ELEnemyRole.GUARDIAN,
+        "DA_EnemyLens", "GUARDIANENEMY_90003", "Aspect of Lumar: Lens Without a Center", unreal.EnemyRole_AF.GUARDIAN,
         {"max_health": 2200.0, "max_posture": 420.0, "move_speed": 0.0, "damage_reduction": 0.15},
         rays, 3200.0 * S, 0.0, unreal.LinearColor(0.8, 0.88, 0.95, 1.0), unreal.Vector(3.0, 3.0, 2.0),
         ctx.weak_point(152.0, 0.0, 7.0, 30.0))
     lens.set_editor_property("stationary", True)
-    lens.set_editor_property("static_model", unreal.load_asset(art + "Lens/SM_ELLensEye"))
-    lens.set_editor_property("landmark_model", unreal.load_asset(art + "Lens/SM_ELLensBeacon"))
+    lens.set_editor_property("static_model", unreal.load_asset(art + "Lens/SM_LensEye"))
+    lens.set_editor_property("landmark_model", unreal.load_asset(art + "Lens/SM_LensBeacon"))
     lens.set_editor_property("landmark_scale", unreal.Vector(6.0, 6.0, 12.0))
     lens.set_editor_property("phases", [
         lens_phase("Refraction", 1.0, [rays, focus], 5.0),
@@ -75,12 +75,12 @@ def create(ctx):
     S = ctx.S
     make_enemy, phase, save, weak_point = ctx.make_enemy, ctx.phase, ctx.save, ctx.weak_point
     art = ctx.ROOT + "/Art/Enemies/"
-    circle = unreal.ELTelegraphShape.CIRCLE
-    line = unreal.ELTelegraphShape.LINE
-    distortion = unreal.ELStatusEffect.DISTORTION
-    on_targets = unreal.ELAttackPlacement.ON_TARGETS
-    radial = unreal.ELAttackPlacement.RADIAL
-    rule = unreal.ELAreaRule
+    circle = unreal.TelegraphShape_AF.CIRCLE
+    line = unreal.TelegraphShape_AF.LINE
+    distortion = unreal.StatusEffect_AF.DISTORTION
+    on_targets = unreal.AttackPlacement_AF.ON_TARGETS
+    radial = unreal.AttackPlacement_AF.RADIAL
+    rule = unreal.AreaRule_AF
 
     def rules(entry, pool, at_once, interval):
         entry.set_editor_property("rules", pool)
@@ -92,7 +92,7 @@ def create(ctx):
     # Frontal pressure (COMMONENEMY_50034: jerks the player into dangerous areas): the piston ram pulls the hero in and
     # leaves a Distortion zone where it struck. Weak point: the red pressure valve on its chest.
     piston = make_enemy(
-        "DA_ELEnemyPistonOfLawlessness", "COMMONENEMY_50034", "Piston of Lawlessness", unreal.ELEnemyRole.FRONTLINE,
+        "DA_EnemyPistonOfLawlessness", "COMMONENEMY_50034", "Piston of Lawlessness", unreal.EnemyRole_AF.FRONTLINE,
         {"max_health": 80.0, "max_posture": 60.0, "move_speed": 260.0 * S},
         {"hit": {"damage": 13.0, "posture_damage": 24.0}, "shape": line, "size": 90.0 * S, "reach": 320.0 * S,
          "trigger_distance": 340.0 * S, "windup_time": 1.1, "recovery_time": 1.1, "cooldown": 1.8, "pull_strength": 5000.0,
@@ -102,7 +102,7 @@ def create(ctx):
 
     # Ranged pressure (COMMONENEMY_50035: fires with a delay, the shot sometimes changes angle). Weak point: the core.
     archer = make_enemy(
-        "DA_ELEnemyGlitchArcher", "COMMONENEMY_50035", "Glitch Archer", unreal.ELEnemyRole.RANGED,
+        "DA_EnemyGlitchArcher", "COMMONENEMY_50035", "Glitch Archer", unreal.EnemyRole_AF.RANGED,
         {"max_health": 40.0, "max_posture": 25.0, "move_speed": 260.0 * S},
         {"hit": {"damage": 11.0, "posture_damage": 10.0}, "shape": line, "size": 30.0 * S, "reach": 1300.0 * S,
          "trigger_distance": 1400.0 * S, "windup_time": 1.5, "recovery_time": 0.8, "cooldown": 2.0,
@@ -113,7 +113,7 @@ def create(ctx):
 
     # Support / summoning (COMMONENEMY_50036: splits into weak copies if ignored too long). Weak point: the core.
     bit = make_enemy(
-        "DA_ELEnemyRecursiveBit", "COMMONENEMY_50036", "Recursive Bit", unreal.ELEnemyRole.SUPPORT,
+        "DA_EnemyRecursiveBit", "COMMONENEMY_50036", "Recursive Bit", unreal.EnemyRole_AF.SUPPORT,
         {"max_health": 30.0, "max_posture": 15.0, "move_speed": 340.0 * S},
         {"hit": {"damage": 6.0, "posture_damage": 6.0}, "shape": circle, "size": 100.0 * S, "reach": 80.0 * S,
          "trigger_distance": 180.0 * S, "windup_time": 0.8, "recovery_time": 0.8, "cooldown": 1.6},
@@ -126,7 +126,7 @@ def create(ctx):
     # Status threat (COMMONENEMY_50037: applies Distortion and delays the hero's resource). It leaps onto the hero
     # (a landing marker under it); a hero it reaches is jammed: no personal resource for 4 s. Weak point: the mouth.
     leech = make_enemy(
-        "DA_ELEnemyErrorLeech", "COMMONENEMY_50037", "Error Leech", unreal.ELEnemyRole.STATUS_THREAT,
+        "DA_EnemyErrorLeech", "COMMONENEMY_50037", "Error Leech", unreal.EnemyRole_AF.STATUS_THREAT,
         {"max_health": 25.0, "max_posture": 10.0, "move_speed": 400.0 * S},
         {"hit": {"damage": 4.0, "posture_damage": 4.0}, "shape": circle, "size": 90.0 * S, "reach": 0.0,
          "trigger_distance": 700.0 * S, "windup_time": 0.9, "recovery_time": 0.8, "cooldown": 2.0,
@@ -139,7 +139,7 @@ def create(ctx):
     # Space control (ELITEENEMY_60017: activates an area modifier - gravity, acceleration...): it rewrites the rules of
     # the area every 10 s for the heroes and enemies within 66 m. Weak point: the hub of the gear on its back.
     gear = make_enemy(
-        "DA_ELEnemyRulebreakersGear", "ELITEENEMY_60017", "Rulebreaker's Gear", unreal.ELEnemyRole.AREA_CONTROL,
+        "DA_EnemyRulebreakersGear", "ELITEENEMY_60017", "Rulebreaker's Gear", unreal.EnemyRole_AF.AREA_CONTROL,
         {"max_health": 260.0, "max_posture": 200.0, "move_speed": 180.0 * S, "damage_reduction": 0.15},
         {"hit": {"damage": 18.0, "posture_damage": 32.0}, "shape": circle, "size": 300.0 * S, "reach": 0.0,
          "trigger_distance": 300.0 * S, "windup_time": 1.4, "recovery_time": 1.2, "cooldown": 1.6},
@@ -157,7 +157,7 @@ def create(ctx):
     # Support (ELITEENEMY_60018: repairs enemies, but its healing can be turned against it): every 3 s it mends the most
     # hurt ally within 30 m by 25 along a green beam; a hero standing in the beam turns it into a blow on the Engineer.
     engineer = make_enemy(
-        "DA_ELEnemyParadoxEngineer", "ELITEENEMY_60018", "Paradox Engineer", unreal.ELEnemyRole.SUPPORT,
+        "DA_EnemyParadoxEngineer", "ELITEENEMY_60018", "Paradox Engineer", unreal.EnemyRole_AF.SUPPORT,
         {"max_health": 180.0, "max_posture": 120.0, "move_speed": 220.0 * S, "damage_reduction": 0.1},
         {"hit": {"damage": 12.0, "posture_damage": 12.0}, "shape": line, "size": 40.0 * S, "reach": 900.0 * S,
          "trigger_distance": 900.0 * S, "windup_time": 1.2, "recovery_time": 0.9, "cooldown": 2.0,
@@ -173,7 +173,7 @@ def create(ctx):
     # ---------- Mini-boss: Inverted Mechanic ----------
     def anchor(name, code, display, model, height):
         data = make_enemy(
-            name, code, display, unreal.ELEnemyRole.SUPPORT,
+            name, code, display, unreal.EnemyRole_AF.SUPPORT,
             {"max_health": 40.0, "max_posture": 999.0, "move_speed": 0.0},
             {"hit": {"damage": 0.0, "posture_damage": 0.0}, "shape": circle, "size": 30.0, "reach": 0.0,
              "trigger_distance": 0.0, "windup_time": 1.0, "recovery_time": 1.0, "cooldown": 99.0},
@@ -183,7 +183,7 @@ def create(ctx):
         save(data)
         return data
 
-    pylon = anchor("DA_ELEnemyRepairPylon", "MINIBOSSENEMY_70009_PYLON", "Repair Pylon", "InvertedMechanic/SM_ELRepairPylon", 0.62)
+    pylon = anchor("DA_EnemyRepairPylon", "MINIBOSSENEMY_70009_PYLON", "Repair Pylon", "InvertedMechanic/SM_RepairPylon", 0.62)
     pylon.set_editor_property("repair_amount", 30.0)
     pylon.set_editor_property("repair_interval", 3.0)
     pylon.set_editor_property("repair_range", 2000.0 * S)
@@ -209,7 +209,7 @@ def create(ctx):
 
     # (MINIBOSSENEMY_70009: reverses the directions of danger zones and inverts patterns.) Weak point: the gauge on its chest.
     mechanic = make_enemy(
-        "DA_ELEnemyInvertedMechanic", "MINIBOSSENEMY_70009", "Inverted Mechanic", unreal.ELEnemyRole.MINI_BOSS,
+        "DA_EnemyInvertedMechanic", "MINIBOSSENEMY_70009", "Inverted Mechanic", unreal.EnemyRole_AF.MINI_BOSS,
         {"max_health": 750.0, "max_posture": 300.0, "move_speed": 0.0},
         spokes, 1500.0 * S, 0.0, unreal.LinearColor(0.4, 0.35, 0.3, 1.0), unreal.Vector(1.9, 1.9, 1.77),
         weak_point(27.0, 0.0, -73.0, 22.0))
@@ -223,8 +223,8 @@ def create(ctx):
     save(mechanic)
 
     # ---------- Boss: Entropy Engine Core ----------
-    hearts = [anchor("DA_ELEnemyEngineHeart%d" % (i + 1), "BOSSENEMY_80009_HEART%d" % (i + 1), name,
-                     "EntropyCore/SM_ELEngineHeart%d" % (i + 1), 0.6)
+    hearts = [anchor("DA_EnemyEngineHeart%d" % (i + 1), "BOSSENEMY_80009_HEART%d" % (i + 1), name,
+                     "EntropyCore/SM_EngineHeart%d" % (i + 1), 0.6)
               for i, name in enumerate(("First Heart", "Second Heart", "Third Heart"))]
     pistons = {"hit": {"damage": 22.0, "posture_damage": 34.0}, "shape": circle, "size": 420.0 * S, "reach": 0.0,
                "trigger_distance": 430.0 * S, "windup_time": 1.5, "recovery_time": 1.4, "cooldown": 1.2}
@@ -243,12 +243,12 @@ def create(ctx):
     # (BOSSENEMY_80009: an enormous engine with several hearts; each phase activates a new law of the area.)
     # The 11.9 m engine is centred on the capsule (576 cm x 2.07). Weak point: the violet heart chamber on its front.
     core = make_enemy(
-        "DA_ELEnemyEntropyCore", "BOSSENEMY_80009", "Entropy Engine Core", unreal.ELEnemyRole.BOSS,
+        "DA_EnemyEntropyCore", "BOSSENEMY_80009", "Entropy Engine Core", unreal.EnemyRole_AF.BOSS,
         {"max_health": 1600.0, "max_posture": 360.0, "move_speed": 0.0, "damage_reduction": 0.1},
         drive, 3000.0 * S, 0.0, unreal.LinearColor(0.35, 0.32, 0.4, 1.0), unreal.Vector(2.6, 2.6, 2.07),
         weak_point(67.0, 0.0, 41.0, 26.0))
     core.set_editor_property("stationary", True)
-    core.set_editor_property("static_model", unreal.load_asset(art + "EntropyCore/SM_ELEntropyCore"))
+    core.set_editor_property("static_model", unreal.load_asset(art + "EntropyCore/SM_EntropyCore"))
     core.set_editor_property("phases", [
         rules(phase("Law of Speed", 1.0, [drive, pistons, sparks]), [rule.FAST_TIME, rule.SLOW_TIME], 1, 8.0),
         rules(phase("Law of Form", 0.66, [drive, steam, sparks, pistons]), [rule.FORM], 1, 10.0),
@@ -272,18 +272,18 @@ def create(ctx):
     nothing_holds.set_editor_property("projections_look_real", True)
     nothing_holds.set_editor_property("projection_shuffle_interval", 8.0)
     nothing_holds.set_editor_property("projection_ring_radius", 1000.0 * S)
-    forms = [unreal.load_asset(art + "LawThatNeverExisted/SM_ELLawForm%d" % i) for i in (1, 2, 3)]
+    forms = [unreal.load_asset(art + "LawThatNeverExisted/SM_LawForm%d" % i) for i in (1, 2, 3)]
     # (GUARDIANENEMY_90009: an empty silhouette around which geometry breaks; no stable form; tests adaptation, but
     # every attack keeps a clear warning.) Weak point: the glowing break at its middle.
     law = make_enemy(
-        "DA_ELEnemyLawThatNeverExisted", "GUARDIANENEMY_90009", "The Law That Never Existed", unreal.ELEnemyRole.GUARDIAN,
+        "DA_EnemyLawThatNeverExisted", "GUARDIANENEMY_90009", "The Law That Never Existed", unreal.EnemyRole_AF.GUARDIAN,
         {"max_health": 2200.0, "max_posture": 420.0, "move_speed": 0.0, "damage_reduction": 0.15},
         rifts, 3200.0 * S, 0.0, unreal.LinearColor(0.3, 0.2, 0.4, 1.0), unreal.Vector(3.0, 3.0, 2.0),
         weak_point(15.0, 0.0, 0.0, 30.0))
     law.set_editor_property("stationary", True)
     law.set_editor_property("static_model", forms[0])
     law.set_editor_property("form_models", forms)
-    law.set_editor_property("landmark_model", unreal.load_asset(art + "LawThatNeverExisted/SM_ELLawBeacon"))
+    law.set_editor_property("landmark_model", unreal.load_asset(art + "LawThatNeverExisted/SM_LawBeacon"))
     law.set_editor_property("landmark_scale", unreal.Vector(6.0, 6.0, 12.0))
     law.set_editor_property("phases", [
         rules(phase("Unwritten", 1.0, [rifts, breaks, collapse]), every, 1, 10.0),

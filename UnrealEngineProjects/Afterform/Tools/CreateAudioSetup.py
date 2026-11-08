@@ -4,7 +4,7 @@ Builds the sound mix of GDD 24.3 (run inside Unreal, editor closed):
 
 /Game/Afterform/Audio:
   Classes/SC_*     the categories: Master and its ten children,
-  Mix/MIX_*        the base mix and the two rules of GDD 24.3 (boss telegraph, Soul Form), pushed by UELAudioSubsystem,
+  Mix/MIX_*        the base mix and the two rules of GDD 24.3 (boss telegraph, Soul Form), pushed by UAudioSubsystem_AF,
   Rules/SA_*       distance presets, Rules/SCON_* limits on how many sounds of a kind play at once (GDD 24.16).
 The values are recorded in Afterform_GameData, sheet SOUND MIX. Running it again overwrites them.
 """
@@ -28,11 +28,11 @@ BOSS_TELEGRAPH = {"Ambience": (0.68, OPEN_FILTER), "Enemy": (0.8, OPEN_FILTER), 
 SOUL_FORM = {"Player": (0.5, 6000.0), "Enemy": (0.65, 4000.0), "Ambience": (0.7, OPEN_FILTER), "Soul": (1.25, OPEN_FILTER), "Voice": (1.2, OPEN_FILTER)}
 
 # Distance presets in cm, at the game's scale (GDD 5.6): name -> (inner radius, falloff).
-ATTENUATIONS = {"SA_ELNear": (300.0, 2700.0), "SA_ELCombat": (1000.0, 8000.0), "SA_ELLandmark": (3000.0, 27000.0)}
+ATTENUATIONS = {"SA_Near": (300.0, 2700.0), "SA_Combat": (1000.0, 8000.0), "SA_Landmark": (3000.0, 27000.0)}
 
 # Limits: name -> (sounds at once, what gives way).
-CONCURRENCY = {"SCON_ELCombat": (8, unreal.MaxConcurrentResolutionRule.STOP_QUIETEST), "SCON_ELSmallDetail": (4, unreal.MaxConcurrentResolutionRule.STOP_OLDEST),
-               "SCON_ELBossSignal": (6, unreal.MaxConcurrentResolutionRule.STOP_OLDEST)}
+CONCURRENCY = {"SCON_Combat": (8, unreal.MaxConcurrentResolutionRule.STOP_QUIETEST), "SCON_SmallDetail": (4, unreal.MaxConcurrentResolutionRule.STOP_OLDEST),
+               "SCON_BossSignal": (6, unreal.MaxConcurrentResolutionRule.STOP_OLDEST)}
 
 asset_tools = unreal.AssetToolsHelpers.get_asset_tools()
 asset_library = unreal.EditorAssetLibrary
@@ -108,9 +108,9 @@ def create_rules():
 
 def main():
     classes = create_classes()
-    create_mix("MIX_ELBase", classes, {}, 0.2, 0.2)
-    create_mix("MIX_ELBossTelegraph", classes, BOSS_TELEGRAPH, 0.15, 0.6)
-    create_mix("MIX_ELSoulForm", classes, SOUL_FORM, 0.5, 0.8)
+    create_mix("MIX_Base", classes, {}, 0.2, 0.2)
+    create_mix("MIX_BossTelegraph", classes, BOSS_TELEGRAPH, 0.15, 0.6)
+    create_mix("MIX_SoulForm", classes, SOUL_FORM, 0.5, 0.8)
     create_rules()
     log("Done")
 

@@ -1,7 +1,7 @@
 """
 GDD update of 2026-10-28, both languages (python -X utf8 Tools/GddUpdates/MetropolisBosses_2026_10_28.py). Safe to run again.
-15, Amber Metropolis: prototypes of the mini-boss Conductor of the Thirteenth Line (signal lanes, AELSignalLanes) and of
-the boss Mother Traffic Core (traffic signals, AELEnemyCharacter::AdvanceSignal) - my interpretation of GDD 15.9, numbers
+15, Amber Metropolis: prototypes of the mini-boss Conductor of the Thirteenth Line (signal lanes, ASignalLanes_AF) and of
+the boss Mother Traffic Core (traffic signals, AEnemyCharacter_AF::AdvanceSignal) - my interpretation of GDD 15.9, numbers
 as in Tools/CreateTestContent.py (create_conductor, create_traffic_core).
 """
 

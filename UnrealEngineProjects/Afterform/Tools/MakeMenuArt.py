@@ -3,11 +3,11 @@
 The owner asked (2026-11-02) for a pixel-art picture instead of the 3D hub behind the main menu. It is the Interworld seen
 from afar: a night sky with stars and the rift, far clouds, the floating island with the broken Obelisk of Return, its
 chains and memory fires, near clouds. Four layers of 480 x 270 pixels; the HUD scales them by whole pixels and lets the
-clouds drift (AELHUD::DrawMenuBackground). A placeholder for the team's 2D artist: the sources are in
+clouds drift (AHUD_AF::DrawMenuBackground). A placeholder for the team's 2D artist: the sources are in
 Assets/Source/Aseprite/MainMenu (each layer 1:1 with transparency, plus a x4 preview of the whole picture).
 
 Output:
-  Assets/Export/Aseprite/UI_HUD/T_ELMenuSky.png, T_ELMenuCloudsFar.png, T_ELMenuIsland.png, T_ELMenuCloudsNear.png
+  Assets/Export/Aseprite/UI_HUD/T_MenuSky.png, T_MenuCloudsFar.png, T_MenuIsland.png, T_MenuCloudsNear.png
   Assets/Source/Aseprite/MainMenu/<the same names>.png and MenuPreview_x4.png
 """
 
@@ -189,10 +189,10 @@ def main():
     os.makedirs(EXPORT, exist_ok=True)
     os.makedirs(SOURCE, exist_ok=True)
     layers = {
-        "T_ELMenuSky": sky(),
-        "T_ELMenuCloudsFar": clouds(5, 150, 60, [(44, 30, 78, 255), (60, 44, 100, 255), (78, 60, 124, 255), (110, 92, 160, 255)], 26),
-        "T_ELMenuIsland": island(),
-        "T_ELMenuCloudsNear": clouds(9, 222, 40, [(20, 14, 38, 255), (30, 22, 54, 255), (44, 34, 74, 255), (70, 58, 110, 255)], 22),
+        "T_MenuSky": sky(),
+        "T_MenuCloudsFar": clouds(5, 150, 60, [(44, 30, 78, 255), (60, 44, 100, 255), (78, 60, 124, 255), (110, 92, 160, 255)], 26),
+        "T_MenuIsland": island(),
+        "T_MenuCloudsNear": clouds(9, 222, 40, [(20, 14, 38, 255), (30, 22, 54, 255), (44, 34, 74, 255), (70, 58, 110, 255)], 22),
     }
     for name, img in layers.items():
         write_png(os.path.join(EXPORT, name + ".png"), W, H, img)

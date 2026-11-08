@@ -1,0 +1,8 @@
+{
+ "kind": "weapon",
+ "parts": [
+  "Node",
+  "NodeGlow"
+ ],
+ "sockets": {}
+}

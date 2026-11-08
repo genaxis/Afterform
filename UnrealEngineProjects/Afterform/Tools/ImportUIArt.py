@@ -2,7 +2,7 @@
 Imports the pixel-art HUD textures made by Tools/MakeUIArt.py (run inside Unreal, editor closed):
   UnrealEditor-Cmd.exe Afterform.uproject -run=pythonscript -script="<path>/Tools/ImportUIArt.py" -unattended -nosplash
 
-T_ELPixelFont goes to /Game/Afterform/UI, every T_ELIcon_* to /Game/Afterform/UI/Icons.
+T_PixelFont goes to /Game/Afterform/UI, every T_Icon_* to /Game/Afterform/UI/Icons.
 All textures are set up for crisp pixel art: nearest filtering, no mipmaps, UI compression.
 Running it again re-imports over the existing assets.
 """
@@ -49,7 +49,7 @@ def main():
     for file_name in sorted(os.listdir(SOURCE)):
         if not file_name.lower().endswith(".png"):
             continue
-        destination = ROOT + "/Icons" if file_name.startswith("T_ELIcon_") else ROOT
+        destination = ROOT + "/Icons" if file_name.startswith("T_Icon_") else ROOT
         texture = import_texture(os.path.join(SOURCE, file_name), destination)
         if not texture:
             unreal.log_error("[AfterformUI] failed to import " + file_name)

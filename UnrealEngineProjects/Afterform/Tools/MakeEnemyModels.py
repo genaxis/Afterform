@@ -484,7 +484,7 @@ def chain_anchor():
 # ---------------------------------------------------------------------------------------------
 # Talos Varlo (dimension boss of the Forge, GDD 15): "a gigantic suit of smith's armor with chains instead of muscles".
 # 15 m (150 voxels). Furnaces on its body: a big one on the chest (the weak point that opens when it overheats),
-# one on the back with two chimneys, small vents on the shoulders. Carries the forge hammer (SM_ELTalosHammer).
+# one on the back with two chimneys, small vents on the shoulders. Carries the forge hammer (SM_TalosHammer).
 # ---------------------------------------------------------------------------------------------
 
 def talos_varlo():
@@ -556,7 +556,7 @@ def talos_hammer():
 # Aspect of Tarvel: Unbreakable Chain (Dimension Guardian of the Forge, GUARDIANENEMY_2): "a colossal human chain
 # assembled into the form of a guardian". 20 m (200 voxels). Its whole body is woven chain; bound human figures are
 # links of it (chest, thighs, forearms). A gold chain halo behind the faceless head; the heart is a glowing
-# celestial link in the chest (the weak point). It stands under a pillar of light (SM_ELTarvelBeacon).
+# celestial link in the chest (the weak point). It stands under a pillar of light (SM_TarvelBeacon).
 # ---------------------------------------------------------------------------------------------
 
 def chain_weave(m, parts):
@@ -758,7 +758,7 @@ def anchor_acolyte():
 # ---------------------------------------------------------------------------------------------
 # Celestial Hook-Executioner (ELITEENEMY_4, position control): "a tall silhouette carrying a harpoon hook". 8.6 m,
 # thin and long-armed, an executioner's hood with an iron face plate, a chain winch on the chest (glowing drum:
-# the weak point) that reels the hook back, a gold elite band. Carries SM_ELHarpoonHook.
+# the weak point) that reels the hook back, a gold elite band. Carries SM_HarpoonHook.
 # ---------------------------------------------------------------------------------------------
 
 def hook_executioner():

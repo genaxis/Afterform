@@ -1,7 +1,7 @@
 """
 GDD update of 2026-10-28: prototype of the Forge elite Chain Herald (section 15, Forge of Celestial Chains), both languages
 (python -X utf8 Tools/GddUpdates/ChainHerald_2026_10_28.py). Safe to run again.
-The numbers match Tools/CreateTestContent.py (DA_ELEnemyChainHerald) and the old DTELEnemyData row ELITE_001.
+The numbers match Tools/CreateTestContent.py (DA_EnemyChainHerald) and the old DTELEnemyData row ELITE_001.
 """
 
 import os

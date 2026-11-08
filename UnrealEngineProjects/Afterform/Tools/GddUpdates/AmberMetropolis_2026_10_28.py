@@ -1,7 +1,7 @@
 """
 GDD update of 2026-10-28, both languages (python -X utf8 Tools/GddUpdates/AmberMetropolis_2026_10_28.py). Safe to run again.
-- 14.12: prototype values of Shock (match Source/Everlost/Private/Characters/ELStatusEffectsComponent.cpp);
-- 15, Amber Metropolis: the prototype area L_ELAmberMetropolis and the prototypes of the common and elite enemies
+- 14.12: prototype values of Shock (match Source/Everlost/Private/Characters/StatusEffectsComponent_AF.cpp);
+- 15, Amber Metropolis: the prototype area L_AmberMetropolis and the prototypes of the common and elite enemies
   (match Tools/CreateTestContent.py, create_amber_enemies and create_amber_map).
 """
 
@@ -41,13 +41,13 @@ RUSSIAN_SHOCK = (
 ENGLISH_PRINCIPLE = ("Combat principle: the player must read signals, move between lines, and avoid remaining under the "
                      "control of the city system.")
 ENGLISH_AREA = (
-    "Prototype area (L_ELAmberMetropolis): a city plaza 210 x 210 m between amber blocks and graphite towers that give "
+    "Prototype area (L_AmberMetropolis): a city plaza 210 x 210 m between amber blocks and graphite towers that give "
     "cover from the long lines, turquoise conductive veins on the floor, a live-wire puddle that builds up Shock and two "
     "grounding rods that drain it. The Glass-Line Sniper holds a perch 9 m high at the far end.")
 RUSSIAN_PRINCIPLE = ("Боевой принцип: игрок должен читать сигналы, двигаться между линиями и не стоять под управлением "
                      "городской системы.")
 RUSSIAN_AREA = (
-    "Прототип области (L_ELAmberMetropolis): городская площадь 210 x 210 м среди янтарных блоков и графитовых башен, "
+    "Прототип области (L_AmberMetropolis): городская площадь 210 x 210 м среди янтарных блоков и графитовых башен, "
     "которые укрывают от длинных линий, бирюзовые проводящие жилы на полу, лужа под током, накапливающая Шок, и два "
     "заземляющих стержня, которые его снимают. Снайпер Стеклянной Линии держит позицию на площадке высотой 9 м в дальнем "
     "конце.")

@@ -1,6 +1,6 @@
 """
 GDD update of 2026-10-29, both languages (python -X utf8 Tools/GddUpdates/NemoRice_2026_10_29.py). Safe to run again.
-The prototype kits of Nemo and Rice approved by the user (Heroes/Nemo/ELNemoSkills.cpp, Heroes/Rice/ELRiceSkills.cpp):
+The prototype kits of Nemo and Rice approved by the user (Heroes/Nemo/NemoSkills_AF.cpp, Heroes/Rice/RiceSkills_AF.cpp):
 - 18.6 / 18.9: the kits, written after the "Resource: ..." line of each hero;
 - 21.15: the C key line names the special actions of Nemo and Rice.
 """

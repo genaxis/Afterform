@@ -1,0 +1,12 @@
+{
+ "kind": "weapon",
+ "parts": [
+  "Handle",
+  "Heart",
+  "HeartChain",
+  "HeartChainGlow",
+  "HeartCoreGlow",
+  "HeartGlowVein"
+ ],
+ "sockets": {}
+}

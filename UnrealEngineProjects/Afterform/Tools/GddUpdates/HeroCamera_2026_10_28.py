@@ -2,8 +2,8 @@
 GDD update of 2026-10-28, both languages (python -X utf8 Tools/GddUpdates/HeroCamera_2026_10_28.py). Safe to run again.
 4.2: the "gold standard" of Hans and Gwil, stage 2 (asked by the user: camera behavior) - the camera distance and
 framing of bosses, field of view, pitch limits, what the camera ignores and the off-screen threat markers, prototype
-values as in AELHeroCharacter::UpdateCameraFraming, AELPlayerController (CameraPitchMin / CameraPitchMax) and
-AELHUD::DrawOffscreenThreats.
+values as in AHeroCharacter_AF::UpdateCameraFraming, APlayerController_AF (CameraPitchMin / CameraPitchMax) and
+AHUD_AF::DrawOffscreenThreats.
 """
 
 import os

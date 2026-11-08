@@ -14,17 +14,17 @@ def create(ctx):
     S = ctx.S
     make_enemy, make_attack, weak_point, phase, save, log = ctx.make_enemy, ctx.make_attack, ctx.weak_point, ctx.phase, ctx.save, ctx.log
     art = ctx.ROOT + "/Art/Enemies/"
-    circle = unreal.ELTelegraphShape.CIRCLE
-    line = unreal.ELTelegraphShape.LINE
-    weakening = unreal.ELStatusEffect.WEAKENING
-    on_targets = unreal.ELAttackPlacement.ON_TARGETS
-    radial = unreal.ELAttackPlacement.RADIAL
+    circle = unreal.TelegraphShape_AF.CIRCLE
+    line = unreal.TelegraphShape_AF.LINE
+    weakening = unreal.StatusEffect_AF.WEAKENING
+    on_targets = unreal.AttackPlacement_AF.ON_TARGETS
+    radial = unreal.AttackPlacement_AF.RADIAL
 
     # ---------- Commons ----------
     # Frontal pressure (COMMONENEMY_50022: places a debt seal and fights in melee). A stamp blow in front: the debt seal
     # makes every enemy blow 30% stronger for 6 s. Weak point: the wax seal on its forehead.
     bailiff = make_enemy(
-        "DA_ELEnemyContractBailiff", "COMMONENEMY_50022", "Contract Bailiff", unreal.ELEnemyRole.FRONTLINE,
+        "DA_EnemyContractBailiff", "COMMONENEMY_50022", "Contract Bailiff", unreal.EnemyRole_AF.FRONTLINE,
         {"max_health": 70.0, "max_posture": 50.0, "move_speed": 300.0 * S},
         {"hit": {"damage": 12.0, "posture_damage": 22.0}, "shape": circle, "size": 130.0 * S, "reach": 120.0 * S,
          "trigger_distance": 220.0 * S, "windup_time": 0.9, "recovery_time": 1.0, "cooldown": 1.4,
@@ -34,7 +34,7 @@ def create(ctx):
 
     # Ranged pressure (COMMONENEMY_50023: writes a line on the floor; a second later it cuts through space).
     scribe = make_enemy(
-        "DA_ELEnemyInkScribe", "COMMONENEMY_50023", "Ink Scribe", unreal.ELEnemyRole.RANGED,
+        "DA_EnemyInkScribe", "COMMONENEMY_50023", "Ink Scribe", unreal.EnemyRole_AF.RANGED,
         {"max_health": 40.0, "max_posture": 25.0, "move_speed": 260.0 * S},
         {"hit": {"damage": 11.0, "posture_damage": 12.0}, "shape": line, "size": 35.0 * S, "reach": 1300.0 * S,
          "trigger_distance": 1200.0 * S, "windup_time": 1.0, "recovery_time": 0.9, "cooldown": 2.2},
@@ -44,7 +44,7 @@ def create(ctx):
     # Status threat (COMMONENEMY_50024: attaches to the hero and applies Weakening). It hangs in the air and leaps onto
     # the hero (a landing marker under it). Weak point: the mouth.
     leech = make_enemy(
-        "DA_ELEnemyPageLeech", "COMMONENEMY_50024", "Page Leech", unreal.ELEnemyRole.STATUS_THREAT,
+        "DA_EnemyPageLeech", "COMMONENEMY_50024", "Page Leech", unreal.EnemyRole_AF.STATUS_THREAT,
         {"max_health": 20.0, "max_posture": 10.0, "move_speed": 420.0 * S},
         {"hit": {"damage": 4.0, "posture_damage": 4.0}, "shape": circle, "size": 90.0 * S, "reach": 0.0,
          "trigger_distance": 700.0 * S, "windup_time": 0.8, "recovery_time": 0.8, "cooldown": 1.8,
@@ -56,7 +56,7 @@ def create(ctx):
     # Control (COMMONENEMY_50025: grabs the hero's legs and delays the dash): a short grab in front holds the hero for
     # 2 s - no dash, slide or dodge, slower steps. Weak point: the eye in its palm.
     hand = make_enemy(
-        "DA_ELEnemyIndexHand", "COMMONENEMY_50025", "Index Hand", unreal.ELEnemyRole.AREA_CONTROL,
+        "DA_EnemyIndexHand", "COMMONENEMY_50025", "Index Hand", unreal.EnemyRole_AF.AREA_CONTROL,
         {"max_health": 35.0, "max_posture": 25.0, "move_speed": 380.0 * S},
         {"hit": {"damage": 6.0, "posture_damage": 10.0}, "shape": circle, "size": 110.0 * S, "reach": 110.0 * S,
          "trigger_distance": 200.0 * S, "windup_time": 0.8, "recovery_time": 1.0, "cooldown": 2.5, "hold_seconds": 2.0},
@@ -68,7 +68,7 @@ def create(ctx):
     # a hero caught loses enemy plates, the compass and target marks for 6 s, with Weakening. Ink blots on the heroes
     # leave Weakening pools. Weak point: the blank face.
     editor = make_enemy(
-        "DA_ELEnemyEditorOfNames", "ELITEENEMY_60011", "Editor of Names", unreal.ELEnemyRole.AREA_CONTROL,
+        "DA_EnemyEditorOfNames", "ELITEENEMY_60011", "Editor of Names", unreal.EnemyRole_AF.AREA_CONTROL,
         {"max_health": 160.0, "max_posture": 110.0, "move_speed": 250.0 * S, "damage_reduction": 0.1},
         {"hit": {"damage": 14.0, "posture_damage": 18.0}, "shape": line, "size": 60.0 * S, "reach": 700.0 * S,
          "trigger_distance": 700.0 * S, "windup_time": 1.2, "recovery_time": 1.0, "cooldown": 2.0,
@@ -87,7 +87,7 @@ def create(ctx):
     # Its oath binds the two nearest allies (a chain of ink to each): they take 30% less damage while it stands. Its
     # book-chain sweeps around it. Weak point: the oath book on its back - flank it.
     librarian = make_enemy(
-        "DA_ELEnemyLibrarianOfOaths", "ELITEENEMY_60012", "Librarian of Oaths", unreal.ELEnemyRole.SUPPORT,
+        "DA_EnemyLibrarianOfOaths", "ELITEENEMY_60012", "Librarian of Oaths", unreal.EnemyRole_AF.SUPPORT,
         {"max_health": 220.0, "max_posture": 170.0, "move_speed": 200.0 * S, "damage_reduction": 0.15},
         {"hit": {"damage": 16.0, "posture_damage": 30.0}, "shape": circle, "size": 260.0 * S, "reach": 0.0,
          "trigger_distance": 260.0 * S, "windup_time": 1.3, "recovery_time": 1.2, "cooldown": 1.6,
@@ -103,7 +103,7 @@ def create(ctx):
     def anchor(name, code, display, model, height=0.55):
         """A phase anchor: a still enemy with a static model; height = capsule scale (0.55 = 3.2 m, 0.6 = 3.5 m)."""
         data = make_enemy(
-            name, code, display, unreal.ELEnemyRole.SUPPORT,
+            name, code, display, unreal.EnemyRole_AF.SUPPORT,
             {"max_health": 40.0, "max_posture": 999.0, "move_speed": 0.0},
             {"hit": {"damage": 0.0, "posture_damage": 0.0}, "shape": circle, "size": 30.0, "reach": 0.0,
              "trigger_distance": 0.0, "windup_time": 1.0, "recovery_time": 1.0, "cooldown": 99.0},
@@ -113,12 +113,12 @@ def create(ctx):
         save(data)
         return data
 
-    contract = anchor("DA_ELEnemyContract", "MINIBOSSENEMY_70006_CONTRACT", "Contract", "Contract/SM_ELContract")
-    false_contract = anchor("DA_ELEnemyFalseContract", "MINIBOSSENEMY_70006_FALSE", "False Contract", "Contract/SM_ELFalseContract")
+    contract = anchor("DA_EnemyContract", "MINIBOSSENEMY_70006_CONTRACT", "Contract", "Contract/SM_Contract")
+    false_contract = anchor("DA_EnemyFalseContract", "MINIBOSSENEMY_70006_FALSE", "False Contract", "Contract/SM_FalseContract")
     # In Blind Name the false contracts look exactly like the real one: only the ink line to the Witness tells.
-    blind_contract = anchor("DA_ELEnemyBlindContract", "MINIBOSSENEMY_70006_BLIND", "Contract", "Contract/SM_ELContract")
-    law_seal = anchor("DA_ELEnemyLawSeal", "BOSSENEMY_80006_SEAL", "Law Seal", "Contract/SM_ELLawSeal", 0.6)
-    mask = anchor("DA_ELEnemyOrdisMask", "GUARDIANENEMY_90006_MASK", "Mask of Judgment", "Contract/SM_ELLawSeal", 0.6)
+    blind_contract = anchor("DA_EnemyBlindContract", "MINIBOSSENEMY_70006_BLIND", "Contract", "Contract/SM_Contract")
+    law_seal = anchor("DA_EnemyLawSeal", "BOSSENEMY_80006_SEAL", "Law Seal", "Contract/SM_LawSeal", 0.6)
+    mask = anchor("DA_EnemyOrdisMask", "GUARDIANENEMY_90006_MASK", "Mask of Judgment", "Contract/SM_LawSeal", 0.6)
 
     # ---------- Mini-boss: Sealed Witness ----------
     pages = {"hit": {"damage": 12.0, "posture_damage": 12.0}, "shape": circle, "size": 120.0 * S, "reach": 0.0,
@@ -142,7 +142,7 @@ def create(ctx):
     # (MINIBOSSENEMY_70006: break the false contracts and identify the real one; vulnerability opens after the correct
     # contract is destroyed.) Weak point: the face behind the slit of the sarcophagus.
     witness = make_enemy(
-        "DA_ELEnemySealedWitness", "MINIBOSSENEMY_70006", "Sealed Witness", unreal.ELEnemyRole.MINI_BOSS,
+        "DA_EnemySealedWitness", "MINIBOSSENEMY_70006", "Sealed Witness", unreal.EnemyRole_AF.MINI_BOSS,
         {"max_health": 650.0, "max_posture": 280.0, "move_speed": 0.0},
         pages, 1300.0 * S, 0.0, unreal.LinearColor(0.7, 0.62, 0.45, 1.0), unreal.Vector(1.9, 1.9, 1.88),
         weak_point(30.0, 0.0, 84.0, 22.0))
@@ -163,8 +163,8 @@ def create(ctx):
     sentence = {"hit": {"damage": 12.0, "posture_damage": 14.0}, "shape": circle, "size": 130.0 * S, "reach": 0.0,
                 "trigger_distance": 1800.0 * S, "windup_time": 1.6, "recovery_time": 0.7, "cooldown": 1.6,
                 "placement": on_targets, "marker_count": 3, "marker_scatter": 350.0 * S}
-    no_jump, no_heal, no_close, no_dash, keep_moving = (unreal.ELLaw.NO_JUMP, unreal.ELLaw.NO_HEAL, unreal.ELLaw.NO_CLOSE,
-                                                        unreal.ELLaw.NO_DASH, unreal.ELLaw.KEEP_MOVING)
+    no_jump, no_heal, no_close, no_dash, keep_moving = (unreal.Law_AF.NO_JUMP, unreal.Law_AF.NO_HEAL, unreal.Law_AF.NO_CLOSE,
+                                                        unreal.Law_AF.NO_DASH, unreal.Law_AF.KEEP_MOVING)
 
     def law_phase(name, starts, attacks, laws, at_once, interval, verdict=False, seals=0, seal_data=None):
         entry = phase(name, starts, attacks, anchors=seals, anchor_data=seal_data, anchor_distance=800.0 * S)
@@ -182,7 +182,7 @@ def create(ctx):
     # (BOSSENEMY_80006: imposes conditions such as "do not jump", "do not heal", "do not stand close"; violations are
     # punished, but a readable alternative always exists.) Weak point: the blank face.
     judge = make_enemy(
-        "DA_ELEnemyJudge", "BOSSENEMY_80006", "Judge of Unwritten Names", unreal.ELEnemyRole.BOSS,
+        "DA_EnemyJudge", "BOSSENEMY_80006", "Judge of Unwritten Names", unreal.EnemyRole_AF.BOSS,
         {"max_health": 1500.0, "max_posture": 340.0, "move_speed": 90.0 * S, "damage_reduction": 0.1},
         scales, 3000.0 * S, 700.0 * S, unreal.LinearColor(0.12, 0.1, 0.16, 1.0), unreal.Vector(2.2, 2.2, 2.24),
         weak_point(30.0, 0.0, 112.0, 24.0))
@@ -208,13 +208,13 @@ def create(ctx):
     # (GUARDIANENEMY_90006: judges the player's actions in combat but always provides a readable alternative; tests
     # discipline and understanding of the rules.) Weak point: the great mask at the pivot of the beam.
     ordis = make_enemy(
-        "DA_ELEnemyOrdis", "GUARDIANENEMY_90006", "Aspect of Ordis: Nameless Judgment", unreal.ELEnemyRole.GUARDIAN,
+        "DA_EnemyOrdis", "GUARDIANENEMY_90006", "Aspect of Ordis: Nameless Judgment", unreal.EnemyRole_AF.GUARDIAN,
         {"max_health": 2200.0, "max_posture": 420.0, "move_speed": 0.0, "damage_reduction": 0.15},
         masks, 3200.0 * S, 0.0, unreal.LinearColor(0.7, 0.72, 0.8, 1.0), unreal.Vector(3.0, 3.0, 2.95),
         weak_point(43.0, 0.0, 235.0, 32.0))
     ordis.set_editor_property("stationary", True)
-    ordis.set_editor_property("static_model", unreal.load_asset(art + "Ordis/SM_ELOrdis"))
-    ordis.set_editor_property("landmark_model", unreal.load_asset(art + "Ordis/SM_ELOrdisBeacon"))
+    ordis.set_editor_property("static_model", unreal.load_asset(art + "Ordis/SM_Ordis"))
+    ordis.set_editor_property("landmark_model", unreal.load_asset(art + "Ordis/SM_OrdisBeacon"))
     ordis.set_editor_property("landmark_scale", unreal.Vector(6.0, 6.0, 12.0))
     ordis.set_editor_property("phases", [
         law_phase("Scales of Deeds", 1.0, [masks, weigh], [no_dash, keep_moving, no_jump], 1, 10.0),

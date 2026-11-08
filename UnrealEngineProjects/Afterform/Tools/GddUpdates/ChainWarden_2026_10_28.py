@@ -1,7 +1,7 @@
 """
 GDD update of 2026-10-28: prototype of the mini-boss Warden of the Celestial Chain (section 15), both languages
 (python -X utf8 Tools/GddUpdates/ChainWarden_2026_10_28.py). Safe to run again.
-The numbers match Tools/CreateTestContent.py (DA_ELEnemyChainWarden, DA_ELEnemyChainAnchor).
+The numbers match Tools/CreateTestContent.py (DA_EnemyChainWarden, DA_EnemyChainAnchor).
 """
 
 import os

@@ -1,0 +1,12 @@
+{
+ "kind": "weapon",
+ "parts": [
+  "GlowFire",
+  "Gold",
+  "Gold_1",
+  "Metal",
+  "VelvetRed",
+  "VelvetViolet"
+ ],
+ "sockets": {}
+}

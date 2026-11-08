@@ -7,9 +7,9 @@ without rebuilding the materials. Safe to run again.
 
 import unreal
 
-texture = unreal.load_asset("/Game/Afterform/Materials/T_ELVoxelNoise")
+texture = unreal.load_asset("/Game/Afterform/Materials/T_VoxelNoise")
 texture.set_editor_property("mip_gen_settings", unreal.TextureMipGenSettings.TMGS_NO_MIPMAPS)
 texture.set_editor_property("never_stream", True)
 texture.set_editor_property("filter", unreal.TextureFilter.TF_NEAREST)
 unreal.EditorAssetLibrary.save_loaded_asset(texture, False)
-unreal.log("[AfterformMaterials] T_ELVoxelNoise: no mips, never streamed")
+unreal.log("[AfterformMaterials] T_VoxelNoise: no mips, never streamed")

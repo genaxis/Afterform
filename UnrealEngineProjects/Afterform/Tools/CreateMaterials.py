@@ -3,12 +3,12 @@ Builds the world materials of the Art Bible (GDD 5.5, Afterform_ArtData, sheet M
   UnrealEditor-Cmd.exe Afterform.uproject -run=pythonscript -script="<path>/Tools/CreateMaterials.py" -unattended -nosplash
 
 Everything lands in /Game/Afterform/Materials:
-  T_ELVoxelNoise     the shared mask texture from Tools/MakeMaterialTextures.py,
-  M_ELSurface        opaque world surfaces, voxel pattern in world space, cracks and heat can glow,
-  M_ELGlass          see-through soul and crystal surfaces,
-  M_ELTelegraph      danger zones: a clean outline at a constant width, never touched by the scene's light,
-  M_ELStatusOverlay  a glow drawn over a body (mesh overlay material), the silhouette stays free,
-  M_ELSkyDome        the sky of a dimension,
+  T_VoxelNoise     the shared mask texture from Tools/MakeMaterialTextures.py,
+  M_Surface        opaque world surfaces, voxel pattern in world space, cracks and heat can glow,
+  M_Glass          see-through soul and crystal surfaces,
+  M_Telegraph      danger zones: a clean outline at a constant width, never touched by the scene's light,
+  M_StatusOverlay  a glow drawn over a body (mesh overlay material), the silhouette stays free,
+  M_SkyDome        the sky of a dimension,
   MI_EL*             one instance per material of the Art Bible, plus the Forge's own surfaces.
 Running it again rebuilds the graphs and overwrites the values.
 """
@@ -18,7 +18,7 @@ import os
 import unreal
 
 MATERIALS = "/Game/Afterform/Materials"
-TEXTURE_FILE = r"D:\Gamedev\Assets\Export\Materials\T_ELVoxelNoise.png"
+TEXTURE_FILE = r"D:\Gamedev\Assets\Export\Materials\T_VoxelNoise.png"
 
 asset_tools = unreal.AssetToolsHelpers.get_asset_tools()
 asset_library = unreal.EditorAssetLibrary
@@ -49,7 +49,7 @@ def import_noise():
     task.automated = True
     task.save = False
     asset_tools.import_asset_tasks([task])
-    texture = unreal.load_asset(MATERIALS + "/T_ELVoxelNoise")
+    texture = unreal.load_asset(MATERIALS + "/T_VoxelNoise")
     if texture is None:
         raise RuntimeError("Missing " + TEXTURE_FILE + ": run Tools/MakeMaterialTextures.py first")
     texture.set_editor_property("srgb", False)
@@ -137,7 +137,7 @@ def noise_sample(material, texture, uv, x, y):
 
 def create_surface(texture):
     """Opaque master: two colors mixed by the voxel, plate and patch masks; cracks and heat can glow."""
-    material = fresh_material("M_ELSurface")
+    material = fresh_material("M_Surface")
 
     cell = scalar(material, "Cell", 10.0, -1900, -300)
     uv = noise_uv(material, cell, -1500, -300)
@@ -216,13 +216,13 @@ def create_surface(texture):
     material.set_editor_property("used_with_static_lighting", False)
     graph.recompile_material(material)
     asset_library.save_loaded_asset(material)
-    log("Material M_ELSurface")
+    log("Material M_Surface")
     return material
 
 
 def create_glass(texture):
     """See-through master: a soft inner light, stronger edges (GDD 5.5: strong gloss only on crystals, water, glass, ice)."""
-    material = fresh_material("M_ELGlass")
+    material = fresh_material("M_Glass")
     material.set_editor_property("blend_mode", unreal.BlendMode.BLEND_TRANSLUCENT)
     material.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_UNLIT)
 
@@ -248,7 +248,7 @@ def create_glass(texture):
     graph.connect_material_property(opacity, "", unreal.MaterialProperty.MP_OPACITY)
     graph.recompile_material(material)
     asset_library.save_loaded_asset(material)
-    log("Material M_ELGlass")
+    log("Material M_Glass")
     return material
 
 
@@ -258,7 +258,7 @@ def create_telegraph():
     never dims a warning. The code gives the zone's real half sizes in cm, the outline keeps one width on any zone.
     The meshes are the engine's unit shapes: 100 cm across, the point runs from -50 to 50.
     """
-    material = fresh_material("M_ELTelegraph")
+    material = fresh_material("M_Telegraph")
     material.set_editor_property("blend_mode", unreal.BlendMode.BLEND_TRANSLUCENT)
     material.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_UNLIT)
 
@@ -288,13 +288,13 @@ def create_telegraph():
     graph.connect_material_property(opacity, "", unreal.MaterialProperty.MP_OPACITY)
     graph.recompile_material(material)
     asset_library.save_loaded_asset(material)
-    log("Material M_ELTelegraph")
+    log("Material M_Telegraph")
     return material
 
 
 def create_status_overlay():
     """Drawn over a body as a mesh overlay: light only along the edges, so the body and its silhouette stay visible."""
-    material = fresh_material("M_ELStatusOverlay")
+    material = fresh_material("M_StatusOverlay")
     material.set_editor_property("blend_mode", unreal.BlendMode.BLEND_ADDITIVE)
     material.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_UNLIT)
     fresnel = graph.create_material_expression(material, unreal.MaterialExpressionFresnel, -700, 200)
@@ -310,13 +310,13 @@ def create_status_overlay():
     material.set_editor_property("used_with_skeletal_mesh", True)
     graph.recompile_material(material)
     asset_library.save_loaded_asset(material)
-    log("Material M_ELStatusOverlay")
+    log("Material M_StatusOverlay")
     return material
 
 
 def create_sky(texture):
     """A sky dome: dark at the top, the dimension's glow along the horizon, slow smoke; the sky light captures it."""
-    material = fresh_material("M_ELSkyDome")
+    material = fresh_material("M_SkyDome")
     material.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_UNLIT)
     material.set_editor_property("two_sided", True)
     material.set_editor_property("is_sky", True)
@@ -341,7 +341,7 @@ def create_sky(texture):
     graph.connect_material_property(color, "", unreal.MaterialProperty.MP_EMISSIVE_COLOR)
     graph.recompile_material(material)
     asset_library.save_loaded_asset(material)
-    log("Material M_ELSkyDome")
+    log("Material M_SkyDome")
     return material
 
 
@@ -372,181 +372,181 @@ def surface(name, parent, dark, light, glow=None, **scalars):
 
 
 def create_art_bible_set(surface_master, glass_master):
-    """The list of GDD 5.5 / ArtData MATERIALS. M_TelegraphDanger = M_ELTelegraph, M_StatusOverlay = M_ELStatusOverlay."""
-    surface("MI_ELBetweenStone", surface_master, "#111827", "#2A2638", "#5F6878", CrackWidth=0.3, CrackDark=-1.5, RoughnessLow=0.85, RoughnessHigh=0.95)
-    surface("MI_ELMemoryGold", surface_master, "#B9A56E", "#F1DFA3", "#F1DFA3", FlatGlow=1.2, PulseSpeed=1.2, CrackWidth=0.0, RoughnessLow=0.5, RoughnessHigh=0.7)
-    surface("MI_ELRunicSeam", surface_master, "#111827", "#1B2233", "#A7F6FF", CrackWidth=0.12, CrackDark=0.0, CrackGlow=0.6, PulseSpeed=1.5)
-    surface("MI_ELLivingRoot", surface_master, "#2A2415", "#3C5944", "#D99B32", PlateAmount=0.15, PatchAmount=0.8, HeatStart=0.62, HeatGlow=0.5, PulseSpeed=0.8)
-    surface("MI_ELChainIron", surface_master, "#0F1013", "#34363C", "#FF7A1E", PlateAmount=0.75, PatchAmount=0.5, CrackWidth=0.1, CrackGlow=0.12,
+    """The list of GDD 5.5 / ArtData MATERIALS. M_TelegraphDanger = M_Telegraph, M_StatusOverlay = M_StatusOverlay."""
+    surface("MI_BetweenStone", surface_master, "#111827", "#2A2638", "#5F6878", CrackWidth=0.3, CrackDark=-1.5, RoughnessLow=0.85, RoughnessHigh=0.95)
+    surface("MI_MemoryGold", surface_master, "#B9A56E", "#F1DFA3", "#F1DFA3", FlatGlow=1.2, PulseSpeed=1.2, CrackWidth=0.0, RoughnessLow=0.5, RoughnessHigh=0.7)
+    surface("MI_RunicSeam", surface_master, "#111827", "#1B2233", "#A7F6FF", CrackWidth=0.12, CrackDark=0.0, CrackGlow=0.6, PulseSpeed=1.5)
+    surface("MI_LivingRoot", surface_master, "#2A2415", "#3C5944", "#D99B32", PlateAmount=0.15, PatchAmount=0.8, HeatStart=0.62, HeatGlow=0.5, PulseSpeed=0.8)
+    surface("MI_ChainIron", surface_master, "#0F1013", "#34363C", "#FF7A1E", PlateAmount=0.75, PatchAmount=0.5, CrackWidth=0.1, CrackGlow=0.12,
             Metallic=0.2, RoughnessLow=0.45, RoughnessHigh=0.72)
-    surface("MI_ELMoltenCore", surface_master, "#120704", "#2A0D05", "#FF6A14", VoxelAmount=0.3, PlateAmount=0.1, PatchAmount=0.9, HeatStart=0.34,
+    surface("MI_MoltenCore", surface_master, "#120704", "#2A0D05", "#FF6A14", VoxelAmount=0.3, PlateAmount=0.1, PatchAmount=0.9, HeatStart=0.34,
             HeatGlow=2.2, CrackWidth=0.45, CrackGlow=1.6, PulseSpeed=1.1)
-    surface("MI_ELAshBone", surface_master, "#6E665A", "#A79C8A", None, PlateAmount=0.2, PatchAmount=0.5, CrackDark=0.4, RoughnessLow=0.85, RoughnessHigh=0.97, Specular=0.25)
-    surface("MI_ELArchiveInk", surface_master, "#0A0E16", "#1D273B", "#8FB5D9", PlateAmount=0.7, CrackWidth=0.14, CrackGlow=0.3)
-    surface("MI_ELBellBronze", surface_master, "#3A3324", "#8A6B3D", None, PlateAmount=0.25, PatchAmount=0.9, Metallic=0.5, RoughnessLow=0.5, RoughnessHigh=0.75)
-    surface("MI_ELFuneralIce", surface_master, "#2C4F73", "#8FB5D9", "#E4F2FF", PlateAmount=0.3, CrackWidth=0.3, CrackDark=-2.0, CrackGlow=0.1, RoughnessLow=0.08, RoughnessHigh=0.2, Specular=0.7)
-    surface("MI_ELChaosFracture", surface_master, "#100617", "#25212D", "#B833FF", CrackWidth=0.3, CrackDark=0.0, CrackGlow=1.8, PulseSpeed=2.4)
-    surface("MI_ELGlitchEdge", surface_master, "#0C1420", "#25212D", "#32D7FF", CrackWidth=0.45, CrackDark=0.0, CrackGlow=2.0, FlickerRate=7.0)
-    make_instance("MI_ELSoulGlass", glass_master, {"Glow": 0.45, "OpacityInner": 0.22, "OpacityEdge": 0.8},
+    surface("MI_AshBone", surface_master, "#6E665A", "#A79C8A", None, PlateAmount=0.2, PatchAmount=0.5, CrackDark=0.4, RoughnessLow=0.85, RoughnessHigh=0.97, Specular=0.25)
+    surface("MI_ArchiveInk", surface_master, "#0A0E16", "#1D273B", "#8FB5D9", PlateAmount=0.7, CrackWidth=0.14, CrackGlow=0.3)
+    surface("MI_BellBronze", surface_master, "#3A3324", "#8A6B3D", None, PlateAmount=0.25, PatchAmount=0.9, Metallic=0.5, RoughnessLow=0.5, RoughnessHigh=0.75)
+    surface("MI_FuneralIce", surface_master, "#2C4F73", "#8FB5D9", "#E4F2FF", PlateAmount=0.3, CrackWidth=0.3, CrackDark=-2.0, CrackGlow=0.1, RoughnessLow=0.08, RoughnessHigh=0.2, Specular=0.7)
+    surface("MI_ChaosFracture", surface_master, "#100617", "#25212D", "#B833FF", CrackWidth=0.3, CrackDark=0.0, CrackGlow=1.8, PulseSpeed=2.4)
+    surface("MI_GlitchEdge", surface_master, "#0C1420", "#25212D", "#32D7FF", CrackWidth=0.45, CrackDark=0.0, CrackGlow=2.0, FlickerRate=7.0)
+    make_instance("MI_SoulGlass", glass_master, {"Glow": 0.45, "OpacityInner": 0.22, "OpacityEdge": 0.8},
                   {"InnerColor": linear("#45D6D0"), "EdgeColor": linear("#BFFFFA")})
-    make_instance("MI_ELLivingCrystal", glass_master, {"Glow": 0.5, "OpacityInner": 0.45, "OpacityEdge": 0.95},
+    make_instance("MI_LivingCrystal", glass_master, {"Glow": 0.5, "OpacityInner": 0.45, "OpacityEdge": 0.95},
                   {"InnerColor": linear("#62E6A6"), "EdgeColor": linear("#D8FFEF")})
 
 
 def create_interworld_set(surface_master, sky_master):
     """The Abode of Echoes (ArtData PALETTES 5.3.2: cold stone, grey-violet, gold memory, turquoise souls, crimson veins)."""
-    surface("MI_ELInterworldFloor", surface_master, "#232A3C", "#3A3F55", "#9E2448", PlateAmount=0.5, PatchAmount=0.4, VoxelAmount=0.3, CrackWidth=0.14, CrackDark=0.2,
+    surface("MI_InterworldFloor", surface_master, "#232A3C", "#3A3F55", "#9E2448", PlateAmount=0.5, PatchAmount=0.4, VoxelAmount=0.3, CrackWidth=0.14, CrackDark=0.2,
             CrackGlow=0.7, PulseSpeed=0.7, RoughnessLow=0.75, RoughnessHigh=0.92)
-    surface("MI_ELInterworldPath", surface_master, "#2F2B3E", "#4E4A5E", "#45D6D0", PlateAmount=0.6, PatchAmount=0.35, VoxelAmount=0.3, CrackWidth=0.12, CrackDark=0.3,
+    surface("MI_InterworldPath", surface_master, "#2F2B3E", "#4E4A5E", "#45D6D0", PlateAmount=0.6, PatchAmount=0.35, VoxelAmount=0.3, CrackWidth=0.12, CrackDark=0.3,
             CrackGlow=0.25, PulseSpeed=0.9, RoughnessLow=0.75, RoughnessHigh=0.92)
-    surface("MI_ELInterworldRune", surface_master, "#232A3C", "#3A3F55", "#A7F6FF", PlateAmount=0.4, PatchAmount=0.35, VoxelAmount=0.3, CrackWidth=0.09, CrackDark=0.0,
+    surface("MI_InterworldRune", surface_master, "#232A3C", "#3A3F55", "#A7F6FF", PlateAmount=0.4, PatchAmount=0.35, VoxelAmount=0.3, CrackWidth=0.09, CrackDark=0.0,
             CrackGlow=0.3, PulseSpeed=1.1, RoughnessLow=0.75, RoughnessHigh=0.92)
-    surface("MI_ELObeliskStone", surface_master, "#1C2233", "#343A50", "#F1DFA3", PlateAmount=0.6, PatchAmount=0.4, CrackWidth=0.16, CrackDark=0.0, CrackGlow=0.9, PulseSpeed=0.8)
-    surface("MI_ELSoulTrace", surface_master, "#0E2C2C", "#123B3A", "#45D6D0", FlatGlow=0.45, PulseSpeed=1.4)
-    surface("MI_ELMemoryFire", surface_master, "#B9A56E", "#F1DFA3", "#F1DFA3", FlatGlow=0.45, PulseSpeed=1.2, CrackWidth=0.0, RoughnessLow=0.5, RoughnessHigh=0.7)
-    surface("MI_ELRiftGlow", surface_master, "#120B1F", "#1E1233", "#7A3BD6", FlatGlow=0.5, CrackWidth=0.4, CrackDark=0.0, CrackGlow=2.0, PulseSpeed=0.6, Cell=60.0)
-    make_instance("MI_ELSkyInterworld", sky_master, {"SmokeScale": 0.5},
+    surface("MI_ObeliskStone", surface_master, "#1C2233", "#343A50", "#F1DFA3", PlateAmount=0.6, PatchAmount=0.4, CrackWidth=0.16, CrackDark=0.0, CrackGlow=0.9, PulseSpeed=0.8)
+    surface("MI_SoulTrace", surface_master, "#0E2C2C", "#123B3A", "#45D6D0", FlatGlow=0.45, PulseSpeed=1.4)
+    surface("MI_MemoryFire", surface_master, "#B9A56E", "#F1DFA3", "#F1DFA3", FlatGlow=0.45, PulseSpeed=1.2, CrackWidth=0.0, RoughnessLow=0.5, RoughnessHigh=0.7)
+    surface("MI_RiftGlow", surface_master, "#120B1F", "#1E1233", "#7A3BD6", FlatGlow=0.5, CrackWidth=0.4, CrackDark=0.0, CrackGlow=2.0, PulseSpeed=0.6, Cell=60.0)
+    make_instance("MI_SkyInterworld", sky_master, {"SmokeScale": 0.5},
                   {"ZenithColor": linear("#020308"), "HorizonColor": linear("#0A0714"), "SmokeColor": linear("#10142C")})
 
 
 def create_abyss_set(surface_master, glass_master, sky_master):
     """The Abyss of Broken Forms (ArtData PALETTES 5.3.3: ash graphite, white-turquoise seams, the traces of the three worlds)."""
-    surface("MI_ELAbyssStone", surface_master, "#252733", "#3D3F50", "#A7F6FF", PlateAmount=0.3, PatchAmount=0.45, VoxelAmount=0.3, CrackWidth=0.08, CrackDark=0.3,
+    surface("MI_AbyssStone", surface_master, "#252733", "#3D3F50", "#A7F6FF", PlateAmount=0.3, PatchAmount=0.45, VoxelAmount=0.3, CrackWidth=0.08, CrackDark=0.3,
             CrackGlow=0.2, PulseSpeed=1.0, RoughnessLow=0.75, RoughnessHigh=0.92)
-    surface("MI_ELAbyssSeam", surface_master, "#1E2030", "#34364A", "#A7F6FF", PlateAmount=0.3, PatchAmount=0.3, VoxelAmount=0.3, CrackWidth=0.2, CrackDark=0.0,
+    surface("MI_AbyssSeam", surface_master, "#1E2030", "#34364A", "#A7F6FF", PlateAmount=0.3, PatchAmount=0.3, VoxelAmount=0.3, CrackWidth=0.2, CrackDark=0.0,
             CrackGlow=0.7, PulseSpeed=1.4, RoughnessLow=0.75, RoughnessHigh=0.92)
-    surface("MI_ELLightThread", surface_master, "#0E2030", "#123040", "#A7F6FF", FlatGlow=0.6, PulseSpeed=0.8)
+    surface("MI_LightThread", surface_master, "#0E2030", "#123040", "#A7F6FF", FlatGlow=0.6, PulseSpeed=0.8)
     for key, color in (("Eydora", "#A9D653"), ("Mnemora", "#91B7E8"), ("NarKael", "#C13BFF")):
-        surface("MI_ELTrace" + key, surface_master, "#101018", "#181820", color, FlatGlow=0.5, PulseSpeed=0.9)
-        surface("MI_ELPortal" + key, surface_master, "#1A1B26", "#2C2E3C", color, FlatGlow=0.9, PlateAmount=0.3, PulseSpeed=1.6, CrackWidth=0.0)
-        make_instance("MI_ELPortalSurface" + key, glass_master, {"Glow": 0.14, "OpacityInner": 0.22, "OpacityEdge": 0.6}, {"InnerColor": linear(color), "EdgeColor": linear(color)})
+        surface("MI_Trace" + key, surface_master, "#101018", "#181820", color, FlatGlow=0.5, PulseSpeed=0.9)
+        surface("MI_Portal" + key, surface_master, "#1A1B26", "#2C2E3C", color, FlatGlow=0.9, PlateAmount=0.3, PulseSpeed=1.6, CrackWidth=0.0)
+        make_instance("MI_PortalSurface" + key, glass_master, {"Glow": 0.14, "OpacityInner": 0.22, "OpacityEdge": 0.6}, {"InnerColor": linear(color), "EdgeColor": linear(color)})
     for key, color in (("Return", "#45D6D0"), ("Deeper", "#C86A32"), ("Heart", "#F2E6C8")):
-        surface("MI_ELPortal" + key, surface_master, "#1A1B26", "#2C2E3C", color, FlatGlow=0.9, PlateAmount=0.3, PulseSpeed=1.6, CrackWidth=0.0)
-        make_instance("MI_ELPortalSurface" + key, glass_master, {"Glow": 0.14, "OpacityInner": 0.22, "OpacityEdge": 0.6}, {"InnerColor": linear(color), "EdgeColor": linear(color)})
-        surface("MI_ELBeam" + key, surface_master, "#101018", "#181820", color, FlatGlow=1.1, PulseSpeed=1.0)
-    make_instance("MI_ELSkyAbyss", sky_master, {"SmokeScale": 0.7},
+        surface("MI_Portal" + key, surface_master, "#1A1B26", "#2C2E3C", color, FlatGlow=0.9, PlateAmount=0.3, PulseSpeed=1.6, CrackWidth=0.0)
+        make_instance("MI_PortalSurface" + key, glass_master, {"Glow": 0.14, "OpacityInner": 0.22, "OpacityEdge": 0.6}, {"InnerColor": linear(color), "EdgeColor": linear(color)})
+        surface("MI_Beam" + key, surface_master, "#101018", "#181820", color, FlatGlow=1.1, PulseSpeed=1.0)
+    make_instance("MI_SkyAbyss", sky_master, {"SmokeScale": 0.7},
                   {"ZenithColor": linear("#03040A"), "HorizonColor": linear("#120B1F"), "SmokeColor": linear("#1C0F30")})
 
 
 def create_forge_set(surface_master):
     """The Forge of Heavenly Chains (ArtData PALETTES: black iron, chain grey, molten orange, fire seams)."""
-    surface("MI_ELForgeFloor", surface_master, "#34353A", "#4C4E54", "#FF7A1E", PlateAmount=0.5, PatchAmount=0.4, VoxelAmount=0.3, CrackWidth=0.16,
+    surface("MI_ForgeFloor", surface_master, "#34353A", "#4C4E54", "#FF7A1E", PlateAmount=0.5, PatchAmount=0.4, VoxelAmount=0.3, CrackWidth=0.16,
             CrackDark=0.6, CrackGlow=0.0, Metallic=0.1, RoughnessLow=0.6, RoughnessHigh=0.85)
-    surface("MI_ELForgeArenaFloor", surface_master, "#2C2C31", "#46474D", "#FF5A14", PlateAmount=0.55, PatchAmount=0.5, VoxelAmount=0.3, CrackWidth=0.12,
+    surface("MI_ForgeArenaFloor", surface_master, "#2C2C31", "#46474D", "#FF5A14", PlateAmount=0.55, PatchAmount=0.5, VoxelAmount=0.3, CrackWidth=0.12,
             CrackDark=0.2, CrackGlow=0.8, PulseSpeed=1.0, Metallic=0.1, RoughnessLow=0.6, RoughnessHigh=0.85)
-    surface("MI_ELForgeHotIron", surface_master, "#120D0B", "#2E2520", "#FF6A14", PlateAmount=0.7, PatchAmount=0.8, HeatStart=0.6, HeatGlow=1.2,
+    surface("MI_ForgeHotIron", surface_master, "#120D0B", "#2E2520", "#FF6A14", PlateAmount=0.7, PatchAmount=0.8, HeatStart=0.6, HeatGlow=1.2,
             CrackWidth=0.14, CrackGlow=0.9, PulseSpeed=1.3, Metallic=0.2)
-    surface("MI_ELForgeRust", surface_master, "#2C1A12", "#6B4228", None, PlateAmount=0.5, PatchAmount=0.9, CrackDark=0.5, Metallic=0.15, RoughnessLow=0.7, RoughnessHigh=0.92)
-    surface("MI_ELForgeChainGold", surface_master, "#6E6048", "#A8966E", "#F1DFA3", PlateAmount=0.8, PatchAmount=0.4, CrackWidth=0.14, CrackGlow=0.4, PulseSpeed=0.9, Metallic=0.2)
+    surface("MI_ForgeRust", surface_master, "#2C1A12", "#6B4228", None, PlateAmount=0.5, PatchAmount=0.9, CrackDark=0.5, Metallic=0.15, RoughnessLow=0.7, RoughnessHigh=0.92)
+    surface("MI_ForgeChainGold", surface_master, "#6E6048", "#A8966E", "#F1DFA3", PlateAmount=0.8, PatchAmount=0.4, CrackWidth=0.14, CrackGlow=0.4, PulseSpeed=0.9, Metallic=0.2)
 
 
 def create_amber_set(surface_master, glass_master, sky_master):
     """Amber Metropolis (ArtData PALETTES: dark bronze, amber, graphite; accent electric turquoise; conductive veins)."""
-    surface("MI_ELAmberStreet", surface_master, "#17181B", "#2C2D31", "#2FE0D0", PlateAmount=0.6, PatchAmount=0.35, VoxelAmount=0.3, CrackWidth=0.1,
+    surface("MI_AmberStreet", surface_master, "#17181B", "#2C2D31", "#2FE0D0", PlateAmount=0.6, PatchAmount=0.35, VoxelAmount=0.3, CrackWidth=0.1,
             CrackDark=0.3, CrackGlow=0.35, PulseSpeed=1.1, Metallic=0.15, RoughnessLow=0.55, RoughnessHigh=0.8)
-    surface("MI_ELAmberTower", surface_master, "#1C130B", "#4A3220", "#FFA23A", PlateAmount=0.85, PatchAmount=0.3, HeatStart=0.66, HeatGlow=0.9,
+    surface("MI_AmberTower", surface_master, "#1C130B", "#4A3220", "#FFA23A", PlateAmount=0.85, PatchAmount=0.3, HeatStart=0.66, HeatGlow=0.9,
             CrackWidth=0.08, CrackGlow=0.2, PulseSpeed=0.5, Metallic=0.35, RoughnessLow=0.45, RoughnessHigh=0.7)
-    surface("MI_ELAmberGlowBlock", surface_master, "#7A3E08", "#C66A12", "#FFB347", FlatGlow=0.55, PlateAmount=0.4, CrackWidth=0.1, CrackGlow=0.6, PulseSpeed=0.7)
-    surface("MI_ELAmberConduit", surface_master, "#06201E", "#0B3533", "#2FE0D0", FlatGlow=0.9, PulseSpeed=1.8)
-    surface("MI_ELAmberBronzeMetal", surface_master, "#2A1A0C", "#6B4A26", None, PlateAmount=0.5, PatchAmount=0.7, Metallic=0.55, RoughnessLow=0.4, RoughnessHigh=0.65)
-    surface("MI_ELAmberArenaFloor", surface_master, "#1E1610", "#3A2A1A", "#FFA23A", PlateAmount=0.55, PatchAmount=0.4, VoxelAmount=0.3, CrackWidth=0.12,
+    surface("MI_AmberGlowBlock", surface_master, "#7A3E08", "#C66A12", "#FFB347", FlatGlow=0.55, PlateAmount=0.4, CrackWidth=0.1, CrackGlow=0.6, PulseSpeed=0.7)
+    surface("MI_AmberConduit", surface_master, "#06201E", "#0B3533", "#2FE0D0", FlatGlow=0.9, PulseSpeed=1.8)
+    surface("MI_AmberBronzeMetal", surface_master, "#2A1A0C", "#6B4A26", None, PlateAmount=0.5, PatchAmount=0.7, Metallic=0.55, RoughnessLow=0.4, RoughnessHigh=0.65)
+    surface("MI_AmberArenaFloor", surface_master, "#1E1610", "#3A2A1A", "#FFA23A", PlateAmount=0.55, PatchAmount=0.4, VoxelAmount=0.3, CrackWidth=0.12,
             CrackDark=0.2, CrackGlow=0.8, PulseSpeed=1.0, Metallic=0.2)
-    make_instance("MI_ELAmberGlass", glass_master, {"Glow": 0.35, "OpacityInner": 0.35, "OpacityEdge": 0.85},
+    make_instance("MI_AmberGlass", glass_master, {"Glow": 0.35, "OpacityInner": 0.35, "OpacityEdge": 0.85},
                   {"InnerColor": linear("#C66A12"), "EdgeColor": linear("#FFB347")})
-    make_instance("MI_ELSkyAmber", sky_master, {"SmokeScale": 0.45},
+    make_instance("MI_SkyAmber", sky_master, {"SmokeScale": 0.45},
                   {"ZenithColor": linear("#06090C"), "HorizonColor": linear("#3A1E08"), "SmokeColor": linear("#1E2A2A")})
 
 
 def create_silicon_set(surface_master, glass_master, sky_master):
     """Silicon Terraces (ArtData PALETTES: sandstone, glass, pale silicon; accents cold cyan and mirage purple)."""
-    surface("MI_ELSiliconSandFloor", surface_master, "#6B5A3E", "#9A845E", None, PlateAmount=0.25, PatchAmount=0.8, VoxelAmount=0.35,
+    surface("MI_SiliconSandFloor", surface_master, "#6B5A3E", "#9A845E", None, PlateAmount=0.25, PatchAmount=0.8, VoxelAmount=0.35,
             CrackDark=0.4, RoughnessLow=0.8, RoughnessHigh=0.95)
-    surface("MI_ELSiliconTerraceStone", surface_master, "#7E7462", "#B4A889", "#5FE6FF", PlateAmount=0.7, PatchAmount=0.35, VoxelAmount=0.3,
+    surface("MI_SiliconTerraceStone", surface_master, "#7E7462", "#B4A889", "#5FE6FF", PlateAmount=0.7, PatchAmount=0.35, VoxelAmount=0.3,
             CrackWidth=0.08, CrackDark=0.2, CrackGlow=0.25, PulseSpeed=0.8, RoughnessLow=0.7, RoughnessHigh=0.9)
-    surface("MI_ELSiliconPaleStone", surface_master, "#6D7480", "#A9B2BF", "#9B6BFF", PlateAmount=0.8, PatchAmount=0.3, CrackWidth=0.1, CrackGlow=0.3,
+    surface("MI_SiliconPaleStone", surface_master, "#6D7480", "#A9B2BF", "#9B6BFF", PlateAmount=0.8, PatchAmount=0.3, CrackWidth=0.1, CrackGlow=0.3,
             PulseSpeed=0.6, Metallic=0.15, RoughnessLow=0.35, RoughnessHigh=0.6)
-    surface("MI_ELSiliconCyanGlow", surface_master, "#0B2A33", "#10404D", "#5FE6FF", FlatGlow=0.9, PulseSpeed=1.4)
-    surface("MI_ELSiliconMirageGlow", surface_master, "#1A0F2E", "#2B1A4A", "#9B6BFF", FlatGlow=0.9, PulseSpeed=2.2)
-    surface("MI_ELSiliconArenaFloor", surface_master, "#5E6670", "#8C96A3", "#5FE6FF", PlateAmount=0.6, PatchAmount=0.3, VoxelAmount=0.3, CrackWidth=0.12,
+    surface("MI_SiliconCyanGlow", surface_master, "#0B2A33", "#10404D", "#5FE6FF", FlatGlow=0.9, PulseSpeed=1.4)
+    surface("MI_SiliconMirageGlow", surface_master, "#1A0F2E", "#2B1A4A", "#9B6BFF", FlatGlow=0.9, PulseSpeed=2.2)
+    surface("MI_SiliconArenaFloor", surface_master, "#5E6670", "#8C96A3", "#5FE6FF", PlateAmount=0.6, PatchAmount=0.3, VoxelAmount=0.3, CrackWidth=0.12,
             CrackDark=0.1, CrackGlow=0.7, PulseSpeed=0.9, Metallic=0.2, RoughnessLow=0.3, RoughnessHigh=0.55)
-    make_instance("MI_ELSiliconGlassPlate", glass_master, {"Glow": 0.3, "OpacityInner": 0.25, "OpacityEdge": 0.9},
+    make_instance("MI_SiliconGlassPlate", glass_master, {"Glow": 0.3, "OpacityInner": 0.25, "OpacityEdge": 0.9},
                   {"InnerColor": linear("#5FE6FF"), "EdgeColor": linear("#C9F6FF")})
-    make_instance("MI_ELSkySilicon", sky_master, {"SmokeScale": 0.3},
+    make_instance("MI_SkySilicon", sky_master, {"SmokeScale": 0.3},
                   {"ZenithColor": linear("#16202E"), "HorizonColor": linear("#8C8270"), "SmokeColor": linear("#4E4A5E")})
 
 
 def create_archive_set(surface_master, glass_master, sky_master):
     """Archive of the Nameless (ArtData PALETTES: parchment, ink, stone dust; accents red seals and blue archival light)."""
-    surface("MI_ELArchiveFloor", surface_master, "#2A2822", "#4A453A", "#8FB5D9", PlateAmount=0.75, PatchAmount=0.35, VoxelAmount=0.3, CrackWidth=0.08,
+    surface("MI_ArchiveFloor", surface_master, "#2A2822", "#4A453A", "#8FB5D9", PlateAmount=0.75, PatchAmount=0.35, VoxelAmount=0.3, CrackWidth=0.08,
             CrackDark=0.3, CrackGlow=0.25, PulseSpeed=0.6, RoughnessLow=0.75, RoughnessHigh=0.92)
-    surface("MI_ELArchiveStone", surface_master, "#1C1E24", "#3A3D46", "#8FB5D9", PlateAmount=0.85, PatchAmount=0.3, CrackWidth=0.1, CrackGlow=0.2,
+    surface("MI_ArchiveStone", surface_master, "#1C1E24", "#3A3D46", "#8FB5D9", PlateAmount=0.85, PatchAmount=0.3, CrackWidth=0.1, CrackGlow=0.2,
             PulseSpeed=0.5, RoughnessLow=0.7, RoughnessHigh=0.9)
-    surface("MI_ELArchiveParchment", surface_master, "#8A7A5C", "#C9B992", None, PlateAmount=0.3, PatchAmount=0.7, VoxelAmount=0.4, CrackDark=0.35,
+    surface("MI_ArchiveParchment", surface_master, "#8A7A5C", "#C9B992", None, PlateAmount=0.3, PatchAmount=0.7, VoxelAmount=0.4, CrackDark=0.35,
             RoughnessLow=0.85, RoughnessHigh=0.97)
-    surface("MI_ELArchiveBlueGlow", surface_master, "#0C1A2B", "#16304A", "#8FB5D9", FlatGlow=0.9, PulseSpeed=0.9)
-    surface("MI_ELArchiveSealGlow", surface_master, "#3A0808", "#5C1010", "#E0443A", FlatGlow=0.9, PulseSpeed=1.6)
-    surface("MI_ELArchiveArenaFloor", surface_master, "#15171D", "#2A2E38", "#8FB5D9", PlateAmount=0.6, PatchAmount=0.3, VoxelAmount=0.3, CrackWidth=0.12,
+    surface("MI_ArchiveBlueGlow", surface_master, "#0C1A2B", "#16304A", "#8FB5D9", FlatGlow=0.9, PulseSpeed=0.9)
+    surface("MI_ArchiveSealGlow", surface_master, "#3A0808", "#5C1010", "#E0443A", FlatGlow=0.9, PulseSpeed=1.6)
+    surface("MI_ArchiveArenaFloor", surface_master, "#15171D", "#2A2E38", "#8FB5D9", PlateAmount=0.6, PatchAmount=0.3, VoxelAmount=0.3, CrackWidth=0.12,
             CrackDark=0.15, CrackGlow=0.7, PulseSpeed=0.8, RoughnessLow=0.6, RoughnessHigh=0.85)
-    make_instance("MI_ELSkyArchive", sky_master, {"SmokeScale": 0.4},
+    make_instance("MI_SkyArchive", sky_master, {"SmokeScale": 0.4},
                   {"ZenithColor": linear("#05070C"), "HorizonColor": linear("#2A3346"), "SmokeColor": linear("#3A352C")})
 
 
 def create_entropy_set(surface_master, glass_master, sky_master):
     """Entropy Engine (ArtData PALETTES: black metal, dark graphite; accents red, cyan, purple; Nar-Kael trace #C13BFF)."""
-    surface("MI_ELEntropyFloor", surface_master, "#121216", "#26262E", "#C13BFF", PlateAmount=0.8, PatchAmount=0.3, VoxelAmount=0.3, CrackWidth=0.1,
+    surface("MI_EntropyFloor", surface_master, "#121216", "#26262E", "#C13BFF", PlateAmount=0.8, PatchAmount=0.3, VoxelAmount=0.3, CrackWidth=0.1,
             CrackDark=0.2, CrackGlow=0.45, PulseSpeed=1.6, Metallic=0.35, RoughnessLow=0.45, RoughnessHigh=0.7)
-    surface("MI_ELEntropyMachine", surface_master, "#0C0C10", "#2E2E38", "#E8285C", PlateAmount=0.9, PatchAmount=0.25, CrackWidth=0.08, CrackGlow=0.35,
+    surface("MI_EntropyMachine", surface_master, "#0C0C10", "#2E2E38", "#E8285C", PlateAmount=0.9, PatchAmount=0.25, CrackWidth=0.08, CrackGlow=0.35,
             PulseSpeed=2.2, Metallic=0.55, RoughnessLow=0.35, RoughnessHigh=0.6)
-    surface("MI_ELEntropyRiftGlow", surface_master, "#3A0828", "#6A1450", "#C13BFF", FlatGlow=0.9, PulseSpeed=2.6)
-    surface("MI_ELEntropyRedGlow", surface_master, "#3A0812", "#6A1022", "#FF2E5C", FlatGlow=0.9, PulseSpeed=3.0)
-    surface("MI_ELEntropyCyanGlow", surface_master, "#06262A", "#0C4048", "#3CFFE0", FlatGlow=0.9, PulseSpeed=1.8)
-    surface("MI_ELEntropyArenaFloor", surface_master, "#16141C", "#2C2836", "#C13BFF", PlateAmount=0.6, PatchAmount=0.3, VoxelAmount=0.3, CrackWidth=0.12,
+    surface("MI_EntropyRiftGlow", surface_master, "#3A0828", "#6A1450", "#C13BFF", FlatGlow=0.9, PulseSpeed=2.6)
+    surface("MI_EntropyRedGlow", surface_master, "#3A0812", "#6A1022", "#FF2E5C", FlatGlow=0.9, PulseSpeed=3.0)
+    surface("MI_EntropyCyanGlow", surface_master, "#06262A", "#0C4048", "#3CFFE0", FlatGlow=0.9, PulseSpeed=1.8)
+    surface("MI_EntropyArenaFloor", surface_master, "#16141C", "#2C2836", "#C13BFF", PlateAmount=0.6, PatchAmount=0.3, VoxelAmount=0.3, CrackWidth=0.12,
             CrackDark=0.15, CrackGlow=0.8, PulseSpeed=1.4, Metallic=0.3, RoughnessLow=0.4, RoughnessHigh=0.65)
-    make_instance("MI_ELSkyEntropy", sky_master, {"SmokeScale": 0.55},
+    make_instance("MI_SkyEntropy", sky_master, {"SmokeScale": 0.55},
                   {"ZenithColor": linear("#06030C"), "HorizonColor": linear("#3A0C3A"), "SmokeColor": linear("#2A0C2A")})
 
 
 def create_river_set(surface_master, glass_master, sky_master):
     """River of Captured Faces (Mnemora: wet dark stone and rope, a red river, pale masks; the trace of Mnemora #91B7E8)."""
-    surface("MI_ELRiverFloor", surface_master, "#1A1C22", "#2E3038", "#91B7E8", PlateAmount=0.7, PatchAmount=0.35, VoxelAmount=0.3, CrackWidth=0.08,
+    surface("MI_RiverFloor", surface_master, "#1A1C22", "#2E3038", "#91B7E8", PlateAmount=0.7, PatchAmount=0.35, VoxelAmount=0.3, CrackWidth=0.08,
             CrackDark=0.3, CrackGlow=0.2, PulseSpeed=0.8, RoughnessLow=0.35, RoughnessHigh=0.6)
-    surface("MI_ELRiverStone", surface_master, "#14161A", "#262A30", "#B0242C", PlateAmount=0.4, PatchAmount=0.5, CrackWidth=0.1, CrackGlow=0.25,
+    surface("MI_RiverStone", surface_master, "#14161A", "#262A30", "#B0242C", PlateAmount=0.4, PatchAmount=0.5, CrackWidth=0.1, CrackGlow=0.25,
             PulseSpeed=1.0, RoughnessLow=0.6, RoughnessHigh=0.85)
-    surface("MI_ELRiverWater", surface_master, "#2A0408", "#4A0A12", "#B0242C", FlatGlow=0.18, PulseSpeed=0.7, RoughnessLow=0.1, RoughnessHigh=0.2)
-    surface("MI_ELRiverRedGlow", surface_master, "#3A0810", "#6A1020", "#FF3C46", FlatGlow=0.9, PulseSpeed=1.4)
-    surface("MI_ELRiverMaskGlow", surface_master, "#2A2C30", "#4A4C52", "#E8F2FF", FlatGlow=0.8, PulseSpeed=1.0)
-    surface("MI_ELRiverRope", surface_master, "#3A2E20", "#5A4630", "#91B7E8", PlateAmount=0.2, PatchAmount=0.6, CrackWidth=0.0, RoughnessLow=0.7,
+    surface("MI_RiverWater", surface_master, "#2A0408", "#4A0A12", "#B0242C", FlatGlow=0.18, PulseSpeed=0.7, RoughnessLow=0.1, RoughnessHigh=0.2)
+    surface("MI_RiverRedGlow", surface_master, "#3A0810", "#6A1020", "#FF3C46", FlatGlow=0.9, PulseSpeed=1.4)
+    surface("MI_RiverMaskGlow", surface_master, "#2A2C30", "#4A4C52", "#E8F2FF", FlatGlow=0.8, PulseSpeed=1.0)
+    surface("MI_RiverRope", surface_master, "#3A2E20", "#5A4630", "#91B7E8", PlateAmount=0.2, PatchAmount=0.6, CrackWidth=0.0, RoughnessLow=0.7,
             RoughnessHigh=0.95)
-    surface("MI_ELRiverArenaFloor", surface_master, "#1C1A20", "#34303A", "#FF3C46", PlateAmount=0.6, PatchAmount=0.3, VoxelAmount=0.3, CrackWidth=0.12,
+    surface("MI_RiverArenaFloor", surface_master, "#1C1A20", "#34303A", "#FF3C46", PlateAmount=0.6, PatchAmount=0.3, VoxelAmount=0.3, CrackWidth=0.12,
             CrackDark=0.15, CrackGlow=0.7, PulseSpeed=1.2, RoughnessLow=0.35, RoughnessHigh=0.6)
-    make_instance("MI_ELSkyRiver", sky_master, {"SmokeScale": 0.6},
+    make_instance("MI_SkyRiver", sky_master, {"SmokeScale": 0.6},
                   {"ZenithColor": linear("#05040A"), "HorizonColor": linear("#3A0A14"), "SmokeColor": linear("#2A0A12")})
 
 
 def create_heart_set(surface_master, glass_master, sky_master):
     """Heart of the Rift (ash graphite; the traces of the three worlds #A9D653, #91B7E8, #C13BFF and the pale gold of the Interworld)."""
-    surface("MI_ELHeartFloor", surface_master, "#18181E", "#2C2C36", "#F2E6C8", PlateAmount=0.7, PatchAmount=0.3, VoxelAmount=0.3, CrackWidth=0.1,
+    surface("MI_HeartFloor", surface_master, "#18181E", "#2C2C36", "#F2E6C8", PlateAmount=0.7, PatchAmount=0.3, VoxelAmount=0.3, CrackWidth=0.1,
             CrackDark=0.2, CrackGlow=0.5, PulseSpeed=1.0, RoughnessLow=0.4, RoughnessHigh=0.7)
-    surface("MI_ELHeartStone", surface_master, "#101014", "#22222A", "#F2E6C8", PlateAmount=0.4, PatchAmount=0.5, CrackWidth=0.08, CrackGlow=0.3,
+    surface("MI_HeartStone", surface_master, "#101014", "#22222A", "#F2E6C8", PlateAmount=0.4, PatchAmount=0.5, CrackWidth=0.08, CrackGlow=0.3,
             PulseSpeed=0.8, RoughnessLow=0.6, RoughnessHigh=0.85)
     for key, color in (("Eydora", "#A9D653"), ("Mnemora", "#91B7E8"), ("NarKael", "#C13BFF"), ("Gold", "#F2E6C8")):
-        surface("MI_ELHeartGlow" + key, surface_master, "#101014", "#1C1C24", color, FlatGlow=0.9, PulseSpeed=1.2)
-    make_instance("MI_ELSkyHeart", sky_master, {"SmokeScale": 0.5},
+        surface("MI_HeartGlow" + key, surface_master, "#101014", "#1C1C24", color, FlatGlow=0.9, PulseSpeed=1.2)
+    make_instance("MI_SkyHeart", sky_master, {"SmokeScale": 0.5},
                   {"ZenithColor": linear("#040408"), "HorizonColor": linear("#1E1830"), "SmokeColor": linear("#2A2440")})
 
 
 def create_dimension_sets_only():
     """Only the Amber, Silicon, Archive, Entropy, River, Heart and Abyss sets, on the masters already made (env EL_MATERIAL_SETS=dimensions): nothing else is rebuilt."""
-    surface_master = unreal.load_asset(MATERIALS + "/M_ELSurface")
-    glass_master = unreal.load_asset(MATERIALS + "/M_ELGlass")
-    sky_master = unreal.load_asset(MATERIALS + "/M_ELSkyDome")
+    surface_master = unreal.load_asset(MATERIALS + "/M_Surface")
+    glass_master = unreal.load_asset(MATERIALS + "/M_Glass")
+    sky_master = unreal.load_asset(MATERIALS + "/M_SkyDome")
     create_amber_set(surface_master, glass_master, sky_master)
     create_silicon_set(surface_master, glass_master, sky_master)
     create_archive_set(surface_master, glass_master, sky_master)
     create_entropy_set(surface_master, glass_master, sky_master)
     create_river_set(surface_master, glass_master, sky_master)
     create_heart_set(surface_master, glass_master, sky_master)
-    # The portal of the Heart of the Rift (MI_ELPortalHeart...) lives in the Abyss set.
+    # The portal of the Heart of the Rift (MI_PortalHeart...) lives in the Abyss set.
     create_abyss_set(surface_master, glass_master, sky_master)
     log("Done")
 

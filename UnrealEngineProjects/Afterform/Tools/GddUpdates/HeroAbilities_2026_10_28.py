@@ -2,8 +2,8 @@
 GDD update of 2026-10-28, both languages (python -X utf8 Tools/GddUpdates/HeroAbilities_2026_10_28.py). Safe to run again.
 The prototype kits of Hans and Gwil approved by the user: three active abilities on Q, X, C, the Awakening of the Return
 Tree as the ultimate on Z, cooldowns plus personal resource for the stronger abilities.
-- 14.2: how the ultimate charge fills (Source/Everlost/Private/AbilitySystem/ELAbilitySystemComponent.cpp);
-- 18.2 / 18.3: the kits (Source/Everlost/Private/Heroes/Hans/ELHansSkills.cpp, Heroes/Gwil/ELGwilSkills.cpp);
+- 14.2: how the ultimate charge fills (Source/Everlost/Private/AbilitySystem/AbilitySystemComponent_AF.cpp);
+- 18.2 / 18.3: the kits (Source/Everlost/Private/Heroes/Hans/HansSkills_AF.cpp, Heroes/Gwil/GwilSkills_AF.cpp);
 - 21.15: the C and Z keys of the default control scheme.
 """
 

@@ -1,8 +1,8 @@
 """
 GDD update of 2026-10-28, both languages (python -X utf8 Tools/GddUpdates/GuardianLumar_2026_10_28.py). Safe to run again.
 15, Amber Metropolis: prototype of the Dimension Guardian Aspect of Lumar: Amber Chain (the Amber Domain - key overload
-in AELHeroCharacter, cascade and nodes in AELEnemyCharacter) - my interpretation of GDD 15.9 / 15.12, numbers as in
-Tools/CreateTestContent.py (create_lumar) and AELHeroCharacter.
+in AHeroCharacter_AF, cascade and nodes in AEnemyCharacter_AF) - my interpretation of GDD 15.9 / 15.12, numbers as in
+Tools/CreateTestContent.py (create_lumar) and AHeroCharacter_AF.
 """
 
 import os

@@ -4,7 +4,7 @@ Creates (or recreates) the Afterform prototype content:
   - example Return Tree nodes (RT_HANS_A01, RT_GWIL_A01) as ability sets,
   - Blueprint children of the C++ heroes (Hans, Gwil) and game mode,
   - simple colored materials for the second and third dimension,
-  - the test arena map L_ELTestArena (the Forge of Heavenly Chains) with landmarks, a player start, hero pedestals and enemy
+  - the test arena map L_TestArena (the Forge of Heavenly Chains) with landmarks, a player start, hero pedestals and enemy
     spawners; its materials come from Tools/CreateMaterials.py, its light and dressing from Tools/ForgeLook.py.
 
 Run it from the command line (the editor must be closed):
@@ -46,11 +46,11 @@ DATA_HEROES = ROOT + "/Data/Heroes"
 DATA_ABILITY_SETS = ROOT + "/Data/AbilitySets"
 BLUEPRINTS = ROOT + "/Blueprints"
 MATERIALS = ROOT + "/Materials"
-MAP_PATH = ROOT + "/Maps/L_ELTestArena"
-AMBER_MAP_PATH = ROOT + "/Maps/L_ELAmberMetropolis"
-SILICON_MAP_PATH = ROOT + "/Maps/L_ELSiliconTerraces"
-INTERWORLD_MAP_PATH = ROOT + "/Maps/L_ELInterworld"
-ABYSS_MAP_PATH = ROOT + "/Maps/L_ELAbyss"
+MAP_PATH = ROOT + "/Maps/L_TestArena"
+AMBER_MAP_PATH = ROOT + "/Maps/L_AmberMetropolis"
+SILICON_MAP_PATH = ROOT + "/Maps/L_SiliconTerraces"
+INTERWORLD_MAP_PATH = ROOT + "/Maps/L_Interworld"
+ABYSS_MAP_PATH = ROOT + "/Maps/L_Abyss"
 
 # Cards of the Circle of Embodiment (GDD 8.1): weapons, style, native dimension, Soul Form feature. From Afterform_GameData, sheet HEROES.
 HERO_CARDS = {
@@ -132,7 +132,7 @@ def load_material(name):
 # ---------------------------------------------------------------------------------------------
 
 def make_enemy(name, code, display_name, role, attributes, attack, aggro, preferred, color, scale, weak_point):
-    enemy = make_data_asset(name, DATA_ENEMIES, unreal.ELEnemyData)
+    enemy = make_data_asset(name, DATA_ENEMIES, unreal.EnemyData_AF)
     enemy.set_editor_property("enemy_code", code)
     enemy.set_editor_property("display_name", display_name)
     enemy.set_editor_property("role", role)
@@ -144,11 +144,16 @@ def make_enemy(name, code, display_name, role, attributes, attack, aggro, prefer
     set_struct(enemy, "weak_point", weak_point)
 
     # Voxel model made by Tools/MakeEnemyModels.py (folder and asset named after the data asset).
-    model_name = name.replace("DA_ELEnemy", "")
-    model = unreal.load_asset("%s/Art/Enemies/%s/SK_EL%s" % (ROOT, model_name, model_name))
-    if model is None:
-        unreal.log_warning("[AfterformContent] No voxel model for " + name + ": run Tools/ImportVoxelModels.py first")
-    enemy.set_editor_property("body_model", model)
+    model_name = name.replace("DA_Enemy", "")
+    # Since 2026-11-08 the body is one Static Mesh with its parts as slots (Tools/VoxToFbx.py); a character has sockets at
+    # its joints, a prop (anchor, totem) has none and is set as static_model by its roster.
+    path = "%s/Art/Enemies/%s/SM_%s" % (ROOT, model_name, model_name)
+    model = unreal.load_asset(path) if asset_library.does_asset_exist(path) else None
+    if model is None or not model.get_sockets_by_tag(""):
+        model = None
+        unreal.log_warning("[AfterformContent] No voxel body for " + name + ": run Tools/VoxToFbx.py and Tools/ImportVoxelModels.py")
+    enemy.set_editor_property("body_model", None)
+    enemy.set_editor_property("static_body", model)
 
     attack = dict(attack)  # the caller may reuse the same dict for boss phases
     hit = attack.pop("hit")
@@ -167,10 +172,10 @@ def make_enemy(name, code, display_name, role, attributes, attack, aggro, prefer
 
 
 def make_attack(values):
-    """One enemy attack (FELEnemyAttack) from a dict; "hit" holds the damage values."""
+    """One enemy attack (FEnemyAttack_AF) from a dict; "hit" holds the damage values."""
     values = dict(values)
     hit = values.pop("hit")
-    attack = unreal.ELEnemyAttack()
+    attack = unreal.EnemyAttack_AF()
     hit_struct = attack.get_editor_property("hit")
     for key, value in hit.items():
         hit_struct.set_editor_property(key, value)
@@ -186,59 +191,59 @@ def weak_point(x, y, z, radius):
 
 
 def create_enemies():
-    circle = unreal.ELTelegraphShape.CIRCLE
-    line = unreal.ELTelegraphShape.LINE
+    circle = unreal.TelegraphShape_AF.CIRCLE
+    line = unreal.TelegraphShape_AF.LINE
 
     # Weak point: the cracked mask on the face.
     chain_worker = make_enemy(
-        "DA_ELEnemyChainWorker", "ENEMY_001", "Chain Worker", unreal.ELEnemyRole.FRONTLINE,
+        "DA_EnemyChainWorker", "ENEMY_001", "Chain Worker", unreal.EnemyRole_AF.FRONTLINE,
         {"max_health": 55.0, "max_posture": 40.0, "move_speed": 300.0 * S},
         {"hit": {"damage": 10.0, "posture_damage": 15.0}, "shape": circle, "size": 130.0 * S, "reach": 120.0 * S,
          "trigger_distance": 230.0 * S, "windup_time": 0.9, "recovery_time": 0.8, "cooldown": 1.4,
-         "status_effect": unreal.ELStatusEffect.WEAKENING, "status_buildup": 45.0},
+         "status_effect": unreal.StatusEffect_AF.WEAKENING, "status_buildup": 45.0},
         1800.0 * S, 0.0, unreal.LinearColor(0.5, 0.14, 0.1, 1.0), unreal.Vector(1.0, 1.0, 1.0),
         weak_point(18.0, 0.0, 70.0, 24.0))
 
     # Weak point: the furnace on its back (GDD 15: overheated armor). Flank it or let an ally mark it.
     forge_overseer = make_enemy(
-        "DA_ELEnemyForgeOverseer", "ENEMY_005", "Forge Overseer", unreal.ELEnemyRole.HEAVY_FRONTLINE,
+        "DA_EnemyForgeOverseer", "ENEMY_005", "Forge Overseer", unreal.EnemyRole_AF.HEAVY_FRONTLINE,
         {"max_health": 85.0, "max_posture": 100.0, "move_speed": 220.0 * S, "damage_reduction": 0.1},
         {"hit": {"damage": 16.0, "posture_damage": 35.0}, "shape": line, "size": 90.0 * S, "reach": 360.0 * S,
          "trigger_distance": 320.0 * S, "windup_time": 1.4, "recovery_time": 1.2, "cooldown": 2.2,
-         "status_effect": unreal.ELStatusEffect.BURNING, "status_buildup": 110.0},
+         "status_effect": unreal.StatusEffect_AF.BURNING, "status_buildup": 110.0},
         1800.0 * S, 0.0, unreal.LinearColor(0.35, 0.08, 0.06, 1.0), unreal.Vector(1.6, 1.6, 1.2),
         weak_point(-62.0, 0.0, 35.0, 30.0))
 
     # Weak point: the glowing furnace in the chest.
     furnace_shooter = make_enemy(
-        "DA_ELEnemyFurnaceShooter", "ENEMY_002", "Furnace Shooter", unreal.ELEnemyRole.RANGED,
+        "DA_EnemyFurnaceShooter", "ENEMY_002", "Furnace Shooter", unreal.EnemyRole_AF.RANGED,
         {"max_health": 40.0, "max_posture": 30.0, "move_speed": 280.0 * S},
         {"hit": {"damage": 8.0, "posture_damage": 10.0}, "shape": line, "size": 30.0 * S, "reach": 1200.0 * S,
          "trigger_distance": 1300.0 * S, "windup_time": 0.8, "recovery_time": 0.6, "cooldown": 1.8,
          "projectile": True, "projectile_speed": 1300.0 * S, "projectile_radius": 28.0 * S,
-         "status_effect": unreal.ELStatusEffect.BURNING, "status_buildup": 55.0},
+         "status_effect": unreal.StatusEffect_AF.BURNING, "status_buildup": 55.0},
         2600.0 * S, 900.0 * S, unreal.LinearColor(0.75, 0.32, 0.06, 1.0), unreal.Vector(0.75, 0.75, 1.25),
         weak_point(28.0, 0.0, 30.0, 22.0))
 
     # Weak point: the spark core on top of its head.
     spark_runner = make_enemy(
-        "DA_ELEnemySparkRunner", "ENEMY_003", "Spark Runner", unreal.ELEnemyRole.FLANKER,
+        "DA_EnemySparkRunner", "ENEMY_003", "Spark Runner", unreal.EnemyRole_AF.FLANKER,
         {"max_health": 35.0, "max_posture": 25.0, "move_speed": 520.0 * S},
         {"hit": {"damage": 7.0, "posture_damage": 8.0}, "shape": circle, "size": 110.0 * S, "reach": 90.0 * S,
          "trigger_distance": 190.0 * S, "windup_time": 0.55, "recovery_time": 0.9, "cooldown": 1.2,
-         "status_effect": unreal.ELStatusEffect.BURNING, "status_buildup": 35.0},
+         "status_effect": unreal.StatusEffect_AF.BURNING, "status_buildup": 35.0},
         2200.0 * S, 0.0, unreal.LinearColor(0.9, 0.75, 0.15, 1.0), unreal.Vector(0.85, 0.85, 0.7),
         weak_point(0.0, 0.0, 52.0, 20.0))
 
     # Elite (ELITE_001, old DTELEnemyData: 150 health, 18 damage, "chain sweep and delayed ground marker"; GDD 15:
     # "elite control: a circular sweep and markers on the ground"). Weak point: the glowing lock-seal on the chest.
     chain_herald = make_enemy(
-        "DA_ELEnemyChainHerald", "ELITE_001", "Chain Herald", unreal.ELEnemyRole.AREA_CONTROL,
+        "DA_EnemyChainHerald", "ELITE_001", "Chain Herald", unreal.EnemyRole_AF.AREA_CONTROL,
         {"max_health": 150.0, "max_posture": 120.0, "move_speed": 240.0 * S, "damage_reduction": 0.1},
         # Main attack: chain sweep all around the Herald. Weakens (chains of suppression).
         {"hit": {"damage": 18.0, "posture_damage": 30.0}, "shape": circle, "size": 260.0 * S, "reach": 0.0,
          "trigger_distance": 220.0 * S, "windup_time": 1.2, "recovery_time": 1.0, "cooldown": 1.4,
-         "status_effect": unreal.ELStatusEffect.WEAKENING, "status_buildup": 70.0},
+         "status_effect": unreal.StatusEffect_AF.WEAKENING, "status_buildup": 70.0},
         2400.0 * S, 0.0, unreal.LinearColor(0.45, 0.2, 0.1, 1.0), unreal.Vector(1.25, 1.25, 1.35),
         weak_point(30.0, 0.0, 55.0, 24.0))
     chain_herald.set_editor_property("elite", True)
@@ -246,15 +251,15 @@ def create_enemies():
     chain_herald.set_editor_property("extra_attacks", [make_attack(
         {"hit": {"damage": 12.0, "posture_damage": 12.0}, "shape": circle, "size": 110.0 * S, "reach": 0.0,
          "trigger_distance": 1600.0 * S, "windup_time": 1.5, "recovery_time": 0.6, "cooldown": 1.4,
-         "placement": unreal.ELAttackPlacement.ON_TARGETS, "marker_count": 3, "marker_scatter": 240.0 * S,
-         "status_effect": unreal.ELStatusEffect.BURNING, "status_buildup": 50.0})])
+         "placement": unreal.AttackPlacement_AF.ON_TARGETS, "marker_count": 3, "marker_scatter": 240.0 * S,
+         "status_effect": unreal.StatusEffect_AF.BURNING, "status_buildup": 50.0})])
     asset_library.save_loaded_asset(chain_herald)
 
     # Support (COMMONENEMY_8, register: 45 health, 6 damage; GDD 15: protects a chain anchor or strengthens nearby
     # enemies). Chains up to three allies within 21 m: they take 30% less damage from hits until it dies.
     # It keeps behind them and throws small anchor bolts. Weak point: the floating anchor above its head.
     anchor_acolyte = make_enemy(
-        "DA_ELEnemyAnchorAcolyte", "COMMONENEMY_8", "Anchor Acolyte", unreal.ELEnemyRole.SUPPORT,
+        "DA_EnemyAnchorAcolyte", "COMMONENEMY_8", "Anchor Acolyte", unreal.EnemyRole_AF.SUPPORT,
         {"max_health": 45.0, "max_posture": 30.0, "move_speed": 260.0 * S},
         {"hit": {"damage": 6.0, "posture_damage": 8.0}, "shape": line, "size": 25.0 * S, "reach": 1000.0 * S,
          "trigger_distance": 1100.0 * S, "windup_time": 1.0, "recovery_time": 0.8, "cooldown": 2.2,
@@ -280,16 +285,16 @@ def create_hook_executioner():
     if the edge is close: a fall); a cleaver sweep around it when heroes come close. Both cut: Bleeding.
     Weak point: the glowing chain winch on its chest.
     """
-    circle = unreal.ELTelegraphShape.CIRCLE
-    line = unreal.ELTelegraphShape.LINE
-    bleeding = unreal.ELStatusEffect.BLEEDING
+    circle = unreal.TelegraphShape_AF.CIRCLE
+    line = unreal.TelegraphShape_AF.LINE
+    bleeding = unreal.StatusEffect_AF.BLEEDING
 
     harpoon = {"hit": {"damage": 10.0, "posture_damage": 15.0}, "shape": line, "size": 50.0 * S, "reach": 1100.0 * S,
                "trigger_distance": 1050.0 * S, "windup_time": 1.5, "recovery_time": 1.4, "cooldown": 1.6,
                "status_effect": bleeding, "status_buildup": 70.0,
                "pull_strength": 6000.0, "drag_to_edge": True, "drag_distance": 700.0 * S}
     executioner = make_enemy(
-        "DA_ELEnemyHookExecutioner", "ELITEENEMY_4", "Celestial Hook-Executioner", unreal.ELEnemyRole.AREA_CONTROL,
+        "DA_EnemyHookExecutioner", "ELITEENEMY_4", "Celestial Hook-Executioner", unreal.EnemyRole_AF.AREA_CONTROL,
         {"max_health": 170.0, "max_posture": 120.0, "move_speed": 230.0 * S, "damage_reduction": 0.1},
         harpoon, 1800.0 * S, 0.0, unreal.LinearColor(0.35, 0.18, 0.12, 1.0), unreal.Vector(1.1, 1.1, 1.48),
         weak_point(28.0, 0.0, 58.0, 20.0))
@@ -299,8 +304,8 @@ def create_hook_executioner():
          "trigger_distance": 230.0 * S, "windup_time": 1.1, "recovery_time": 1.0, "cooldown": 1.2,
          "status_effect": bleeding, "status_buildup": 60.0})])
 
-    hook = unreal.ELWeaponModel()
-    hook.set_editor_property("mesh", unreal.load_asset(ROOT + "/Art/Enemies/HookExecutioner/SM_ELHarpoonHook"))
+    hook = unreal.WeaponModel_AF()
+    hook.set_editor_property("mesh", unreal.load_asset(ROOT + "/Art/Enemies/HookExecutioner/SM_HarpoonHook"))
     hook.set_editor_property("bone", "hand_r")
     hook.set_editor_property("along_arm", True)
     executioner.set_editor_property("weapons", [hook] if hook.get_editor_property("mesh") else [])
@@ -315,9 +320,9 @@ def create_talos():
     instead of muscles, alternates heavy strikes, fire zones and chain grabs). Phases: Forge Hammer, Chain Grip,
     Overheated Armor.
     """
-    circle = unreal.ELTelegraphShape.CIRCLE
-    line = unreal.ELTelegraphShape.LINE
-    burning = unreal.ELStatusEffect.BURNING
+    circle = unreal.TelegraphShape_AF.CIRCLE
+    line = unreal.TelegraphShape_AF.LINE
+    burning = unreal.StatusEffect_AF.BURNING
 
     hammer_blow = {"hit": {"damage": 34.0, "posture_damage": 45.0}, "shape": line, "size": 110.0 * S, "reach": 450.0 * S,
                    "trigger_distance": 420.0 * S, "windup_time": 1.8, "recovery_time": 2.2, "cooldown": 0.8,
@@ -331,20 +336,20 @@ def create_talos():
                   "pull_strength": 5000.0}
     burning_lines = {"hit": {"damage": 16.0, "posture_damage": 15.0}, "shape": line, "size": 50.0 * S, "reach": 1000.0 * S,
                      "trigger_distance": 1000.0 * S, "windup_time": 1.5, "recovery_time": 1.4, "cooldown": 0.8,
-                     "placement": unreal.ELAttackPlacement.RADIAL, "marker_count": 3,
+                     "placement": unreal.AttackPlacement_AF.RADIAL, "marker_count": 3,
                      "status_effect": burning, "status_buildup": 40.0,
                      "leave_zone_seconds": 7.0, "leave_zone_radius": 60.0 * S, "leave_zone_effect": burning, "leave_zone_buildup": 50.0}
 
     # Weak point: the furnace in the chest. Closed in the last phase until the furnaces overheat.
     talos = make_enemy(
-        "DA_ELEnemyTalosVarlo", "BOSSENEMY_2", "Talos Varlo", unreal.ELEnemyRole.BOSS,
+        "DA_EnemyTalosVarlo", "BOSSENEMY_2", "Talos Varlo", unreal.EnemyRole_AF.BOSS,
         {"max_health": 1200.0, "max_posture": 500.0, "move_speed": 150.0 * S},
         hammer_blow, 1150.0 * S, 0.0, unreal.LinearColor(0.3, 0.2, 0.15, 1.0), unreal.Vector(2.4, 2.4, 2.53),
         weak_point(50.0, 0.0, 70.0, 30.0))
 
     # The forge hammer continues the right arm (hangs down while walking, rises overhead in the windup).
-    hammer = unreal.ELWeaponModel()
-    hammer.set_editor_property("mesh", unreal.load_asset(ROOT + "/Art/Enemies/TalosVarlo/SM_ELTalosHammer"))
+    hammer = unreal.WeaponModel_AF()
+    hammer.set_editor_property("mesh", unreal.load_asset(ROOT + "/Art/Enemies/TalosVarlo/SM_TalosHammer"))
     hammer.set_editor_property("bone", "hand_r")
     hammer.set_editor_property("along_arm", True)
     talos.set_editor_property("weapons", [hammer] if hammer.get_editor_property("mesh") else [])
@@ -373,9 +378,9 @@ def create_tarvel():
       - rhythms: series of quick strikes with low damage and heavy posture damage - too fast to dodge every one;
       - Re-forged Links: chain links make it invulnerable; broken, they re-forge when the exposure window passes.
     """
-    circle = unreal.ELTelegraphShape.CIRCLE
-    line = unreal.ELTelegraphShape.LINE
-    weakening = unreal.ELStatusEffect.WEAKENING
+    circle = unreal.TelegraphShape_AF.CIRCLE
+    line = unreal.TelegraphShape_AF.LINE
+    weakening = unreal.StatusEffect_AF.WEAKENING
 
     def lash_rhythm(repeats, interval):
         """Chain lashes in front of it, one after another, each aimed again at the target."""
@@ -392,32 +397,32 @@ def create_tarvel():
                    "status_effect": weakening, "status_buildup": 50.0}
     falling_links = {"hit": {"damage": 8.0, "posture_damage": 22.0}, "shape": circle, "size": 120.0 * S, "reach": 0.0,
                      "trigger_distance": 1150.0 * S, "windup_time": 1.4, "recovery_time": 1.2, "cooldown": 0.8,
-                     "placement": unreal.ELAttackPlacement.ON_TARGETS, "marker_count": 3, "marker_scatter": 260.0 * S,
+                     "placement": unreal.AttackPlacement_AF.ON_TARGETS, "marker_count": 3, "marker_scatter": 260.0 * S,
                      "repeat_count": 2, "repeat_interval": 0.9}
     choir = {"hit": {"damage": 8.0, "posture_damage": 22.0}, "shape": line, "size": 70.0 * S, "reach": 1100.0 * S,
              "trigger_distance": 1150.0 * S, "windup_time": 1.4, "recovery_time": 1.6, "cooldown": 0.8,
-             "placement": unreal.ELAttackPlacement.RADIAL, "marker_count": 5, "repeat_count": 2, "repeat_interval": 1.0}
+             "placement": unreal.AttackPlacement_AF.RADIAL, "marker_count": 5, "repeat_count": 2, "repeat_interval": 1.0}
 
     # Re-forged chain links: like the Warden's anchors, but they rise again after every exposure window.
     link = make_enemy(
-        "DA_ELEnemyTarvelLink", "GUARDIANENEMY_2_LINK", "Chain Link", unreal.ELEnemyRole.SUPPORT,
+        "DA_EnemyTarvelLink", "GUARDIANENEMY_2_LINK", "Chain Link", unreal.EnemyRole_AF.SUPPORT,
         {"max_health": 45.0, "max_posture": 999.0, "move_speed": 0.0},
         {"hit": {"damage": 0.0, "posture_damage": 0.0}, "shape": circle, "size": 30.0, "reach": 0.0,
          "trigger_distance": 0.0, "windup_time": 1.0, "recovery_time": 1.0, "cooldown": 99.0},
         0.0, 0.0, unreal.LinearColor(0.6, 0.5, 0.25, 1.0), unreal.Vector(1.0, 1.0, 0.52),
         weak_point(0.0, 0.0, 10.0, 15.0))
-    link.set_editor_property("static_model", unreal.load_asset(ROOT + "/Art/Enemies/ChainAnchor/SM_ELChainAnchor"))
+    link.set_editor_property("static_model", unreal.load_asset(ROOT + "/Art/Enemies/ChainAnchor/SM_ChainAnchor"))
     asset_library.save_loaded_asset(link)
 
     # Weak point: the glowing celestial link in the chest, 12.8 m up.
     tarvel = make_enemy(
-        "DA_ELEnemyTarvel", "GUARDIANENEMY_2", "Aspect of Tarvel: Unbreakable Chain", unreal.ELEnemyRole.GUARDIAN,
+        "DA_EnemyTarvel", "GUARDIANENEMY_2", "Aspect of Tarvel: Unbreakable Chain", unreal.EnemyRole_AF.GUARDIAN,
         {"max_health": 1500.0, "max_posture": 600.0, "move_speed": 0.0, "damage_reduction": 0.1},
         lash_rhythm(3, 0.75), 1150.0 * S, 0.0, unreal.LinearColor(0.35, 0.33, 0.36, 1.0), unreal.Vector(3.0, 3.0, 3.28),
         weak_point(57.0, 0.0, 112.0, 35.0))
     tarvel.set_editor_property("stationary", True)
     tarvel.set_editor_property("chain_weight_aura", True)
-    tarvel.set_editor_property("landmark_model", unreal.load_asset(ROOT + "/Art/Enemies/Tarvel/SM_ELTarvelBeacon"))
+    tarvel.set_editor_property("landmark_model", unreal.load_asset(ROOT + "/Art/Enemies/Tarvel/SM_TarvelBeacon"))
     # 10 m model x 12 = a pillar of light 120 m tall, 6 m wide (readable from the far side of the map).
     tarvel.set_editor_property("landmark_scale", unreal.Vector(6.0, 6.0, 12.0))
 
@@ -441,14 +446,14 @@ def create_tarvel():
 
 def create_amber_enemies():
     """The common and elite enemies of the Amber Metropolis. Returns them by name."""
-    circle = unreal.ELTelegraphShape.CIRCLE
-    line = unreal.ELTelegraphShape.LINE
-    shock = unreal.ELStatusEffect.SHOCK
+    circle = unreal.TelegraphShape_AF.CIRCLE
+    line = unreal.TelegraphShape_AF.LINE
+    shock = unreal.StatusEffect_AF.SHOCK
 
     # Frontal pressure (COMMONENEMY_1: advances directly, performs a short charge, strikes with its body).
     # The charge is a line it rushes along; up close a short shoulder slam. Weak point: the amber core in the chest.
     bruiser = make_enemy(
-        "DA_ELEnemyAmberBruiser", "COMMONENEMY_1", "Amber Bruiser", unreal.ELEnemyRole.FRONTLINE,
+        "DA_EnemyAmberBruiser", "COMMONENEMY_1", "Amber Bruiser", unreal.EnemyRole_AF.FRONTLINE,
         {"max_health": 70.0, "max_posture": 55.0, "move_speed": 300.0 * S, "damage_reduction": 0.05},
         {"hit": {"damage": 12.0, "posture_damage": 25.0}, "shape": line, "size": 70.0 * S, "reach": 420.0 * S,
          "trigger_distance": 450.0 * S, "windup_time": 1.1, "recovery_time": 1.1, "cooldown": 1.8, "charge_forward": True},
@@ -461,7 +466,7 @@ def create_amber_enemies():
 
     # Ranged pressure (COMMONENEMY_2: charges and releases a straight electrical line). Weak point: the chest coil.
     spearman = make_enemy(
-        "DA_ELEnemyVoltSpearman", "COMMONENEMY_2", "Volt Spearman", unreal.ELEnemyRole.RANGED,
+        "DA_EnemyVoltSpearman", "COMMONENEMY_2", "Volt Spearman", unreal.EnemyRole_AF.RANGED,
         {"max_health": 40.0, "max_posture": 30.0, "move_speed": 280.0 * S},
         {"hit": {"damage": 9.0, "posture_damage": 10.0}, "shape": line, "size": 35.0 * S, "reach": 1300.0 * S,
          "trigger_distance": 1250.0 * S, "windup_time": 1.4, "recovery_time": 0.8, "cooldown": 2.2,
@@ -472,7 +477,7 @@ def create_amber_enemies():
     # Support (COMMONENEMY_3: marks the player, increasing ranged enemies' accuracy). The scan beam signals the hero:
     # shots lead the signaled hero and ranged windups are 25% shorter. Weak point: the screen core of its body.
     moth = make_enemy(
-        "DA_ELEnemySignalMoth", "COMMONENEMY_3", "Signal Moth", unreal.ELEnemyRole.SUPPORT,
+        "DA_EnemySignalMoth", "COMMONENEMY_3", "Signal Moth", unreal.EnemyRole_AF.SUPPORT,
         {"max_health": 25.0, "max_posture": 15.0, "move_speed": 400.0 * S},
         {"hit": {"damage": 3.0, "posture_damage": 0.0}, "shape": line, "size": 40.0 * S, "reach": 1000.0 * S,
          "trigger_distance": 1000.0 * S, "windup_time": 1.0, "recovery_time": 0.6, "cooldown": 3.0, "mark_seconds": 6.0},
@@ -481,7 +486,7 @@ def create_amber_enemies():
 
     # Status threat (COMMONENEMY_4: closes distance quickly and builds Shock). Weak point: the battery on its back.
     hound = make_enemy(
-        "DA_ELEnemyStreetSparkHound", "COMMONENEMY_4", "Street Spark Hound", unreal.ELEnemyRole.STATUS_THREAT,
+        "DA_EnemyStreetSparkHound", "COMMONENEMY_4", "Street Spark Hound", unreal.EnemyRole_AF.STATUS_THREAT,
         {"max_health": 30.0, "max_posture": 20.0, "move_speed": 560.0 * S},
         {"hit": {"damage": 6.0, "posture_damage": 8.0}, "shape": circle, "size": 100.0 * S, "reach": 90.0 * S,
          "trigger_distance": 180.0 * S, "windup_time": 0.5, "recovery_time": 0.8, "cooldown": 1.0,
@@ -491,22 +496,22 @@ def create_amber_enemies():
 
     # A terminal of the Terminal Warden: a stationary pillar; the first of a pair runs current to its partner.
     terminal = make_enemy(
-        "DA_ELEnemyTerminal", "ELITEENEMY_1_TERMINAL", "Terminal", unreal.ELEnemyRole.SUPPORT,
+        "DA_EnemyTerminal", "ELITEENEMY_1_TERMINAL", "Terminal", unreal.EnemyRole_AF.SUPPORT,
         {"max_health": 30.0, "max_posture": 999.0, "move_speed": 0.0},
         {"hit": {"damage": 10.0, "posture_damage": 10.0}, "shape": line, "size": 40.0 * S, "reach": 0.0,
          "trigger_distance": 2000.0 * S, "windup_time": 1.3, "recovery_time": 0.4, "cooldown": 1.2,
-         "placement": unreal.ELAttackPlacement.TO_PARTNER, "status_effect": shock, "status_buildup": 70.0},
+         "placement": unreal.AttackPlacement_AF.TO_PARTNER, "status_effect": shock, "status_buildup": 70.0},
         2000.0 * S, 0.0, unreal.LinearColor(0.25, 0.25, 0.27, 1.0), unreal.Vector(1.0, 1.0, 0.52),
         weak_point(0.0, 0.0, 30.0, 14.0))
     terminal.set_editor_property("stationary", True)
-    terminal.set_editor_property("static_model", unreal.load_asset(ROOT + "/Art/Enemies/TerminalWarden/SM_ELTerminal"))
+    terminal.set_editor_property("static_model", unreal.load_asset(ROOT + "/Art/Enemies/TerminalWarden/SM_Terminal"))
     asset_library.save_loaded_asset(terminal)
 
     # Elite space control (ELITEENEMY_1: places electrical terminals that create dangerous lines between them).
     # Shield bash up close; from range two terminals rise - one under the hero, one beside it - and the current runs
     # between them every few seconds until they are broken or shut down (18 s, at most 4). Weak point: the screen face.
     warden = make_enemy(
-        "DA_ELEnemyTerminalWarden", "ELITEENEMY_1", "Terminal Warden", unreal.ELEnemyRole.AREA_CONTROL,
+        "DA_EnemyTerminalWarden", "ELITEENEMY_1", "Terminal Warden", unreal.EnemyRole_AF.AREA_CONTROL,
         {"max_health": 180.0, "max_posture": 140.0, "move_speed": 220.0 * S, "damage_reduction": 0.15},
         {"hit": {"damage": 15.0, "posture_damage": 30.0}, "shape": line, "size": 90.0 * S, "reach": 330.0 * S,
          "trigger_distance": 320.0 * S, "windup_time": 1.2, "recovery_time": 1.0, "cooldown": 1.4},
@@ -516,7 +521,7 @@ def create_amber_enemies():
     warden.set_editor_property("extra_attacks", [make_attack(
         {"hit": {"damage": 6.0, "posture_damage": 6.0}, "shape": circle, "size": 60.0 * S, "reach": 0.0,
          "trigger_distance": 1500.0 * S, "windup_time": 1.0, "recovery_time": 0.8, "cooldown": 4.0,
-         "placement": unreal.ELAttackPlacement.ON_TARGETS, "marker_count": 2, "marker_scatter": 450.0 * S,
+         "placement": unreal.AttackPlacement_AF.ON_TARGETS, "marker_count": 2, "marker_scatter": 450.0 * S,
          "summon_data": terminal, "summon_lifetime": 18.0, "max_summons": 4})])
     asset_library.save_loaded_asset(warden)
 
@@ -524,7 +529,7 @@ def create_amber_enemies():
     # The thin line follows the target for 1.8 s, then locks for 0.8 s - the moment to step out. Lines ignore cover.
     # A rifle-butt sweep punishes heroes who come close. Weak point: the lens on its head.
     sniper = make_enemy(
-        "DA_ELEnemyGlassLineSniper", "ELITEENEMY_2", "Glass-Line Sniper", unreal.ELEnemyRole.RANGED,
+        "DA_EnemyGlassLineSniper", "ELITEENEMY_2", "Glass-Line Sniper", unreal.EnemyRole_AF.RANGED,
         {"max_health": 120.0, "max_posture": 80.0, "move_speed": 240.0 * S, "damage_reduction": 0.05},
         {"hit": {"damage": 24.0, "posture_damage": 30.0}, "shape": line,
          "size": 15.0 * S, "reach": 2200.0 * S, "trigger_distance": 2000.0 * S, "windup_time": 2.6, "track_time": 1.8,
@@ -548,16 +553,16 @@ def create_amber_enemies():
 def create_silicon_enemies():
     """The common and elite enemies of the Silicon Terraces (GDD 15.9: range, mirages, reflections, positioning, false
     perspective; Distortion and Shock). Returns them by name."""
-    circle = unreal.ELTelegraphShape.CIRCLE
-    line = unreal.ELTelegraphShape.LINE
-    shock = unreal.ELStatusEffect.SHOCK
-    distortion = unreal.ELStatusEffect.DISTORTION
+    circle = unreal.TelegraphShape_AF.CIRCLE
+    line = unreal.TelegraphShape_AF.LINE
+    shock = unreal.StatusEffect_AF.SHOCK
+    distortion = unreal.StatusEffect_AF.DISTORTION
 
     # Frontal pressure with a false silhouette (COMMONENEMY_10: moves in a zigzag and leaves a false silhouette).
     # Every 3 s of a fight it leaves a decoy of itself (5 s, at most 2): it flickers, its warnings are pale violet and
     # deal nothing, any hit shatters it. A prism-blade sweep in front. Weak point: the cyan core of the glass head.
     walker = make_enemy(
-        "DA_ELEnemyPrismaticWalker", "COMMONENEMY_10", "Prismatic Walker", unreal.ELEnemyRole.FRONTLINE,
+        "DA_EnemyPrismaticWalker", "COMMONENEMY_10", "Prismatic Walker", unreal.EnemyRole_AF.FRONTLINE,
         {"max_health": 60.0, "max_posture": 45.0, "move_speed": 320.0 * S},
         {"hit": {"damage": 11.0, "posture_damage": 20.0}, "shape": circle, "size": 120.0 * S, "reach": 110.0 * S,
          "trigger_distance": 210.0 * S, "windup_time": 0.9, "recovery_time": 0.9, "cooldown": 1.3},
@@ -573,7 +578,7 @@ def create_silicon_enemies():
     # along one locked line; the needles fly level from its chest, so a hero on another terrace is above or below them.
     # Weak point: the glass needle magazine on the chest.
     needlecaster = make_enemy(
-        "DA_ELEnemyTerraceNeedlecaster", "COMMONENEMY_11", "Terrace Needlecaster", unreal.ELEnemyRole.RANGED,
+        "DA_EnemyTerraceNeedlecaster", "COMMONENEMY_11", "Terrace Needlecaster", unreal.EnemyRole_AF.RANGED,
         {"max_health": 40.0, "max_posture": 25.0, "move_speed": 260.0 * S},
         {"hit": {"damage": 5.0, "posture_damage": 6.0}, "shape": line, "size": 18.0 * S, "reach": 1400.0 * S,
          "trigger_distance": 1300.0 * S, "windup_time": 1.1, "recovery_time": 0.8, "cooldown": 2.4,
@@ -585,7 +590,7 @@ def create_silicon_enemies():
     # Support (COMMONENEMY_12: creates a weak copy of the nearest enemy). A flash of its crystal, then a glassy copy of
     # the nearest ally rises beside it: 35% health, half damage, 15 s, at most 2. Weak point: the violet core.
     seed = make_enemy(
-        "DA_ELEnemyMirrorSeed", "COMMONENEMY_12", "Mirror Seed", unreal.ELEnemyRole.SUPPORT,
+        "DA_EnemyMirrorSeed", "COMMONENEMY_12", "Mirror Seed", unreal.EnemyRole_AF.SUPPORT,
         {"max_health": 25.0, "max_posture": 15.0, "move_speed": 300.0 * S},
         {"hit": {"damage": 3.0, "posture_damage": 0.0}, "shape": circle, "size": 90.0 * S, "reach": 0.0,
          "trigger_distance": 1800.0 * S, "windup_time": 1.2, "recovery_time": 0.8, "cooldown": 7.0,
@@ -597,11 +602,11 @@ def create_silicon_enemies():
     # Status threat (COMMONENEMY_13: applies minor Distortion with its leap). A landing marker under the hero, the leap
     # lands when it fills. Weak point: the lit seams of its broad back.
     leaper = make_enemy(
-        "DA_ELEnemySiliconLeaper", "COMMONENEMY_13", "Silicon Leaper", unreal.ELEnemyRole.STATUS_THREAT,
+        "DA_EnemySiliconLeaper", "COMMONENEMY_13", "Silicon Leaper", unreal.EnemyRole_AF.STATUS_THREAT,
         {"max_health": 30.0, "max_posture": 20.0, "move_speed": 480.0 * S},
         {"hit": {"damage": 7.0, "posture_damage": 10.0}, "shape": circle, "size": 110.0 * S, "reach": 0.0,
          "trigger_distance": 900.0 * S, "windup_time": 1.0, "recovery_time": 0.9, "cooldown": 2.0,
-         "placement": unreal.ELAttackPlacement.ON_TARGETS, "marker_count": 1, "leap": True, "leap_time": 0.5,
+         "placement": unreal.AttackPlacement_AF.ON_TARGETS, "marker_count": 1, "leap": True, "leap_time": 0.5,
          "status_effect": distortion, "status_buildup": 40.0},
         2400.0 * S, 0.0, unreal.LinearColor(0.72, 0.6, 0.45, 1.0), unreal.Vector(1.1, 1.1, 0.45),
         weak_point(0.0, 0.0, 37.0, 22.0))
@@ -610,11 +615,11 @@ def create_silicon_enemies():
     # the hero with two safe islands - only the steady one is real. Traps: two markers that leave mirage zones (8 s,
     # Distortion). Weak point: the cyan lens under its hood.
     cartographer = make_enemy(
-        "DA_ELEnemyCartographer", "ELITEENEMY_5", "Cartographer of Mirages", unreal.ELEnemyRole.AREA_CONTROL,
+        "DA_EnemyCartographer", "ELITEENEMY_5", "Cartographer of Mirages", unreal.EnemyRole_AF.AREA_CONTROL,
         {"max_health": 150.0, "max_posture": 110.0, "move_speed": 230.0 * S, "damage_reduction": 0.1},
         {"hit": {"damage": 14.0, "posture_damage": 20.0}, "shape": circle, "size": 900.0 * S, "reach": 0.0,
          "trigger_distance": 1500.0 * S, "windup_time": 2.2, "recovery_time": 1.2, "cooldown": 3.5,
-         "placement": unreal.ELAttackPlacement.MIRAGE_FIELD, "island_radius": 220.0 * S, "false_islands": 1,
+         "placement": unreal.AttackPlacement_AF.MIRAGE_FIELD, "island_radius": 220.0 * S, "false_islands": 1,
          "status_effect": distortion, "status_buildup": 70.0},
         2600.0 * S, 1000.0 * S, unreal.LinearColor(0.78, 0.68, 0.5, 1.0), unreal.Vector(1.0, 1.0, 1.55),
         weak_point(20.0, 0.0, 126.0, 18.0))
@@ -622,7 +627,7 @@ def create_silicon_enemies():
     cartographer.set_editor_property("extra_attacks", [make_attack(
         {"hit": {"damage": 6.0, "posture_damage": 6.0}, "shape": circle, "size": 140.0 * S, "reach": 0.0,
          "trigger_distance": 1400.0 * S, "windup_time": 1.4, "recovery_time": 0.6, "cooldown": 2.5,
-         "placement": unreal.ELAttackPlacement.ON_TARGETS, "marker_count": 2, "marker_scatter": 300.0 * S,
+         "placement": unreal.AttackPlacement_AF.ON_TARGETS, "marker_count": 2, "marker_scatter": 300.0 * S,
          "leave_zone_seconds": 8.0, "leave_zone_radius": 160.0 * S, "leave_zone_effect": distortion,
          "leave_zone_buildup": 35.0})])
     asset_library.save_loaded_asset(cartographer)
@@ -631,7 +636,7 @@ def create_silicon_enemies():
     # Hero shots into the front of its shield (140 degrees) are caught, up to 3; then a line of them strikes from the
     # side of the hero, 8 damage per caught shot. A shield bash up close. Weak point: the crystals on its back.
     refractor = make_enemy(
-        "DA_ELEnemyObsidianRefractor", "ELITEENEMY_6", "Obsidian Refractor", unreal.ELEnemyRole.HEAVY_FRONTLINE,
+        "DA_EnemyObsidianRefractor", "ELITEENEMY_6", "Obsidian Refractor", unreal.EnemyRole_AF.HEAVY_FRONTLINE,
         {"max_health": 200.0, "max_posture": 160.0, "move_speed": 210.0 * S, "damage_reduction": 0.15},
         {"hit": {"damage": 16.0, "posture_damage": 35.0}, "shape": line, "size": 100.0 * S, "reach": 300.0 * S,
          "trigger_distance": 300.0 * S, "windup_time": 1.2, "recovery_time": 1.1, "cooldown": 1.5},
@@ -643,7 +648,7 @@ def create_silicon_enemies():
     refractor.set_editor_property("extra_attacks", [make_attack(
         {"hit": {"damage": 8.0, "posture_damage": 10.0}, "shape": line, "size": 45.0 * S, "reach": 1400.0 * S,
          "trigger_distance": 1600.0 * S, "windup_time": 1.3, "recovery_time": 0.9, "cooldown": 1.0,
-         "placement": unreal.ELAttackPlacement.FROM_SIDE, "refracted": True,
+         "placement": unreal.AttackPlacement_AF.FROM_SIDE, "refracted": True,
          "status_effect": shock, "status_buildup": 40.0})])
     asset_library.save_loaded_asset(refractor)
 
@@ -672,28 +677,28 @@ def create_architect():
     """
     Mini-boss Architect of False Steps (MINIBOSSENEMY_3; GDD 15.9: a many-armed builder of terraces - raises and lowers
     platforms, creates dangerous angles, changes engagement range). It stands on its dais north of a field of 5 x 4
-    platforms at three heights (AELTerraceField). Phases: False Staircase (false steps flicker violet and strike),
+    platforms at three heights (ATerraceField_AF). Phases: False Staircase (false steps flicker violet and strike),
     Terrace Fracture (platforms rise and sink a level after an amber warning), True Path (sealed; a hero at the end of
     the steady cyan path opens it). Weak point: the cyan level-crystal in its chest.
     """
-    circle = unreal.ELTelegraphShape.CIRCLE
-    line = unreal.ELTelegraphShape.LINE
+    circle = unreal.TelegraphShape_AF.CIRCLE
+    line = unreal.TelegraphShape_AF.LINE
     # A hammer blow along a line from the dais.
     hammer = {"hit": {"damage": 16.0, "posture_damage": 30.0}, "shape": line, "size": 50.0 * S, "reach": 1000.0 * S,
               "trigger_distance": 1100.0 * S, "windup_time": 1.3, "recovery_time": 1.0, "cooldown": 1.2}
     # Sandstone blocks thrown onto the heroes (ground markers).
     blocks = {"hit": {"damage": 12.0, "posture_damage": 15.0}, "shape": circle, "size": 110.0 * S, "reach": 0.0,
               "trigger_distance": 1600.0 * S, "windup_time": 1.5, "recovery_time": 0.6, "cooldown": 1.5,
-              "placement": unreal.ELAttackPlacement.ON_TARGETS, "marker_count": 3, "marker_scatter": 300.0 * S}
+              "placement": unreal.AttackPlacement_AF.ON_TARGETS, "marker_count": 3, "marker_scatter": 300.0 * S}
     # Dangerous angles: four rules laid out like spokes from the dais, the first at the target.
     angles = {"hit": {"damage": 14.0, "posture_damage": 20.0}, "shape": line, "size": 40.0 * S, "reach": 1100.0 * S,
               "trigger_distance": 1200.0 * S, "windup_time": 1.6, "recovery_time": 1.0, "cooldown": 1.8,
-              "placement": unreal.ELAttackPlacement.RADIAL, "marker_count": 4,
-              "status_effect": unreal.ELStatusEffect.DISTORTION, "status_buildup": 25.0}
-    false_stairs, fracture, true_path = (unreal.ELTerraceMode.FALSE_STAIRS, unreal.ELTerraceMode.FRACTURE,
-                                         unreal.ELTerraceMode.TRUE_PATH)
+              "placement": unreal.AttackPlacement_AF.RADIAL, "marker_count": 4,
+              "status_effect": unreal.StatusEffect_AF.DISTORTION, "status_buildup": 25.0}
+    false_stairs, fracture, true_path = (unreal.TerraceMode_AF.FALSE_STAIRS, unreal.TerraceMode_AF.FRACTURE,
+                                         unreal.TerraceMode_AF.TRUE_PATH)
     architect = make_enemy(
-        "DA_ELEnemyArchitect", "MINIBOSSENEMY_3", "Architect of False Steps", unreal.ELEnemyRole.MINI_BOSS,
+        "DA_EnemyArchitect", "MINIBOSSENEMY_3", "Architect of False Steps", unreal.EnemyRole_AF.MINI_BOSS,
         {"max_health": 700.0, "max_posture": 260.0, "move_speed": 0.0, "damage_reduction": 0.1},
         hammer, 2600.0 * S, 0.0, unreal.LinearColor(0.6, 0.5, 0.35, 1.0), unreal.Vector(1.9, 1.9, 1.9),
         weak_point(37.0, 0.0, 68.0, 22.0))
@@ -727,21 +732,21 @@ def create_saint():
     quarter of the damage), Perspective Decomposition (four that look real - the shadow and the lit lens tell the Saint).
     Weak point: the central lens on its chest.
     """
-    circle = unreal.ELTelegraphShape.CIRCLE
-    line = unreal.ELTelegraphShape.LINE
+    circle = unreal.TelegraphShape_AF.CIRCLE
+    line = unreal.TelegraphShape_AF.LINE
     # The lens beam: a long line from the Saint to the hero.
     beam = {"hit": {"damage": 18.0, "posture_damage": 20.0}, "shape": line, "size": 60.0 * S, "reach": 1600.0 * S,
             "trigger_distance": 2000.0 * S, "windup_time": 1.5, "recovery_time": 1.0, "cooldown": 1.4,
-            "status_effect": unreal.ELStatusEffect.DISTORTION, "status_buildup": 30.0}
+            "status_effect": unreal.StatusEffect_AF.DISTORTION, "status_buildup": 30.0}
     # Glass shards falling onto the hero and around it.
     shards = {"hit": {"damage": 12.0, "posture_damage": 12.0}, "shape": circle, "size": 120.0 * S, "reach": 0.0,
               "trigger_distance": 2000.0 * S, "windup_time": 1.6, "recovery_time": 0.7, "cooldown": 1.6,
-              "placement": unreal.ELAttackPlacement.ON_TARGETS, "marker_count": 3, "marker_scatter": 350.0 * S}
+              "placement": unreal.AttackPlacement_AF.ON_TARGETS, "marker_count": 3, "marker_scatter": 350.0 * S}
     # The halo ring around itself, for heroes who come close.
     halo = {"hit": {"damage": 20.0, "posture_damage": 30.0}, "shape": circle, "size": 400.0 * S, "reach": 0.0,
             "trigger_distance": 450.0 * S, "windup_time": 1.6, "recovery_time": 1.0, "cooldown": 1.4}
     saint = make_enemy(
-        "DA_ELEnemySaintParallax", "BOSSENEMY_3", "Saint Parallax", unreal.ELEnemyRole.BOSS,
+        "DA_EnemySaintParallax", "BOSSENEMY_3", "Saint Parallax", unreal.EnemyRole_AF.BOSS,
         {"max_health": 1400.0, "max_posture": 320.0, "move_speed": 0.0, "damage_reduction": 0.1},
         beam, 3000.0 * S, 0.0, unreal.LinearColor(0.75, 0.8, 0.85, 1.0), unreal.Vector(1.6, 1.6, 1.82),
         weak_point(30.0, 0.0, 72.0, 20.0))
@@ -765,9 +770,9 @@ def create_lumar():
     shorts out; Network Drain - three amber nodes seal the heart and the domain drinks the personal resource; Amber Chain
     - a cascade charges, damage slows it, an Awakening breaks it. Weak point: the turquoise core of the heart.
     """
-    circle = unreal.ELTelegraphShape.CIRCLE
-    line = unreal.ELTelegraphShape.LINE
-    shock = unreal.ELStatusEffect.SHOCK
+    circle = unreal.TelegraphShape_AF.CIRCLE
+    line = unreal.TelegraphShape_AF.LINE
+    shock = unreal.StatusEffect_AF.SHOCK
     lash = {"hit": {"damage": 14.0, "posture_damage": 25.0}, "shape": line, "size": 70.0 * S, "reach": 1000.0 * S,
             "trigger_distance": 1050.0 * S, "windup_time": 1.3, "recovery_time": 1.2, "cooldown": 1.0,
             "status_effect": shock, "status_buildup": 30.0}
@@ -775,19 +780,19 @@ def create_lumar():
              "trigger_distance": 380.0 * S, "windup_time": 1.6, "recovery_time": 1.4, "cooldown": 1.0}
     markers = {"hit": {"damage": 12.0, "posture_damage": 15.0}, "shape": circle, "size": 110.0 * S, "reach": 0.0,
                "trigger_distance": 1150.0 * S, "windup_time": 1.5, "recovery_time": 1.0, "cooldown": 1.0,
-               "placement": unreal.ELAttackPlacement.ON_TARGETS, "marker_count": 3, "marker_scatter": 280.0 * S,
+               "placement": unreal.AttackPlacement_AF.ON_TARGETS, "marker_count": 3, "marker_scatter": 280.0 * S,
                "status_effect": shock, "status_buildup": 40.0}
     radial = {"hit": {"damage": 14.0, "posture_damage": 20.0}, "shape": line, "size": 60.0 * S, "reach": 1100.0 * S,
               "trigger_distance": 1150.0 * S, "windup_time": 1.5, "recovery_time": 1.3, "cooldown": 1.0,
-              "placement": unreal.ELAttackPlacement.RADIAL, "marker_count": 6}
+              "placement": unreal.AttackPlacement_AF.RADIAL, "marker_count": 6}
 
     node = make_enemy(
-        "DA_ELEnemyLumarNode", "GUARDIANENEMY_1_NODE", "Amber Node", unreal.ELEnemyRole.SUPPORT,
+        "DA_EnemyLumarNode", "GUARDIANENEMY_1_NODE", "Amber Node", unreal.EnemyRole_AF.SUPPORT,
         {"max_health": 50.0, "max_posture": 999.0, "move_speed": 0.0},
         {"hit": {"damage": 0.0, "posture_damage": 0.0}, "shape": circle, "size": 30.0, "reach": 0.0,
          "trigger_distance": 0.0, "windup_time": 1.0, "recovery_time": 1.0, "cooldown": 99.0},
         0.0, 0.0, unreal.LinearColor(0.75, 0.45, 0.1, 1.0), unreal.Vector(1.0, 1.0, 0.52), weak_point(0.0, 0.0, 30.0, 15.0))
-    node.set_editor_property("static_model", unreal.load_asset(ROOT + "/Art/Enemies/Lumar/SM_ELAmberNode"))
+    node.set_editor_property("static_model", unreal.load_asset(ROOT + "/Art/Enemies/Lumar/SM_AmberNode"))
     asset_library.save_loaded_asset(node)
 
     def amber_phase(name, starts_below, attacks, overload, drain=0.0, cascade=0.0, anchors=0):
@@ -799,14 +804,14 @@ def create_lumar():
         return entry
 
     lumar = make_enemy(
-        "DA_ELEnemyLumar", "GUARDIANENEMY_1", "Aspect of Lumar: Amber Chain", unreal.ELEnemyRole.GUARDIAN,
+        "DA_EnemyLumar", "GUARDIANENEMY_1", "Aspect of Lumar: Amber Chain", unreal.EnemyRole_AF.GUARDIAN,
         {"max_health": 1600.0, "max_posture": 650.0, "move_speed": 0.0, "damage_reduction": 0.1},
         lash, 1150.0 * S, 0.0, unreal.LinearColor(0.75, 0.45, 0.1, 1.0), unreal.Vector(3.0, 3.0, 3.0),
         weak_point(70.0, 0.0, 157.0, 35.0))
     lumar.set_editor_property("stationary", True)
     lumar.set_editor_property("amber_domain", True)
-    lumar.set_editor_property("static_model", unreal.load_asset(ROOT + "/Art/Enemies/Lumar/SM_ELLumarHeart"))
-    lumar.set_editor_property("landmark_model", unreal.load_asset(ROOT + "/Art/Enemies/Lumar/SM_ELLumarBeacon"))
+    lumar.set_editor_property("static_model", unreal.load_asset(ROOT + "/Art/Enemies/Lumar/SM_LumarHeart"))
+    lumar.set_editor_property("landmark_model", unreal.load_asset(ROOT + "/Art/Enemies/Lumar/SM_LumarBeacon"))
     lumar.set_editor_property("landmark_scale", unreal.Vector(6.0, 6.0, 12.0))
     lumar.set_editor_property("phases", [
         amber_phase("Amber Pulse", 1.0, [lash, pulse, markers], 1.0),
@@ -819,7 +824,7 @@ def create_lumar():
 
 
 def lane_phase(name, starts_below, attacks, live, interval, warning, swap=False, false_lanes=0):
-    """A phase of the Conductor: its attacks plus the rules of the signal lanes (AELSignalLanes) south of it."""
+    """A phase of the Conductor: its attacks plus the rules of the signal lanes (ASignalLanes_AF) south of it."""
     entry = phase(name, starts_below, attacks)
     entry.set_editor_property("signal_lanes", True)
     entry.set_editor_property("lane_count", 8)
@@ -843,21 +848,21 @@ def create_conductor():
     Phases: Route Marking (lanes warn amber, then go live), Schedule Change (live and safe lanes swap), Line Fault
     (false signals - dim flicker, dark posts - among the real ones). Weak point: the route lantern on its chest.
     """
-    circle = unreal.ELTelegraphShape.CIRCLE
-    line = unreal.ELTelegraphShape.LINE
-    shock = unreal.ELStatusEffect.SHOCK
+    circle = unreal.TelegraphShape_AF.CIRCLE
+    line = unreal.TelegraphShape_AF.LINE
+    shock = unreal.StatusEffect_AF.SHOCK
     lash = {"hit": {"damage": 16.0, "posture_damage": 25.0}, "shape": line, "size": 70.0 * S, "reach": 900.0 * S,
             "trigger_distance": 950.0 * S, "windup_time": 1.3, "recovery_time": 1.2, "cooldown": 1.0,
             "status_effect": shock, "status_buildup": 40.0}
     baton = {"hit": {"damage": 12.0, "posture_damage": 15.0}, "shape": circle, "size": 110.0 * S, "reach": 0.0,
              "trigger_distance": 1500.0 * S, "windup_time": 1.6, "recovery_time": 1.0, "cooldown": 1.2,
-             "placement": unreal.ELAttackPlacement.ON_TARGETS, "marker_count": 2, "marker_scatter": 300.0 * S,
+             "placement": unreal.AttackPlacement_AF.ON_TARGETS, "marker_count": 2, "marker_scatter": 300.0 * S,
              "status_effect": shock, "status_buildup": 50.0}
     routes = {"hit": {"damage": 14.0, "posture_damage": 15.0}, "shape": line, "size": 50.0 * S, "reach": 1500.0 * S,
               "trigger_distance": 1500.0 * S, "windup_time": 1.6, "recovery_time": 1.2, "cooldown": 1.0,
-              "placement": unreal.ELAttackPlacement.RADIAL, "marker_count": 5, "status_effect": shock, "status_buildup": 40.0}
+              "placement": unreal.AttackPlacement_AF.RADIAL, "marker_count": 5, "status_effect": shock, "status_buildup": 40.0}
     conductor = make_enemy(
-        "DA_ELEnemyConductor", "MINIBOSSENEMY_1", "Conductor of the Thirteenth Line", unreal.ELEnemyRole.MINI_BOSS,
+        "DA_EnemyConductor", "MINIBOSSENEMY_1", "Conductor of the Thirteenth Line", unreal.EnemyRole_AF.MINI_BOSS,
         {"max_health": 650.0, "max_posture": 320.0, "move_speed": 0.0},
         lash, 1800.0 * S, 0.0, unreal.LinearColor(0.22, 0.2, 0.18, 1.0), unreal.Vector(1.6, 1.6, 1.9),
         weak_point(17.0, 0.0, 68.0, 24.0))
@@ -889,40 +894,40 @@ def create_traffic_core(hound):
     Phases: Learning the Signals (one at a time, in order), Intersection (two at once), Network Overload (sealed;
     a signal completed cleanly opens the core). Weak point: the turquoise core between the lenses.
     """
-    circle = unreal.ELTelegraphShape.CIRCLE
-    line = unreal.ELTelegraphShape.LINE
-    shock = unreal.ELStatusEffect.SHOCK
-    red, yellow, green = unreal.ELTrafficSignal.RED, unreal.ELTrafficSignal.YELLOW, unreal.ELTrafficSignal.GREEN
+    circle = unreal.TelegraphShape_AF.CIRCLE
+    line = unreal.TelegraphShape_AF.LINE
+    shock = unreal.StatusEffect_AF.SHOCK
+    red, yellow, green = unreal.TrafficSignal_AF.RED, unreal.TrafficSignal_AF.YELLOW, unreal.TrafficSignal_AF.GREEN
     # Red: stop markers under the heroes - walk out of them, do not run.
     red_stop = {"hit": {"damage": 18.0, "posture_damage": 20.0}, "shape": circle, "size": 120.0 * S, "reach": 0.0,
                 "trigger_distance": 1300.0 * S, "windup_time": 2.0, "recovery_time": 1.0, "cooldown": 1.0,
-                "placement": unreal.ELAttackPlacement.ON_TARGETS, "marker_count": 3, "marker_scatter": 350.0 * S,
+                "placement": unreal.AttackPlacement_AF.ON_TARGETS, "marker_count": 3, "marker_scatter": 350.0 * S,
                 "required_signal": red}
     # Yellow: targeting lines from the core and reticles under the heroes.
     yellow_lines = {"hit": {"damage": 16.0, "posture_damage": 15.0}, "shape": line, "size": 45.0 * S, "reach": 1300.0 * S,
                     "trigger_distance": 1300.0 * S, "windup_time": 1.6, "recovery_time": 1.0, "cooldown": 1.0,
-                    "placement": unreal.ELAttackPlacement.RADIAL, "marker_count": 5,
+                    "placement": unreal.AttackPlacement_AF.RADIAL, "marker_count": 5,
                     "status_effect": shock, "status_buildup": 40.0, "required_signal": yellow}
     yellow_reticles = {"hit": {"damage": 12.0, "posture_damage": 10.0}, "shape": circle, "size": 90.0 * S, "reach": 0.0,
                        "trigger_distance": 1300.0 * S, "windup_time": 1.2, "recovery_time": 0.8, "cooldown": 1.0,
-                       "placement": unreal.ELAttackPlacement.ON_TARGETS, "marker_count": 2, "marker_scatter": 250.0 * S,
+                       "placement": unreal.AttackPlacement_AF.ON_TARGETS, "marker_count": 2, "marker_scatter": 250.0 * S,
                        "status_effect": shock, "status_buildup": 40.0, "required_signal": yellow}
     # Green: dash enemies (Street Spark Hounds) and a fast headlight line.
     green_hounds = {"hit": {"damage": 6.0, "posture_damage": 6.0}, "shape": circle, "size": 70.0 * S, "reach": 0.0,
                     "trigger_distance": 1300.0 * S, "windup_time": 1.2, "recovery_time": 0.8, "cooldown": 5.0,
-                    "placement": unreal.ELAttackPlacement.ON_TARGETS, "marker_count": 2, "marker_scatter": 500.0 * S,
+                    "placement": unreal.AttackPlacement_AF.ON_TARGETS, "marker_count": 2, "marker_scatter": 500.0 * S,
                     "summon_data": hound, "summon_lifetime": 30.0, "max_summons": 4, "required_signal": green}
     green_headlight = {"hit": {"damage": 20.0, "posture_damage": 25.0}, "shape": line, "size": 90.0 * S, "reach": 1300.0 * S,
                        "trigger_distance": 1300.0 * S, "windup_time": 1.0, "recovery_time": 1.0, "cooldown": 1.0,
                        "required_signal": green}
     attacks = [red_stop, yellow_lines, yellow_reticles, green_hounds, green_headlight]
     core = make_enemy(
-        "DA_ELEnemyTrafficCore", "BOSSENEMY_1", "Mother Traffic Core", unreal.ELEnemyRole.BOSS,
+        "DA_EnemyTrafficCore", "BOSSENEMY_1", "Mother Traffic Core", unreal.EnemyRole_AF.BOSS,
         {"max_health": 1300.0, "max_posture": 550.0, "move_speed": 0.0, "damage_reduction": 0.1},
         red_stop, 1150.0 * S, 0.0, unreal.LinearColor(0.3, 0.22, 0.12, 1.0), unreal.Vector(3.0, 3.0, 3.0),
         weak_point(70.0, 0.0, 133.0, 35.0))
     core.set_editor_property("stationary", True)
-    core.set_editor_property("static_model", unreal.load_asset(ROOT + "/Art/Enemies/TrafficCore/SM_ELTrafficCore"))
+    core.set_editor_property("static_model", unreal.load_asset(ROOT + "/Art/Enemies/TrafficCore/SM_TrafficCore"))
     core.set_editor_property("phases", [
         signal_phase("Learning the Signals", 1.0, attacks, 1),
         signal_phase("Intersection", 0.66, attacks, 2),
@@ -934,8 +939,8 @@ def create_traffic_core(hound):
 
 
 def phase(name, starts_below, attacks, anchors=0, anchor_data=None, anchor_distance=0.0, hazard_radius=0.0):
-    """One boss phase (FELBossPhase)."""
-    entry = unreal.ELBossPhase()
+    """One boss phase (FBossPhase_AF)."""
+    entry = unreal.BossPhase_AF()
     entry.set_editor_property("name", name)
     entry.set_editor_property("starts_below_health", starts_below)
     entry.set_editor_property("attacks", [make_attack(attack) for attack in attacks])
@@ -943,7 +948,7 @@ def phase(name, starts_below, attacks, anchors=0, anchor_data=None, anchor_dista
     entry.set_editor_property("anchor_data", anchor_data)
     entry.set_editor_property("anchor_distance", anchor_distance)
     entry.set_editor_property("hazard_radius", hazard_radius)
-    entry.set_editor_property("hazard_effect", unreal.ELStatusEffect.BURNING)
+    entry.set_editor_property("hazard_effect", unreal.StatusEffect_AF.BURNING)
     entry.set_editor_property("hazard_buildup_per_second", 40.0)
     return entry
 
@@ -953,40 +958,40 @@ def create_warden():
     Mini-boss Warden of the Celestial Chain (BOSS_001; GDD 15: a gigantic mask on a chain spine, tests movement,
     platforms, weak points and anchor cleansing). Three phases: Chain Corridor, Hooks and Anchors, Tension.
     """
-    circle = unreal.ELTelegraphShape.CIRCLE
-    line = unreal.ELTelegraphShape.LINE
+    circle = unreal.TelegraphShape_AF.CIRCLE
+    line = unreal.TelegraphShape_AF.LINE
 
     # Phase anchors: stationary enemies that keep the Warden invulnerable until they are broken.
     anchor = make_enemy(
-        "DA_ELEnemyChainAnchor", "BOSS_001_ANCHOR", "Chain Anchor", unreal.ELEnemyRole.SUPPORT,
+        "DA_EnemyChainAnchor", "BOSS_001_ANCHOR", "Chain Anchor", unreal.EnemyRole_AF.SUPPORT,
         {"max_health": 45.0, "max_posture": 999.0, "move_speed": 0.0},
         {"hit": {"damage": 0.0, "posture_damage": 0.0}, "shape": circle, "size": 30.0, "reach": 0.0,
          "trigger_distance": 0.0, "windup_time": 1.0, "recovery_time": 1.0, "cooldown": 99.0},
         0.0, 0.0, unreal.LinearColor(0.3, 0.45, 0.6, 1.0), unreal.Vector(1.0, 1.0, 0.52),
         weak_point(0.0, 0.0, 10.0, 15.0))
-    anchor.set_editor_property("static_model", unreal.load_asset(ROOT + "/Art/Enemies/ChainAnchor/SM_ELChainAnchor"))
+    anchor.set_editor_property("static_model", unreal.load_asset(ROOT + "/Art/Enemies/ChainAnchor/SM_ChainAnchor"))
     asset_library.save_loaded_asset(anchor)
 
     sweep = {"hit": {"damage": 22.0, "posture_damage": 35.0}, "shape": circle, "size": 330.0 * S, "reach": 0.0,
              "trigger_distance": 320.0 * S, "windup_time": 1.3, "recovery_time": 1.6, "cooldown": 1.0,
-             "status_effect": unreal.ELStatusEffect.WEAKENING, "status_buildup": 60.0}
+             "status_effect": unreal.StatusEffect_AF.WEAKENING, "status_buildup": 60.0}
 
     def chain_lines(count, windup):
         """Chain corridors: lines from the Warden to the arena edge like wheel spokes, the first at the target."""
         return {"hit": {"damage": 16.0, "posture_damage": 20.0}, "shape": line, "size": 70.0 * S, "reach": 1100.0 * S,
                 "trigger_distance": 1150.0 * S, "windup_time": windup, "recovery_time": 1.4, "cooldown": 1.0,
-                "placement": unreal.ELAttackPlacement.RADIAL, "marker_count": count}
+                "placement": unreal.AttackPlacement_AF.RADIAL, "marker_count": count}
 
     def hooks(count, windup):
         """Hooks falling from above onto the heroes (delayed ground markers)."""
         return {"hit": {"damage": 14.0, "posture_damage": 14.0}, "shape": circle, "size": 120.0 * S, "reach": 0.0,
                 "trigger_distance": 1150.0 * S, "windup_time": windup, "recovery_time": 1.0, "cooldown": 0.8,
-                "placement": unreal.ELAttackPlacement.ON_TARGETS, "marker_count": count, "marker_scatter": 300.0 * S,
-                "status_effect": unreal.ELStatusEffect.BURNING, "status_buildup": 45.0}
+                "placement": unreal.AttackPlacement_AF.ON_TARGETS, "marker_count": count, "marker_scatter": 300.0 * S,
+                "status_effect": unreal.StatusEffect_AF.BURNING, "status_buildup": 45.0}
 
     # Weak point: the glowing seal on the forehead of the mask, 13 m up (ranged heroes, GDD: "ranged weak points").
     warden = make_enemy(
-        "DA_ELEnemyChainWarden", "BOSS_001", "Warden of the Celestial Chain", unreal.ELEnemyRole.MINI_BOSS,
+        "DA_EnemyChainWarden", "BOSS_001", "Warden of the Celestial Chain", unreal.EnemyRole_AF.MINI_BOSS,
         {"max_health": 600.0, "max_posture": 300.0, "move_speed": 0.0},
         sweep, 1150.0 * S, 0.0, unreal.LinearColor(0.35, 0.3, 0.25, 1.0), unreal.Vector(2.0, 2.0, 2.4),
         weak_point(36.7, 0.0, 200.0, 30.0))
@@ -1008,7 +1013,7 @@ def create_warden():
 
 def make_node_set(name, tag):
     """Return Tree node as a small ability set that grants the node's tag."""
-    node_set = make_data_asset(name, DATA_ABILITY_SETS, unreal.ELAbilitySet)
+    node_set = make_data_asset(name, DATA_ABILITY_SETS, unreal.AbilitySet_AF)
     try:
         tags = unreal.GameplayTagContainer()
         tags.import_text('(GameplayTags=((TagName="' + tag + '")))')
@@ -1029,11 +1034,11 @@ def load_art(path):
 
 def weapon(mesh_path, bone, offset, rest_rotation, keep_upright, long_axis=None, along_arm=False, swap=None):
     """
-    One weapon carried by a voxel hero (FELWeaponModel). Offset is in the model's axes: X = left, Y = forward, Z = up.
-    long_axis: the mesh axis along the weapon (unreal.ELWeaponAxis, +Z when None); along_arm: the weapon continues the arm;
-    swap: when it shows (unreal.ELWeaponSwap, always when None).
+    One weapon carried by a voxel hero (FWeaponModel_AF). Offset is in the model's axes: X = left, Y = forward, Z = up.
+    long_axis: the mesh axis along the weapon (unreal.WeaponAxis_AF, +Z when None); along_arm: the weapon continues the arm;
+    swap: when it shows (unreal.WeaponSwap_AF, always when None).
     """
-    entry = unreal.ELWeaponModel()
+    entry = unreal.WeaponModel_AF()
     entry.set_editor_property("mesh", load_art(mesh_path))
     entry.set_editor_property("bone", bone)
     entry.set_editor_property("offset", offset)
@@ -1048,16 +1053,17 @@ def weapon(mesh_path, bone, offset, rest_rotation, keep_upright, long_axis=None,
 
 
 def set_model(hero, body_path, pose_style, weapons):
-    hero.set_editor_property("body_model", load_art(body_path))
+    hero.set_editor_property("body_model", None)
+    hero.set_editor_property("static_body", load_art(body_path))
     hero.set_editor_property("pose_style", pose_style)
     hero.set_editor_property("weapons", [entry for entry in weapons if entry.get_editor_property("mesh")])
 
 
 def create_hans():
     # Example Return Tree node: RT_HANS_A01 "Nesk Returned".
-    make_node_set("DA_ELAbilitySetHansA01", "ReturnTree.Hans.A01")
+    make_node_set("DA_AbilitySetHansA01", "ReturnTree.Hans.A01")
 
-    hans = make_data_asset("DA_ELHeroHans", DATA_HEROES, unreal.ELHeroData)
+    hans = make_data_asset("DA_HeroHans", DATA_HEROES, unreal.HeroData_AF)
     hans.set_editor_property("hero_code", "HERO_001")
     hans.set_editor_property("display_name", "Hans")
     hans.set_editor_property("role", "Heavy swordsman: blocking, frontline pressure, broken armor")
@@ -1071,8 +1077,8 @@ def create_hans():
 
     # Voxel model (Tools/VoxToGltf.py + Tools/ImportVoxelModels.py) and the greatsword Nesk in the right hand,
     # carried forward and up (blade = mesh +Z, Roll 60).
-    set_model(hans, "Hans/SK_ELHans", unreal.ELVoxelPoseStyle.SWORD, [
-        weapon("Hans/SM_ELNesk", "hand_r", unreal.Vector(-20.0, 0.0, -5.0), unreal.Rotator(roll=60.0, pitch=0.0, yaw=0.0), False),
+    set_model(hans, "Hans/SM_Hans", unreal.VoxelPoseStyle_AF.SWORD, [
+        weapon("Hans/SM_Nesk", "hand_r", unreal.Vector(-20.0, 0.0, -5.0), unreal.Rotator(roll=60.0, pitch=0.0, yaw=0.0), False),
     ])
     asset_library.save_loaded_asset(hans)
     log("Hero Hans")
@@ -1085,9 +1091,9 @@ def create_hans():
 
 def create_gwil():
     # Example Return Tree node: RT_GWIL_A01 "Kasken Returned".
-    make_node_set("DA_ELAbilitySetGwilA01", "ReturnTree.Gwil.A01")
+    make_node_set("DA_AbilitySetGwilA01", "ReturnTree.Gwil.A01")
 
-    gwil = make_data_asset("DA_ELHeroGwil", DATA_HEROES, unreal.ELHeroData)
+    gwil = make_data_asset("DA_HeroGwil", DATA_HEROES, unreal.HeroData_AF)
     gwil.set_editor_property("hero_code", "HERO_002")
     gwil.set_editor_property("display_name", "Gwil")
     gwil.set_editor_property("role", "Scout archer: weak points, ranged pressure")
@@ -1101,11 +1107,11 @@ def create_gwil():
 
     # Bow Kasken stays upright in the left hand with the string toward Gwil (Yaw 180);
     # quiver Dexo hangs diagonally on the back of the chest.
-    set_model(gwil, "Gwil/SK_ELGwil", unreal.ELVoxelPoseStyle.BOW, [
-        weapon("Gwil/SM_ELKasken", "hand_l", unreal.Vector(20.0, 0.0, 0.0), unreal.Rotator(roll=0.0, pitch=0.0, yaw=180.0), True),
-        weapon("Gwil/SM_ELDexo", "spine_02", unreal.Vector(0.0, -90.0, 50.0), unreal.Rotator(roll=0.0, pitch=35.0, yaw=0.0), False),
+    set_model(gwil, "Gwil/SM_Gwil", unreal.VoxelPoseStyle_AF.BOW, [
+        weapon("Gwil/SM_Kasken", "hand_l", unreal.Vector(20.0, 0.0, 0.0), unreal.Rotator(roll=0.0, pitch=0.0, yaw=180.0), True),
+        weapon("Gwil/SM_Dexo", "spine_02", unreal.Vector(0.0, -90.0, 50.0), unreal.Rotator(roll=0.0, pitch=35.0, yaw=0.0), False),
     ])
-    gwil.set_editor_property("projectile_model", load_art("Gwil/SM_ELKaskenArrow"))
+    gwil.set_editor_property("projectile_model", load_art("Gwil/SM_KaskenArrow"))
     asset_library.save_loaded_asset(gwil)
     log("Hero Gwil")
     return gwil
@@ -1116,7 +1122,7 @@ def create_gwil():
 # ---------------------------------------------------------------------------------------------
 
 def create_gark():
-    gark = make_data_asset("DA_ELHeroGark", DATA_HEROES, unreal.ELHeroData)
+    gark = make_data_asset("DA_HeroGark", DATA_HEROES, unreal.HeroData_AF)
     gark.set_editor_property("hero_code", "CHARACTER_4")
     gark.set_editor_property("display_name", "Gark")
     gark.set_editor_property("role", "Executioner: finishing wounded targets")
@@ -1128,8 +1134,8 @@ def create_gark():
         "block_reduction": 0.6, "move_speed": 520.0 * S,
     })
     # The great poleaxe Trion in the right hand, carried like Nesk: forward and up (Roll 60), held at the middle.
-    set_model(gark, "Gark/SK_ELGark", unreal.ELVoxelPoseStyle.SWORD, [
-        weapon("Gark/SM_ELTrion", "hand_r", unreal.Vector(-20.0, 0.0, -5.0), unreal.Rotator(roll=60.0, pitch=0.0, yaw=0.0), False),
+    set_model(gark, "Gark/SM_Gark", unreal.VoxelPoseStyle_AF.SWORD, [
+        weapon("Gark/SM_Trion", "hand_r", unreal.Vector(-20.0, 0.0, -5.0), unreal.Rotator(roll=60.0, pitch=0.0, yaw=0.0), False),
     ])
     asset_library.save_loaded_asset(gark)
     log("Hero Gark")
@@ -1137,7 +1143,7 @@ def create_gark():
 
 
 def create_lancer():
-    lancer = make_data_asset("DA_ELHeroLancer", DATA_HEROES, unreal.ELHeroData)
+    lancer = make_data_asset("DA_HeroLancer", DATA_HEROES, unreal.HeroData_AF)
     lancer.set_editor_property("hero_code", "CHARACTER_7")
     lancer.set_editor_property("display_name", "Lancer")
     lancer.set_editor_property("role", "Spearman: linear pressure, range control")
@@ -1149,8 +1155,8 @@ def create_lancer():
         "block_reduction": 0.5, "move_speed": 600.0 * S,
     })
     # The spear Raito upright at the right side, leaning a little forward (Roll 20).
-    set_model(lancer, "Lancer/SK_ELLancer", unreal.ELVoxelPoseStyle.SPEAR, [
-        weapon("Lancer/SM_ELRaito", "hand_r", unreal.Vector(-15.0, 0.0, 0.0), unreal.Rotator(roll=20.0, pitch=0.0, yaw=0.0), False),
+    set_model(lancer, "Lancer/SM_Lancer", unreal.VoxelPoseStyle_AF.SPEAR, [
+        weapon("Lancer/SM_Raito", "hand_r", unreal.Vector(-15.0, 0.0, 0.0), unreal.Rotator(roll=20.0, pitch=0.0, yaw=0.0), False),
     ])
     asset_library.save_loaded_asset(lancer)
     log("Hero Lancer")
@@ -1162,7 +1168,7 @@ def create_lancer():
 # ---------------------------------------------------------------------------------------------
 
 def create_nemo():
-    nemo = make_data_asset("DA_ELHeroNemo", DATA_HEROES, unreal.ELHeroData)
+    nemo = make_data_asset("DA_HeroNemo", DATA_HEROES, unreal.HeroData_AF)
     nemo.set_editor_property("hero_code", "CHARACTER_5")
     nemo.set_editor_property("display_name", "Nemo")
     nemo.set_editor_property("role", "Hybrid robot: blaster and saber, false targets")
@@ -1175,11 +1181,11 @@ def create_nemo():
     })
     # The saber Spek in the right hand, carried forward and up like Nesk (its blade is the mesh +X); the blaster Vex in the
     # left hand continues the forearm (its barrel is the mesh +X).
-    set_model(nemo, "Nemo/SK_ELNemo", unreal.ELVoxelPoseStyle.HYBRID, [
-        weapon("Nemo/SM_ELSpek", "hand_r", unreal.Vector(-15.0, 0.0, -5.0), unreal.Rotator(roll=60.0, pitch=0.0, yaw=0.0), False,
-               unreal.ELWeaponAxis.PLUS_X),
-        weapon("Nemo/SM_ELVex", "hand_l", unreal.Vector(15.0, 0.0, 0.0), unreal.Rotator(roll=0.0, pitch=0.0, yaw=0.0), False,
-               unreal.ELWeaponAxis.PLUS_X, True),
+    set_model(nemo, "Nemo/SM_Nemo", unreal.VoxelPoseStyle_AF.HYBRID, [
+        weapon("Nemo/SM_Spek", "hand_r", unreal.Vector(-15.0, 0.0, -5.0), unreal.Rotator(roll=60.0, pitch=0.0, yaw=0.0), False,
+               unreal.WeaponAxis_AF.PLUS_X),
+        weapon("Nemo/SM_Vex", "hand_l", unreal.Vector(15.0, 0.0, 0.0), unreal.Rotator(roll=0.0, pitch=0.0, yaw=0.0), False,
+               unreal.WeaponAxis_AF.PLUS_X, True),
     ])
     asset_library.save_loaded_asset(nemo)
     log("Hero Nemo")
@@ -1187,7 +1193,7 @@ def create_nemo():
 
 
 def create_rice():
-    rice = make_data_asset("DA_ELHeroRice", DATA_HEROES, unreal.ELHeroData)
+    rice = make_data_asset("DA_HeroRice", DATA_HEROES, unreal.HeroData_AF)
     rice.set_editor_property("hero_code", "CHARACTER_8")
     rice.set_editor_property("display_name", "Rice")
     rice.set_editor_property("role", "Acrobat gunslinger: two pistols, heat control, air mobility")
@@ -1200,12 +1206,12 @@ def create_rice():
     })
     # Lexon in the right hand, Dikon in the left: the barrels (mesh -Y) continue the forearms. The jetpack Sessil sits
     # on the back of the chest.
-    set_model(rice, "Rice/SK_ELRice", unreal.ELVoxelPoseStyle.AKIMBO, [
-        weapon("Rice/SM_ELLexon", "hand_r", unreal.Vector(-12.0, 0.0, 0.0), unreal.Rotator(roll=0.0, pitch=0.0, yaw=0.0), False,
-               unreal.ELWeaponAxis.MINUS_Y, True),
-        weapon("Rice/SM_ELDeacon", "hand_l", unreal.Vector(12.0, 0.0, 0.0), unreal.Rotator(roll=0.0, pitch=0.0, yaw=0.0), False,
-               unreal.ELWeaponAxis.MINUS_Y, True),
-        weapon("Rice/SM_ELCessil", "spine_02", unreal.Vector(0.0, -70.0, 10.0), unreal.Rotator(roll=0.0, pitch=0.0, yaw=0.0), False),
+    set_model(rice, "Rice/SM_Rice", unreal.VoxelPoseStyle_AF.AKIMBO, [
+        weapon("Rice/SM_Lexon", "hand_r", unreal.Vector(-12.0, 0.0, 0.0), unreal.Rotator(roll=0.0, pitch=0.0, yaw=0.0), False,
+               unreal.WeaponAxis_AF.MINUS_Y, True),
+        weapon("Rice/SM_Deacon", "hand_l", unreal.Vector(12.0, 0.0, 0.0), unreal.Rotator(roll=0.0, pitch=0.0, yaw=0.0), False,
+               unreal.WeaponAxis_AF.MINUS_Y, True),
+        weapon("Rice/SM_Cessil", "spine_02", unreal.Vector(0.0, -70.0, 10.0), unreal.Rotator(roll=0.0, pitch=0.0, yaw=0.0), False),
     ])
     asset_library.save_loaded_asset(rice)
     log("Hero Rice")
@@ -1217,7 +1223,7 @@ def create_rice():
 # ---------------------------------------------------------------------------------------------
 
 def create_spite():
-    spite = make_data_asset("DA_ELHeroSpite", DATA_HEROES, unreal.ELHeroData)
+    spite = make_data_asset("DA_HeroSpite", DATA_HEROES, unreal.HeroData_AF)
     spite.set_editor_property("hero_code", "CHARACTER_9")
     spite.set_editor_property("display_name", "Spite")
     spite.set_editor_property("role", "Jester: traps, chaos, decoys")
@@ -1229,9 +1235,9 @@ def create_spite():
         "block_reduction": 0.0, "move_speed": 640.0 * S,
     })
     # The grenade Kumo in the right hand; the bag Moka at the left hip, its broad side along the leg.
-    set_model(spite, "Spite/SK_ELSpite", unreal.ELVoxelPoseStyle.THROWER, [
-        weapon("Spite/SM_ELKumo", "hand_r", unreal.Vector(-15.0, 0.0, 0.0), unreal.Rotator(roll=0.0, pitch=0.0, yaw=0.0), False),
-        weapon("Spite/SM_ELMoka", "pelvis", unreal.Vector(55.0, 0.0, -40.0), unreal.Rotator(roll=0.0, pitch=0.0, yaw=90.0), False),
+    set_model(spite, "Spite/SM_Spite", unreal.VoxelPoseStyle_AF.THROWER, [
+        weapon("Spite/SM_Kumo", "hand_r", unreal.Vector(-15.0, 0.0, 0.0), unreal.Rotator(roll=0.0, pitch=0.0, yaw=0.0), False),
+        weapon("Spite/SM_Moka", "pelvis", unreal.Vector(55.0, 0.0, -40.0), unreal.Rotator(roll=0.0, pitch=0.0, yaw=90.0), False),
     ])
     asset_library.save_loaded_asset(spite)
     log("Hero Spite")
@@ -1239,7 +1245,7 @@ def create_spite():
 
 
 def create_umas():
-    umas = make_data_asset("DA_ELHeroUmas", DATA_HEROES, unreal.ELHeroData)
+    umas = make_data_asset("DA_HeroUmas", DATA_HEROES, unreal.HeroData_AF)
     umas.set_editor_property("hero_code", "CHARACTER_10")
     umas.set_editor_property("display_name", "Umas")
     umas.set_editor_property("role", "Sniper: position setup, long-range execution")
@@ -1252,11 +1258,11 @@ def create_umas():
     })
     # The rifle Lefo continues the right forearm (its barrel is the mesh +X); the bag Gibson on the back, the drone Exima
     # hovers level over the shoulders whatever the body does.
-    set_model(umas, "Umas/SK_ELUmas", unreal.ELVoxelPoseStyle.RIFLE, [
-        weapon("Umas/SM_ELLefo", "hand_r", unreal.Vector(-15.0, 0.0, 0.0), unreal.Rotator(roll=0.0, pitch=0.0, yaw=0.0), False,
-               unreal.ELWeaponAxis.PLUS_X, True),
-        weapon("Umas/SM_ELGibson", "spine_02", unreal.Vector(0.0, -60.0, -20.0), unreal.Rotator(roll=0.0, pitch=0.0, yaw=0.0), False),
-        weapon("Umas/SM_ELExima", "spine_02", unreal.Vector(0.0, -170.0, 230.0), unreal.Rotator(roll=0.0, pitch=0.0, yaw=0.0), True),
+    set_model(umas, "Umas/SM_Umas", unreal.VoxelPoseStyle_AF.RIFLE, [
+        weapon("Umas/SM_Lefo", "hand_r", unreal.Vector(-15.0, 0.0, 0.0), unreal.Rotator(roll=0.0, pitch=0.0, yaw=0.0), False,
+               unreal.WeaponAxis_AF.PLUS_X, True),
+        weapon("Umas/SM_Gibson", "spine_02", unreal.Vector(0.0, -60.0, -20.0), unreal.Rotator(roll=0.0, pitch=0.0, yaw=0.0), False),
+        weapon("Umas/SM_Exima", "spine_02", unreal.Vector(0.0, -170.0, 230.0), unreal.Rotator(roll=0.0, pitch=0.0, yaw=0.0), True),
     ])
     asset_library.save_loaded_asset(umas)
     log("Hero Umas")
@@ -1268,7 +1274,7 @@ def create_umas():
 # ---------------------------------------------------------------------------------------------
 
 def create_callisto():
-    callisto = make_data_asset("DA_ELHeroCallisto", DATA_HEROES, unreal.ELHeroData)
+    callisto = make_data_asset("DA_HeroCallisto", DATA_HEROES, unreal.HeroData_AF)
     callisto.set_editor_property("hero_code", "CHARACTER_3")
     callisto.set_editor_property("display_name", "Callisto")
     callisto.set_editor_property("role", "Hybrid commander: orders, marks, team windows")
@@ -1283,16 +1289,16 @@ def create_callisto():
     # His two real hands hold the halberd Lasta and the shield Dirp (level, its emblem, the mesh -Y, forward). The four
     # hands floating behind his back hold the rest: the rapier Jata and the sphere Firo at the shoulders, the banner Morf
     # between the two at his neck. For the heavy blow Jata moves to the right hand in place of Lasta.
-    set_model(callisto, "Callisto/SK_ELCallisto", unreal.ELVoxelPoseStyle.COMMANDER, [
-        weapon("Callisto/SM_ELLasta", "hand_r", unreal.Vector(-15.0, 0.0, 0.0), unreal.Rotator(roll=20.0, pitch=0.0, yaw=0.0), False,
-               swap=unreal.ELWeaponSwap.HIDDEN_IN_HEAVY),
-        weapon("Callisto/SM_ELDirp", "hand_l", unreal.Vector(25.0, 0.0, 0.0), unreal.Rotator(roll=0.0, pitch=0.0, yaw=180.0), True),
-        weapon("Callisto/SM_ELJata", "float_r1", unreal.Vector(0.0, 0.0, 0.0), no_turn, False,
-               swap=unreal.ELWeaponSwap.HIDDEN_IN_HEAVY),
-        weapon("Callisto/SM_ELJata", "hand_r", unreal.Vector(-15.0, 0.0, 0.0), no_turn, False, along_arm=True,
-               swap=unreal.ELWeaponSwap.ONLY_IN_HEAVY),
-        weapon("Callisto/SM_ELMorf", "float_l2", unreal.Vector(-25.0, 0.0, 0.0), no_turn, False),
-        weapon("Callisto/SM_ELFiro", "float_l1", unreal.Vector(0.0, 0.0, 35.0), no_turn, True),
+    set_model(callisto, "Callisto/SM_Callisto", unreal.VoxelPoseStyle_AF.COMMANDER, [
+        weapon("Callisto/SM_Lasta", "hand_r", unreal.Vector(-15.0, 0.0, 0.0), unreal.Rotator(roll=20.0, pitch=0.0, yaw=0.0), False,
+               swap=unreal.WeaponSwap_AF.HIDDEN_IN_HEAVY),
+        weapon("Callisto/SM_Dirp", "hand_l", unreal.Vector(25.0, 0.0, 0.0), unreal.Rotator(roll=0.0, pitch=0.0, yaw=180.0), True),
+        weapon("Callisto/SM_Jata", "float_r1", unreal.Vector(0.0, 0.0, 0.0), no_turn, False,
+               swap=unreal.WeaponSwap_AF.HIDDEN_IN_HEAVY),
+        weapon("Callisto/SM_Jata", "hand_r", unreal.Vector(-15.0, 0.0, 0.0), no_turn, False, along_arm=True,
+               swap=unreal.WeaponSwap_AF.ONLY_IN_HEAVY),
+        weapon("Callisto/SM_Morf", "float_l2", unreal.Vector(-25.0, 0.0, 0.0), no_turn, False),
+        weapon("Callisto/SM_Firo", "float_l1", unreal.Vector(0.0, 0.0, 35.0), no_turn, True),
     ])
     asset_library.save_loaded_asset(callisto)
     log("Hero Callisto")
@@ -1300,7 +1306,7 @@ def create_callisto():
 
 
 def create_zart():
-    zart = make_data_asset("DA_ELHeroZart", DATA_HEROES, unreal.ELHeroData)
+    zart = make_data_asset("DA_HeroZart", DATA_HEROES, unreal.HeroData_AF)
     zart.set_editor_property("hero_code", "CHARACTER_16")
     zart.set_editor_property("display_name", "Zart")
     zart.set_editor_property("role", "Anomaly caretaker: stabilization, hazard control")
@@ -1312,10 +1318,10 @@ def create_zart():
         "block_reduction": 0.6, "move_speed": 540.0 * S,
     })
     # The pole Nori (along the mesh +X) upright at the right side; the great backpack Musta on the back.
-    set_model(zart, "Zart/SK_ELZart", unreal.ELVoxelPoseStyle.STAFF, [
-        weapon("Zart/SM_ELNori", "hand_r", unreal.Vector(-15.0, 0.0, 0.0), unreal.Rotator(roll=20.0, pitch=0.0, yaw=0.0), False,
-               unreal.ELWeaponAxis.PLUS_X),
-        weapon("Zart/SM_ELMusta", "spine_02", unreal.Vector(0.0, -130.0, 0.0), unreal.Rotator(roll=0.0, pitch=0.0, yaw=0.0), False),
+    set_model(zart, "Zart/SM_Zart", unreal.VoxelPoseStyle_AF.STAFF, [
+        weapon("Zart/SM_Nori", "hand_r", unreal.Vector(-15.0, 0.0, 0.0), unreal.Rotator(roll=20.0, pitch=0.0, yaw=0.0), False,
+               unreal.WeaponAxis_AF.PLUS_X),
+        weapon("Zart/SM_Musta", "spine_02", unreal.Vector(0.0, -130.0, 0.0), unreal.Rotator(roll=0.0, pitch=0.0, yaw=0.0), False),
     ])
     asset_library.save_loaded_asset(zart)
     log("Hero Zart")
@@ -1327,7 +1333,7 @@ def create_zart():
 # ---------------------------------------------------------------------------------------------
 
 def create_okin():
-    okin = make_data_asset("DA_ELHeroOkin", DATA_HEROES, unreal.ELHeroData)
+    okin = make_data_asset("DA_HeroOkin", DATA_HEROES, unreal.HeroData_AF)
     okin.set_editor_property("hero_code", "CHARACTER_26")
     okin.set_editor_property("display_name", "Okin")
     okin.set_editor_property("role", "Leader: mechanical arm, team pressure")
@@ -1339,14 +1345,14 @@ def create_okin():
         "block_reduction": 0.6, "move_speed": 520.0 * S,
     })
     # Toria is his left arm, part of the model: he carries nothing.
-    set_model(okin, "Okin/SK_ELOkin", unreal.ELVoxelPoseStyle.MECH_ARM, [])
+    set_model(okin, "Okin/SM_Okin", unreal.VoxelPoseStyle_AF.MECH_ARM, [])
     asset_library.save_loaded_asset(okin)
     log("Hero Okin")
     return okin
 
 
 def create_frida():
-    frida = make_data_asset("DA_ELHeroFrida", DATA_HEROES, unreal.ELHeroData)
+    frida = make_data_asset("DA_HeroFrida", DATA_HEROES, unreal.HeroData_AF)
     frida.set_editor_property("hero_code", "CHARACTER_6")
     frida.set_editor_property("display_name", "Frida")
     frida.set_editor_property("role", "Cleansing priestess: protection, status counterplay")
@@ -1359,9 +1365,9 @@ def create_frida():
     })
     # The censer Oriss hangs from the right hand, the bell Ashel from the left: both stay upright whatever the arm does.
     no_turn = unreal.Rotator(roll=0.0, pitch=0.0, yaw=0.0)
-    set_model(frida, "Frida/SK_ELFrida", unreal.ELVoxelPoseStyle.CENSER, [
-        weapon("Frida/SM_ELOriss", "hand_r", unreal.Vector(-20.0, 0.0, -30.0), no_turn, True),
-        weapon("Frida/SM_ELAshel", "hand_l", unreal.Vector(20.0, 0.0, -30.0), no_turn, True),
+    set_model(frida, "Frida/SM_Frida", unreal.VoxelPoseStyle_AF.CENSER, [
+        weapon("Frida/SM_Oriss", "hand_r", unreal.Vector(-20.0, 0.0, -30.0), no_turn, True),
+        weapon("Frida/SM_Ashel", "hand_l", unreal.Vector(20.0, 0.0, -30.0), no_turn, True),
     ])
     asset_library.save_loaded_asset(frida)
     log("Hero Frida")
@@ -1390,23 +1396,23 @@ def make_hero_blueprint(name, parent_class, hero_data):
 
 
 def create_blueprints(hans, gwil, gark, lancer, nemo, rice, spite, umas, callisto, zart, okin, frida):
-    hero_blueprint = make_hero_blueprint("BP_ELHeroHans", unreal.ELHeroCharacter, hans)
-    gwil_blueprint = make_hero_blueprint("BP_ELHeroGwil", unreal.ELGwilCharacter, gwil)
-    gark_blueprint = make_hero_blueprint("BP_ELHeroGark", unreal.ELGarkCharacter, gark)
-    lancer_blueprint = make_hero_blueprint("BP_ELHeroLancer", unreal.ELLancerCharacter, lancer)
-    nemo_blueprint = make_hero_blueprint("BP_ELHeroNemo", unreal.ELNemoCharacter, nemo)
-    rice_blueprint = make_hero_blueprint("BP_ELHeroRice", unreal.ELRiceCharacter, rice)
-    spite_blueprint = make_hero_blueprint("BP_ELHeroSpite", unreal.ELSpiteCharacter, spite)
-    umas_blueprint = make_hero_blueprint("BP_ELHeroUmas", unreal.ELUmasCharacter, umas)
-    callisto_blueprint = make_hero_blueprint("BP_ELHeroCallisto", unreal.ELCallistoCharacter, callisto)
-    zart_blueprint = make_hero_blueprint("BP_ELHeroZart", unreal.ELZartCharacter, zart)
-    okin_blueprint = make_hero_blueprint("BP_ELHeroOkin", unreal.ELOkinCharacter, okin)
-    frida_blueprint = make_hero_blueprint("BP_ELHeroFrida", unreal.ELFridaCharacter, frida)
+    hero_blueprint = make_hero_blueprint("BP_HeroHans", unreal.HeroCharacter_AF, hans)
+    gwil_blueprint = make_hero_blueprint("BP_HeroGwil", unreal.GwilCharacter_AF, gwil)
+    gark_blueprint = make_hero_blueprint("BP_HeroGark", unreal.GarkCharacter_AF, gark)
+    lancer_blueprint = make_hero_blueprint("BP_HeroLancer", unreal.LancerCharacter_AF, lancer)
+    nemo_blueprint = make_hero_blueprint("BP_HeroNemo", unreal.NemoCharacter_AF, nemo)
+    rice_blueprint = make_hero_blueprint("BP_HeroRice", unreal.RiceCharacter_AF, rice)
+    spite_blueprint = make_hero_blueprint("BP_HeroSpite", unreal.SpiteCharacter_AF, spite)
+    umas_blueprint = make_hero_blueprint("BP_HeroUmas", unreal.UmasCharacter_AF, umas)
+    callisto_blueprint = make_hero_blueprint("BP_HeroCallisto", unreal.CallistoCharacter_AF, callisto)
+    zart_blueprint = make_hero_blueprint("BP_HeroZart", unreal.ZartCharacter_AF, zart)
+    okin_blueprint = make_hero_blueprint("BP_HeroOkin", unreal.OkinCharacter_AF, okin)
+    frida_blueprint = make_hero_blueprint("BP_HeroFrida", unreal.FridaCharacter_AF, frida)
 
-    enemy_blueprint = make_blueprint("BP_ELEnemy", BLUEPRINTS + "/Enemies", unreal.ELEnemyCharacter)
+    enemy_blueprint = make_blueprint("BP_Enemy", BLUEPRINTS + "/Enemies", unreal.EnemyCharacter_AF)
     asset_library.save_loaded_asset(enemy_blueprint)
 
-    mode_blueprint = make_blueprint("BP_ELGameMode", BLUEPRINTS + "/Core", unreal.ELGameMode)
+    mode_blueprint = make_blueprint("BP_GameMode", BLUEPRINTS + "/Core", unreal.GameMode_AF)
     mode_defaults = unreal.get_default_object(mode_blueprint.generated_class())
     mode_defaults.set_editor_property("default_pawn_class", hero_blueprint.generated_class())
     unreal.BlueprintEditorLibrary.compile_blueprint(mode_blueprint)
@@ -1460,10 +1466,10 @@ def spawn_block(mesh, material, location, scale, label, rotation=None):
 
 
 def make_spawner(location, entries, radius, label, enemy_class):
-    spawner = spawn(unreal.ELEnemySpawner, location)
+    spawner = spawn(unreal.EnemySpawner_AF, location)
     wave = []
     for data, count in entries:
-        entry = unreal.ELSpawnEntry()
+        entry = unreal.SpawnEntry_AF()
         entry.set_editor_property("enemy_data", data)
         entry.set_editor_property("count", count)
         wave.append(entry)
@@ -1475,7 +1481,7 @@ def make_spawner(location, entries, radius, label, enemy_class):
 
 
 def make_hero_pedestal(location, hero_blueprint, hero_name, color, rotation=None, shell=False):
-    pedestal = spawn(unreal.ELHeroSwitchPoint, location, rotation)
+    pedestal = spawn(unreal.HeroSwitchPoint_AF, location, rotation)
     pedestal.set_editor_property("hero_class", hero_blueprint.generated_class())
     pedestal.set_editor_property("hero_name", hero_name)
     pedestal.set_editor_property("crystal_color", color)
@@ -1487,7 +1493,7 @@ def make_hero_pedestal(location, hero_blueprint, hero_name, color, rotation=None
 def fill_hero_cards():
     """Writes the cards of the Circle of Embodiment into the hero data."""
     for name, (weapons, style, dimension, soul) in HERO_CARDS.items():
-        data = unreal.load_asset(DATA_HEROES + "/DA_ELHero" + name)
+        data = unreal.load_asset(DATA_HEROES + "/DA_Hero" + name)
         data.set_editor_property("weapon_names", weapons)
         data.set_editor_property("style", style)
         data.set_editor_property("native_dimension", dimension)
@@ -1497,12 +1503,13 @@ def fill_hero_cards():
 
 def create_echo_dummy():
     """Echo dummy of the Trial Ground (GDD 8.1): the echo of a Chain Worker that stands still and only takes hits."""
-    never = {"hit": {"damage": 0.0, "posture_damage": 0.0}, "shape": unreal.ELTelegraphShape.CIRCLE, "size": 100.0, "reach": 0.0,
+    never = {"hit": {"damage": 0.0, "posture_damage": 0.0}, "shape": unreal.TelegraphShape_AF.CIRCLE, "size": 100.0, "reach": 0.0,
              "trigger_distance": 0.0, "windup_time": 1.0, "recovery_time": 1.0, "cooldown": 60.0}
-    dummy = make_enemy("DA_ELEnemyEchoDummy", "ENEMY_ECHO", "Echo Dummy", unreal.ELEnemyRole.FRONTLINE,
+    dummy = make_enemy("DA_EnemyEchoDummy", "ENEMY_ECHO", "Echo Dummy", unreal.EnemyRole_AF.FRONTLINE,
                        {"max_health": 100000.0, "max_posture": 100000.0, "move_speed": 0.0}, never, 0.0, 0.0,
                        unreal.LinearColor(0.3, 0.8, 0.75, 1.0), unreal.Vector(1.0, 1.0, 1.0), weak_point(18.0, 0.0, 70.0, 24.0))
-    dummy.set_editor_property("body_model", unreal.load_asset(ROOT + "/Art/Enemies/ChainWorker/SK_ELChainWorker"))
+    dummy.set_editor_property("body_model", None)
+    dummy.set_editor_property("static_body", unreal.load_asset(ROOT + "/Art/Enemies/ChainWorker/SM_ChainWorker"))
     dummy.set_editor_property("echo_dummy", True)
     asset_library.save_loaded_asset(dummy)
     return dummy
@@ -1533,7 +1540,7 @@ def create_interworld_map(dummy, hero_blueprints, enemy_blueprint, mode_blueprin
 
     for x, y, text in ((0.0, -48.0, "Circle of Embodiment: stand at a shell"), (0.0, 34.0, "Link of Connection"), (-70.0, 0.0, "Trial Ground: echo dummies"),
                        (70.0, 0.0, "Obelisk of Return: walk to a crystal"), (0.0, 112.0, "Immersion Edge: jump to begin the attempt")):
-        label = spawn(unreal.ELHubLabel, M(x, y, 7.0))
+        label = spawn(unreal.HubLabel_AF, M(x, y, 7.0))
         label.set_editor_property("label_text", text)
         label.set_actor_label("Label" + str(int(x)) + "_" + str(int(y)))
 
@@ -1542,9 +1549,9 @@ def create_interworld_map(dummy, hero_blueprints, enemy_blueprint, mode_blueprin
         make_spawner(M(-95.0, -14.0 + index * 14.0), [(dummy, 1)], 0.0, "SpawnerEchoDummy" + str(index), enemy_blueprint.generated_class())
 
     # The rift beyond the end of the bridge: falling in here starts the run. Everywhere else the hub only gives the hero back.
-    edge = spawn(unreal.ELImmersionEdge, M(0.0, 180.0, -15.0))
+    edge = spawn(unreal.ImmersionEdge_AF, M(0.0, 180.0, -15.0))
     edge.set_actor_label("ImmersionEdge")
-    abyss = spawn(unreal.ELFallZone, M(0.0, 0.0, -80.0))
+    abyss = spawn(unreal.FallZone_AF, M(0.0, 0.0, -80.0))
     abyss.set_editor_property("extent", unreal.Vector(60000.0, 60000.0, 2000.0))
     abyss.set_editor_property("harmless", True)
     abyss.set_actor_label("HarmlessAbyss")
@@ -1557,7 +1564,7 @@ def create_interworld_map(dummy, hero_blueprints, enemy_blueprint, mode_blueprin
 
 def make_goal(location, yaw, elite, boss):
     """The goal of a dimension (GDD 9.1): the elite, or the boss in the culmination. The exits gather at this place, facing the player start."""
-    goal = spawn(unreal.ELDimensionGoal, location, unreal.Rotator(roll=0.0, pitch=0.0, yaw=yaw))
+    goal = spawn(unreal.DimensionGoal_AF, location, unreal.Rotator(roll=0.0, pitch=0.0, yaw=yaw))
     goal.set_editor_property("elite_enemy", elite)
     goal.set_editor_property("boss_enemy", boss)
     goal.set_actor_label("DimensionGoal")
@@ -1571,11 +1578,11 @@ def create_abyss_map(mode_blueprint):
     for index, (x, y) in enumerate(((-300.0, -300.0), (300.0, -300.0), (-300.0, 300.0), (300.0, 300.0))):
         start = spawn(unreal.PlayerStart, unreal.Vector(x, y, 30000.0), unreal.Rotator(roll=0.0, pitch=0.0, yaw=90.0))
         start.set_actor_label("PlayerStart" + str(index))
-    director = spawn(unreal.ELAbyssDirector, unreal.Vector(0.0, 0.0, 0.0))
+    director = spawn(unreal.AbyssDirector_AF, unreal.Vector(0.0, 0.0, 0.0))
     director.set_actor_label("AbyssDirector")
 
     # After the landing a fall only brings the hero back.
-    abyss = spawn(unreal.ELFallZone, unreal.Vector(0.0, 0.0, -4500.0))
+    abyss = spawn(unreal.FallZone_AF, unreal.Vector(0.0, 0.0, -4500.0))
     abyss.set_editor_property("extent", unreal.Vector(60000.0, 60000.0, 2000.0))
     abyss.set_editor_property("harmless", True)
     abyss.set_actor_label("HarmlessAbyss")
@@ -1601,10 +1608,10 @@ def create_map(enemies, hero_blueprints, enemy_blueprint, mode_blueprint):
 
     cube = unreal.load_asset("/Engine/BasicShapes/Cube.Cube")
     cylinder = unreal.load_asset("/Engine/BasicShapes/Cylinder.Cylinder")
-    floor_material = load_material("MI_ELForgeFloor")
-    stone_material = load_material("MI_ELChainIron")
-    rune_material = load_material("MI_ELMemoryGold")
-    rift_material = load_material("MI_ELForgeHotIron")
+    floor_material = load_material("MI_ForgeFloor")
+    stone_material = load_material("MI_ChainIron")
+    rune_material = load_material("MI_MemoryGold")
+    rift_material = load_material("MI_ForgeHotIron")
 
     def V(x, y, z):
         """Human-scale position or size, converted to the GDD scale."""
@@ -1633,15 +1640,15 @@ def create_map(enemies, hero_blueprints, enemy_blueprint, mode_blueprint):
     # Climbing course next to the start (Space in front of an obstacle climbs it, every hero can):
     # a low crate (2.4 m), a tall crate (4.5 m), a thin fence (4 m high, 0.6 m thick: vaulted over)
     # and a wall that is too high to climb (8 m), so the limit is easy to see.
-    crate_material = load_material("MI_ELForgeRust")
+    crate_material = load_material("MI_ForgeRust")
     spawn_block(cube, crate_material, V(300.0, 250.0, 40.0), V(1.0, 1.0, 0.8), "CrateLow")
     spawn_block(cube, crate_material, V(650.0, 300.0, 75.0), V(1.2, 1.2, 1.5), "CrateTall")
     spawn_block(cube, stone_material, V(-500.0, 300.0, 200.0 / 3.0), V(5.0, 0.2, 4.0 / 3.0), "Fence")
     spawn_block(cube, stone_material, V(-500.0, 800.0, 400.0 / 3.0), V(3.0, 1.0, 8.0 / 3.0), "WallTooHigh")
 
     # Hazardous zone (GDD 14.20): a toxic slag vent. Standing in it builds up Poison; leaving it is the counterplay.
-    vent = spawn(unreal.ELStatusZone, V(1600.0, -1400.0, 1.0))
-    vent.set_editor_property("effect", unreal.ELStatusEffect.POISON)
+    vent = spawn(unreal.StatusZone_AF, V(1600.0, -1400.0, 1.0))
+    vent.set_editor_property("effect", unreal.StatusEffect_AF.POISON)
     vent.set_editor_property("buildup_per_second", 45.0)
     vent.set_editor_property("radius", 300.0 * S)
     vent.set_actor_label("ToxicVent")
@@ -1665,7 +1672,7 @@ def create_map(enemies, hero_blueprints, enemy_blueprint, mode_blueprint):
     make_spawner(V(-3600.0, 400.0, 0.0), [(hook_executioner, 1)], 50.0 * S, "SpawnerHookExecutioner", enemy_blueprint.generated_class())
 
     # The abyss under the whole area: falling off the ground costs 15% health and returns the hero to the last ground.
-    abyss = spawn(unreal.ELFallZone, unreal.Vector(0.0, 0.0, -2600.0))
+    abyss = spawn(unreal.FallZone_AF, unreal.Vector(0.0, 0.0, -2600.0))
     abyss.set_editor_property("extent", unreal.Vector(60000.0, 60000.0, 2000.0))
     abyss.set_actor_label("Abyss")
     make_spawner(V(-1800.0, 2200.0, 0.0), [(spark_runner, 3)], 400.0 * S, "SpawnerFlankers", enemy_blueprint.generated_class())
@@ -1676,7 +1683,7 @@ def create_map(enemies, hero_blueprints, enemy_blueprint, mode_blueprint):
     # a dark round floor 66 m across, standing stones on its edge, and three platforms (2.4 m) near the Warden -
     # islands that stay safe when the middle of the arena catches fire in the last phase.
     boss_center = (2800.0, -2800.0)
-    boss_floor = load_material("MI_ELForgeArenaFloor")
+    boss_floor = load_material("MI_ForgeArenaFloor")
     spawn_block(cylinder, boss_floor, V(boss_center[0], boss_center[1], 1.0), V(22.0, 22.0, 0.02), "BossArenaFloor")
     for index in range(12):
         angle = math.radians(index * 30.0 + 15.0)
@@ -1694,7 +1701,7 @@ def create_map(enemies, hero_blueprints, enemy_blueprint, mode_blueprint):
     # Arena of the dimension boss Talos Varlo in the opposite corner: a scorched floor 66 m across ringed by
     # forge stones. One of the old pillars stands inside it - cover against the chain grabs.
     talos_center = (-2850.0, -2850.0)
-    forge_floor = load_material("MI_ELForgeArenaFloor")
+    forge_floor = load_material("MI_ForgeArenaFloor")
     spawn_block(cylinder, forge_floor, V(talos_center[0], talos_center[1], 1.0), V(22.0, 22.0, 0.02), "TalosArenaFloor")
     for index in range(10):
         angle = math.radians(index * 36.0)
@@ -1709,7 +1716,7 @@ def create_map(enemies, hero_blueprints, enemy_blueprint, mode_blueprint):
     # chain posts on its edge. Its pillar of light is seen from the start, straight ahead.
     tarvel_center = (0.0, 5500.0)
     spawn_block(cube, floor_material, V(0.0, 5450.0, -50.0 / S), unreal.Vector(44.0 * S, 31.0 * S, 1.0), "GuardianGround")
-    chain_floor = load_material("MI_ELForgeChainGold")
+    chain_floor = load_material("MI_ForgeChainGold")
     spawn_block(cylinder, chain_floor, V(tarvel_center[0], tarvel_center[1], 1.0), V(22.0, 22.0, 0.02), "GuardianArenaFloor")
     for index in range(16):
         angle = math.radians(index * 22.5)
@@ -1745,7 +1752,7 @@ def open_clean_map(path):
 
 def create_amber_map(amber, hero_blueprints, enemy_blueprint, mode_blueprint):
     """
-    L_ELAmberMetropolis (GDD 15.9: ranged pressure, terminals, electrical zones, urban networks; GDD 5: dark bronze,
+    L_AmberMetropolis (GDD 15.9: ranged pressure, terminals, electrical zones, urban networks; GDD 5: dark bronze,
     amber, graphite, electric turquoise): a city plaza 70 x 70 m (human scale) between amber blocks that give cover
     from the shooters, turquoise conductive veins on the floor, a live-wire puddle (Shock zone) and two grounding rods
     (drain Shock: the counterplay of GDD 14.13). The Glass-Line Sniper stands on a raised platform at the far end.
@@ -1753,12 +1760,12 @@ def create_amber_map(amber, hero_blueprints, enemy_blueprint, mode_blueprint):
     level_subsystem = open_clean_map(AMBER_MAP_PATH)
     cube = unreal.load_asset("/Engine/BasicShapes/Cube.Cube")
     cylinder = unreal.load_asset("/Engine/BasicShapes/Cylinder.Cylinder")
-    pavement = make_color_material("MI_ELAmberPavement", unreal.LinearColor(0.07, 0.06, 0.05, 1.0))
-    graphite = make_color_material("MI_ELAmberGraphite", unreal.LinearColor(0.1, 0.1, 0.11, 1.0))
-    amber_block = make_color_material("MI_ELAmberBlock", unreal.LinearColor(0.75, 0.38, 0.06, 1.0))
-    bronze = make_color_material("MI_ELAmberBronze", unreal.LinearColor(0.22, 0.13, 0.06, 1.0))
-    vein = make_color_material("MI_ELAmberVein", unreal.LinearColor(0.05, 0.75, 0.62, 1.0))
-    earth = make_color_material("MI_ELAmberGroundRod", unreal.LinearColor(0.35, 0.3, 0.2, 1.0))
+    pavement = make_color_material("MI_AmberPavement", unreal.LinearColor(0.07, 0.06, 0.05, 1.0))
+    graphite = make_color_material("MI_AmberGraphite", unreal.LinearColor(0.1, 0.1, 0.11, 1.0))
+    amber_block = make_color_material("MI_AmberBlock", unreal.LinearColor(0.75, 0.38, 0.06, 1.0))
+    bronze = make_color_material("MI_AmberBronze", unreal.LinearColor(0.22, 0.13, 0.06, 1.0))
+    vein = make_color_material("MI_AmberVein", unreal.LinearColor(0.05, 0.75, 0.62, 1.0))
+    earth = make_color_material("MI_AmberGroundRod", unreal.LinearColor(0.35, 0.3, 0.2, 1.0))
 
     def V(x, y, z):
         """Human-scale position or size, converted to the GDD scale."""
@@ -1780,16 +1787,16 @@ def create_amber_map(amber, hero_blueprints, enemy_blueprint, mode_blueprint):
                     unreal.Rotator(roll=0.0, pitch=0.0, yaw=yaw))
 
     # A live-wire puddle: standing in it builds up Shock.
-    puddle = spawn(unreal.ELStatusZone, V(1000.0, -1700.0, 1.0))
-    puddle.set_editor_property("effect", unreal.ELStatusEffect.SHOCK)
+    puddle = spawn(unreal.StatusZone_AF, V(1000.0, -1700.0, 1.0))
+    puddle.set_editor_property("effect", unreal.StatusEffect_AF.SHOCK)
     puddle.set_editor_property("buildup_per_second", 50.0)
     puddle.set_editor_property("radius", 250.0 * S)
     puddle.set_actor_label("LiveWirePuddle")
 
     # Grounding rods: a stone rod on an earth disc that drains Shock (stand there to shake it off).
     for index, (x, y) in enumerate([(-1300.0, 300.0), (1500.0, 1700.0)]):
-        rod = spawn(unreal.ELStatusZone, V(x, y, 1.0))
-        rod.set_editor_property("effect", unreal.ELStatusEffect.SHOCK)
+        rod = spawn(unreal.StatusZone_AF, V(x, y, 1.0))
+        rod.set_editor_property("effect", unreal.StatusEffect_AF.SHOCK)
         rod.set_editor_property("drains", True)
         rod.set_editor_property("buildup_per_second", 120.0)
         rod.set_editor_property("radius", 220.0 * S)
@@ -1838,7 +1845,7 @@ def create_amber_map(amber, hero_blueprints, enemy_blueprint, mode_blueprint):
     # by traffic-light poles; the core hangs over its middle.
     spawn_block(cube, pavement, V(-5700.0, 0.0, -50.0 / S), unreal.Vector(44.0 * S, 44.0 * S, 1.0), "IntersectionGround")
     spawn_block(cylinder, bronze, V(-5700.0, 0.0, 1.0), V(22.0, 22.0, 0.02), "IntersectionFloor")
-    lamp_colors = [make_color_material("MI_ELTrafficLamp" + name, color) for name, color in
+    lamp_colors = [make_color_material("MI_TrafficLamp" + name, color) for name, color in
                    (("Red", unreal.LinearColor(0.8, 0.05, 0.03, 1.0)), ("Yellow", unreal.LinearColor(0.85, 0.6, 0.05, 1.0)),
                     ("Green", unreal.LinearColor(0.1, 0.75, 0.2, 1.0)))]
     for index in range(12):
@@ -1853,7 +1860,7 @@ def create_amber_map(amber, hero_blueprints, enemy_blueprint, mode_blueprint):
     # area reads): an amber floor 66 m across ringed by network pylons; the heart hangs over its middle, its pillar of
     # amber light is seen from the start.
     spawn_block(cube, pavement, V(0.0, 5800.0, -50.0 / S), unreal.Vector(46.0 * S, 46.0 * S, 1.0), "AmberDomainGround")
-    spawn_block(cylinder, make_color_material("MI_ELAmberDomainFloor", unreal.LinearColor(0.2, 0.11, 0.03, 1.0)),
+    spawn_block(cylinder, make_color_material("MI_AmberDomainFloor", unreal.LinearColor(0.2, 0.11, 0.03, 1.0)),
                 V(0.0, 5800.0, 1.0), V(22.0, 22.0, 0.02), "AmberDomainFloor")
     for index in range(10):
         angle = math.radians(index * 36.0)
@@ -1866,7 +1873,7 @@ def create_amber_map(amber, hero_blueprints, enemy_blueprint, mode_blueprint):
     # During a run: the Terminal Warden is the goal, Mother Traffic Core the culmination.
     make_goal(unreal.Vector(0.0, -6000.0, 0.0), -90.0, amber["warden"], amber["core"])
 
-    abyss = spawn(unreal.ELFallZone, unreal.Vector(0.0, 0.0, -2600.0))
+    abyss = spawn(unreal.FallZone_AF, unreal.Vector(0.0, 0.0, -2600.0))
     abyss.set_editor_property("extent", unreal.Vector(60000.0, 60000.0, 2000.0))
     abyss.set_actor_label("Abyss")
 
@@ -1878,7 +1885,7 @@ def create_amber_map(amber, hero_blueprints, enemy_blueprint, mode_blueprint):
 
 def create_silicon_map(silicon, hero_blueprints, enemy_blueprint, mode_blueprint):
     """
-    L_ELSiliconTerraces (GDD 15.9: range, mirages, reflections, positioning and false perspective on multi-level terrain;
+    L_SiliconTerraces (GDD 15.9: range, mirages, reflections, positioning and false perspective on multi-level terrain;
     GDD 5: sandstone, glass, pale silicon, cold cyan and mirage purple): three terraces stepping up to the north - the
     sand floor (0 m), a middle terrace (2 m) and an upper terrace (4 m), joined by ramps. Their faces are cover: the
     Needlecasters' level needles cannot reach a hero on another terrace. Glass plates and prism pillars, a mirage field
@@ -1887,13 +1894,13 @@ def create_silicon_map(silicon, hero_blueprints, enemy_blueprint, mode_blueprint
     level_subsystem = open_clean_map(SILICON_MAP_PATH)
     cube = unreal.load_asset("/Engine/BasicShapes/Cube.Cube")
     cylinder = unreal.load_asset("/Engine/BasicShapes/Cylinder.Cylinder")
-    sand = make_color_material("MI_ELSiliconSand", unreal.LinearColor(0.42, 0.34, 0.22, 1.0))
-    sandstone = make_color_material("MI_ELSiliconSandstone", unreal.LinearColor(0.55, 0.45, 0.3, 1.0))
-    silicon_stone = make_color_material("MI_ELSiliconPale", unreal.LinearColor(0.5, 0.53, 0.58, 1.0))
-    glass = make_color_material("MI_ELSiliconGlass", unreal.LinearColor(0.35, 0.6, 0.68, 1.0))
-    cyan = make_color_material("MI_ELSiliconCyan", unreal.LinearColor(0.15, 0.85, 0.95, 1.0))
-    mirage = make_color_material("MI_ELSiliconMirage", unreal.LinearColor(0.5, 0.25, 0.85, 1.0))
-    stabilizer = make_color_material("MI_ELSiliconStabilizer", unreal.LinearColor(0.85, 0.97, 1.0, 1.0))
+    sand = make_color_material("MI_SiliconSand", unreal.LinearColor(0.42, 0.34, 0.22, 1.0))
+    sandstone = make_color_material("MI_SiliconSandstone", unreal.LinearColor(0.55, 0.45, 0.3, 1.0))
+    silicon_stone = make_color_material("MI_SiliconPale", unreal.LinearColor(0.5, 0.53, 0.58, 1.0))
+    glass = make_color_material("MI_SiliconGlass", unreal.LinearColor(0.35, 0.6, 0.68, 1.0))
+    cyan = make_color_material("MI_SiliconCyan", unreal.LinearColor(0.15, 0.85, 0.95, 1.0))
+    mirage = make_color_material("MI_SiliconMirage", unreal.LinearColor(0.5, 0.25, 0.85, 1.0))
+    stabilizer = make_color_material("MI_SiliconStabilizer", unreal.LinearColor(0.85, 0.97, 1.0, 1.0))
 
     def V(x, y, z):
         """Human-scale position or size, converted to the GDD scale."""
@@ -1929,16 +1936,16 @@ def create_silicon_map(silicon, hero_blueprints, enemy_blueprint, mode_blueprint
                     unreal.Rotator(roll=0.0, pitch=0.0, yaw=45.0))
 
     # A mirage field on the sand: standing in it builds up Distortion.
-    field = spawn(unreal.ELStatusZone, V(-2200.0, -2000.0, 1.0))
-    field.set_editor_property("effect", unreal.ELStatusEffect.DISTORTION)
+    field = spawn(unreal.StatusZone_AF, V(-2200.0, -2000.0, 1.0))
+    field.set_editor_property("effect", unreal.StatusEffect_AF.DISTORTION)
     field.set_editor_property("buildup_per_second", 35.0)
     field.set_editor_property("radius", 250.0 * S)
     field.set_actor_label("MirageField")
 
     # A rift stabilizer: a white-cyan crystal post that drains Distortion around it.
     for index, (x, y, z) in enumerate([(-1300.0, -400.0, 0.0), (1500.0, 1500.0, 200.0)]):
-        post = spawn(unreal.ELStatusZone, V(x, y, z + 1.0))
-        post.set_editor_property("effect", unreal.ELStatusEffect.DISTORTION)
+        post = spawn(unreal.StatusZone_AF, V(x, y, z + 1.0))
+        post.set_editor_property("effect", unreal.StatusEffect_AF.DISTORTION)
         post.set_editor_property("drains", True)
         post.set_editor_property("buildup_per_second", 120.0)
         post.set_editor_property("radius", 220.0 * S)
@@ -2001,7 +2008,7 @@ def create_silicon_map(silicon, hero_blueprints, enemy_blueprint, mode_blueprint
     # During a run: the Cartographer of Mirages is the goal, Saint Parallax the culmination.
     make_goal(unreal.Vector(0.0, -5000.0, 0.0), -90.0, silicon["cartographer"], silicon["saint"])
 
-    abyss = spawn(unreal.ELFallZone, unreal.Vector(0.0, 0.0, -2600.0))
+    abyss = spawn(unreal.FallZone_AF, unreal.Vector(0.0, 0.0, -2600.0))
     abyss.set_editor_property("extent", unreal.Vector(60000.0, 60000.0, 2000.0))
     abyss.set_actor_label("Abyss")
 
@@ -2044,16 +2051,16 @@ def main():
     fill_hero_cards()
     create_interworld_map(create_echo_dummy(), hero_blueprints, enemy_blueprint, mode_blueprint)
     create_abyss_map(mode_blueprint)
-    # The Forge of Heavenly Chains as a dimension of a run (L_ELForge, Tools/ForgeMap.py).
+    # The Forge of Heavenly Chains as a dimension of a run (L_Forge, Tools/ForgeMap.py).
     ForgeMap.build()
-    # The Amber Metropolis and the Silicon Terraces as dimensions of a run (L_ELAmber, L_ELSilicon).
+    # The Amber Metropolis and the Silicon Terraces as dimensions of a run (L_Amber, L_Silicon).
     AmberMap.build()
     SiliconMap.build()
-    # The Archive of the Nameless (L_ELArchive).
+    # The Archive of the Nameless (L_Archive).
     ArchiveMap.build()
-    # The Entropy Engine (L_ELEntropy).
+    # The Entropy Engine (L_Entropy).
     EntropyMap.build()
-    # The River of Captured Faces (L_ELRiver) and the Heart of the Rift (L_ELHeart).
+    # The River of Captured Faces (L_River) and the Heart of the Rift (L_Heart).
     RiverMap.build()
     HeartMap.build()
     # Texts written here have no localization key: give them one, or the Russian game shows them in English (LOC-02).

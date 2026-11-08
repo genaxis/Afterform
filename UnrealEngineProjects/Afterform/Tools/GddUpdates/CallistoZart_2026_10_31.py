@@ -1,6 +1,6 @@
 """
 GDD update of 2026-10-31, both languages (python -X utf8 Tools/GddUpdates/CallistoZart_2026_10_31.py). Safe to run again.
-The prototype kits of Callisto and Zart approved by the user (Heroes/Callisto/ELCallistoSkills.cpp, Heroes/Zart/ELZartSkills.cpp):
+The prototype kits of Callisto and Zart approved by the user (Heroes/Callisto/CallistoSkills_AF.cpp, Heroes/Zart/ZartSkills_AF.cpp):
 - 18.4 / 18.17: the kits, written after the "Resource: ..." line of each hero;
 - 18.4 RT_CALISTO_A03: Jata is a rapier (the model), not a dagger;
 - 21.15: the C key line names the special actions of Callisto and Zart.

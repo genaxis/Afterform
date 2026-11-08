@@ -1,5 +1,5 @@
 """
-The look of the Forge of Heavenly Chains on L_ELTestArena (GDD 5.4, ArtData PALETTES: black iron, chain grey, molten orange,
+The look of the Forge of Heavenly Chains on L_TestArena (GDD 5.4, ArtData PALETTES: black iron, chain grey, molten orange,
 furnaces, chains, fire seams): light, sky, fog, exposure, furnaces, fire seams and the chains that give the place its name.
 
 Tools/CreateTestContent.py calls dress_forge() when it builds the map. Run alone it replaces only what it placed before,
@@ -13,7 +13,7 @@ import math
 
 import unreal
 
-MAP_PATH = "/Game/Afterform/Maps/L_ELTestArena"
+MAP_PATH = "/Game/Afterform/Maps/L_TestArena"
 MATERIALS = "/Game/Afterform/Materials/"
 # Everything placed here carries this actor tag, so a new run can find it.
 TAG = "ForgeLook"
@@ -126,23 +126,23 @@ def place_lights(light):
     volume.set_editor_property("settings", settings)
 
 
-def place_sky(sphere, material="M_ELSkyDome"):
+def place_sky(sphere, material="M_SkyDome"):
     # The engine sphere is 100 cm across: 3 km of sky around the ground. It only shows and feeds the sky light.
     block(sphere, load(material), unreal.Vector(0.0, 0.0, 0.0), unreal.Vector(6000.0, 6000.0, 6000.0), "SkyDome", solid=False)
 
 
 def place_furnace(cube, cylinder, index, x, y, turn):
     """A landmark of black iron with a molten mouth and a chimney; the warm light stands in front of the mouth."""
-    iron = load("MI_ELChainIron")
+    iron = load("MI_ChainIron")
     rotation = unreal.Rotator(roll=0.0, pitch=0.0, yaw=turn)
     forward = unreal.Vector(math.cos(math.radians(turn)), math.sin(math.radians(turn)), 0.0)
     label = "Furnace" + str(index)
     base = unreal.Vector(x * S, y * S, 0.0)
     block(cube, iron, base + unreal.Vector(0.0, 0.0, 1800.0), unreal.Vector(30.0, 36.0, 36.0), label, rotation)
-    block(cube, load("MI_ELMoltenCore"), base + forward * 1505.0 + unreal.Vector(0.0, 0.0, 750.0), unreal.Vector(0.2, 20.0, 15.0), label + "Mouth", rotation, solid=False)
-    block(cube, load("MI_ELForgeHotIron"), base + unreal.Vector(0.0, 0.0, 3700.0), unreal.Vector(34.0, 40.0, 2.0), label + "Rim", rotation)
+    block(cube, load("MI_MoltenCore"), base + forward * 1505.0 + unreal.Vector(0.0, 0.0, 750.0), unreal.Vector(0.2, 20.0, 15.0), label + "Mouth", rotation, solid=False)
+    block(cube, load("MI_ForgeHotIron"), base + unreal.Vector(0.0, 0.0, 3700.0), unreal.Vector(34.0, 40.0, 2.0), label + "Rim", rotation)
     block(cylinder, iron, base + unreal.Vector(0.0, 0.0, 6200.0), unreal.Vector(12.0, 12.0, 46.0), label + "Chimney")
-    block(cylinder, load("MI_ELForgeHotIron"), base + unreal.Vector(0.0, 0.0, 8650.0), unreal.Vector(13.0, 13.0, 2.0), label + "ChimneyTop")
+    block(cylinder, load("MI_ForgeHotIron"), base + unreal.Vector(0.0, 0.0, 8650.0), unreal.Vector(13.0, 13.0, 2.0), label + "ChimneyTop")
     light = place(unreal.PointLight, base + forward * 2200.0 + unreal.Vector(0.0, 0.0, 800.0))
     light.point_light_component.set_editor_property("mobility", unreal.ComponentMobility.MOVABLE)
     light.point_light_component.set_editor_property("intensity", FURNACE_LIGHT_INTENSITY)
@@ -152,7 +152,7 @@ def place_furnace(cube, cylinder, index, x, y, turn):
 
 
 def place_seams(cube):
-    molten = load("MI_ELMoltenCore")
+    molten = load("MI_MoltenCore")
     for index, (x, y, length, width, turn) in enumerate(SEAMS):
         block(cube, molten, unreal.Vector(x * S, y * S, 1.0), unreal.Vector(length * S, width * S, 0.03), "FireSeam" + str(index),
               unreal.Rotator(roll=0.0, pitch=0.0, yaw=turn), solid=False)
@@ -160,7 +160,7 @@ def place_seams(cube):
 
 def place_chains(cube):
     """Links of the Heavenly Chains: stretched blocks turned 90 degrees to each other, up into the smoke."""
-    iron = load("MI_ELChainIron")
+    iron = load("MI_ChainIron")
     for chain, (x, y, height) in enumerate(CHAINS):
         z = height * 100.0 * S
         for link in range(CHAIN_LINKS):

@@ -17,18 +17,18 @@ def create(ctx):
     S = ctx.S
     make_enemy, weak_point, phase, save, log = ctx.make_enemy, ctx.weak_point, ctx.phase, ctx.save, ctx.log
     art = ctx.ROOT + "/Art/Enemies/"
-    circle = unreal.ELTelegraphShape.CIRCLE
-    line = unreal.ELTelegraphShape.LINE
-    on_targets = unreal.ELAttackPlacement.ON_TARGETS
-    radial = unreal.ELAttackPlacement.RADIAL
-    poison = unreal.ELStatusEffect.POISON
-    weakening = unreal.ELStatusEffect.WEAKENING
-    distortion = unreal.ELStatusEffect.DISTORTION
-    rule = unreal.ELAreaRule
+    circle = unreal.TelegraphShape_AF.CIRCLE
+    line = unreal.TelegraphShape_AF.LINE
+    on_targets = unreal.AttackPlacement_AF.ON_TARGETS
+    radial = unreal.AttackPlacement_AF.RADIAL
+    poison = unreal.StatusEffect_AF.POISON
+    weakening = unreal.StatusEffect_AF.WEAKENING
+    distortion = unreal.StatusEffect_AF.DISTORTION
+    rule = unreal.AreaRule_AF
 
     def anchor(name, code, display, model, color, height=0.6):
         data = make_enemy(
-            name, code, display, unreal.ELEnemyRole.SUPPORT,
+            name, code, display, unreal.EnemyRole_AF.SUPPORT,
             {"max_health": 50.0, "max_posture": 999.0, "move_speed": 0.0},
             {"hit": {"damage": 0.0, "posture_damage": 0.0}, "shape": circle, "size": 30.0, "reach": 0.0,
              "trigger_distance": 0.0, "windup_time": 1.0, "recovery_time": 1.0, "cooldown": 99.0},
@@ -38,9 +38,9 @@ def create(ctx):
         save(data)
         return data
 
-    root = anchor("DA_ELEnemyHeartRoot", "FINALE_HEART_ROOT", "Root of the Heart", "RiftHeart/SM_ELHeartRoot", unreal.LinearColor(0.3, 0.5, 0.2, 1.0))
-    memory = anchor("DA_ELEnemyHeartMemory", "FINALE_HEART_MEMORY", "Memory Seal", "Contract/SM_ELLawSeal", unreal.LinearColor(0.5, 0.6, 0.8, 1.0))
-    false_memory = anchor("DA_ELEnemyHeartFalseMemory", "FINALE_HEART_FALSE_MEMORY", "Memory Seal", "Contract/SM_ELLawSeal",
+    root = anchor("DA_EnemyHeartRoot", "FINALE_HEART_ROOT", "Root of the Heart", "RiftHeart/SM_HeartRoot", unreal.LinearColor(0.3, 0.5, 0.2, 1.0))
+    memory = anchor("DA_EnemyHeartMemory", "FINALE_HEART_MEMORY", "Memory Seal", "Contract/SM_LawSeal", unreal.LinearColor(0.5, 0.6, 0.8, 1.0))
+    false_memory = anchor("DA_EnemyHeartFalseMemory", "FINALE_HEART_FALSE_MEMORY", "Memory Seal", "Contract/SM_LawSeal",
                           unreal.LinearColor(0.5, 0.6, 0.8, 1.0))
 
     pulse = {"hit": {"damage": 24.0, "posture_damage": 34.0}, "shape": circle, "size": 460.0 * S, "reach": 0.0,
@@ -89,13 +89,13 @@ def create(ctx):
     # The 12.6 m heart is centred on the capsule (576 cm x 2.2); the core of the Interworld glows on its front, 1.75 m over
     # the center. Weak point: the core.
     heart = make_enemy(
-        "DA_ELEnemyRiftHeart", "FINALE_HEART_OF_THE_RIFT", "Heart of the Rift", unreal.ELEnemyRole.BOSS,
+        "DA_EnemyRiftHeart", "FINALE_HEART_OF_THE_RIFT", "Heart of the Rift", unreal.EnemyRole_AF.BOSS,
         {"max_health": 2600.0, "max_posture": 460.0, "move_speed": 0.0, "damage_reduction": 0.15},
         pulse, 3400.0 * S, 0.0, unreal.LinearColor(0.3, 0.28, 0.4, 1.0), unreal.Vector(3.4, 3.4, 2.2),
         weak_point(57.0, 0.0, 58.0, 30.0))
     heart.set_editor_property("stationary", True)
-    heart.set_editor_property("static_model", unreal.load_asset(art + "RiftHeart/SM_ELRiftHeart"))
-    heart.set_editor_property("landmark_model", unreal.load_asset(art + "RiftHeart/SM_ELHeartBeacon"))
+    heart.set_editor_property("static_model", unreal.load_asset(art + "RiftHeart/SM_RiftHeart"))
+    heart.set_editor_property("landmark_model", unreal.load_asset(art + "RiftHeart/SM_HeartBeacon"))
     heart.set_editor_property("landmark_scale", unreal.Vector(6.0, 6.0, 12.0))
     heart.set_editor_property("phases", [growth, echoes, laws, obelisk])
     save(heart)

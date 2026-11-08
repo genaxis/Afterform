@@ -6,7 +6,7 @@ pixel art drawn here with simple shapes, shading and a dark outline; they are pl
 finishes them from the source files.
 
 Output:
-  Assets/Export/Aseprite/UI_HUD/T_ELIcon_Vital<Hero>.png       the game texture (Tools/ImportUIArt.py imports it)
+  Assets/Export/Aseprite/UI_HUD/T_Icon_Vital<Hero>.png       the game texture (Tools/ImportUIArt.py imports it)
   Assets/Source/Aseprite/Vitals/<Hero>/Vital<Hero>.png         the source for the artist, 1:1
   Assets/Source/Aseprite/Vitals/<Hero>/Vital<Hero>_x8.png      the same, eight times larger, to look at
   Saved/VitalPreview.png                                       all emblems on one sheet
@@ -384,7 +384,7 @@ def main():
             rows = builder().outlined()
             write_png(source, SIZE, SIZE, rows)
             write_png(os.path.join(folder, f"Vital{hero}_x8.png"), SIZE * 8, SIZE * 8, enlarge(rows, 8))
-        write_png(os.path.join(EXPORT, f"T_ELIcon_Vital{hero}.png"), SIZE, SIZE, rows)
+        write_png(os.path.join(EXPORT, f"T_Icon_Vital{hero}.png"), SIZE, SIZE, rows)
         ox, oy = (index % sheet_columns) * (SIZE + 2) + 1, (index // sheet_columns) * (SIZE + 2) + 1
         for y in range(SIZE):
             for x in range(SIZE):

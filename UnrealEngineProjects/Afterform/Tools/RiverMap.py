@@ -1,5 +1,5 @@
 """
-The River of Captured Faces as a dimension of a run (2026-11-08): map L_ELRiver, about 420 x 400 m (GDD 25.7), world
+The River of Captured Faces as a dimension of a run (2026-11-08): map L_River, about 420 x 400 m (GDD 25.7), world
 Mnemora - property theft, bridges and elites. A red river runs under narrow bridges between islands of wet stone; the
 masks of the fallen hang on posts along the ways. Every place has one idea:
   Landing Pier (south, 0 m): the start; Face Thieves and a Masked Eel.
@@ -10,7 +10,7 @@ masks of the fallen hang on posts along the ways. Every place has one idea:
   Toll Bridge (north-east, 8 m): the Masked Toll Collector on a wide bridge platform.
   Execution Platform (north-west, 8 m): Reflection of Gark: Borrowed Executioner.
   The Accusing Pool (north, 12 m): Aspect of Ordis: The River That Accuses; its pillar of light is seen from the start.
-Arenas stay clear of props. The river is a glowing plane under everything: falling into it is a fall (AELFallZone).
+Arenas stay clear of props. The river is a glowing plane under everything: falling into it is a fall (AFallZone_AF).
 
 Blocks are placeholders for the environment kit (tracker sheet ART REPLACEMENT). Distances are meters of the GDD scale.
 Run in the editor (editor closed), after Tools/CreateTestContent.py made the enemies:
@@ -30,7 +30,7 @@ import ForgeLook as look  # noqa: E402
 import ForgeMap as kit  # noqa: E402
 import MapDressing as dressing  # noqa: E402
 
-MAP_PATH = "/Game/Afterform/Maps/L_ELRiver"
+MAP_PATH = "/Game/Afterform/Maps/L_River"
 
 # Ground: name, middle (x, y), size (x, y), height of the top (m).
 ISLANDS = (
@@ -80,16 +80,16 @@ def build():
     cube = unreal.load_asset("/Engine/BasicShapes/Cube.Cube")
     cylinder = unreal.load_asset("/Engine/BasicShapes/Cylinder.Cylinder")
     sphere = unreal.load_asset("/Engine/BasicShapes/Sphere.Sphere")
-    floor = look.load("MI_ELRiverFloor")
-    stone = look.load("MI_ELRiverStone")
-    water = look.load("MI_ELRiverWater")
-    red = look.load("MI_ELRiverRedGlow")
-    pale = look.load("MI_ELRiverMaskGlow")
-    rope = look.load("MI_ELRiverRope")
-    arena = look.load("MI_ELRiverArenaFloor")
+    floor = look.load("MI_RiverFloor")
+    stone = look.load("MI_RiverStone")
+    water = look.load("MI_RiverWater")
+    red = look.load("MI_RiverRedGlow")
+    pale = look.load("MI_RiverMaskGlow")
+    rope = look.load("MI_RiverRope")
+    arena = look.load("MI_RiverArenaFloor")
 
     look.place_lights(LIGHT)
-    look.place_sky(sphere, "MI_ELSkyRiver")
+    look.place_sky(sphere, "MI_SkyRiver")
 
     # ---------- Ground and the river ----------
     for name, middle, size, height in ISLANDS:
@@ -121,12 +121,12 @@ def build():
     look.block(cylinder, red, kit.M(0.0, 172.0, 12.05), unreal.Vector(62.0, 62.0, 0.02), "AccusingPoolRim", solid=False)
 
     # ---------- Enemies ----------
-    enemy_class = unreal.load_asset(kit.BLUEPRINTS + "/Enemies/BP_ELEnemy").generated_class()
-    thief, butcher, eel, ferryman = (kit.enemy("DA_ELEnemyFaceThief"), kit.enemy("DA_ELEnemyBridgeButcher"),
-                                     kit.enemy("DA_ELEnemyMaskedEel"), kit.enemy("DA_ELEnemySorrowfulFerryman"))
-    collector, duelist = kit.enemy("DA_ELEnemyCollectorOfFaces"), kit.enemy("DA_ELEnemyDuelistOfTheRedRiver")
-    tollkeeper, executioner, river = (kit.enemy("DA_ELEnemyTollCollector"), kit.enemy("DA_ELEnemyBorrowedExecutioner"),
-                                      kit.enemy("DA_ELEnemyOrdisRiver"))
+    enemy_class = unreal.load_asset(kit.BLUEPRINTS + "/Enemies/BP_Enemy").generated_class()
+    thief, butcher, eel, ferryman = (kit.enemy("DA_EnemyFaceThief"), kit.enemy("DA_EnemyBridgeButcher"),
+                                     kit.enemy("DA_EnemyMaskedEel"), kit.enemy("DA_EnemySorrowfulFerryman"))
+    collector, duelist = kit.enemy("DA_EnemyCollectorOfFaces"), kit.enemy("DA_EnemyDuelistOfTheRedRiver")
+    tollkeeper, executioner, river = (kit.enemy("DA_EnemyTollCollector"), kit.enemy("DA_EnemyBorrowedExecutioner"),
+                                      kit.enemy("DA_EnemyOrdisRiver"))
     kit.spawner(kit.M(30.0, -145.0, 0.0), [(thief, 2), (eel, 1)], 8.0, "SpawnerPierThieves", enemy_class)
     kit.spawner(kit.M(-30.0, -80.0, 2.0), [(butcher, 1)], 1.0, "SpawnerButcherWest", enemy_class)
     kit.spawner(kit.M(30.0, -80.0, 2.0), [(butcher, 1), (eel, 1)], 4.0, "SpawnerButcherEast", enemy_class)
@@ -140,7 +140,7 @@ def build():
     kit.spawner(kit.M(0.0, 172.0, 12.0), [(river, 1)], 0.0, "SpawnerRiverThatAccuses", enemy_class)
 
     # ---------- The goal: the Collector of Faces, or the Borrowed Executioner in the culmination ----------
-    goal = look.place(unreal.ELDimensionGoal, kit.M(0.0, 30.0, 4.0), unreal.Rotator(roll=0.0, pitch=0.0, yaw=-90.0))
+    goal = look.place(unreal.DimensionGoal_AF, kit.M(0.0, 30.0, 4.0), unreal.Rotator(roll=0.0, pitch=0.0, yaw=-90.0))
     goal.set_editor_property("elite_enemy", collector)
     goal.set_editor_property("boss_enemy", executioner)
     goal.set_actor_label("DimensionGoal")
@@ -152,12 +152,12 @@ def build():
                            (-145.0, 125.0, 26.0, 22000.0, 50.0)))
     dressing.place_event(kit.M(-40.0, -176.0, 0.0), 0.0, [thief, butcher], enemy_class)
 
-    abyss = look.place(unreal.ELFallZone, kit.M(0.0, 0.0, -50.0))
+    abyss = look.place(unreal.FallZone_AF, kit.M(0.0, 0.0, -50.0))
     abyss.set_editor_property("extent", unreal.Vector(60000.0, 60000.0, 2000.0))
     abyss.set_actor_label("Abyss")
 
     world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
-    mode = unreal.load_asset(kit.BLUEPRINTS + "/Core/BP_ELGameMode")
+    mode = unreal.load_asset(kit.BLUEPRINTS + "/Core/BP_GameMode")
     world.get_world_settings().set_editor_property("default_game_mode", mode.generated_class())
     levels.save_current_level()
     unreal.log("[AfterformRiver] Map " + MAP_PATH)

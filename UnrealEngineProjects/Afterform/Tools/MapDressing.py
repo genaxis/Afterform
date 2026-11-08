@@ -7,7 +7,7 @@ placeholders for the environment kit (tracker sheet ART REPLACEMENT), but the pl
   - debris: rocks floating in the gaps and around the map;
   - a horizon: huge silhouettes on a ring far outside the play area, some with a lit tip, so the fog has shapes in it;
   - pools of coloured light over the places that matter.
-It also places the event of an Event portal (AELRiftEvent: dormant unless the team came through such a portal).
+It also places the event of an Event portal (ARiftEvent_AF: dormant unless the team came through such a portal).
 Each map calls dress() and place_event() from its build(); nothing here is solid except the low rubble.
 """
 
@@ -150,8 +150,8 @@ def dress(cube, islands, bridges, rock, trim, accent, silhouette, keep_out, seed
 
 
 def place_event(location, yaw, wave_enemies, enemy_class, label="FallenObelisk"):
-    """The Fallen Obelisk (AELRiftEvent): it wakes only in a dimension entered through an Event portal."""
-    event = look.place(unreal.ELRiftEvent, location, unreal.Rotator(roll=0.0, pitch=0.0, yaw=yaw))
+    """The Fallen Obelisk (ARiftEvent_AF): it wakes only in a dimension entered through an Event portal."""
+    event = look.place(unreal.RiftEvent_AF, location, unreal.Rotator(roll=0.0, pitch=0.0, yaw=yaw))
     event.set_editor_property("wave_enemies", wave_enemies)
     event.set_editor_property("enemy_class", enemy_class)
     event.set_actor_label(label)

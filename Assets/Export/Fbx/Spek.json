@@ -1,0 +1,14 @@
+{
+ "kind": "weapon",
+ "parts": [
+  "Body",
+  "GlowRed",
+  "GlowRed_1",
+  "GlowRed_2",
+  "GlowRed_3",
+  "GlowRed_4",
+  "GlowRed_5",
+  "Saber"
+ ],
+ "sockets": {}
+}

@@ -1,11 +1,12 @@
 """
-Imports the voxel models converted by Tools/VoxToGltf.py into the project (run inside Unreal, editor closed):
+Imports the voxel models exported by Tools/VoxToFbx.py into the project as Static Meshes (owner, 2026-11-08), run inside
+Unreal with the editor closed:
   UnrealEditor-Cmd.exe Afterform.uproject -run=pythonscript -script="<path>/Tools/ImportVoxelModels.py" -unattended -nosplash
 
 Creates:
-  - M_ELVoxel: the shared voxel material (vertex color = base color, vertex alpha = emissive mask, matte surface, GDD 5.5).
-  - SK_ELHans, SK_ELGwil: rigid skeletal meshes (+ skeletons) of the heroes.
-  - SM_ELNesk, SM_ELKasken, SM_ELKaskenArrow, SM_ELDexo: weapons as static meshes.
+  - M_Voxel: the shared voxel material (vertex color = base color, vertex alpha = emissive mask, matte surface, GDD 5.5).
+  - SK_Hans, SK_Gwil: rigid skeletal meshes (+ skeletons) of the heroes.
+  - SM_Nesk, SM_Kasken, SM_KaskenArrow, SM_Dexo: weapons as static meshes.
 Running it again re-imports everything over the existing assets.
 """
 
@@ -20,130 +21,130 @@ MATERIAL_PATH = ROOT + "/Materials"
 
 # glTF file name -> destination folder.
 MODELS = {
-    "SK_ELHans": ROOT + "/Characters/Hans",
-    "SM_ELNesk": ROOT + "/Characters/Hans",
-    "SK_ELGwil": ROOT + "/Characters/Gwil",
-    "SM_ELKasken": ROOT + "/Characters/Gwil",
-    "SM_ELKaskenArrow": ROOT + "/Characters/Gwil",
-    "SM_ELDexo": ROOT + "/Characters/Gwil",
-    "SK_ELGark": ROOT + "/Characters/Gark",
-    "SM_ELTrion": ROOT + "/Characters/Gark",
-    "SK_ELLancer": ROOT + "/Characters/Lancer",
-    "SM_ELRaito": ROOT + "/Characters/Lancer",
-    "SM_ELLancerDragon": ROOT + "/Characters/Lancer",
-    "SK_ELNemo": ROOT + "/Characters/Nemo",
-    "SM_ELVex": ROOT + "/Characters/Nemo",
-    "SM_ELSpek": ROOT + "/Characters/Nemo",
-    "SK_ELRice": ROOT + "/Characters/Rice",
-    "SM_ELLexon": ROOT + "/Characters/Rice",
-    "SM_ELDeacon": ROOT + "/Characters/Rice",
-    "SM_ELCessil": ROOT + "/Characters/Rice",
-    "SK_ELSpite": ROOT + "/Characters/Spite",
-    "SM_ELMoka": ROOT + "/Characters/Spite",
-    "SM_ELKumo": ROOT + "/Characters/Spite",
-    "SK_ELUmas": ROOT + "/Characters/Umas",
-    "SM_ELLefo": ROOT + "/Characters/Umas",
-    "SM_ELGibson": ROOT + "/Characters/Umas",
-    "SM_ELExima": ROOT + "/Characters/Umas",
-    "SK_ELCallisto": ROOT + "/Characters/Callisto",
-    "SM_ELLasta": ROOT + "/Characters/Callisto",
-    "SM_ELJata": ROOT + "/Characters/Callisto",
-    "SM_ELDirp": ROOT + "/Characters/Callisto",
-    "SM_ELMorf": ROOT + "/Characters/Callisto",
-    "SM_ELFiro": ROOT + "/Characters/Callisto",
-    "SK_ELZart": ROOT + "/Characters/Zart",
-    "SM_ELNori": ROOT + "/Characters/Zart",
-    "SM_ELMusta": ROOT + "/Characters/Zart",
-    "SM_ELMustaCarpet": ROOT + "/Characters/Zart",
-    "SK_ELOkin": ROOT + "/Characters/Okin",
-    "SK_ELFrida": ROOT + "/Characters/Frida",
-    "SM_ELOriss": ROOT + "/Characters/Frida",
-    "SM_ELAshel": ROOT + "/Characters/Frida",
-    "SK_ELChainWorker": ROOT + "/Enemies/ChainWorker",
-    "SK_ELForgeOverseer": ROOT + "/Enemies/ForgeOverseer",
-    "SK_ELFurnaceShooter": ROOT + "/Enemies/FurnaceShooter",
-    "SK_ELSparkRunner": ROOT + "/Enemies/SparkRunner",
-    "SK_ELChainHerald": ROOT + "/Enemies/ChainHerald",
-    "SK_ELChainWarden": ROOT + "/Enemies/ChainWarden",
-    "SM_ELChainAnchor": ROOT + "/Enemies/ChainAnchor",
-    "SK_ELContractBailiff": ROOT + "/Enemies/ContractBailiff",
-    "SK_ELInkScribe": ROOT + "/Enemies/InkScribe",
-    "SK_ELPageLeech": ROOT + "/Enemies/PageLeech",
-    "SK_ELIndexHand": ROOT + "/Enemies/IndexHand",
-    "SK_ELEditorOfNames": ROOT + "/Enemies/EditorOfNames",
-    "SK_ELLibrarianOfOaths": ROOT + "/Enemies/LibrarianOfOaths",
-    "SK_ELSealedWitness": ROOT + "/Enemies/SealedWitness",
-    "SK_ELJudge": ROOT + "/Enemies/Judge",
-    "SM_ELContract": ROOT + "/Enemies/Contract",
-    "SM_ELFalseContract": ROOT + "/Enemies/Contract",
-    "SM_ELLawSeal": ROOT + "/Enemies/Contract",
-    "SM_ELOrdis": ROOT + "/Enemies/Ordis",
-    "SM_ELOrdisBeacon": ROOT + "/Enemies/Ordis",
-    "SM_ELLensEye": ROOT + "/Enemies/Lens",
-    "SM_ELLensBeacon": ROOT + "/Enemies/Lens",
-    "SK_ELPistonOfLawlessness": ROOT + "/Enemies/PistonOfLawlessness",
-    "SK_ELGlitchArcher": ROOT + "/Enemies/GlitchArcher",
-    "SK_ELRecursiveBit": ROOT + "/Enemies/RecursiveBit",
-    "SK_ELErrorLeech": ROOT + "/Enemies/ErrorLeech",
-    "SK_ELRulebreakersGear": ROOT + "/Enemies/RulebreakersGear",
-    "SK_ELParadoxEngineer": ROOT + "/Enemies/ParadoxEngineer",
-    "SK_ELInvertedMechanic": ROOT + "/Enemies/InvertedMechanic",
-    "SM_ELEntropyCore": ROOT + "/Enemies/EntropyCore",
-    "SM_ELEngineHeart1": ROOT + "/Enemies/EntropyCore",
-    "SM_ELEngineHeart2": ROOT + "/Enemies/EntropyCore",
-    "SM_ELEngineHeart3": ROOT + "/Enemies/EntropyCore",
-    "SM_ELRepairPylon": ROOT + "/Enemies/InvertedMechanic",
-    "SM_ELLawForm1": ROOT + "/Enemies/LawThatNeverExisted",
-    "SM_ELLawForm2": ROOT + "/Enemies/LawThatNeverExisted",
-    "SM_ELLawForm3": ROOT + "/Enemies/LawThatNeverExisted",
-    "SM_ELLawBeacon": ROOT + "/Enemies/LawThatNeverExisted",
+    "SK_Hans": ROOT + "/Characters/Hans",
+    "SM_Nesk": ROOT + "/Characters/Hans",
+    "SK_Gwil": ROOT + "/Characters/Gwil",
+    "SM_Kasken": ROOT + "/Characters/Gwil",
+    "SM_KaskenArrow": ROOT + "/Characters/Gwil",
+    "SM_Dexo": ROOT + "/Characters/Gwil",
+    "SK_Gark": ROOT + "/Characters/Gark",
+    "SM_Trion": ROOT + "/Characters/Gark",
+    "SK_Lancer": ROOT + "/Characters/Lancer",
+    "SM_Raito": ROOT + "/Characters/Lancer",
+    "SM_LancerDragon": ROOT + "/Characters/Lancer",
+    "SK_Nemo": ROOT + "/Characters/Nemo",
+    "SM_Vex": ROOT + "/Characters/Nemo",
+    "SM_Spek": ROOT + "/Characters/Nemo",
+    "SK_Rice": ROOT + "/Characters/Rice",
+    "SM_Lexon": ROOT + "/Characters/Rice",
+    "SM_Deacon": ROOT + "/Characters/Rice",
+    "SM_Cessil": ROOT + "/Characters/Rice",
+    "SK_Spite": ROOT + "/Characters/Spite",
+    "SM_Moka": ROOT + "/Characters/Spite",
+    "SM_Kumo": ROOT + "/Characters/Spite",
+    "SK_Umas": ROOT + "/Characters/Umas",
+    "SM_Lefo": ROOT + "/Characters/Umas",
+    "SM_Gibson": ROOT + "/Characters/Umas",
+    "SM_Exima": ROOT + "/Characters/Umas",
+    "SK_Callisto": ROOT + "/Characters/Callisto",
+    "SM_Lasta": ROOT + "/Characters/Callisto",
+    "SM_Jata": ROOT + "/Characters/Callisto",
+    "SM_Dirp": ROOT + "/Characters/Callisto",
+    "SM_Morf": ROOT + "/Characters/Callisto",
+    "SM_Firo": ROOT + "/Characters/Callisto",
+    "SK_Zart": ROOT + "/Characters/Zart",
+    "SM_Nori": ROOT + "/Characters/Zart",
+    "SM_Musta": ROOT + "/Characters/Zart",
+    "SM_MustaCarpet": ROOT + "/Characters/Zart",
+    "SK_Okin": ROOT + "/Characters/Okin",
+    "SK_Frida": ROOT + "/Characters/Frida",
+    "SM_Oriss": ROOT + "/Characters/Frida",
+    "SM_Ashel": ROOT + "/Characters/Frida",
+    "SK_ChainWorker": ROOT + "/Enemies/ChainWorker",
+    "SK_ForgeOverseer": ROOT + "/Enemies/ForgeOverseer",
+    "SK_FurnaceShooter": ROOT + "/Enemies/FurnaceShooter",
+    "SK_SparkRunner": ROOT + "/Enemies/SparkRunner",
+    "SK_ChainHerald": ROOT + "/Enemies/ChainHerald",
+    "SK_ChainWarden": ROOT + "/Enemies/ChainWarden",
+    "SM_ChainAnchor": ROOT + "/Enemies/ChainAnchor",
+    "SK_ContractBailiff": ROOT + "/Enemies/ContractBailiff",
+    "SK_InkScribe": ROOT + "/Enemies/InkScribe",
+    "SK_PageLeech": ROOT + "/Enemies/PageLeech",
+    "SK_IndexHand": ROOT + "/Enemies/IndexHand",
+    "SK_EditorOfNames": ROOT + "/Enemies/EditorOfNames",
+    "SK_LibrarianOfOaths": ROOT + "/Enemies/LibrarianOfOaths",
+    "SK_SealedWitness": ROOT + "/Enemies/SealedWitness",
+    "SK_Judge": ROOT + "/Enemies/Judge",
+    "SM_Contract": ROOT + "/Enemies/Contract",
+    "SM_FalseContract": ROOT + "/Enemies/Contract",
+    "SM_LawSeal": ROOT + "/Enemies/Contract",
+    "SM_Ordis": ROOT + "/Enemies/Ordis",
+    "SM_OrdisBeacon": ROOT + "/Enemies/Ordis",
+    "SM_LensEye": ROOT + "/Enemies/Lens",
+    "SM_LensBeacon": ROOT + "/Enemies/Lens",
+    "SK_PistonOfLawlessness": ROOT + "/Enemies/PistonOfLawlessness",
+    "SK_GlitchArcher": ROOT + "/Enemies/GlitchArcher",
+    "SK_RecursiveBit": ROOT + "/Enemies/RecursiveBit",
+    "SK_ErrorLeech": ROOT + "/Enemies/ErrorLeech",
+    "SK_RulebreakersGear": ROOT + "/Enemies/RulebreakersGear",
+    "SK_ParadoxEngineer": ROOT + "/Enemies/ParadoxEngineer",
+    "SK_InvertedMechanic": ROOT + "/Enemies/InvertedMechanic",
+    "SM_EntropyCore": ROOT + "/Enemies/EntropyCore",
+    "SM_EngineHeart1": ROOT + "/Enemies/EntropyCore",
+    "SM_EngineHeart2": ROOT + "/Enemies/EntropyCore",
+    "SM_EngineHeart3": ROOT + "/Enemies/EntropyCore",
+    "SM_RepairPylon": ROOT + "/Enemies/InvertedMechanic",
+    "SM_LawForm1": ROOT + "/Enemies/LawThatNeverExisted",
+    "SM_LawForm2": ROOT + "/Enemies/LawThatNeverExisted",
+    "SM_LawForm3": ROOT + "/Enemies/LawThatNeverExisted",
+    "SM_LawBeacon": ROOT + "/Enemies/LawThatNeverExisted",
     # River of Captured Faces and the Heart of the Rift (2026-11-08).
-    "SK_ELFaceThief": ROOT + "/Enemies/FaceThief",
-    "SK_ELBridgeButcher": ROOT + "/Enemies/BridgeButcher",
-    "SK_ELMaskedEel": ROOT + "/Enemies/MaskedEel",
-    "SK_ELSorrowfulFerryman": ROOT + "/Enemies/SorrowfulFerryman",
-    "SK_ELCollectorOfFaces": ROOT + "/Enemies/CollectorOfFaces",
-    "SK_ELDuelistOfTheRedRiver": ROOT + "/Enemies/DuelistOfTheRedRiver",
-    "SK_ELTollCollector": ROOT + "/Enemies/TollCollector",
-    "SK_ELBorrowedExecutioner": ROOT + "/Enemies/BorrowedExecutioner",
-    "SM_ELTollMask": ROOT + "/Enemies/TollCollector",
-    "SM_ELOrdisRiver": ROOT + "/Enemies/OrdisRiver",
-    "SM_ELRiverBeacon": ROOT + "/Enemies/OrdisRiver",
-    "SM_ELRiftHeart": ROOT + "/Enemies/RiftHeart",
-    "SM_ELHeartRoot": ROOT + "/Enemies/RiftHeart",
-    "SM_ELHeartBeacon": ROOT + "/Enemies/RiftHeart",
-    "SK_ELTalosVarlo": ROOT + "/Enemies/TalosVarlo",
-    "SM_ELTalosHammer": ROOT + "/Enemies/TalosVarlo",
-    "SK_ELTarvel": ROOT + "/Enemies/Tarvel",
-    "SM_ELTarvelBeacon": ROOT + "/Enemies/Tarvel",
-    "SK_ELAnchorAcolyte": ROOT + "/Enemies/AnchorAcolyte",
-    "SK_ELHookExecutioner": ROOT + "/Enemies/HookExecutioner",
-    "SM_ELHarpoonHook": ROOT + "/Enemies/HookExecutioner",
+    "SK_FaceThief": ROOT + "/Enemies/FaceThief",
+    "SK_BridgeButcher": ROOT + "/Enemies/BridgeButcher",
+    "SK_MaskedEel": ROOT + "/Enemies/MaskedEel",
+    "SK_SorrowfulFerryman": ROOT + "/Enemies/SorrowfulFerryman",
+    "SK_CollectorOfFaces": ROOT + "/Enemies/CollectorOfFaces",
+    "SK_DuelistOfTheRedRiver": ROOT + "/Enemies/DuelistOfTheRedRiver",
+    "SK_TollCollector": ROOT + "/Enemies/TollCollector",
+    "SK_BorrowedExecutioner": ROOT + "/Enemies/BorrowedExecutioner",
+    "SM_TollMask": ROOT + "/Enemies/TollCollector",
+    "SM_OrdisRiver": ROOT + "/Enemies/OrdisRiver",
+    "SM_RiverBeacon": ROOT + "/Enemies/OrdisRiver",
+    "SM_RiftHeart": ROOT + "/Enemies/RiftHeart",
+    "SM_HeartRoot": ROOT + "/Enemies/RiftHeart",
+    "SM_HeartBeacon": ROOT + "/Enemies/RiftHeart",
+    "SK_TalosVarlo": ROOT + "/Enemies/TalosVarlo",
+    "SM_TalosHammer": ROOT + "/Enemies/TalosVarlo",
+    "SK_Tarvel": ROOT + "/Enemies/Tarvel",
+    "SM_TarvelBeacon": ROOT + "/Enemies/Tarvel",
+    "SK_AnchorAcolyte": ROOT + "/Enemies/AnchorAcolyte",
+    "SK_HookExecutioner": ROOT + "/Enemies/HookExecutioner",
+    "SM_HarpoonHook": ROOT + "/Enemies/HookExecutioner",
     # Amber Metropolis.
-    "SK_ELAmberBruiser": ROOT + "/Enemies/AmberBruiser",
-    "SK_ELVoltSpearman": ROOT + "/Enemies/VoltSpearman",
-    "SK_ELSignalMoth": ROOT + "/Enemies/SignalMoth",
-    "SK_ELStreetSparkHound": ROOT + "/Enemies/StreetSparkHound",
-    "SK_ELTerminalWarden": ROOT + "/Enemies/TerminalWarden",
-    "SM_ELTerminal": ROOT + "/Enemies/TerminalWarden",
-    "SK_ELGlassLineSniper": ROOT + "/Enemies/GlassLineSniper",
-    "SK_ELConductor": ROOT + "/Enemies/Conductor",
-    "SM_ELTrafficCore": ROOT + "/Enemies/TrafficCore",
-    "SM_ELLumarHeart": ROOT + "/Enemies/Lumar",
-    "SM_ELLumarBeacon": ROOT + "/Enemies/Lumar",
-    "SM_ELAmberNode": ROOT + "/Enemies/Lumar",
+    "SK_AmberBruiser": ROOT + "/Enemies/AmberBruiser",
+    "SK_VoltSpearman": ROOT + "/Enemies/VoltSpearman",
+    "SK_SignalMoth": ROOT + "/Enemies/SignalMoth",
+    "SK_StreetSparkHound": ROOT + "/Enemies/StreetSparkHound",
+    "SK_TerminalWarden": ROOT + "/Enemies/TerminalWarden",
+    "SM_Terminal": ROOT + "/Enemies/TerminalWarden",
+    "SK_GlassLineSniper": ROOT + "/Enemies/GlassLineSniper",
+    "SK_Conductor": ROOT + "/Enemies/Conductor",
+    "SM_TrafficCore": ROOT + "/Enemies/TrafficCore",
+    "SM_LumarHeart": ROOT + "/Enemies/Lumar",
+    "SM_LumarBeacon": ROOT + "/Enemies/Lumar",
+    "SM_AmberNode": ROOT + "/Enemies/Lumar",
     # Silicon Terraces.
-    "SK_ELPrismaticWalker": ROOT + "/Enemies/PrismaticWalker",
-    "SK_ELTerraceNeedlecaster": ROOT + "/Enemies/TerraceNeedlecaster",
-    "SK_ELMirrorSeed": ROOT + "/Enemies/MirrorSeed",
-    "SK_ELSiliconLeaper": ROOT + "/Enemies/SiliconLeaper",
-    "SK_ELCartographer": ROOT + "/Enemies/Cartographer",
-    "SK_ELObsidianRefractor": ROOT + "/Enemies/ObsidianRefractor",
-    "SK_ELArchitect": ROOT + "/Enemies/Architect",
-    "SK_ELSaintParallax": ROOT + "/Enemies/SaintParallax",
+    "SK_PrismaticWalker": ROOT + "/Enemies/PrismaticWalker",
+    "SK_TerraceNeedlecaster": ROOT + "/Enemies/TerraceNeedlecaster",
+    "SK_MirrorSeed": ROOT + "/Enemies/MirrorSeed",
+    "SK_SiliconLeaper": ROOT + "/Enemies/SiliconLeaper",
+    "SK_Cartographer": ROOT + "/Enemies/Cartographer",
+    "SK_ObsidianRefractor": ROOT + "/Enemies/ObsidianRefractor",
+    "SK_Architect": ROOT + "/Enemies/Architect",
+    "SK_SaintParallax": ROOT + "/Enemies/SaintParallax",
     # Hero ability effects.
-    "SM_ELChainZonePost": ROOT + "/Characters/Hans",
-    "SM_ELCoralSnare": ROOT + "/Characters/Gwil",
+    "SM_ChainZonePost": ROOT + "/Characters/Hans",
+    "SM_CoralSnare": ROOT + "/Characters/Gwil",
 }
 
 asset_tools = unreal.AssetToolsHelpers.get_asset_tools()
@@ -157,13 +158,13 @@ def log(message):
 
 def create_voxel_material():
     """Opaque matte material that takes its color from the mesh vertex colors."""
-    path = MATERIAL_PATH + "/M_ELVoxel"
+    path = MATERIAL_PATH + "/M_Voxel"
     if asset_library.does_asset_exist(path):
         # Keep the asset (meshes reference it) and rebuild its graph.
         material = unreal.load_asset(path)
         material_library.delete_all_material_expressions(material)
     else:
-        material = asset_tools.create_asset("M_ELVoxel", MATERIAL_PATH, unreal.Material, unreal.MaterialFactoryNew())
+        material = asset_tools.create_asset("M_Voxel", MATERIAL_PATH, unreal.Material, unreal.MaterialFactoryNew())
 
     vertex_color_node = material_library.create_material_expression(material, unreal.MaterialExpressionVertexColor, -1200, 0)
 
@@ -230,7 +231,7 @@ def create_voxel_material():
     # Safety net: the base color must really come from the vertex colors.
     inputs = material_library.get_inputs_for_material_expression(material, tinted)
     if not inputs or inputs[0] != vertex_color:
-        raise RuntimeError("M_ELVoxel: the vertex color is not connected to the base color")
+        raise RuntimeError("M_Voxel: the vertex color is not connected to the base color")
 
     material.set_editor_property("used_with_skeletal_mesh", True)
     material_library.recompile_material(material)
@@ -239,97 +240,118 @@ def create_voxel_material():
     return material
 
 
+import json
+import math
+
+FBX_EXPORT = r"D:\Gamedev\Assets\Export\Fbx"
+# A .fbx saved by hand from Qubicle here wins over the generated one.
+FBX_HAND = r"D:\Gamedev\Assets\Source\Qubicle"
+
+
+def short_name(name):
+    """SK_Hans / SM_Trion -> Hans / Trion; the Static Mesh is SM_<short>."""
+    return name.split("_", 1)[1] if "_" in name else name
+
+
+def interchange_import(source, folder):
+    """One Static Mesh from all objects of the file; every object's material becomes a slot named after the part."""
+    pipeline = unreal.InterchangeGenericAssetsPipeline()
+    mesh = pipeline.get_editor_property("mesh_pipeline")
+    mesh.set_editor_property("combine_static_meshes_behavior", unreal.InterchangeCombineStaticMeshesBehavior.ALL)
+    pipeline.get_editor_property("material_pipeline").set_editor_property("import_materials", False)
+    pipeline.get_editor_property("common_meshes_properties").set_editor_property("recompute_normals", False)
+    params = unreal.ImportAssetParameters()
+    params.is_automated = True
+    params.replace_existing = True
+    params.override_pipelines = [unreal.SoftObjectPath(pipeline.get_path_name())]
+    data = unreal.InterchangeManager.create_source_data(source)
+    unreal.InterchangeManager.get_interchange_manager_scripted().import_asset(folder, data, params)
+
+
 def import_model(name, folder):
-    source = os.path.join(EXPORT, name + ".glb")
+    short = short_name(name)
+    source = os.path.join(FBX_HAND, short + ".fbx")
     if not os.path.exists(source):
-        raise RuntimeError("Missing " + source + ": run Tools/VoxToGltf.py first")
-
-    task = unreal.AssetImportTask()
-    task.set_editor_property("filename", source)
-    task.set_editor_property("destination_path", folder)
-    task.set_editor_property("destination_name", name)
-    task.set_editor_property("automated", True)
-    task.set_editor_property("replace_existing", True)
-    task.set_editor_property("save", False)
-    asset_tools.import_asset_tasks([task])
-
-    # The glTF importer creates several assets (mesh, skeleton, physics asset, material) in sub folders.
-    # Move them straight into the destination folder so the Content Browser stays simple.
-    mesh = None
-    for imported_path in task.get_editor_property("imported_object_paths"):
-        asset = unreal.load_asset(imported_path)
-        if asset is None or isinstance(asset, (unreal.MaterialInterface, unreal.Texture)):
-            continue
-        target = folder + "/" + asset.get_name()
-        if asset.get_path_name().split(".")[0] != target:
-            if asset_library.does_asset_exist(target):
-                asset_library.delete_asset(target)
-            asset_library.rename_asset(asset.get_path_name().split(".")[0], target)
-            asset = unreal.load_asset(target)
-        if isinstance(asset, (unreal.SkeletalMesh, unreal.StaticMesh)):
-            mesh = asset
-    if mesh is None:
+        source = os.path.join(FBX_EXPORT, short + ".fbx")
+    if not os.path.exists(source):
+        raise RuntimeError("Missing " + source + ": run python -I Tools/VoxToFbx.py first")
+    temp = folder + "/_Import"
+    if asset_library.does_directory_exist(temp):
+        asset_library.delete_directory(temp)
+    interchange_import(source, temp)
+    imported = [p for p in asset_library.list_assets(temp, recursive=True, include_folder=False)
+                if isinstance(unreal.load_asset(p), unreal.StaticMesh)]
+    if not imported:
         raise RuntimeError("Import failed for " + source)
-    return mesh
+    target = folder + "/SM_" + short
+    if asset_library.does_asset_exist(target):
+        # The data assets point at it again when Tools/CreateTestContent.py runs.
+        asset_library.delete_asset(target)
+    asset_library.rename_asset(imported[0].split(".")[0], target)
+    asset_library.delete_directory(temp)
+    return unreal.load_asset(target), short
 
 
 def assign_material(asset, material):
-    if isinstance(asset, unreal.StaticMesh):
-        # Small voxel props do not need Nanite (and the shared material is not set up for it).
-        nanite = asset.get_editor_property("nanite_settings")
-        nanite.set_editor_property("enabled", False)
-        asset.set_editor_property("nanite_settings", nanite)
-        asset.set_material(0, material)
-    elif isinstance(asset, unreal.SkeletalMesh):
-        # Array items come back as copies: build new slot structs instead of editing them in place.
-        slots = []
-        for old_slot in asset.get_editor_property("materials"):
-            slot = unreal.SkeletalMaterial()
-            slot.set_editor_property("material_interface", material)
-            slot.set_editor_property("material_slot_name", old_slot.get_editor_property("material_slot_name"))
-            slots.append(slot)
-        asset.set_editor_property("materials", slots)
+    nanite = asset.get_editor_property("nanite_settings")
+    nanite.set_editor_property("enabled", False)
+    asset.set_editor_property("nanite_settings", nanite)
+    for slot in range(len(asset.get_editor_property("static_materials"))):
+        asset.set_material(slot, material)
 
 
-def clean_import_folders(folder, keep):
-    """Removes the importer's own materials and the now empty sub folders."""
-    for path in asset_library.list_assets(folder, recursive=True, include_folder=False):
-        asset = unreal.load_asset(path)
-        if isinstance(asset, (unreal.MaterialInterface, unreal.Texture)) and asset != keep:
-            asset_library.delete_asset(path)
-    for path in asset_library.list_assets(folder, recursive=True, include_folder=True):
-        if path.endswith("/") and not asset_library.list_assets(path, recursive=True, include_folder=False):
-            asset_library.delete_directory(path)
+def _yaw_minus_90(vector):
+    """Old skeletal mesh space (front +Y) -> static mesh space (front +X)."""
+    return unreal.Vector(vector.y, -vector.x, vector.z)
 
 
-def describe(asset):
-    bounds = asset.get_bounds()
-    log("{0}: origin {1} extent {2}".format(asset.get_name(), bounds.origin, bounds.box_extent))
-    if isinstance(asset, unreal.SkeletalMesh):
+def add_sockets(asset, short, folder):
+    """Sockets at the rest joints (weapons sit on them): from the old skeletal model when it still exists (exact), else from
+    the joints Tools/VoxToFbx.py wrote."""
+    for socket in list(asset.get_sockets_by_tag("")):
+        asset.remove_socket(socket)
+    joints = {}
+    skeletal = unreal.load_asset(folder + "/SK_" + short) if asset_library.does_asset_exist(folder + "/SK_" + short) else None
+    if isinstance(skeletal, unreal.SkeletalMesh):
         actors = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
         actor = actors.spawn_actor_from_class(unreal.SkeletalMeshActor, unreal.Vector(0, 0, 0))
         component = actor.skeletal_mesh_component
-        component.set_skinned_asset_and_update(asset)
-        for bone in ("root", "head", "hand_l", "hand_r", "foot_l", "upperarm_l"):
-            log("   bone {0} at {1} rotation {2}".format(bone, component.get_socket_location(bone), component.get_socket_rotation(bone)))
+        component.set_skinned_asset_and_update(skeletal)
+        turn = unreal.Rotator(roll=0.0, pitch=0.0, yaw=-90.0).quaternion()
+        for bone in component.get_all_socket_names():
+            transform = component.get_socket_transform(bone, unreal.RelativeTransformSpace.RTS_COMPONENT)
+            rotation = turn * transform.rotation
+            joints[str(bone)] = (_yaw_minus_90(transform.translation), rotation.rotator())
         actors.destroy_actor(actor)
+    else:
+        path = os.path.join(FBX_EXPORT, short + ".json")
+        if os.path.exists(path):
+            for bone, data in json.load(open(path, encoding="utf-8")).get("sockets", {}).items():
+                x, y, z = data["location"]
+                qx, qy, qz, qw = data["rotation"]
+                joints[bone] = (unreal.Vector(x, y, z), unreal.Quat(qx, qy, qz, qw).rotator())
+    for bone, (location, rotation) in joints.items():
+        socket = unreal.StaticMeshSocket(asset)
+        socket.set_editor_property("socket_name", bone)
+        socket.set_editor_property("relative_location", location)
+        socket.set_editor_property("relative_rotation", rotation)
+        asset.add_socket(socket)
+    return len(joints)
 
 
 def main():
     material = create_voxel_material()
-    # EL_IMPORT_ONLY="SK_ELGark,SM_ELTrion" imports only those models (the others stay as they are).
-    only = {name.strip() for name in os.environ.get("EL_IMPORT_ONLY", "").split(",") if name.strip()}
+    # EL_IMPORT_ONLY / AF_IMPORT_ONLY="Hans,Trion" imports only those models (short names, the others stay as they are).
+    only = {n.strip() for n in (os.environ.get("AF_IMPORT_ONLY") or os.environ.get("EL_IMPORT_ONLY", "")).split(",") if n.strip()}
     for name, folder in MODELS.items():
-        if only and name not in only:
+        if only and short_name(name) not in only and name not in only:
             continue
-        asset = import_model(name, folder)
+        asset, short = import_model(name, folder)
         assign_material(asset, material)
+        sockets = add_sockets(asset, short, folder) if name.startswith("SK_") else 0
         asset_library.save_loaded_asset(asset)
-        describe(asset)
-    for folder in {folder for name, folder in MODELS.items() if not only or name in only}:
-        clean_import_folders(folder, material)
-    for path in asset_library.list_assets(ROOT, recursive=True, include_folder=False):
-        asset_library.save_asset(path, only_if_is_dirty=True)
+        bounds = asset.get_bounds()
+        log("SM_%s: %d parts, %d sockets, extent %s" % (short, len(asset.get_editor_property("static_materials")), sockets, bounds.box_extent))
     log("Done")
 
 

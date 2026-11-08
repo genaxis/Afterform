@@ -1,0 +1,21 @@
+{
+ "kind": "weapon",
+ "parts": [
+  "Antigravity_L",
+  "Antigravity_R",
+  "Body",
+  "Chamber",
+  "Door",
+  "Door_1",
+  "Drone",
+  "GlowBlue",
+  "GlowBlue_1",
+  "Pocket_4",
+  "Pocket_5",
+  "Pocket_6",
+  "Pocket_7",
+  "VelvetGreen",
+  "VelvetGreen_1"
+ ],
+ "sockets": {}
+}

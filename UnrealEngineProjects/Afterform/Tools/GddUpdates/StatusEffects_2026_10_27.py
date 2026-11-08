@@ -1,7 +1,7 @@
 ﻿"""
 GDD update of 2026-10-27: prototype values of the negative-effects MVP (Burning, Poison, Weakening), section 14.12,
 in both languages (python -X utf8 Tools/GddUpdates/StatusEffects_2026_10_27.py). Safe to run again.
-The numbers match Source/Everlost/Private/Characters/ELStatusEffectsComponent.cpp.
+The numbers match Source/Everlost/Private/Characters/StatusEffectsComponent_AF.cpp.
 """
 
 import os

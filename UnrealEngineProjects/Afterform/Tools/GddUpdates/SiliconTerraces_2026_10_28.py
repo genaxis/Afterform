@@ -1,8 +1,8 @@
 """
 GDD update of 2026-10-28, both languages (python -X utf8 Tools/GddUpdates/SiliconTerraces_2026_10_28.py). Safe to run again.
-- 14.12: prototype values of Distortion (match Source/Everlost/Private/Characters/ELStatusEffectsComponent.cpp, the dodge in
-  ELAbilityMovement.cpp and the delayed presses in ELAbilitySystemComponent.cpp);
-- 15, Silicon Terraces: the prototype area L_ELSiliconTerraces and the prototypes of the common and elite enemies
+- 14.12: prototype values of Distortion (match Source/Everlost/Private/Characters/StatusEffectsComponent_AF.cpp, the dodge in
+  AbilityMovement_AF.cpp and the delayed presses in AbilitySystemComponent_AF.cpp);
+- 15, Silicon Terraces: the prototype area L_SiliconTerraces and the prototypes of the common and elite enemies
   (match Tools/CreateTestContent.py, create_silicon_enemies and create_silicon_map). My interpretation of GDD 15.9.
 """
 
@@ -41,14 +41,14 @@ RUSSIAN_DISTORTION = (
 ENGLISH_PRINCIPLE = ("Combat principle: the player must distinguish real threats from false silhouettes and maintain "
                      "orientation across multi-level terrain.")
 ENGLISH_AREA = (
-    "Prototype area (L_ELSiliconTerraces): three terraces 210 m wide stepping up to the north - the sand floor, a middle "
+    "Prototype area (L_SiliconTerraces): three terraces 210 m wide stepping up to the north - the sand floor, a middle "
     "terrace 6 m higher and an upper terrace 12 m higher, joined by ramps; their faces are cover from the level needles "
     "of the Needlecasters. Glass plates and prism pillars with mirage-violet tips, a mirage field that builds up "
     "Distortion and two rift stabilizers (white-cyan crystal posts) that drain it.")
 RUSSIAN_PRINCIPLE = ("Боевой принцип: игрок должен отличать настоящие угрозы от ложных силуэтов и сохранять ориентацию "
                      "на многоуровневой местности.")
 RUSSIAN_AREA = (
-    "Прототип области (L_ELSiliconTerraces): три террасы шириной 210 м, поднимающиеся к северу, - песчаный пол, средняя "
+    "Прототип области (L_SiliconTerraces): три террасы шириной 210 м, поднимающиеся к северу, - песчаный пол, средняя "
     "терраса на 6 м выше и верхняя на 12 м выше, соединённые пандусами; их стенки укрывают от горизонтальных игл "
     "Игломётов. Стеклянные пластины и призматические столбы с фиолетовыми вершинами, поле миража, накапливающее "
     "Искажение, и два стабилизатора разлома (бело-циановые кристаллические столбы), которые его снимают.")

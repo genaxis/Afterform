@@ -1,0 +1,14 @@
+{
+ "kind": "weapon",
+ "parts": [
+  "Handle",
+  "Node",
+  "NodeAntennaGlow",
+  "NodeCableGlow",
+  "NodeCoreGlow",
+  "NodeLensGlowGreen",
+  "NodeLensGlowRed",
+  "NodeSegment"
+ ],
+ "sockets": {}
+}

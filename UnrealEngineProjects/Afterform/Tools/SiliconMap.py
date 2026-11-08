@@ -1,6 +1,6 @@
 """
-The Silicon Terraces as a dimension of a run (owner's order of 2026-11-07: "make the other dimensions"): map L_ELSilicon,
-about 410 x 385 m (GDD 25.7) instead of the test terraces L_ELSiliconTerraces (they stay for the tests).
+The Silicon Terraces as a dimension of a run (owner's order of 2026-11-07: "make the other dimensions"): map L_Silicon,
+about 410 x 385 m (GDD 25.7) instead of the test terraces L_SiliconTerraces (they stay for the tests).
 
 Terraces step up to the north over the abyss (GDD 15.9: range, mirages, reflections, positioning and false perspective
 on multi-level terrain; ArtData PALETTES: sandstone, glass, pale silicon, cold cyan, mirage purple). Every place has one
@@ -33,7 +33,7 @@ import ForgeLook as look  # noqa: E402
 import ForgeMap as kit  # noqa: E402
 import MapDressing as dressing  # noqa: E402
 
-MAP_PATH = "/Game/Afterform/Maps/L_ELSilicon"
+MAP_PATH = "/Game/Afterform/Maps/L_Silicon"
 
 # Ground: name, middle (x, y), size (x, y), height of the top (m).
 ISLANDS = (
@@ -82,16 +82,16 @@ def build():
     cube = unreal.load_asset("/Engine/BasicShapes/Cube.Cube")
     cylinder = unreal.load_asset("/Engine/BasicShapes/Cylinder.Cylinder")
     sphere = unreal.load_asset("/Engine/BasicShapes/Sphere.Sphere")
-    sand = look.load("MI_ELSiliconSandFloor")
-    terrace = look.load("MI_ELSiliconTerraceStone")
-    pale = look.load("MI_ELSiliconPaleStone")
-    cyan = look.load("MI_ELSiliconCyanGlow")
-    mirage = look.load("MI_ELSiliconMirageGlow")
-    glass = look.load("MI_ELSiliconGlassPlate")
-    arena = look.load("MI_ELSiliconArenaFloor")
+    sand = look.load("MI_SiliconSandFloor")
+    terrace = look.load("MI_SiliconTerraceStone")
+    pale = look.load("MI_SiliconPaleStone")
+    cyan = look.load("MI_SiliconCyanGlow")
+    mirage = look.load("MI_SiliconMirageGlow")
+    glass = look.load("MI_SiliconGlassPlate")
+    arena = look.load("MI_SiliconArenaFloor")
 
     look.place_lights(LIGHT)
-    look.place_sky(sphere, "MI_ELSkySilicon")
+    look.place_sky(sphere, "MI_SkySilicon")
 
     # ---------- Ground ----------
     for name, middle, size, height in ISLANDS:
@@ -117,20 +117,20 @@ def build():
 
     # ---------- Distortion: a mirage field and its counterplay, rift stabilizers ----------
     for index, (x, y, z, radius) in enumerate(((-40.0, -155.0, 0.0, 12.0), (150.0, -100.0, 0.0, 9.0))):
-        field = look.place(unreal.ELStatusZone, kit.M(x, y, z + 0.1))
-        field.set_editor_property("effect", unreal.ELStatusEffect.DISTORTION)
+        field = look.place(unreal.StatusZone_AF, kit.M(x, y, z + 0.1))
+        field.set_editor_property("effect", unreal.StatusEffect_AF.DISTORTION)
         field.set_editor_property("buildup_per_second", 35.0)
         field.set_editor_property("radius", radius * 100.0)
         field.set_actor_label("MirageField" + str(index))
         look.block(cylinder, mirage, kit.M(x, y, z + 0.04), unreal.Vector(radius * 2.0, radius * 2.0, 0.05), "MirageFieldFloor" + str(index), solid=False)
     for index, (x, y, z) in enumerate(((-15.0, -120.0, 0.0), (40.0, -60.0, 6.0), (110.0, -140.0, 0.0))):
-        post = look.place(unreal.ELStatusZone, kit.M(x, y, z + 0.1))
-        post.set_editor_property("effect", unreal.ELStatusEffect.DISTORTION)
+        post = look.place(unreal.StatusZone_AF, kit.M(x, y, z + 0.1))
+        post.set_editor_property("effect", unreal.StatusEffect_AF.DISTORTION)
         post.set_editor_property("drains", True)
         post.set_editor_property("buildup_per_second", 120.0)
         post.set_editor_property("radius", 650.0)
         post.set_actor_label("RiftStabilizer" + str(index))
-        look.block(cylinder, look.load("MI_ELSiliconStabilizer") if unreal.EditorAssetLibrary.does_asset_exist(look.MATERIALS + "MI_ELSiliconStabilizer") else cyan,
+        look.block(cylinder, look.load("MI_SiliconStabilizer") if unreal.EditorAssetLibrary.does_asset_exist(look.MATERIALS + "MI_SiliconStabilizer") else cyan,
                    kit.M(x, y, z + 4.5), unreal.Vector(1.5, 1.5, 9.0), "RiftStabilizerPost" + str(index))
 
     # ---------- The start ----------
@@ -156,10 +156,10 @@ def build():
         look.block(cube, mirage, kit.M(x, y, 37.2), unreal.Vector(2.7, 2.7, 2.4), "ParallaxPillarTip" + str(index), unreal.Rotator(roll=0.0, pitch=0.0, yaw=45.0), solid=False)
 
     # ---------- Enemies ----------
-    enemy_class = unreal.load_asset(kit.BLUEPRINTS + "/Enemies/BP_ELEnemy").generated_class()
-    walker, needlecaster, seed, leaper = kit.enemy("DA_ELEnemyPrismaticWalker"), kit.enemy("DA_ELEnemyTerraceNeedlecaster"), kit.enemy("DA_ELEnemyMirrorSeed"), kit.enemy("DA_ELEnemySiliconLeaper")
-    cartographer, refractor = kit.enemy("DA_ELEnemyCartographer"), kit.enemy("DA_ELEnemyObsidianRefractor")
-    architect, saint, lens = kit.enemy("DA_ELEnemyArchitect"), kit.enemy("DA_ELEnemySaintParallax"), kit.enemy("DA_ELEnemyLens")
+    enemy_class = unreal.load_asset(kit.BLUEPRINTS + "/Enemies/BP_Enemy").generated_class()
+    walker, needlecaster, seed, leaper = kit.enemy("DA_EnemyPrismaticWalker"), kit.enemy("DA_EnemyTerraceNeedlecaster"), kit.enemy("DA_EnemyMirrorSeed"), kit.enemy("DA_EnemySiliconLeaper")
+    cartographer, refractor = kit.enemy("DA_EnemyCartographer"), kit.enemy("DA_EnemyObsidianRefractor")
+    architect, saint, lens = kit.enemy("DA_EnemyArchitect"), kit.enemy("DA_EnemySaintParallax"), kit.enemy("DA_EnemyLens")
     kit.spawner(kit.M(30.0, -125.0, 0.0), [(walker, 2)], 10.0, "SpawnerSandWalkers", enemy_class)
     kit.spawner(kit.M(150.0, -115.0, 0.0), [(refractor, 1)], 1.0, "SpawnerGardenRefractor", enemy_class)
     kit.spawner(kit.M(140.0, -60.0, 0.0), [(walker, 2)], 8.0, "SpawnerGardenWalkers", enemy_class)
@@ -178,7 +178,7 @@ def build():
         look.block(cube, cyan, kit.M(x, 195.0, 50.6), unreal.Vector(4.6, 4.6, 1.0), "LensPillarTop" + str(index), unreal.Rotator(roll=0.0, pitch=0.0, yaw=45.0), solid=False)
 
     # ---------- The goal: the Cartographer, or Saint Parallax in the culmination; exits on the upper terrace ----------
-    goal = look.place(unreal.ELDimensionGoal, kit.M(0.0, 50.0, 12.0), unreal.Rotator(roll=0.0, pitch=0.0, yaw=-90.0))
+    goal = look.place(unreal.DimensionGoal_AF, kit.M(0.0, 50.0, 12.0), unreal.Rotator(roll=0.0, pitch=0.0, yaw=-90.0))
     goal.set_editor_property("elite_enemy", cartographer)
     goal.set_editor_property("boss_enemy", saint)
     goal.set_actor_label("DimensionGoal")
@@ -188,12 +188,12 @@ def build():
                    unreal.Color(r=150, g=230, b=255, a=255), lights=((0.0, -50.0, 20.0, 24000.0, 60.0), (0.0, 35.0, 26.0, 24000.0, 55.0)))
     dressing.place_event(kit.M(-55.0, -150.0, 0.0), 0.0, [walker, leaper], enemy_class)
 
-    abyss = look.place(unreal.ELFallZone, kit.M(0.0, 0.0, -50.0))
+    abyss = look.place(unreal.FallZone_AF, kit.M(0.0, 0.0, -50.0))
     abyss.set_editor_property("extent", unreal.Vector(60000.0, 60000.0, 2000.0))
     abyss.set_actor_label("Abyss")
 
     world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
-    mode = unreal.load_asset(kit.BLUEPRINTS + "/Core/BP_ELGameMode")
+    mode = unreal.load_asset(kit.BLUEPRINTS + "/Core/BP_GameMode")
     world.get_world_settings().set_editor_property("default_game_mode", mode.generated_class())
     levels.save_current_level()
     unreal.log("[AfterformSilicon] Map " + MAP_PATH)

@@ -1,6 +1,6 @@
 """
 Excel update of 2026-11-08, both languages. Safe to run again: the Guardian of the Silicon Terraces and the built
-Entropy Engine (map L_ELEntropy, Tools/EntropyRoster.py, Tools/EntropyMap.py), rules of the area.
+Entropy Engine (map L_Entropy, Tools/EntropyRoster.py, Tools/EntropyMap.py), rules of the area.
 """
 
 import os
@@ -16,7 +16,7 @@ SE, SR = "Silicon Terraces", "Кремниевые Террасы"
 GAME_DATA = {
     "Eng": {
         "ENEMIES": [
-            [E, "Common", "", "Prototype area (L_ELEntropy, 2026-11-08, about 420 x 400 m): Arrival Platform (start, glitch pools of Distortion), Shifted Halls (columns hanging upside down), Fault Steps (jumps), Assembly Deck (6 m), Upper Deck (12 m, goal and exits), Inverted Workshop, Core Hall, Void Stage (18 m)."],
+            [E, "Common", "", "Prototype area (L_Entropy, 2026-11-08, about 420 x 400 m): Arrival Platform (start, glitch pools of Distortion), Shifted Halls (columns hanging upside down), Fault Steps (jumps), Assembly Deck (6 m), Upper Deck (12 m, goal and exits), Inverted Workshop, Core Hall, Void Stage (18 m)."],
             [E, "Common", "Piston of Lawlessness", "Piston of Lawlessness, prototype: 80 health, 5 m; the piston ram (a line 9.6 m long, 13 damage) pulls the hero in and leaves a Distortion zone for 6 s. Weak point: the red pressure valve on its chest."],
             [E, "Common", "Glitch Archer", "Glitch Archer, prototype: 40 health, keeps 27 m away; a slow shot (1.5 s warning) that jerks 28 degrees aside once, a quarter to a half of the way. Weak point: the cyan core between its shoulders."],
             [E, "Common", "Recursive Bit", "Recursive Bit, prototype: 30 health, 2.7 m; left unhurt for 5 s near a hero it splits off a copy with half the health and damage, at most three alive. Weak point: the core on its front."],
@@ -31,13 +31,13 @@ GAME_DATA = {
             [E, "Guardian", "The Law That Never Existed", "The Law That Never Existed, prototype: 2200 health, 15% less damage, 11 m, stands still, pillar of light, changes between three shapes with every new law. Phases: Unwritten (one rule of all six every 10 s), Contradicting Laws (two at once every 9 s), Nothing Holds (two every 6 s, two false silhouettes that look real)."],
         ],
         "PROTOTYPE NOTES": [
-            ["15.9", "Entropy Engine, prototype (2026-11-08): map L_ELEntropy, the Nar-Kael portal leads there (all three worlds now open); goal: the Rulebreaker's Gear, culmination: the Entropy Engine Core. Scripts: Tools/EntropyRoster.py, Tools/EntropyMap.py."],
+            ["15.9", "Entropy Engine, prototype (2026-11-08): map L_Entropy, the Nar-Kael portal leads there (all three worlds now open); goal: the Rulebreaker's Gear, culmination: the Entropy Engine Core. Scripts: Tools/EntropyRoster.py, Tools/EntropyMap.py."],
             ["15.9", "Rules of the area, prototype: heavy gravity (gravity x1.6, jump x0.75), acceleration (move x1.3), fast time (enemy warnings x0.65), slow time (x1.5), shifting form, inversion; shown under the boss bar as RULE lines and announced."],
         ],
     },
     "Rus": {
         "ENEMIES": [
-            [R, "Обычные и элита", "", "Зона прототипа (L_ELEntropy, 2026-11-08, примерно 420 x 400 м): Платформа прибытия (старт, глитч-лужи Искажения), Сдвинутые залы (колонны висят вверх ногами), Ступени разлома (прыжки), Сборочная палуба (6 м), Верхняя палуба (12 м, цель и выходы), Перевёрнутая мастерская, Зал Ядра, Сцена Пустоты (18 м)."],
+            [R, "Обычные и элита", "", "Зона прототипа (L_Entropy, 2026-11-08, примерно 420 x 400 м): Платформа прибытия (старт, глитч-лужи Искажения), Сдвинутые залы (колонны висят вверх ногами), Ступени разлома (прыжки), Сборочная палуба (6 м), Верхняя палуба (12 м, цель и выходы), Перевёрнутая мастерская, Зал Ядра, Сцена Пустоты (18 м)."],
             [R, "Обычные и элита", "Поршень Бесправия", "Поршень Бесправия, прототип: 80 здоровья, 5 м; таран (линия 9,6 м, 13 урона) притягивает героя и оставляет зону Искажения на 6 с. Слабое место: красный клапан давления на груди."],
             [R, "Обычные и элита", "Глитч-Лучник", "Глитч-Лучник, прототип: 40 здоровья, держится в 27 м; медленный выстрел (предупреждение 1,5 с), который один раз дёргается на 28 градусов на четверти-половине пути. Слабое место: голубое ядро между плечами."],
             [R, "Обычные и элита", "Рекурсивный Бит", "Рекурсивный Бит, прототип: 30 здоровья, 2,7 м; если рядом с героем его 5 с не трогать, отделяет копию с половиной здоровья и урона, не больше трёх. Слабое место: ядро спереди."],
@@ -52,7 +52,7 @@ GAME_DATA = {
             [R, "Хранитель", "Закон, Который Никогда Не Существовал", "Закон, Который Никогда Не Существовал, прототип: 2200 здоровья, урон по нему на 15% меньше, 11 м, стоит на месте, столп света, меняет один из трёх обликов с каждым новым законом. Фазы: Ненаписанный (одно правило из шести каждые 10 с), Противоречащие законы (два сразу каждые 9 с), Ничто не держится (два каждые 6 с и два ложных силуэта, неотличимых от настоящего)."],
         ],
         "PROTOTYPE NOTES": [
-            ["15.9", "Двигатель Энтропии, прототип (2026-11-08): карта L_ELEntropy, туда ведёт портал Нар-Каэля (теперь открыты все три мира); цель - Шестерня Нарушителя Правил, кульминация - Ядро Двигателя Энтропии. Скрипты: Tools/EntropyRoster.py, Tools/EntropyMap.py."],
+            ["15.9", "Двигатель Энтропии, прототип (2026-11-08): карта L_Entropy, туда ведёт портал Нар-Каэля (теперь открыты все три мира); цель - Шестерня Нарушителя Правил, кульминация - Ядро Двигателя Энтропии. Скрипты: Tools/EntropyRoster.py, Tools/EntropyMap.py."],
             ["15.9", "Правила зоны, прототип: тяжёлая гравитация (гравитация x1,6, прыжок x0,75), ускорение (движение x1,3), быстрое время (предупреждения врагов x0,65), медленное время (x1,5), текучая форма, инверсия; видны под полосой босса строками ПРАВИЛО и объявляются."],
         ],
     },
@@ -61,27 +61,27 @@ GAME_DATA = {
 TRACKER = {
     "Eng": {
         "DECISIONS": [
-            ("2026-11-08", "The Guardian of the Silicon Terraces (Lens Without a Center) stands on the north floor of L_ELSilicon: a wandering pupil, false eyes, a domain without markers", "Owner: make the Guardian of the Terraces"),
-            ("2026-11-08", "The Entropy Engine is the first open dimension of Nar-Kael (L_ELEntropy): every world of the Abyss opens; rules of the area are always announced and shown", "Owner: make the Entropy Engine; GDD 15.9: every rule announced visually and audibly"),
+            ("2026-11-08", "The Guardian of the Silicon Terraces (Lens Without a Center) stands on the north floor of L_Silicon: a wandering pupil, false eyes, a domain without markers", "Owner: make the Guardian of the Terraces"),
+            ("2026-11-08", "The Entropy Engine is the first open dimension of Nar-Kael (L_Entropy): every world of the Abyss opens; rules of the area are always announced and shown", "Owner: make the Entropy Engine; GDD 15.9: every rule announced visually and audibly"),
         ],
         "ART REPLACEMENT": [
-            ["Environment", "L_ELEntropy (arrival platform, shifted halls, fault steps, decks, workshop, core hall, void stage, torn geometry)", "Script Tools/EntropyMap.py, engine cubes", "Replace with the Entropy Engine environment kit", "Modeler3D", "M3", "To do"],
+            ["Environment", "L_Entropy (arrival platform, shifted halls, fault steps, decks, workshop, core hall, void stage, torn geometry)", "Script Tools/EntropyMap.py, engine cubes", "Replace with the Entropy Engine environment kit", "Modeler3D", "M3", "To do"],
         ],
     },
     "Rus": {
         "DECISIONS": [
-            ("2026-11-08", "Хранитель Кремниевых Террас (Линза Без Центра) стоит на северной площадке L_ELSilicon: блуждающий зрачок, ложные глаза, домен без меток", "Автор: сделать Хранителя Террас"),
-            ("2026-11-08", "Двигатель Энтропии - первое открытое измерение Нар-Каэля (L_ELEntropy): открываются все миры Бездны; правила зоны всегда объявляются и показываются", "Автор: сделать Двигатель Энтропии; GDD 15.9: каждое правило объявляется визуально и звуком"),
+            ("2026-11-08", "Хранитель Кремниевых Террас (Линза Без Центра) стоит на северной площадке L_Silicon: блуждающий зрачок, ложные глаза, домен без меток", "Автор: сделать Хранителя Террас"),
+            ("2026-11-08", "Двигатель Энтропии - первое открытое измерение Нар-Каэля (L_Entropy): открываются все миры Бездны; правила зоны всегда объявляются и показываются", "Автор: сделать Двигатель Энтропии; GDD 15.9: каждое правило объявляется визуально и звуком"),
         ],
         "ART REPLACEMENT": [
-            ["Окружение", "L_ELEntropy (платформа прибытия, сдвинутые залы, ступени разлома, палубы, мастерская, зал ядра, сцена пустоты, рваная геометрия)", "Скрипт Tools/EntropyMap.py, кубы движка", "Заменить набором окружения Двигателя Энтропии", "Modeler3D", "M3", "К работе"],
+            ["Окружение", "L_Entropy (платформа прибытия, сдвинутые залы, ступени разлома, палубы, мастерская, зал ядра, сцена пустоты, рваная геометрия)", "Скрипт Tools/EntropyMap.py, кубы движка", "Заменить набором окружения Двигателя Энтропии", "Modeler3D", "M3", "К работе"],
         ],
     },
 }
 
-MODELS = ["SM_ELLensEye", "SM_ELLensBeacon", "SK_ELPistonOfLawlessness", "SK_ELGlitchArcher", "SK_ELRecursiveBit", "SK_ELErrorLeech",
-          "SK_ELRulebreakersGear", "SK_ELParadoxEngineer", "SK_ELInvertedMechanic", "SM_ELEntropyCore", "SM_ELEngineHeart1",
-          "SM_ELEngineHeart2", "SM_ELEngineHeart3", "SM_ELRepairPylon", "SM_ELLawForm1", "SM_ELLawForm2", "SM_ELLawForm3", "SM_ELLawBeacon"]
+MODELS = ["SM_LensEye", "SM_LensBeacon", "SK_PistonOfLawlessness", "SK_GlitchArcher", "SK_RecursiveBit", "SK_ErrorLeech",
+          "SK_RulebreakersGear", "SK_ParadoxEngineer", "SK_InvertedMechanic", "SM_EntropyCore", "SM_EngineHeart1",
+          "SM_EngineHeart2", "SM_EngineHeart3", "SM_RepairPylon", "SM_LawForm1", "SM_LawForm2", "SM_LawForm3", "SM_LawBeacon"]
 for model in MODELS:
     skeletal = model.startswith("SK_")
     TRACKER["Eng"]["ART REPLACEMENT"].append(["Enemy model" if skeletal else "Enemy or effect model", model, "Script, placeholder", "Replace with a final model", "Modeler3D", "M2", "To do"])

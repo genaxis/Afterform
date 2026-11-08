@@ -58,7 +58,7 @@ DECISIONS = {
         ("2026-11-07", "The jump from the Edge waits for the whole team; co-op is hosted and joined from the menu (games nearby, address)", "Owner's co-op test on two computers: player 1 jumped without player 2; the console was needed to connect"),
         ("2026-11-07", "Xbox layout with a button for every action, prompts follow the device (setting: last used, keyboard, Xbox)", "Owner's gamepad test: the sticks did not work and the screen showed only keyboard keys"),
         ("2026-11-07", "The game shows nothing that is still being made; the controls reference names keys in general words", "Owner's rule"),
-        ("2026-11-07", "The Forge of Heavenly Chains is a dimension map of its own (L_ELForge); the test arena stays for testers", "Owner: build the dimensions, starting with the Forge"),
+        ("2026-11-07", "The Forge of Heavenly Chains is a dimension map of its own (L_Forge); the test arena stays for testers", "Owner: build the dimensions, starting with the Forge"),
     ],
     "Rus": [
         ("2026-11-07", "Уклонение есть только у восьми героев (Ханс, Гвил, Гарк, Лансер, Калисто, Фрида, Спайт, Зарт); перезарядка 3,5–5 с", "Проверка автора: уклонение было слишком частым и было у всех; остальные четверо уходят своими умениями и рывком"),
@@ -66,12 +66,12 @@ DECISIONS = {
         ("2026-11-07", "Прыжок с Края ждёт всю команду; совместная игра создаётся и находится из меню (игры рядом, адрес)", "Проверка кооператива на двух компьютерах: игрок 1 прыгнул без игрока 2; для подключения была нужна консоль"),
         ("2026-11-07", "Раскладка Xbox с кнопкой на каждое действие, подсказки по устройству (настройка: последнее, клавиатура, Xbox)", "Проверка геймпада: стики не работали, на экране были только клавиши клавиатуры"),
         ("2026-11-07", "В игре не показывается то, что ещё делается; справка по управлению называет клавиши общими словами", "Правило автора"),
-        ("2026-11-07", "Кузня Небесных Цепей — отдельная карта измерения (L_ELForge); тестовая арена остаётся для тестов", "Автор: делать измерения, начиная с Кузни"),
+        ("2026-11-07", "Кузня Небесных Цепей — отдельная карта измерения (L_Forge); тестовая арена остаётся для тестов", "Автор: делать измерения, начиная с Кузни"),
     ],
 }
 PLACEHOLDERS = {
-    "Eng": ["Environment", "L_ELForge (islands, bridges, furnaces, the Great Anchor)", "Script Tools/ForgeMap.py, engine cubes", "Replace with the Forge environment kit (task MOD-06)", "Modeler3D", "M2", "To do"],
-    "Rus": ["Окружение", "L_ELForge (острова, мосты, печи, Великий Якорь)", "Скрипт Tools/ForgeMap.py, кубы движка", "Заменить набором окружения Кузни (задача MOD-06)", "Modeler3D", "M2", "To do"],
+    "Eng": ["Environment", "L_Forge (islands, bridges, furnaces, the Great Anchor)", "Script Tools/ForgeMap.py, engine cubes", "Replace with the Forge environment kit (task MOD-06)", "Modeler3D", "M2", "To do"],
+    "Rus": ["Окружение", "L_Forge (острова, мосты, печи, Великий Якорь)", "Скрипт Tools/ForgeMap.py, кубы движка", "Заменить набором окружения Кузни (задача MOD-06)", "Modeler3D", "M2", "To do"],
 }
 for language in ("Eng", "Rus"):
     tracker = book(language, "ProjectTracker")

@@ -1,7 +1,7 @@
 """
-Writes the nodes of the Return Tree from Afterform_GameData_Eng, sheet RETURN TREE, into Source/Afterform/Private/Core/ELReturnTreeNodes.inl.
+Writes the nodes of the Return Tree from Afterform_GameData_Eng, sheet RETURN TREE, into Source/Afterform/Private/Core/ReturnTreeNodes_AF.inl.
 Run it after the sheet changes: python -I Tools/MakeReturnTree.py
-The sheet stays the one source of names, requirements and effects; which nodes already work is decided in code (ELReturnTree.cpp).
+The sheet stays the one source of names, requirements and effects; which nodes already work is decided in code (ReturnTree_AF.cpp).
 """
 
 import os
@@ -9,7 +9,7 @@ import openpyxl
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SHEET = os.path.join(ROOT, "Documents", "Excel", "Eng", "Afterform_GameData_Eng.xlsx")
-OUTPUT = os.path.join(ROOT, "Source", "Afterform", "Private", "Core", "ELReturnTreeNodes.inl")
+OUTPUT = os.path.join(ROOT, "Source", "Afterform", "Private", "Core", "ReturnTreeNodes_AF.inl")
 
 # Values of the sheet's columns Branch and Level and the C++ names they become.
 BRANCHES = {"Arsenal": "Arsenal", "Movement": "Movement", "Essence": "Essence", "Soul": "Soul", "Awakening": "Awakening"}
@@ -39,7 +39,7 @@ def main():
         needs += ["", ""]
         hero = plain(row[1])
         hero_key = "Hero" + "".join(ch for ch in hero if ch.isalnum())
-        lines.append('{ TEXT("%s"), TEXT("%s"), NSLOCTEXT("AfterformReturnTree", "%s", "%s"), EELTreeBranch::%s, EELTreeTier::%s, '
+        lines.append('{ TEXT("%s"), TEXT("%s"), NSLOCTEXT("AfterformReturnTree", "%s", "%s"), ETreeBranch_AF::%s, ETreeTier_AF::%s, '
                      'NSLOCTEXT("AfterformReturnTree", "%s_Name", "%s"), NSLOCTEXT("AfterformReturnTree", "%s_Effect", "%s"), TEXT("%s"), TEXT("%s") },' % (
             node_id, hero, hero_key, hero, BRANCHES[str(row[4])], TIERS[str(row[5])], node_id, plain(row[3]), node_id, plain(row[7]), needs[0], needs[1]))
         count += 1
