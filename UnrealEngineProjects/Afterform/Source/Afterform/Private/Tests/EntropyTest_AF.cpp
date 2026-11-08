@@ -161,7 +161,7 @@ bool FEntropyStep_AF::Update()
 // The Guardian of the Silicon Terraces.
 // ---------------------------------------------------------------------------------------------
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGuardianLensTest_AF, "Afterform.Map.GuardianLens",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGuardianLensTest_AF, "Deep.Map.GuardianLens",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
 bool FGuardianLensTest_AF::RunTest(const FString& Parameters)
@@ -223,7 +223,7 @@ bool FGuardianLensTest_AF::RunTest(const FString& Parameters)
 // The Entropy Engine.
 // ---------------------------------------------------------------------------------------------
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEntropyEngineTest_AF, "Afterform.Map.EntropyEngine",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEntropyEngineTest_AF, "Deep.Map.EntropyEngine",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
 bool FEntropyEngineTest_AF::RunTest(const FString& Parameters)

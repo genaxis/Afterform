@@ -606,7 +606,7 @@ bool FCoopAttemptTest_AF::RunTest(const FString& Parameters)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCoopDefeatTest_AF, "Afterform.Map.CoopDefeat",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCoopDefeatTest_AF, "Deep.Map.CoopDefeat",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
 bool FCoopDefeatTest_AF::RunTest(const FString& Parameters)
@@ -660,7 +660,7 @@ bool FCoopDefeatTest_AF::RunTest(const FString& Parameters)
  * Co-op from the menu (owner, 2026-11-07): the host announces its game on the local network, the guest finds it under
  * Games nearby. Both machines run in one process here, as on two computers of one network.
  */
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCoopFindGameTest_AF, "Afterform.Map.CoopFindGame",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCoopFindGameTest_AF, "Deep.Map.CoopFindGame",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
 bool FCoopFindGameTest_AF::RunTest(const FString& Parameters)

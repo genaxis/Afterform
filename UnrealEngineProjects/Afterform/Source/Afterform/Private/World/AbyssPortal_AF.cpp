@@ -10,17 +10,45 @@
 #include "Engine/World.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
+#include "Math/RandomStream.h"
 #include "Net/UnrealNetwork.h"
 #include "UObject/ConstructorHelpers.h"
 #include "World/AbyssGenerator_AF.h"
 
 namespace PortalLook_AF
 {
-	/** Thickness of the outline in cm: it reads from the far side of the Abyss (1.5 times thinner with the smaller portals). */
-	static constexpr float OutlineThickness = 75.0f;
+	/** Thickness of the outline in cm: it reads from the far side of the Abyss. */
+	static constexpr float OutlineThickness = 60.0f;
 
-	/** Glow of a closed outline; an open one has 0.9. */
+	/** Size of one voxel of the surface in cm. */
+	static constexpr float SurfaceVoxel = 50.0f;
+
+	/** The surface stays this much inside the outline (share of the radius). */
+	static constexpr float SurfaceInset = 0.9f;
+
+	/** Share of the outline a passed portal has lost. */
+	static constexpr float BrokenShare = 0.4f;
+
+	/** True when a point lies inside a closed polygon (even-odd rule). */
+	static bool IsInside(const TArray<FVector2D>& Polygon, const FVector2D& Point)
+	{
+		bool bInside = false;
+		for (int32 Index = 0, Previous = Polygon.Num() - 1; Index < Polygon.Num(); Previous = Index++)
+		{
+			const FVector2D& A = Polygon[Index];
+			const FVector2D& B = Polygon[Previous];
+			if ((A.Y > Point.Y) != (B.Y > Point.Y) && Point.X < (B.X - A.X) * (Point.Y - A.Y) / (B.Y - A.Y) + A.X)
+			{
+				bInside = !bInside;
+			}
+		}
+		return bInside;
+	}
+
+	/** Glow of a closed or passed outline, of an open one, and of an open portal's surface voxels. */
 	static constexpr float ClosedGlow = 0.16f;
+	static constexpr float OpenGlow = 1.6f;
+	static constexpr float FillGlow = 0.12f;
 
 	/** Light of a portal: the trace of its world (ArtData PALETTES 5.3.3); exits have their own colors. */
 	static FLinearColor GetColor(const FPortalSpec_AF& Spec)
@@ -85,7 +113,6 @@ AAbyssPortal_AF::AAbyssPortal_AF()
 	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> CubeMesh(TEXT("/Engine/BasicShapes/Cube.Cube"));
-	static ConstructorHelpers::FObjectFinder<UStaticMesh> CylinderMesh(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
 
 	Outline = CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("Outline"));
 	Outline->SetupAttachment(RootComponent);
@@ -97,15 +124,14 @@ AAbyssPortal_AF::AAbyssPortal_AF()
 	}
 
 	// The cylinder stands on its side, facing the same way as the portal.
-	Surface = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Surface"));
+	Surface = CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("Surface"));
 	Surface->SetupAttachment(RootComponent);
 	Surface->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	Surface->SetCanEverAffectNavigation(false);
 	Surface->SetCastShadow(false);
-	Surface->SetRelativeRotation(FRotator(90.0f, 0.0f, 0.0f));
-	if (CylinderMesh.Succeeded())
+	if (CubeMesh.Succeeded())
 	{
-		Surface->SetStaticMesh(CylinderMesh.Object);
+		Surface->SetStaticMesh(CubeMesh.Object);
 	}
 
 	Glow = CreateDefaultSubobject<UPointLightComponent>(TEXT("Glow"));
@@ -155,6 +181,8 @@ void AAbyssPortal_AF::BuildLook()
 
 	const FVector Middle(0.0f, 0.0f, OutlineRadius + 150.0f);
 	const TArray<FVector2D> Points = AbyssGenerator_AF::MakePortalOutline(Spec.Type, Spec.Seed);
+	// A passed portal is broken (2026-11-09): pieces are gone, the rest hang askew or lie at its foot. Same on every machine.
+	FRandomStream Damage(Spec.Seed + Spec.Site * 977 + 31);
 	for (int32 Index = 0; Index < Points.Num(); ++Index)
 	{
 		if (!AbyssGenerator_AF::HasOutlineSegment(Spec.Type, Spec.Seed, Index))
@@ -165,19 +193,41 @@ void AAbyssPortal_AF::BuildLook()
 		const FVector2D A = Points[Index] * OutlineRadius;
 		const FVector2D B = Points[(Index + 1) % Points.Num()] * OutlineRadius;
 		const FVector2D Along = B - A;
-		const FVector Place = Middle + FVector(0.0f, (A.X + B.X) * 0.5f, (A.Y + B.Y) * 0.5f);
-		const FRotator Turn = FRotationMatrix::MakeFromXY(FVector::ForwardVector, FVector(0.0f, Along.X, Along.Y)).Rotator();
+		FVector Place = Middle + FVector(0.0f, (A.X + B.X) * 0.5f, (A.Y + B.Y) * 0.5f);
+		FRotator Turn = FRotationMatrix::MakeFromXY(FVector::ForwardVector, FVector(0.0f, Along.X, Along.Y)).Rotator();
 		const FVector Scale(PortalLook_AF::OutlineThickness / 100.0f, (Along.Size() + PortalLook_AF::OutlineThickness) / 100.0f, PortalLook_AF::OutlineThickness / 100.0f);
+		if (Spec.bSpent)
+		{
+			const float Roll = Damage.FRand();
+			if (Roll < PortalLook_AF::BrokenShare)
+			{
+				continue;
+			}
+			if (Roll < PortalLook_AF::BrokenShare + 0.2f)
+			{
+				// Fallen: the piece lies on the ground in front of the portal.
+				Place = FVector(Damage.FRandRange(60.0f, 500.0f), Place.Y * Damage.FRandRange(0.6f, 1.3f), PortalLook_AF::OutlineThickness * 0.5f);
+				Turn = FRotator(0.0f, 90.0f + Damage.FRandRange(-40.0f, 40.0f), Damage.FRandRange(-8.0f, 8.0f));
+			}
+			else
+			{
+				// Still hanging, but knocked out of line.
+				Place += FVector(Damage.FRandRange(-40.0f, 40.0f), Damage.FRandRange(-40.0f, 40.0f), Damage.FRandRange(-70.0f, 10.0f));
+				Turn += FRotator(Damage.FRandRange(-12.0f, 12.0f), Damage.FRandRange(-10.0f, 10.0f), Damage.FRandRange(-14.0f, 14.0f));
+			}
+		}
 		Outline->AddInstance(FTransform(Turn, Place, Scale));
 	}
 
 	const FString Key = PortalLook_AF::GetMaterialKey(Spec);
 	const FString RingPath = FString::Printf(TEXT("/Game/Afterform/Materials/MI_Portal%s.MI_Portal%s"), *Key, *Key);
-	if (UMaterialInterface* RingMaterial = LoadObject<UMaterialInterface>(nullptr, *RingPath))
+	UMaterialInterface* RingMaterial = LoadObject<UMaterialInterface>(nullptr, *RingPath);
+	if (RingMaterial)
 	{
 		// A closed portal keeps its shape and a faint light of its world: it reads as a promise, not as an open door.
 		UMaterialInstanceDynamic* RingGlow = UMaterialInstanceDynamic::Create(RingMaterial, this);
-		RingGlow->SetScalarParameterValue(TEXT("FlatGlow"), Spec.bActive ? 0.9f : PortalLook_AF::ClosedGlow);
+		// The dark void needs a clear outline of the world's color; a passed portal is only faintly lit.
+		RingGlow->SetScalarParameterValue(TEXT("FlatGlow"), Spec.bActive ? PortalLook_AF::OpenGlow : PortalLook_AF::ClosedGlow);
 		Outline->SetMaterial(0, RingGlow);
 	}
 
@@ -185,8 +235,8 @@ void AAbyssPortal_AF::BuildLook()
 	const FLinearColor Color = PortalLook_AF::GetColor(Spec);
 	Glow->SetRelativeLocation(Middle + FVector(500.0f, 0.0f, 0.0f));
 	Glow->SetLightColor(Color);
-	Glow->SetAttenuationRadius(Spec.bActive ? 3600.0f : 1800.0f);
-	Glow->SetIntensity(Spec.bActive ? 9000.0f : 900.0f);
+	Glow->SetAttenuationRadius(Spec.bActive ? 3000.0f : 1400.0f);
+	Glow->SetIntensity(Spec.bActive ? 6000.0f : Spec.bSpent ? 150.0f : 700.0f);
 
 	if (Spec.Action != EPortalAction_AF::Enter)
 	{
@@ -204,13 +254,36 @@ void AAbyssPortal_AF::BuildLook()
 	Surface->SetVisibility(Spec.bActive);
 	if (Spec.bActive)
 	{
-		const float Diameter = OutlineRadius * 1.9f / 100.0f;
-		Surface->SetRelativeLocation(Middle);
-		Surface->SetRelativeScale3D(FVector(Diameter, Diameter, 0.04f));
-		const FString SurfacePath = FString::Printf(TEXT("/Game/Afterform/Materials/MI_PortalSurface%s.MI_PortalSurface%s"), *Key, *Key);
-		if (UMaterialInterface* SurfaceMaterial = LoadObject<UMaterialInterface>(nullptr, *SurfacePath))
+		// Voxels of the surface fill exactly the inside of the outline, so the color never spills past a star's points.
+		TArray<FVector2D> Inside;
+		for (const FVector2D& Point : Points)
 		{
-			Surface->SetMaterial(0, SurfaceMaterial);
+			Inside.Add(Point * OutlineRadius * PortalLook_AF::SurfaceInset);
+		}
+		const float Step = PortalLook_AF::SurfaceVoxel;
+		const int32 Reach = FMath::CeilToInt(OutlineRadius * 1.3f / Step);
+		FRandomStream Ripple(Spec.Seed + 7);
+		TArray<FTransform> Voxels;
+		for (int32 Row = -Reach; Row <= Reach; ++Row)
+		{
+			for (int32 Column = -Reach; Column <= Reach; ++Column)
+			{
+				const FVector2D Cell(Column * Step, Row * Step);
+				if (PortalLook_AF::IsInside(Inside, Cell))
+				{
+					// A slight depth step per voxel: the surface reads as voxels, not as glass.
+					const FVector Place = Middle + FVector(Ripple.FRandRange(-6.0f, 6.0f), Cell.X, Cell.Y);
+					Voxels.Add(FTransform(FRotator::ZeroRotator, Place, FVector(0.06f, Step / 100.0f, Step / 100.0f)));
+				}
+			}
+		}
+		Surface->AddInstances(Voxels, false);
+		// The voxels glow softly in the world's color, dimmer than the outline: the shape reads first, the color second.
+		if (RingMaterial)
+		{
+			UMaterialInstanceDynamic* Fill = UMaterialInstanceDynamic::Create(RingMaterial, this);
+			Fill->SetScalarParameterValue(TEXT("FlatGlow"), PortalLook_AF::FillGlow);
+			Surface->SetMaterial(0, Fill);
 		}
 	}
 }
@@ -227,7 +300,8 @@ void AAbyssPortal_AF::Tick(float DeltaSeconds)
 	// The charge shows on the portal itself: the light swells, the card only repeats it.
 	if (Spec.bActive)
 	{
-		Glow->SetIntensity(FMath::Lerp(9000.0f, 42000.0f, Charge));
+		// A calm swell, never a flash (owner, 2026-11-09).
+		Glow->SetIntensity(FMath::Lerp(6000.0f, 11000.0f, Charge));
 	}
 }
 

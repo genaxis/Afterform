@@ -64,13 +64,19 @@ def import_noise():
 
 
 def fresh_material(name):
-    """Returns the material with an empty graph; instances and meshes that point to it stay valid."""
+    """
+    Returns the material with an empty graph; instances and meshes that point to it stay valid. Every master may be drawn on
+    instanced meshes (the floor and blocks of the Abyss, portal outlines): without the flag a built game and a commandlet draw
+    the engine's grey grid there instead (found 2026-11-09).
+    """
     path = MATERIALS + "/" + name
     if asset_library.does_asset_exist(path):
         material = unreal.load_asset(path)
         graph.delete_all_material_expressions(material)
-        return material
-    return asset_tools.create_asset(name, MATERIALS, unreal.Material, unreal.MaterialFactoryNew())
+    else:
+        material = asset_tools.create_asset(name, MATERIALS, unreal.Material, unreal.MaterialFactoryNew())
+    material.set_editor_property("used_with_instanced_static_meshes", True)
+    return material
 
 
 def scalar(material, name, value, x, y):
@@ -411,28 +417,30 @@ def create_interworld_set(surface_master, sky_master):
 
 def create_abyss_set(surface_master, glass_master, sky_master):
     """
-    The Abyss of Broken Forms (2026-11-09): a pale, silent void of stone blocks out to the horizon. Bone-grey stone with dark seams,
-    white-turquoise light only in the rims of the floor, the traces of the three worlds in the portals.
+    The Abyss of Broken Forms (2026-11-09): a dark, silent void of stone blocks out to the horizon. Graphite stone, white-turquoise
+    light only along the rims of the floor, the traces of the three worlds in the portals.
     """
-    # The floor is warmer and darker than the blocks around it, so the way reads at a glance; its rims glow.
-    surface("MI_AbyssStone", surface_master, "#5C5751", "#8C867B", "#A7F6FF", PlateAmount=0.45, PatchAmount=0.35, VoxelAmount=0.3, CrackWidth=0.08, CrackDark=0.6,
+    # The floor is a little lighter than the blocks around it, so the way reads at a glance; its rims glow.
+    surface("MI_AbyssStone", surface_master, "#26252D", "#3E3C48", "#A7F6FF", PlateAmount=0.3, PatchAmount=0.3, VoxelAmount=0.2, CrackWidth=0.05, CrackDark=0.5,
             CrackGlow=0.0, RoughnessLow=0.8, RoughnessHigh=0.95)
-    surface("MI_AbyssSeam", surface_master, "#4E4A45", "#7C766C", "#A7F6FF", PlateAmount=0.3, PatchAmount=0.3, VoxelAmount=0.25, CrackWidth=0.22, CrackDark=0.0,
-            CrackGlow=1.6, PulseSpeed=1.4, RoughnessLow=0.8, RoughnessHigh=0.95)
-    surface("MI_AbyssTower", surface_master, "#7D7A74", "#BDB8AD", None, PlateAmount=0.55, PatchAmount=0.25, VoxelAmount=0.2, CrackWidth=0.1, CrackDark=0.9,
-            RoughnessLow=0.85, RoughnessHigh=0.97)
+    surface("MI_AbyssSeam", surface_master, "#1F1E26", "#33313C", "#A7F6FF", PlateAmount=0.2, PatchAmount=0.3, VoxelAmount=0.2, CrackWidth=0.06, CrackDark=0.0,
+            CrackGlow=0.5, PulseSpeed=1.4, RoughnessLow=0.8, RoughnessHigh=0.95)
+    # The blocks of the void: plain dark stone in big voxel steps (half-metre cells), no plates or cracks, so a tall block reads
+    # as one quiet mass.
+    surface("MI_AbyssTower", surface_master, "#121218", "#24242C", None, PlateAmount=0.0, PatchAmount=0.35, VoxelAmount=0.3, CrackWidth=0.0, CrackDark=0.0,
+            Cell=50.0, CoarseScale=0.05, RoughnessLow=0.85, RoughnessHigh=0.97)
     surface("MI_LightThread", surface_master, "#0E2030", "#123040", "#A7F6FF", FlatGlow=0.6, PulseSpeed=0.8)
     for key, color in (("Eydora", "#A9D653"), ("Mnemora", "#91B7E8"), ("NarKael", "#C13BFF")):
         surface("MI_Trace" + key, surface_master, "#101018", "#181820", color, FlatGlow=0.5, PulseSpeed=0.9)
-        # Strong enough to stand out of the pale void of the Abyss (2026-11-09).
-        surface("MI_Portal" + key, surface_master, "#1A1B26", "#2C2E3C", color, FlatGlow=2.4, PlateAmount=0.3, PulseSpeed=1.6, CrackWidth=0.0)
-        make_instance("MI_PortalSurface" + key, glass_master, {"Glow": 0.45, "OpacityInner": 0.3, "OpacityEdge": 0.75}, {"InnerColor": linear(color), "EdgeColor": linear(color)})
+        # The color of the world, calm in the dark void (2026-11-09): seen from far, never a flash.
+        surface("MI_Portal" + key, surface_master, "#1A1B26", "#2C2E3C", color, FlatGlow=3.2, PlateAmount=0.3, PulseSpeed=1.6, CrackWidth=0.0)
+        make_instance("MI_PortalSurface" + key, glass_master, {"Glow": 0.6, "OpacityInner": 0.45, "OpacityEdge": 0.8}, {"InnerColor": linear(color), "EdgeColor": linear(color)})
     for key, color in (("Return", "#45D6D0"), ("Deeper", "#C86A32"), ("Heart", "#F2E6C8")):
-        surface("MI_Portal" + key, surface_master, "#1A1B26", "#2C2E3C", color, FlatGlow=2.4, PlateAmount=0.3, PulseSpeed=1.6, CrackWidth=0.0)
-        make_instance("MI_PortalSurface" + key, glass_master, {"Glow": 0.45, "OpacityInner": 0.3, "OpacityEdge": 0.75}, {"InnerColor": linear(color), "EdgeColor": linear(color)})
+        surface("MI_Portal" + key, surface_master, "#1A1B26", "#2C2E3C", color, FlatGlow=3.2, PlateAmount=0.3, PulseSpeed=1.6, CrackWidth=0.0)
+        make_instance("MI_PortalSurface" + key, glass_master, {"Glow": 0.6, "OpacityInner": 0.45, "OpacityEdge": 0.8}, {"InnerColor": linear(color), "EdgeColor": linear(color)})
         surface("MI_Beam" + key, surface_master, "#101018", "#181820", color, FlatGlow=1.1, PulseSpeed=1.0)
-    make_instance("MI_SkyAbyss", sky_master, {"SmokeScale": 0.4},
-                  {"ZenithColor": linear("#A9ACB3"), "HorizonColor": linear("#DCD9D1"), "SmokeColor": linear("#C4C2BB")})
+    make_instance("MI_SkyAbyss", sky_master, {"SmokeScale": 0.5},
+                  {"ZenithColor": linear("#020306"), "HorizonColor": linear("#0A0C14"), "SmokeColor": linear("#11141F")})
 
 
 def create_forge_set(surface_master):

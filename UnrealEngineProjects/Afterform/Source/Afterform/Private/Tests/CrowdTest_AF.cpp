@@ -148,7 +148,7 @@ bool FCrowdShot_AF::Update()
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCrowdTest_AF, "Afterform.Visual.Crowd",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCrowdTest_AF, "Shots.Crowd",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
 bool FCrowdTest_AF::RunTest(const FString& Parameters)

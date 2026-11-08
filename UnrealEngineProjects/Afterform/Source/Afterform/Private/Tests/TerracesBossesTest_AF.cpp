@@ -165,7 +165,7 @@ bool FTerraceBossStep_AF::Update()
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FMiniBossArchitectTest_AF, "Afterform.Map.MiniBossArchitect",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FMiniBossArchitectTest_AF, "Deep.Map.MiniBossArchitect",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
 bool FMiniBossArchitectTest_AF::RunTest(const FString& Parameters)
@@ -364,7 +364,7 @@ bool FMiniBossArchitectTest_AF::RunTest(const FString& Parameters)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBossSaintParallaxTest_AF, "Afterform.Map.BossSaintParallax",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBossSaintParallaxTest_AF, "Deep.Map.BossSaintParallax",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
 bool FBossSaintParallaxTest_AF::RunTest(const FString& Parameters)

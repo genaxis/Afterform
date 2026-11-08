@@ -84,7 +84,7 @@ bool FAudioStep_AF::Update()
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAudioMixTest_AF, "Afterform.Audio.Mix",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAudioMixTest_AF, "Deep.Audio.Mix",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
 bool FAudioMixTest_AF::RunTest(const FString& Parameters)

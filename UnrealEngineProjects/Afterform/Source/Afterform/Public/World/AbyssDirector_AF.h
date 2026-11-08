@@ -46,7 +46,7 @@ public:
 
 	/** A hero who has not landed and sinks this far under the floor (cm) is carried back up by a current of the void (no jump cut). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Abyss", meta = (ClampMin = "100"))
-	float CatchDepth = 1500.0f;
+	float CatchDepth = 16000.0f;
 
 	/** Below this height over the floor (cm) a falling hero who is not over it drifts toward its nearest edge. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Abyss", meta = (ClampMin = "0"))
@@ -73,6 +73,10 @@ protected:
 	/** The field of the void's blocks around the floor (solid once home, so nothing passes through them). */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Afterform|Abyss")
 	TObjectPtr<UInstancedStaticMeshComponent> TowerBlocks;
+
+	/** The void's blocks whose tops are under the floor: seen only, no collision. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Afterform|Abyss")
+	TObjectPtr<UInstancedStaticMeshComponent> DeepBlocks;
 
 private:
 	/** One block on its way home. */
@@ -129,6 +133,9 @@ private:
 
 	/** Flights of the void's blocks. */
 	TArray<FBlockFlight> TowerFlights;
+
+	/** Flights of the void's blocks under the floor. */
+	TArray<FBlockFlight> DeepFlights;
 
 	/** Server: heroes whose fall has been given its first speed, so the fall from the Edge goes on without a stop. */
 	TSet<TWeakObjectPtr<AHeroCharacter_AF>> StartedHeroes;

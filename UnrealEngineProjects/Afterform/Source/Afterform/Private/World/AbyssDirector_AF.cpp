@@ -72,6 +72,7 @@ AAbyssDirector_AF::AAbyssDirector_AF()
 	SeamBlocks = MakeBlocks(TEXT("SeamBlocks"));
 	RubbleBlocks = MakeBlocks(TEXT("RubbleBlocks"));
 	TowerBlocks = MakeBlocks(TEXT("TowerBlocks"));
+	DeepBlocks = MakeBlocks(TEXT("DeepBlocks"));
 }
 
 void AAbyssDirector_AF::BeginPlay()
@@ -89,6 +90,7 @@ void AAbyssDirector_AF::BeginPlay()
 	Paint(SeamBlocks, TEXT("/Game/Afterform/Materials/MI_AbyssSeam.MI_AbyssSeam"));
 	Paint(RubbleBlocks, TEXT("/Game/Afterform/Materials/MI_BetweenStone.MI_BetweenStone"));
 	Paint(TowerBlocks, TEXT("/Game/Afterform/Materials/MI_AbyssTower.MI_AbyssTower"));
+	Paint(DeepBlocks, TEXT("/Game/Afterform/Materials/MI_AbyssTower.MI_AbyssTower"));
 
 	if (HasAuthority())
 	{
@@ -169,21 +171,24 @@ void AAbyssDirector_AF::BuildBlocks()
 	}
 	// The void's blocks rise straight up out of the depth, the far ones last: the place gathers around the falling heroes.
 	TArray<FTransform> TowerStart;
+	TArray<FTransform> DeepStart;
 	for (const FAbyssTower_AF& Tower : Layout.Towers)
 	{
 		FBlockFlight Flight;
 		const FVector Middle(Tower.Center.X, Tower.Center.Y, (Tower.Top + Tower.Bottom) * 0.5f);
 		Flight.To = FTransform(FRotator::ZeroRotator, Middle, FVector(Tower.HalfSize.X / 50.0f, Tower.HalfSize.Y / 50.0f, (Tower.Top - Tower.Bottom) / 100.0f));
 		Flight.From = FTransform(FRotator::ZeroRotator, Middle - FVector(0.0f, 0.0f, Random.FRandRange(20000.0f, 42000.0f)), Flight.To.GetScale3D());
-		Flight.Delay = FMath::Clamp(Tower.Center.Size() / (AbyssGenerator_AF::CellSize * 72.0f), 0.0f, 1.0f) * LastDeparture;
-		TowerFlights.Add(Flight);
-		TowerStart.Add(Flight.From);
+		Flight.Delay = FMath::Clamp(Tower.Center.Size() / (AbyssGenerator_AF::CellSize * 115.0f), 0.0f, 1.0f) * LastDeparture;
+		// A block whose top is under the floor is only seen: a hero who falls off the way passes it and is never stuck on it.
+		(Tower.Top > 0.0f ? TowerFlights : DeepFlights).Add(Flight);
+		(Tower.Top > 0.0f ? TowerStart : DeepStart).Add(Flight.From);
 	}
 
 	StoneBlocks->AddInstances(StoneStart, false);
 	SeamBlocks->AddInstances(SeamStart, false);
 	RubbleBlocks->AddInstances(RubbleStart, false);
 	TowerBlocks->AddInstances(TowerStart, false);
+	DeepBlocks->AddInstances(DeepStart, false);
 }
 
 void AAbyssDirector_AF::MoveBlocks(UInstancedStaticMeshComponent* Blocks, const TArray<FBlockFlight>& Flights, float Time)
@@ -218,6 +223,7 @@ void AAbyssDirector_AF::Tick(float DeltaSeconds)
 		MoveBlocks(SeamBlocks, SeamFlights, Shown);
 		MoveBlocks(RubbleBlocks, RubbleFlights, Shown);
 		MoveBlocks(TowerBlocks, TowerFlights, Shown);
+		MoveBlocks(DeepBlocks, DeepFlights, Shown);
 		if (bDone)
 		{
 			// Activation: the floor becomes solid only now, moving blocks never carry bodies.

@@ -116,7 +116,7 @@ bool FBossStep_AF::Update()
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FMiniBossTest_AF, "Afterform.Map.MiniBossWarden",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FMiniBossTest_AF, "Deep.Map.MiniBossWarden",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
 bool FMiniBossTest_AF::RunTest(const FString& Parameters)

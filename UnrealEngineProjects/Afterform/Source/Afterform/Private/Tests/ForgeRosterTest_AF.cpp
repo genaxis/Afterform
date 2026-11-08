@@ -110,7 +110,7 @@ bool FRosterStep_AF::Update()
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FForgeRosterTest_AF, "Afterform.Map.ForgeRoster",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FForgeRosterTest_AF, "Deep.Map.ForgeRoster",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
 bool FForgeRosterTest_AF::RunTest(const FString& Parameters)

@@ -208,7 +208,7 @@ bool FRiverStep_AF::Update()
 // The River of Captured Faces.
 // ---------------------------------------------------------------------------------------------
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRiverOfCapturedFacesTest_AF, "Afterform.Map.RiverOfCapturedFaces",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRiverOfCapturedFacesTest_AF, "Deep.Map.RiverOfCapturedFaces",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
 bool FRiverOfCapturedFacesTest_AF::RunTest(const FString& Parameters)
@@ -356,7 +356,7 @@ bool FRiverOfCapturedFacesTest_AF::RunTest(const FString& Parameters)
 // The Heart of the Rift.
 // ---------------------------------------------------------------------------------------------
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHeartOfTheRiftTest_AF, "Afterform.Map.HeartOfTheRift",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHeartOfTheRiftTest_AF, "Deep.Map.HeartOfTheRift",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
 bool FHeartOfTheRiftTest_AF::RunTest(const FString& Parameters)

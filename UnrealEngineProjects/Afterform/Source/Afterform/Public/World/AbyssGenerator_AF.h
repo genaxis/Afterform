@@ -63,7 +63,7 @@ namespace AbyssGenerator_AF
 	static constexpr float CellSize = 500.0f;
 
 	/** Half width of the landing platform in cells. */
-	static constexpr int32 LandingHalfCells = 5;
+	static constexpr int32 LandingHalfCells = 7;
 
 	/** Half width of a portal's island in cells. */
 	static constexpr int32 IslandHalfCells = 2;

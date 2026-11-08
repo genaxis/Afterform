@@ -126,7 +126,7 @@ bool FTarvelStep_AF::Update()
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGuardianTarvelTest_AF, "Afterform.Map.GuardianTarvel",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGuardianTarvelTest_AF, "Deep.Map.GuardianTarvel",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
 bool FGuardianTarvelTest_AF::RunTest(const FString& Parameters)

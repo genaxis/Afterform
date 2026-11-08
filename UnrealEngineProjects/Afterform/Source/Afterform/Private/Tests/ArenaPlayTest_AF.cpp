@@ -319,7 +319,7 @@ bool FArenaEnemyPressureStep_AF::Update()
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FArenaPlayTest_AF, "Afterform.Map.TestArenaPlay",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FArenaPlayTest_AF, "Deep.Map.TestArenaPlay",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
 bool FArenaPlayTest_AF::RunTest(const FString& Parameters)

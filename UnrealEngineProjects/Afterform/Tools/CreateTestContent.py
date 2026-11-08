@@ -1584,8 +1584,9 @@ def create_abyss_map(mode_blueprint):
     director.set_actor_label("AbyssDirector")
 
     # After the landing a fall only brings the hero back.
-    abyss = spawn(unreal.FallZone_AF, unreal.Vector(0.0, 0.0, -4500.0))
-    abyss.set_editor_property("extent", unreal.Vector(60000.0, 60000.0, 2000.0))
+    # Deep under the floor (2026-11-09): a hero who walks off the way sees the fall before the void sets them down again.
+    abyss = spawn(unreal.FallZone_AF, unreal.Vector(0.0, 0.0, -22000.0))
+    abyss.set_editor_property("extent", unreal.Vector(80000.0, 80000.0, 2000.0))
     abyss.set_editor_property("harmless", True)
     abyss.set_actor_label("HarmlessAbyss")
 

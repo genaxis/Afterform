@@ -180,7 +180,7 @@ void APlayerController_AF::BeginPlay()
 	if (MistRun && MistRun->bArriveInMist && PlayerCameraManager)
 	{
 		MistRun->bArriveInMist = false;
-		PlayerCameraManager->StartCameraFade(1.0f, 0.0f, 2.4f, GetMistColor(), false, false);
+		PlayerCameraManager->StartCameraFade(1.0f, 0.0f, 1.8f, GetMistColor(), false, false);
 	}
 
 	if (ShouldShowTitle())

@@ -104,7 +104,7 @@ bool FTalosStep_AF::Update()
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBossTalosTest_AF, "Afterform.Map.BossTalos",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBossTalosTest_AF, "Deep.Map.BossTalos",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
 bool FBossTalosTest_AF::RunTest(const FString& Parameters)

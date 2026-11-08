@@ -161,7 +161,7 @@ bool FBossesStep_AF::Update()
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FMiniBossConductorTest_AF, "Afterform.Map.MiniBossConductor",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FMiniBossConductorTest_AF, "Deep.Map.MiniBossConductor",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
 bool FMiniBossConductorTest_AF::RunTest(const FString& Parameters)
@@ -315,7 +315,7 @@ bool FMiniBossConductorTest_AF::RunTest(const FString& Parameters)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBossTrafficCoreTest_AF, "Afterform.Map.BossTrafficCore",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBossTrafficCoreTest_AF, "Deep.Map.BossTrafficCore",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
 bool FBossTrafficCoreTest_AF::RunTest(const FString& Parameters)
@@ -459,7 +459,7 @@ bool FBossTrafficCoreTest_AF::RunTest(const FString& Parameters)
 
 // Aspect of Lumar: Amber Chain - the domain overloads repeated actions (a short-out locks the key), Network Drain seals
 // the heart with amber nodes and drinks the resource, the Amber Cascade charges, an Awakening breaks it, it strikes.
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGuardianLumarTest_AF, "Afterform.Map.GuardianLumar",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGuardianLumarTest_AF, "Deep.Map.GuardianLumar",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
 bool FGuardianLumarTest_AF::RunTest(const FString& Parameters)

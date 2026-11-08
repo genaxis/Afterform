@@ -155,7 +155,7 @@ bool FAmberWaitFor_AF::Update()
 	return Condition() || FPlatformTime::Seconds() - StartTime >= Timeout;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAmberMetropolisTest_AF, "Afterform.Map.AmberMetropolis",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAmberMetropolisTest_AF, "Deep.Map.AmberMetropolis",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
 bool FAmberMetropolisTest_AF::RunTest(const FString& Parameters)

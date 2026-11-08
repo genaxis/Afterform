@@ -231,7 +231,7 @@ bool FRouteRulesTest_AF::RunTest(const FString& Parameters)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRoutePressureTest_AF, "Afterform.Map.RoutePressure",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRoutePressureTest_AF, "Deep.Map.RoutePressure",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
 bool FRoutePressureTest_AF::RunTest(const FString& Parameters)

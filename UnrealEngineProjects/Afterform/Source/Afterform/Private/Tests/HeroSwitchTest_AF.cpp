@@ -72,7 +72,7 @@ bool FSwitchStep_AF::Update()
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHeroSwitchControlsTest_AF, "Afterform.Map.HeroSwitchControls",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHeroSwitchControlsTest_AF, "Deep.Map.HeroSwitchControls",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
 bool FHeroSwitchControlsTest_AF::RunTest(const FString& Parameters)

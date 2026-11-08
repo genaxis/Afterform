@@ -162,7 +162,7 @@ bool FArchiveStep_AF::Update()
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FArchiveTest_AF, "Afterform.Map.ArchiveOfTheNameless",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FArchiveTest_AF, "Deep.Map.ArchiveOfTheNameless",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
 bool FArchiveTest_AF::RunTest(const FString& Parameters)

@@ -47,11 +47,11 @@ public:
 
 	/** Distance (cm) within which a hero can use the portal. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Portal", meta = (ClampMin = "100"))
-	float UseRadius = 800.0f;
+	float UseRadius = 650.0f;
 
-	/** Radius of the outline in cm: about 19 m across (owner, 2026-11-09: portals 1.5 times smaller than the first 28 m). */
+	/** Radius of the outline in cm: 14 m across (owner, 2026-11-09: smaller again after the first cut from 28 m to 19 m). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Portal", meta = (ClampMin = "100"))
-	float OutlineRadius = 933.0f;
+	float OutlineRadius = 700.0f;
 
 #if WITH_DEV_AUTOMATION_TESTS
 	/** A test holds F for the hero standing here. */
@@ -65,9 +65,9 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Afterform|Portal")
 	TObjectPtr<UInstancedStaticMeshComponent> Outline;
 
-	/** The surface inside the outline; a silhouette has none. */
+	/** The surface inside the outline, filled voxel by voxel so it takes the outline's own shape (a star stays a star); a closed or passed portal has none. */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Afterform|Portal")
-	TObjectPtr<UStaticMeshComponent> Surface;
+	TObjectPtr<UInstancedStaticMeshComponent> Surface;
 
 	/** Light of the portal: seen from afar, the color of its world. */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Afterform|Portal")

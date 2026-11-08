@@ -173,7 +173,7 @@ bool FSiliconWaitFor_AF::Update()
 	return Condition() || FPlatformTime::Seconds() - StartTime >= Timeout;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSiliconTerracesTest_AF, "Afterform.Map.SiliconTerraces",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSiliconTerracesTest_AF, "Deep.Map.SiliconTerraces",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
 bool FSiliconTerracesTest_AF::RunTest(const FString& Parameters)

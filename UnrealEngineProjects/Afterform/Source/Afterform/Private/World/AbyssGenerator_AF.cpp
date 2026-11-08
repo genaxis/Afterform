@@ -4,11 +4,13 @@
 
 namespace AbyssRules_AF
 {
-	/** Distance from the landing platform's middle to a portal's island, in cells. */
-	static constexpr int32 RingCells = 15;
+	/** Nearest and farthest distance from the landing platform's middle to a portal's island, in cells (2026-11-09: a huge
+	    Abyss, 150 to 310 m between the landing and a portal). */
+	static constexpr int32 RingCells = 30;
+	static constexpr int32 RingFarCells = 62;
 
-	/** How far an island may wander along or across the ring, in cells. */
-	static constexpr int32 RingJitterCells = 2;
+	/** How far a stepping island on the way to a portal may stray from the straight line, in cells. */
+	static constexpr int32 PathStrayCells = 7;
 
 	/** Half width of a bridge in cells (a bridge is 2 x half + 1 wide). */
 	static constexpr int32 BridgeHalfCells = 1;
@@ -74,8 +76,8 @@ namespace AbyssRules_AF
 	}
 
 	/** The field of blocks: one candidate on every TowerStep cells, out to TowerReach cells from the middle. */
-	static constexpr int32 TowerStep = 4;
-	static constexpr int32 TowerReach = 72;
+	static constexpr int32 TowerStep = 5;
+	static constexpr int32 TowerReach = 115;
 	static constexpr float TowerChance = 0.5f;
 
 	/** Blocks that rise above the floor keep at least this many cells away from it: near the floor the void opens downward. */
@@ -229,10 +231,24 @@ FAbyssLayout_AF AbyssGenerator_AF::Build(int32 Seed, float Instability)
 	{
 		const float Angle = FMath::DegreesToRadians(Start + Index * 360.0f / Sites);
 		const FVector2D Direction(FMath::Cos(Angle), FMath::Sin(Angle));
-		const int32 Reach = RingCells + Random.RandRange(0, RingJitterCells);
+		const int32 Reach = Random.RandRange(RingCells, RingFarCells);
 		const FIntPoint Island(FMath::RoundToInt(Direction.X * Reach), FMath::RoundToInt(Direction.Y * Reach));
 		AddSquare(Cells, Island, IslandHalfCells);
-		AddBridge(Cells, FIntPoint(FMath::RoundToInt(Direction.X * LandingHalfCells), FMath::RoundToInt(Direction.Y * LandingHalfCells)), Island);
+
+		// The way out is long and not straight: one or two stepping islands off the line, bridges between them.
+		const FVector2D Across(-Direction.Y, Direction.X);
+		FIntPoint From(FMath::RoundToInt(Direction.X * LandingHalfCells), FMath::RoundToInt(Direction.Y * LandingHalfCells));
+		const int32 Steps = Reach > (RingCells + RingFarCells) / 2 ? 2 : 1;
+		for (int32 Step = 1; Step <= Steps; ++Step)
+		{
+			const float Along = LandingHalfCells + (Reach - LandingHalfCells) * Step / (Steps + 1.0f);
+			const FVector2D Spot = Direction * Along + Across * Random.RandRange(-PathStrayCells, PathStrayCells);
+			const FIntPoint Stepping(FMath::RoundToInt(Spot.X), FMath::RoundToInt(Spot.Y));
+			AddSquare(Cells, Stepping, IslandHalfCells + Random.RandRange(0, 1));
+			AddBridge(Cells, From, Stepping);
+			From = Stepping;
+		}
+		AddBridge(Cells, From, Island);
 
 		// The portal stands on the far side of its island, its face toward the landing platform.
 		FAbyssPortalSite_AF Site;

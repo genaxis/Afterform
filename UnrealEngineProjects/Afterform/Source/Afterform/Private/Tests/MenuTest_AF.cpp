@@ -58,7 +58,7 @@ bool FMenuStep_AF::Update()
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSaveUnlimitedTest_AF, "Afterform.Save.Unlimited",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSaveUnlimitedTest_AF, "Deep.Save.Unlimited",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
 bool FSaveUnlimitedTest_AF::RunTest(const FString& Parameters)

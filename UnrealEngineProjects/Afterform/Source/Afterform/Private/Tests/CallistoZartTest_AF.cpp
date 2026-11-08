@@ -158,7 +158,7 @@ bool FCallistoZartStep_AF::Update()
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCallistoZartTest_AF, "Afterform.Map.CallistoZart",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCallistoZartTest_AF, "Deep.Map.CallistoZart",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
 bool FCallistoZartTest_AF::RunTest(const FString& Parameters)

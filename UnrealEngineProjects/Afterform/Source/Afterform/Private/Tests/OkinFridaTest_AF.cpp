@@ -163,7 +163,7 @@ bool FOkinFridaStep_AF::Update()
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FOkinFridaTest_AF, "Afterform.Map.OkinFrida",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FOkinFridaTest_AF, "Deep.Map.OkinFrida",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
 bool FOkinFridaTest_AF::RunTest(const FString& Parameters)

@@ -1,7 +1,7 @@
 """
 The lower layer of the Interworld, the Abyss of Broken Forms (GDD 8.2, ArtData PALETTES 5.3.3), on L_Abyss: what does not depend on
 the seed. Light, sky, the threads of light that join top and bottom and the debris a hero falls past. Since 2026-11-09 the Abyss is a
-pale void of stone blocks out to the horizon; the blocks come from the seed (AAbyssDirector_AF).
+dark void of stone blocks out to the horizon; the blocks come from the seed (AAbyssDirector_AF).
 The floor and the portals are built from the seed at run time (AAbyssDirector_AF).
 Tools/CreateTestContent.py calls dress_abyss() when it builds the map. Run alone it replaces only what it placed before:
   UnrealEditor-Cmd.exe Afterform.uproject -run=pythonscript -script="<path>/Tools/AbyssLook.py" -unattended -nosplash
@@ -18,20 +18,20 @@ import ForgeLook as look  # noqa: E402
 
 MAP_PATH = "/Game/Afterform/Maps/L_Abyss"
 
-# A pale, silent void (2026-11-09): soft white light from above, a cool fill, a bright haze that swallows the far blocks.
+# A dark, silent void (2026-11-09): cold light from far above shapes the blocks, a dark haze swallows the far ones.
 LIGHT = {
-    "sun_rotation": unreal.Rotator(roll=0.0, pitch=-58.0, yaw=35.0),
-    "sun_intensity": 3.6,
-    "sun_color": unreal.Color(r=245, g=240, b=228, a=255),
+    "sun_rotation": unreal.Rotator(roll=0.0, pitch=-60.0, yaw=35.0),
+    "sun_intensity": 2.6,
+    "sun_color": unreal.Color(r=160, g=175, b=210, a=255),
     "fill_rotation": unreal.Rotator(roll=0.0, pitch=40.0, yaw=210.0),
-    "fill_intensity": 0.9,
-    "fill_color": unreal.Color(r=170, g=185, b=215, a=255),
-    "sky_intensity": 7.0,
-    "fog_density": 0.012,
+    "fill_intensity": 0.6,
+    "fill_color": unreal.Color(r=90, g=110, b=150, a=255),
+    "sky_intensity": 6.0,
+    "fog_density": 0.006,
     "fog_falloff": 0.004,
-    "fog_color": unreal.LinearColor(0.62, 0.62, 0.64, 1.0),
-    "fog_start": 9000.0,
-    "exposure": 0.6,
+    "fog_color": unreal.LinearColor(0.006, 0.007, 0.012, 1.0),
+    "fog_start": 6000.0,
+    "exposure": 1.4,
 }
 
 # Threads of light from the top of the world down (GDD 8.2): (x, y, material) in meters.

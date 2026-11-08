@@ -148,7 +148,7 @@ bool FNemoRiceStep_AF::Update()
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FNemoRiceTest_AF, "Afterform.Map.NemoRice",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FNemoRiceTest_AF, "Deep.Map.NemoRice",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
 bool FNemoRiceTest_AF::RunTest(const FString& Parameters)

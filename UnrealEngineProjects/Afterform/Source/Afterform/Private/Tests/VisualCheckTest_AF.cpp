@@ -323,7 +323,7 @@ bool FGrayCheck_AF::Update()
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FVisualCheckTest_AF, "Afterform.Visual.HeroModels",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FVisualCheckTest_AF, "Shots.HeroModels",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
 bool FVisualCheckTest_AF::RunTest(const FString& Parameters)
@@ -906,7 +906,7 @@ bool FVisualCheckTest_AF::RunTest(const FString& Parameters)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FVisualAbilitiesTest_AF, "Afterform.Visual.HeroAbilities",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FVisualAbilitiesTest_AF, "Shots.HeroAbilities",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
 bool FVisualAbilitiesTest_AF::RunTest(const FString& Parameters)
@@ -1010,7 +1010,7 @@ bool FVisualAbilitiesTest_AF::RunTest(const FString& Parameters)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FVisualForgeLookTest_AF, "Afterform.Visual.ForgeLook",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FVisualForgeLookTest_AF, "Shots.ForgeLook",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
 bool FVisualForgeLookTest_AF::RunTest(const FString& Parameters)
@@ -1216,7 +1216,7 @@ bool FVisualForgeLookTest_AF::RunTest(const FString& Parameters)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FVisualInterworldTest_AF, "Afterform.Visual.Interworld",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FVisualInterworldTest_AF, "Shots.Interworld",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
 bool FVisualInterworldTest_AF::RunTest(const FString& Parameters)
@@ -1288,7 +1288,7 @@ bool FVisualInterworldTest_AF::RunTest(const FString& Parameters)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FVisualAbyssTest_AF, "Afterform.Visual.Abyss",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FVisualAbyssTest_AF, "Shots.Abyss",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
 bool FVisualAbyssTest_AF::RunTest(const FString& Parameters)
@@ -1375,19 +1375,28 @@ bool FVisualAbyssTest_AF::RunTest(const FString& Parameters)
 	{
 		AHeroCharacter_AF* Hero = GetHero();
 		APlayerController* PlayerController = Hero ? Cast<APlayerController>(Hero->GetController()) : nullptr;
-		for (TActorIterator<AAbyssPortal_AF> It(Hero ? Hero->GetWorld() : nullptr); PlayerController && It; ++It)
+		if (!PlayerController)
 		{
-			if (!It->GetSpec().bActive)
-			{
-				const FVector Spot = It->GetActorLocation() + It->GetActorForwardVector() * 700.0f + FVector(0.0f, 0.0f, Hero->GetSimpleCollisionHalfHeight() + 10.0f);
-				Hero->SetActorLocation(Spot, false, nullptr, ETeleportType::TeleportPhysics);
-				PlayerController->SetControlRotation(FRotator(8.0f, It->GetActorRotation().Yaw + 180.0f, 0.0f));
-				break;
-			}
+			return;
 		}
+		// A passed portal (2026-11-09): broken, dark, its pieces at its foot. One is set on the landing platform to be seen.
+		FPortalSpec_AF Spec;
+		Spec.World = EPortalWorld_AF::Mnemora;
+		Spec.bActive = false;
+		Spec.bSpent = true;
+		Spec.Seed = 4242;
+		Spec.Site = 1;
+		const FTransform Place(FRotator(0.0f, 180.0f, 0.0f), FVector(2200.0f, 0.0f, 0.0f));
+		if (AAbyssPortal_AF* Passed = Hero->GetWorld()->SpawnActorDeferred<AAbyssPortal_AF>(AAbyssPortal_AF::StaticClass(), Place, nullptr, nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn))
+		{
+			Passed->Setup(Spec);
+			Passed->FinishSpawning(Place);
+		}
+		Hero->SetActorLocation(FVector(800.0f, 0.0f, Hero->GetSimpleCollisionHalfHeight() + 10.0f), false, nullptr, ETeleportType::TeleportPhysics);
+		PlayerController->SetControlRotation(FRotator(8.0f, 0.0f, 0.0f));
 	}));
 	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(1.0f));
-	ADD_LATENT_AUTOMATION_COMMAND(FGrayShot_AF(TEXT("A04_ClosedPortal")));
+	ADD_LATENT_AUTOMATION_COMMAND(FGrayShot_AF(TEXT("A04_PassedPortal")));
 
 	// Every outline of GDD 5.10 side by side: a test portal of each type on the landing platform.
 	ADD_LATENT_AUTOMATION_COMMAND(FVisualStep_AF([LookFrom]()
@@ -1427,7 +1436,7 @@ bool FVisualAbyssTest_AF::RunTest(const FString& Parameters)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FVisualExitsTest_AF, "Afterform.Visual.Exits",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FVisualExitsTest_AF, "Shots.Exits",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
 bool FVisualExitsTest_AF::RunTest(const FString& Parameters)
@@ -1500,7 +1509,7 @@ bool FVisualExitsTest_AF::RunTest(const FString& Parameters)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FVisualResumeTest_AF, "Afterform.Visual.Resume",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FVisualResumeTest_AF, "Shots.Resume",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
 bool FVisualResumeTest_AF::RunTest(const FString& Parameters)
@@ -1561,7 +1570,7 @@ bool FVisualResumeTest_AF::RunTest(const FString& Parameters)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FVisualMenuTest_AF, "Afterform.Visual.Menu",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FVisualMenuTest_AF, "Shots.Menu",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
 // Task PRG-11 and the heroes' health of 2026-11-02: the menu pages in both languages (M0*) and the hero block of several
@@ -1726,7 +1735,7 @@ bool FVisualMenuTest_AF::RunTest(const FString& Parameters)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FVisualReturnTreeTest_AF, "Afterform.Visual.ReturnTree",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FVisualReturnTreeTest_AF, "Shots.ReturnTree",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
 bool FVisualReturnTreeTest_AF::RunTest(const FString& Parameters)
@@ -1801,7 +1810,7 @@ bool FVisualReturnTreeTest_AF::RunTest(const FString& Parameters)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FVisualAmberTest_AF, "Afterform.Visual.AmberMetropolis",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FVisualAmberTest_AF, "Shots.AmberMetropolis",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
 bool FVisualAmberTest_AF::RunTest(const FString& Parameters)
@@ -2063,7 +2072,7 @@ bool FVisualAmberTest_AF::RunTest(const FString& Parameters)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FVisualSiliconTest_AF, "Afterform.Visual.SiliconTerraces",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FVisualSiliconTest_AF, "Shots.SiliconTerraces",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
 bool FVisualSiliconTest_AF::RunTest(const FString& Parameters)
@@ -2445,7 +2454,7 @@ bool FVisualSiliconTest_AF::RunTest(const FString& Parameters)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FVisualRussianTest_AF, "Afterform.Visual.Russian",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FVisualRussianTest_AF, "Shots.Russian",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
 // LOC-03: the HUD in Russian, to see that the longer texts fit their panels (shots L0*).
@@ -2560,7 +2569,7 @@ bool FVisualRussianTest_AF::RunTest(const FString& Parameters)
  * The Forge of Heavenly Chains as a dimension (L_Forge, owner's order of 2026-11-07): the start, the places of the
  * zone from above, Gark mid-stride (his mantle now hangs from the hips), and the HUD with Xbox prompts.
  */
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FVisualForgeTest_AF, "Afterform.Visual.Forge",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FVisualForgeTest_AF, "Shots.Forge",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
 bool FVisualForgeTest_AF::RunTest(const FString& Parameters)
@@ -2716,7 +2725,7 @@ bool FVisualForgeTest_AF::RunTest(const FString& Parameters)
 
 
 /** The open dimensions (L_Amber, L_Silicon, L_Archive, 2026-11-07): the start and the places from above. */
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FVisualDimensionsTest_AF, "Afterform.Visual.Dimensions",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FVisualDimensionsTest_AF, "Shots.Dimensions",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
 bool FVisualDimensionsTest_AF::RunTest(const FString& Parameters)

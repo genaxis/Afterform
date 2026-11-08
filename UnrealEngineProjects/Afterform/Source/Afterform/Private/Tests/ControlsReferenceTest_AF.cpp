@@ -66,7 +66,7 @@ bool FControlsStep_AF::Update()
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FControlsReferenceTest_AF, "Afterform.Map.ControlsReference",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FControlsReferenceTest_AF, "Deep.Map.ControlsReference",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
 bool FControlsReferenceTest_AF::RunTest(const FString& Parameters)

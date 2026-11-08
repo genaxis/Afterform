@@ -73,7 +73,7 @@ bool FEliteStep_AF::Update()
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEliteTest_AF, "Afterform.Map.EliteChainHerald",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEliteTest_AF, "Deep.Map.EliteChainHerald",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
 bool FEliteTest_AF::RunTest(const FString& Parameters)

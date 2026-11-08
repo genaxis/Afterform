@@ -123,7 +123,7 @@ bool FGarkLancerStep_AF::Update()
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGarkLancerTest_AF, "Afterform.Map.GarkLancer",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGarkLancerTest_AF, "Deep.Map.GarkLancer",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
 bool FGarkLancerTest_AF::RunTest(const FString& Parameters)

@@ -166,7 +166,7 @@ bool FSpiteUmasStep_AF::Update()
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSpiteUmasTest_AF, "Afterform.Map.SpiteUmas",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSpiteUmasTest_AF, "Deep.Map.SpiteUmas",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
 bool FSpiteUmasTest_AF::RunTest(const FString& Parameters)

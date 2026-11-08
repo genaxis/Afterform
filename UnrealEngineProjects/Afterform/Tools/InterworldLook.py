@@ -19,14 +19,14 @@ import ForgeLook as look  # noqa: E402
 
 MAP_PATH = "/Game/Afterform/Maps/L_Interworld"
 
-# Cold light of nowhere: the shape of the stone. The second light comes from the depth below, in the violet of the rift.
+# Cold light of nowhere: the shape of the stone. The second light comes from the depth below, cold and dim.
 LIGHT = {
     "sun_rotation": unreal.Rotator(roll=0.0, pitch=-46.0, yaw=115.0),
     "sun_intensity": 2.8,
     "sun_color": unreal.Color(r=150, g=175, b=215, a=255),
     "fill_rotation": unreal.Rotator(roll=0.0, pitch=35.0, yaw=-60.0),
     "fill_intensity": 0.9,
-    "fill_color": unreal.Color(r=150, g=95, b=210, a=255),
+    "fill_color": unreal.Color(r=95, g=120, b=170, a=255),
     "sky_intensity": 9.0,
     "fog_density": 0.0015,
     "fog_falloff": 0.03,
@@ -116,7 +116,7 @@ def place_arches(cube):
 
 
 def place_rift(cube, cylinder):
-    """The Immersion Edge: broken bridge ends, a far ring over the rift and the light of the depth. Nothing here can be stood on."""
+    """The Immersion Edge: broken bridge ends, a far ring over the rift and the void of the Abyss below. Nothing here can be stood on."""
     stone = look.load("MI_InterworldPath")
     # Pieces of the bridge that fell and hang in the rift.
     for index, (x, y, z, turn) in enumerate(((-34.0, 128.0, -9.0, 12.0), (30.0, 140.0, -16.0, -18.0), (-20.0, 165.0, -24.0, 28.0), (38.0, 182.0, -30.0, -8.0))):
@@ -128,8 +128,20 @@ def place_rift(cube, cylinder):
         angle = math.radians(index * 18.0)
         location = center + unreal.Vector(math.cos(angle) * 9000.0, 0.0, math.sin(angle) * 9000.0)
         look.block(cube, seam, location, unreal.Vector(30.0, 12.0, 26.0), "EdgeRing" + str(index), unreal.Rotator(roll=0.0, pitch=-index * 18.0, yaw=0.0), solid=False)
-    # The depth glows far below, so the rift has a bottom to look at and never one to reach.
-    look.block(cylinder, look.load("MI_RiftGlow"), m(0.0, 240.0, -420.0), unreal.Vector(420.0, 420.0, 1.0), "RiftGlow", solid=False)
+    # Below the Edge (2026-11-09) the void of the Abyss already begins: dark stone blocks of every height going down into the dark,
+    # the same blocks the heroes fall among in the Abyss, so the jump and the Abyss are one fall. Threads of light lead down.
+    tower = look.load("MI_AbyssTower")
+    for index in range(150):
+        x = -260.0 + (index * 37 % 53) * 10.0 + (index * 13 % 7)
+        y = 150.0 + (index * 29 % 47) * 10.0
+        if abs(x) < 40.0 and y < 220.0:
+            continue  # the shaft right under the Edge stays open: the jump falls clear
+        top = -40.0 - (index * 71 % 360)
+        depth = 120.0 + (index * 53 % 260)
+        width = 8.0 + (index * 17 % 22)
+        look.block(cube, tower, m(x, y, top - depth * 0.5), unreal.Vector(width, width * (0.6 + (index % 5) * 0.15), depth), "VoidBlock" + str(index), solid=False)
+    for index, (x, y) in enumerate(((-30.0, 200.0), (45.0, 260.0), (-80.0, 320.0), (20.0, 380.0))):
+        look.block(cube, look.load("MI_LightThread"), m(x, y, -300.0), unreal.Vector(0.4, 0.4, 600.0), "VoidThread" + str(index), solid=False)
 
 
 def place_chains(cube):
