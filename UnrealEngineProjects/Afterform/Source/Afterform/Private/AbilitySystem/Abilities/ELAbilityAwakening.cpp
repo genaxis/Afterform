@@ -11,6 +11,8 @@ UELAbilityAwakening::UELAbilityAwakening()
 	SetAssetTags(FGameplayTagContainer(ELGameplayTags::AbilityAwakening));
 	ActivationBlockedTags.AddTag(ELGameplayTags::StateDodging);
 	ActivationBlockedTags.AddTag(ELGameplayTags::StateMantling);
+	// A Masked Eel's mask (River of Captured Faces) keeps the Awakening shut while it clings.
+	ActivationBlockedTags.AddTag(ELGameplayTags::StateMasked);
 }
 
 bool UELAbilityAwakening::CheckCost(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, FGameplayTagContainer* OptionalRelevantTags) const

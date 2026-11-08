@@ -52,6 +52,37 @@ void AELGameMode::HandleStartingNewPlayer_Implementation(APlayerController* NewP
 			SpendSecondChance(Hero);
 		}
 	}
+
+	// GDD 22.13: a player whose thread was severed comes back as the hero left, and everyone is told.
+	const APlayerState* Arrived = NewPlayer ? NewPlayer->PlayerState.Get() : nullptr;
+	if (Arrived && SeveredKeys.Remove(UELRunSubsystem::GetPlayerKey(Arrived)) > 0)
+	{
+		BroadcastMessage(FText::Format(NSLOCTEXT("Afterform", "ThreadRestored", "{0} is back: the thread holds again"), FText::FromString(Arrived->GetPlayerName())), 4.0f);
+	}
+}
+
+void AELGameMode::Logout(AController* Exiting)
+{
+	const APlayerController* Leaving = Cast<APlayerController>(Exiting);
+	const APlayerState* Gone = Leaving ? Leaving->PlayerState.Get() : nullptr;
+	if (Gone && !Leaving->IsLocalController())
+	{
+		// GDD 22.14: the hero was written down as it left (AELPlayerController::PawnLeavingGame); rejoining brings it back.
+		SeveredKeys.Add(UELRunSubsystem::GetPlayerKey(Gone));
+		BroadcastMessage(FText::Format(NSLOCTEXT("Afterform", "ThreadSevered", "{0}: the thread is severed. Rejoining brings the hero back as it left."), FText::FromString(Gone->GetPlayerName())), 5.0f);
+	}
+	Super::Logout(Exiting);
+}
+
+void AELGameMode::BeginFinale()
+{
+	UELRunSubsystem* Run = UELRunSubsystem::Get(this);
+	if (bDiving || !Run)
+	{
+		return;
+	}
+	Run->BeginFinale();
+	TravelSoon(ELAbyssGenerator::GetDimensionMap(ELAbyssGenerator::HeartDimension), NSLOCTEXT("Afterform", "FinaleStarted", "The Heart of the Rift draws you in"));
 }
 
 void AELGameMode::BeginDive(const FString& TargetMap)

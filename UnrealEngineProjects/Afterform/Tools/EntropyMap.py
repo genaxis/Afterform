@@ -28,6 +28,7 @@ sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 import AmberMap  # noqa: E402
 import ForgeLook as look  # noqa: E402
 import ForgeMap as kit  # noqa: E402
+import MapDressing as dressing  # noqa: E402
 
 MAP_PATH = "/Game/Afterform/Maps/L_ELEntropy"
 
@@ -164,6 +165,11 @@ def build():
     goal.set_editor_property("elite_enemy", gear)
     goal.set_editor_property("boss_enemy", core)
     goal.set_actor_label("DimensionGoal")
+
+    # ---------- Dressing (2026-11-08) and the event of an Event portal ----------
+    dressing.dress(cube, ISLANDS, BRIDGES, machine, violet, red, machine, [(150.0, 135.0, 36.0), (-145.0, 125.0, 36.0), (0.0, 172.0, 36.0)], 1111,
+                   unreal.Color(r=200, g=90, b=255, a=255), lights=((0.0, -50.0, 20.0, 24000.0, 60.0), (0.0, 35.0, 26.0, 24000.0, 55.0)))
+    dressing.place_event(kit.M(60.0, -165.0, 0.0), 0.0, [piston, leech], enemy_class)
 
     abyss = look.place(unreal.ELFallZone, kit.M(0.0, 0.0, -50.0))
     abyss.set_editor_property("extent", unreal.Vector(60000.0, 60000.0, 2000.0))

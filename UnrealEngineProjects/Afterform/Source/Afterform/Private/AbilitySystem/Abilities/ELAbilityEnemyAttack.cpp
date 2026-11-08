@@ -5,6 +5,7 @@
 #include "EngineUtils.h"
 
 #include "Abilities/Tasks/AbilityTask_WaitDelay.h"
+#include "AbilitySystem/Attributes/ELResourceSet.h"
 #include "AbilitySystem/ELAbilitySystemComponent.h"
 #include "AbilitySystem/Effects/ELGameplayEffects.h"
 #include "Characters/ELCharacterData.h"
@@ -478,7 +479,8 @@ void UELAbilityEnemyAttack::OnRelease()
 					}
 				}
 				// The Archive of the Nameless: a hand that holds the legs, scissors that cut out the interface, a debt seal.
-				if (!bDodged && (Attack.HoldSeconds > 0.0f || Attack.RedactSeconds > 0.0f || Attack.DebtSeconds > 0.0f || Attack.StallSeconds > 0.0f))
+				if (!bDodged && (Attack.HoldSeconds > 0.0f || Attack.RedactSeconds > 0.0f || Attack.DebtSeconds > 0.0f || Attack.StallSeconds > 0.0f
+					|| Attack.MaskSeconds > 0.0f || Attack.StealSeconds > 0.0f))
 				{
 					if (UELAbilitySystemComponent* HeroAbilitySystem = Cast<UELAbilitySystemComponent>(Hero->GetAbilitySystemComponent()))
 					{
@@ -497,6 +499,20 @@ void UELAbilityEnemyAttack::OnRelease()
 						if (Attack.StallSeconds > 0.0f)
 						{
 							HeroAbilitySystem->ApplyTimedTags(FGameplayTagContainer(ELGameplayTags::StateStalled), Attack.StallSeconds, true);
+						}
+						if (Attack.MaskSeconds > 0.0f)
+						{
+							HeroAbilitySystem->ApplyTimedTags(FGameplayTagContainer(ELGameplayTags::StateMasked), Attack.MaskSeconds, true);
+						}
+						if (Attack.StealSeconds > 0.0f)
+						{
+							// The Face Thief takes some speed and a part of the resource; it grows bolder with its loot.
+							Enemy->NoteStolen(HeroAbilitySystem, HeroAbilitySystem->ApplyTimedTags(FGameplayTagContainer(ELGameplayTags::StateRobbed), Attack.StealSeconds, true));
+							HeroAbilitySystem->SetNumericAttributeBase(UELResourceSet::GetResourceAttribute(), FMath::Max(Hero->GetResource() - Hero->GetMaxResource() * 0.15f, 0.0f));
+							if (UELAbilitySystemComponent* ThiefAbilitySystem = Cast<UELAbilitySystemComponent>(Enemy->GetAbilitySystemComponent()))
+							{
+								ThiefAbilitySystem->ApplyTimedTags(FGameplayTagContainer(ELGameplayTags::StateEmpowered), Attack.StealSeconds, true);
+							}
 						}
 					}
 				}
@@ -607,6 +623,7 @@ void UELAbilityEnemyAttack::FireProjectile()
 		Settings.Range = Attack.Reach + 1200.0f;
 		Settings.StatusEffect = Attack.StatusEffect;
 		Settings.GlitchTurn = Attack.GlitchTurn;
+		Settings.MaskSeconds = Attack.MaskSeconds;
 		Settings.StatusBuildup = Attack.StatusBuildup * GetStatusScale(Enemy);
 		Projectile->Configure(Enemy, Spec, Settings);
 		Projectile->FinishSpawning(SpawnTransform);

@@ -39,7 +39,7 @@ enum class EELPortalType : uint8
 	/** Spiked circle: a strong gain with a negative condition. */
 	Cursed,
 
-	/** Circle with missing parts: unknown or damaged passage. */
+	/** Circle with missing parts: unknown or damaged passage. No longer generated (owner, 2026-11-08: it promised nothing); kept for old data. */
 	Broken,
 
 	/** Torn circle: fast Instability, rare events. */
@@ -60,7 +60,10 @@ enum class EELPortalAction : uint8
 	Return,
 
 	/** From the Interworld back into an unfinished attempt (GDD 23.14). */
-	Resume
+	Resume,
+
+	/** From the Interworld into the Heart of the Rift (GDD 26.4): an attempt of its own, opened by three Guardians. */
+	FinalRift
 };
 
 /** The states of GDD 11.7 the prototype uses. */

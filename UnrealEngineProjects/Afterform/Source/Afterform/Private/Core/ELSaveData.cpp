@@ -286,12 +286,18 @@ bool ELSaveFiles::MigrateProfile(const FString& Name, FELSaveRead& Read)
 		return false;
 	}
 
-	// One step per version (GDD 23.20): v1 to v2 counts the attempts of the older fields.
+	// One step per version (GDD 23.20): v1 to v2 counts the attempts of the older fields; v2 to v3 adds the Guardians and the
+	// Heart of the Rift, which start empty (no older attempt counted them).
 	for (int32 Version = Original; Version < SchemaVersion; ++Version)
 	{
 		if (Version == 1)
 		{
 			Profile->AttemptsTotal = Profile->Victories + Profile->Returns + Profile->Defeats;
+		}
+		else if (Version == 2)
+		{
+			Profile->GuardiansDefeated.Reset();
+			Profile->FinalesWon = 0;
 		}
 	}
 

@@ -3,6 +3,7 @@
 #include "Afterform.h"
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
+#include "Engine/NetDriver.h"
 #include "Engine/World.h"
 #include "HAL/IConsoleManager.h"
 #include "Misc/CoreMisc.h"
@@ -51,7 +52,19 @@ void UELSaveSubsystem::HandleNetworkFailure(UWorld* World, UNetDriver* NetDriver
 {
 	if (World && World->GetGameInstance() == GetGameInstance())
 	{
-		ConnectionError = FText::Format(NSLOCTEXT("Afterform", "JoinFailed", "Could not play together: {0}"), FText::FromString(Error));
+		// GDD 22.15: a guest whose host is gone is told so plainly, and that the game can be joined again.
+		const bool bHostGone = NetDriver && NetDriver->ServerConnection && (Failure == ENetworkFailure::ConnectionLost || Failure == ENetworkFailure::ConnectionTimeout);
+		ConnectionError = bHostGone ? NSLOCTEXT("Afterform", "HostSevered", "The host thread has been severed: the host's game is gone. When it is back, rejoin it from the Co-op page.")
+			: FText::Format(NSLOCTEXT("Afterform", "JoinFailed", "Could not play together: {0}"), FText::FromString(Error));
+	}
+}
+
+void UELSaveSubsystem::SetLastHost(const FString& Address)
+{
+	if (LastHost != Address)
+	{
+		LastHost = Address;
+		SaveSettings();
 	}
 }
 
@@ -334,6 +347,7 @@ void UELSaveSubsystem::LoadSettings()
 	{
 		return;
 	}
+	LastHost = Data->LastHost;
 	for (const TPair<FString, float>& Setting : Data->Values)
 	{
 		if (IConsoleVariable* Variable = IConsoleManager::Get().FindConsoleVariable(*Setting.Key))
@@ -350,6 +364,7 @@ void UELSaveSubsystem::SaveSettings()
 		return;
 	}
 	UELLocalSettingsSave* Data = NewObject<UELLocalSettingsSave>(this);
+	Data->LastHost = LastHost;
 	for (const TCHAR* SettingName : ELSaveKinds::SettingNames)
 	{
 		if (const IConsoleVariable* Variable = IConsoleManager::Get().FindConsoleVariable(SettingName))

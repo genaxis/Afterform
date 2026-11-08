@@ -64,6 +64,12 @@ public:
 	/** Why the last attempt to join a game failed (the engine brings the player back to the hub); taken once, then empty. */
 	FText TakeConnectionError();
 
+	/** Address of the last game this machine joined ("" = none): the co-op page offers to rejoin it (GDD 22.13). */
+	const FString& GetLastHost() const { return LastHost; }
+
+	/** Remembers the address of a game this machine joins, with the settings of this machine. */
+	void SetLastHost(const FString& Address);
+
 private:
 	/** The engine reports a lost or refused connection. */
 	void HandleNetworkFailure(UWorld* World, UNetDriver* NetDriver, ENetworkFailure::Type Failure, const FString& Error);
@@ -73,6 +79,9 @@ private:
 
 	/** Why the last join failed, until the hub shows it. */
 	FText ConnectionError;
+
+	/** Address of the last game this machine joined. */
+	FString LastHost;
 
 public:
 

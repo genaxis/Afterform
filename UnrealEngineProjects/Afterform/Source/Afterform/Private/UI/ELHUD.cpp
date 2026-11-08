@@ -3093,7 +3093,8 @@ void AELHUD::DrawPortalCard(const AELHeroCharacter* Hero)
 		{
 			const EELPortalAction Action = It->GetSpec().Action;
 			const FString Label = Action == EELPortalAction::Return ? FString(LOCTEXT("ReturnToTheInterworld", "Return to the Interworld").ToString()) : Action == EELPortalAction::Deeper ? FString(LOCTEXT("Deeper", "Deeper").ToString())
-				: Action == EELPortalAction::Resume ? FString(LOCTEXT("UnfinishedAttempt", "Unfinished attempt").ToString()) : FText::Format(LOCTEXT("WorldAndType", "{0}: {1}"), ELAbyssGenerator::GetWorldName(It->GetSpec().World), ELAbyssGenerator::GetTypeName(It->GetSpec().Type)).ToString();
+				: Action == EELPortalAction::Resume ? FString(LOCTEXT("UnfinishedAttempt", "Unfinished attempt").ToString())
+				: Action == EELPortalAction::FinalRift ? FString(LOCTEXT("HeartOfTheRiftLabel", "Heart of the Rift").ToString()) : FText::Format(LOCTEXT("WorldAndType", "{0}: {1}"), ELAbyssGenerator::GetWorldName(It->GetSpec().World), ELAbyssGenerator::GetTypeName(It->GetSpec().Type)).ToString();
 			DrawPixelText(Label, Screen.X, Screen.Y, It->GetSpec().bActive ? ELHUDStyle::Text : ELHUDStyle::Dim, TextScale, ETextAlign::Center);
 		}
 		if (Distance <= It->GetUseRadius() && Distance < NearestDistance)
@@ -3120,10 +3121,23 @@ void AELHUD::DrawPortalCard(const AELHeroCharacter* Hero)
 	else if (Spec.Action == EELPortalAction::Deeper)
 	{
 		Lines.Emplace(FText::Format(LOCTEXT("CardDimension", "Dimension: {0}"), ELAbyssGenerator::GetDimensionName(Spec.Dimension)).ToString(), ELHUDStyle::Text);
+		if (Spec.Type != EELPortalType::Normal)
+		{
+			// Portals with meaning (2026-11-08): the way deeper has its scenario too.
+			Lines.Emplace(FText::Format(LOCTEXT("CardType", "Type: {0}"), ELAbyssGenerator::GetTypeName(Spec.Type)).ToString(), ELHUDStyle::Text);
+			Lines.Emplace(ELAbyssGenerator::GetTypeEffect(Spec.Type).ToString(), ELHUDStyle::Soul);
+		}
 		Lines.Emplace(FText::Format(LOCTEXT("CardRisk", "Risk: {0} of 5"), Spec.RiskTier).ToString(), ELHUDStyle::Danger);
 		Lines.Emplace(FText::Format(LOCTEXT("CardReward", "Reward: {0} of 5"), Spec.RewardTier).ToString(), ELHUDStyle::Text);
 		Lines.Emplace(FText::Format(LOCTEXT("CardInstability", "Instability: +{0}"), Spec.InstabilityDelta).ToString(), ELHUDStyle::Danger);
 		Lines.Emplace(LOCTEXT("ANewSecondChance", "A new second chance").ToString(), ELHUDStyle::Soul);
+	}
+	else if (Spec.Action == EELPortalAction::FinalRift)
+	{
+		// GDD 26.4: the finale names what waits inside and what its end means.
+		Lines.Emplace(LOCTEXT("CardHeartWorlds", "Eydora, Mnemora, Nar-Kael and the Interworld in one fight").ToString(), ELHUDStyle::Text);
+		Lines.Emplace(FText::Format(LOCTEXT("CardRisk", "Risk: {0} of 5"), Spec.RiskTier).ToString(), ELHUDStyle::Danger);
+		Lines.Emplace(LOCTEXT("CardHeartEnd", "Its fall closes the Rift").ToString(), ELHUDStyle::Soul);
 	}
 	else if (Spec.Action == EELPortalAction::Resume)
 	{
@@ -3152,6 +3166,11 @@ void AELHUD::DrawPortalCard(const AELHeroCharacter* Hero)
 		Lines.Emplace(FText::Format(LOCTEXT("CardRisk", "Risk: {0} of 5"), Spec.RiskTier).ToString(), Spec.RiskTier >= 3 ? ELHUDStyle::Danger : ELHUDStyle::Text);
 		Lines.Emplace(FText::Format(LOCTEXT("CardReward", "Reward: {0} of 5"), Spec.RewardTier).ToString(), ELHUDStyle::Text);
 		Lines.Emplace(FText::Format(LOCTEXT("CardInstability", "Instability: +{0}"), Spec.InstabilityDelta).ToString(), Spec.InstabilityDelta > 0 ? ELHUDStyle::Danger : ELHUDStyle::Dim);
+		const FText Effect = ELAbyssGenerator::GetTypeEffect(Spec.Type);
+		if (!Effect.IsEmpty())
+		{
+			Lines.Emplace(Effect.ToString(), ELHUDStyle::Soul);
+		}
 	}
 	Lines.Emplace(Spec.bActive ? FText::Format(LOCTEXT("HoldKeyToEnter", "Hold {0} to enter"), InteractKeyText(Hero)).ToString() : LOCTEXT("SealedThisWayDoesNotOpen", "Sealed: this way does not open").ToString(), Spec.bActive ? ELHUDStyle::Gold : ELHUDStyle::Dim);
 
@@ -3166,7 +3185,7 @@ void AELHUD::DrawPortalCard(const AELHeroCharacter* Hero)
 	const float X = Snap(Canvas->ClipX - Width - 6.0f * U);
 	const float Y = Snap(26.0f * U + 2.0f * LineHeight);
 	DrawFrame(X, Y, Width, Height, ELHUDStyle::PanelBorder, ELHUDStyle::PanelFill);
-	DrawPixelText(Spec.Action == EELPortalAction::Enter || Spec.Action == EELPortalAction::Resume ? LOCTEXT("Portal", "PORTAL").ToString() : LOCTEXT("Exit", "EXIT").ToString(), X + 4.0f * U, Y + 4.0f * U, ELHUDStyle::Gold, TextScale);
+	DrawPixelText(Spec.Action == EELPortalAction::Enter || Spec.Action == EELPortalAction::Resume || Spec.Action == EELPortalAction::FinalRift ? LOCTEXT("Portal", "PORTAL").ToString() : LOCTEXT("Exit", "EXIT").ToString(), X + 4.0f * U, Y + 4.0f * U, ELHUDStyle::Gold, TextScale);
 	float LineY = Y + 6.0f * U + LineHeight;
 	for (const TPair<FString, FLinearColor>& Line : Lines)
 	{
@@ -3204,27 +3223,43 @@ void AELHUD::DrawGoalPanel()
 		Line = FText::Format(LOCTEXT("GoalDefeat", "Goal: defeat {0}"), Goal->GetTargetName()).ToString();
 		break;
 	}
-	const FString Head = Goal->IsCulmination() ? FString(LOCTEXT("Culmination", "CULMINATION").ToString()) : FText::Format(LOCTEXT("DimensionOf", "DIMENSION {0} OF {1}"), Goal->GetDepth(), UELRunSubsystem::DimensionsPerAttempt).ToString();
+	const FString Head = Goal->IsFinale() ? FString(LOCTEXT("HeartHead", "HEART OF THE RIFT").ToString()) : Goal->IsCulmination() ? FString(LOCTEXT("Culmination", "CULMINATION").ToString()) : FText::Format(LOCTEXT("DimensionOf", "DIMENSION {0} OF {1}"), Goal->GetDepth(), UELRunSubsystem::DimensionsPerAttempt).ToString();
 	const APawn* Pawn = GetOwningPawn();
 	const AELPlayerState* Player = Pawn ? Pawn->GetPlayerState<AELPlayerState>() : nullptr;
 	const FELWallet Wallet = Player ? Player->GetWallet() : FELWallet();
 	const FString Money = FText::Format(LOCTEXT("WalletLine", "Echoes {0}  Memories {1}  Sparks {2}"), ELHudText::Num(Wallet.Echoes), ELHudText::Num(Wallet.Memories), ELHudText::Num(Wallet.Sparks)).ToString();
 
+	// Portals with meaning (2026-11-08): one line says what the portal of this dimension changes; an Unstable one names its rule.
+	FString Effect = ELAbyssGenerator::GetTypeEffect(Goal->GetPortalType()).ToString();
+	for (const EELAreaRule Rule : ELRules::All())
+	{
+		if (Goal->GetDimensionRules() & ELRules::Bit(Rule))
+		{
+			Effect = FText::Format(LOCTEXT("RuleLine", "RULE: {0}"), ELRules::GetName(Rule)).ToString();
+		}
+	}
+	const float EffectRows = Effect.IsEmpty() ? 0.0f : 1.0f;
+
 	const float U = Unit;
 	const float LineHeight = 18.0f * TextScale;
-	const float Width = Snap(FMath::Max3(MeasurePixelText(Line, TextScale), MeasurePixelText(Head, TextScale), MeasurePixelText(Money, TextScale)) + 8.0f * U);
+	const float Width = Snap(FMath::Max(FMath::Max3(MeasurePixelText(Line, TextScale), MeasurePixelText(Head, TextScale), MeasurePixelText(Money, TextScale)), MeasurePixelText(Effect, TextScale)) + 8.0f * U);
 	const float X = Snap(Canvas->ClipX - Width - 6.0f * U);
 	// Beside the compass (160 units wide, in the middle), or under it on a narrow screen.
 	const float CompassRight = (Canvas->ClipX + 160.0f * U) * 0.5f;
 	const float Y = X > CompassRight + 2.0f * U ? 4.0f * U : Snap(20.0f * U);
-	const float PanelHeight = Snap(LineHeight * 4.0f + 8.0f * U);
+	const float PanelHeight = Snap(LineHeight * (4.0f + EffectRows) + 8.0f * U);
 	DrawFrame(X, Y, Width, PanelHeight, ELHUDStyle::PanelBorder, ELHUDStyle::PanelFill);
 	DrawPixelText(Head, X + 4.0f * U, Y + 2.0f * U, ELHUDStyle::Gold, TextScale);
 	DrawPixelText(Line, X + 4.0f * U, Y + 3.0f * U + LineHeight, ELHUDStyle::Text, TextScale);
 	DrawPixelText(Money, X + 4.0f * U, Y + 4.0f * U + LineHeight * 2.0f, ELHUDStyle::Soul, TextScale);
+	if (!Effect.IsEmpty())
+	{
+		const bool bHarsh = Goal->GetPortalType() == EELPortalType::Elite || Goal->GetPortalType() == EELPortalType::Cursed || Goal->GetDimensionRules() != 0;
+		DrawPixelText(Effect, X + 4.0f * U, Y + 4.0f * U + LineHeight * 3.0f, bHarsh ? ELHUDStyle::Danger : ELHUDStyle::Gold, TextScale);
+	}
 
 	// Tempo reads as clarity, Instability as damage (GDD 9.9): two bars; the rest is under Alt.
-	const float ScaleY = Y + 5.0f * U + LineHeight * 3.0f;
+	const float ScaleY = Y + 5.0f * U + LineHeight * (3.0f + EffectRows);
 	const float ScaleWidth = Snap((Width - 11.0f * U) * 0.5f);
 	const EELTempoLevel TempoLevel = ELRoute::GetTempoLevel(Goal->GetTempo());
 	const EELInstabilityLevel Level = ELRoute::GetInstabilityLevel(Goal->GetInstability());
@@ -3406,6 +3441,11 @@ void AELHUD::DrawOfferCard(const AELHeroCharacter* Hero)
 	if (Offer.bFreeChoice)
 	{
 		Lines.Emplace(FText::Format(LOCTEXT("HoldKeyToTakeOnlyOneOfThese", "Hold {0} to take: only one of these"), InteractKeyText(Hero)).ToString(), ELHUDStyle::Gold);
+	}
+	else if (Offer.Kind == EELOfferKind::Artifact && Offer.Echoes == 0 && Offer.Memories == 0)
+	{
+		// The gift of a raised obelisk (Event portal): free, one for each player.
+		Lines.Emplace(FText::Format(LOCTEXT("HoldKeyToTakeTheGift", "A gift: hold {0} to take"), InteractKeyText(Hero)).ToString(), ELHUDStyle::Gold);
 	}
 	else
 	{

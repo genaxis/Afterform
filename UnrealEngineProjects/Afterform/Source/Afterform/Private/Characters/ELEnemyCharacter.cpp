@@ -15,6 +15,9 @@
 #include "World/ELSignalLanes.h"
 #include "World/ELTerraceField.h"
 #include "World/ELTelegraphActor.h"
+#include "World/ELDimensionGoal.h"
+#include "World/ELObeliskShard.h"
+#include "AbilitySystem/Attributes/ELResourceSet.h"
 #include "World/ELStatusZone.h"
 #include "AbilitySystem/Effects/ELGameplayEffects.h"
 #include "Components/CapsuleComponent.h"
@@ -318,7 +321,301 @@ bool AELEnemyCharacter::IsAttackAllowed(int32 Index) const
 	{
 		return false;
 	}
+	// The Borrowed Executioner uses what it copied.
+	if (Attack.RequiredCopy != EELCopyKind::None && Attack.RequiredCopy != CopiedKind)
+	{
+		return false;
+	}
 	return Attack.RequiredSignal == EELTrafficSignal::None || IsSignalLit(Attack.RequiredSignal);
+}
+
+int32 AELEnemyCharacter::GetAnchorEmpowerment() const
+{
+	const FELBossPhase* Phase = GetPhase(CurrentPhase);
+	return Phase && Phase->bAnchorsEmpower ? AnchorsAlive : 0;
+}
+
+void AELEnemyCharacter::AddCollectedFace()
+{
+	if (!HasAuthority() || !IsAlive() || !EnemyAbilitySystem || CollectedFaces >= (EnemyData ? FMath::Max(EnemyData->MaxFaces, 1) : 5))
+	{
+		return;
+	}
+	++CollectedFaces;
+	// Each face: blows 12% stronger, 4% more armour (at most 60%), back a part of its health.
+	EnemyAbilitySystem->SetNumericAttributeBase(UELCombatSet::GetAttackPowerAttribute(), EnemyAbilitySystem->GetNumericAttributeBase(UELCombatSet::GetAttackPowerAttribute()) * 1.12f);
+	EnemyAbilitySystem->SetNumericAttributeBase(UELCombatSet::GetDamageReductionAttribute(), FMath::Min(EnemyAbilitySystem->GetNumericAttributeBase(UELCombatSet::GetDamageReductionAttribute()) + 0.04f, 0.6f));
+	EnemyAbilitySystem->SetNumericAttributeBase(UELHealthSet::GetHealthAttribute(), FMath::Min(GetHealth() + GetMaxHealth() * 0.15f, GetMaxHealth()));
+}
+
+void AELEnemyCharacter::NotifyCollectors(const AELEnemyCharacter* Fallen)
+{
+	// Faces come only from real fighters: not from anchors, projections or copies.
+	if (!Fallen || !Fallen->GetEnemyData() || Fallen->IsDecoy() || Fallen->IsMirrorCopy() || Fallen->GetEnemyData()->StaticModel)
+	{
+		return;
+	}
+	for (TActorIterator<AELEnemyCharacter> It(Fallen->GetWorld()); It; ++It)
+	{
+		AELEnemyCharacter* Collector = *It;
+		const UELEnemyData* Data = Collector->GetEnemyData();
+		if (Collector != Fallen && Data && Data->CollectRange > 0.0f && Collector->IsAlive() && !Collector->IsDecoy() && Collector->GetTeam() == Fallen->GetTeam()
+			&& FVector::Dist2D(Collector->GetActorLocation(), Fallen->GetActorLocation()) <= Data->CollectRange)
+		{
+			Collector->AddCollectedFace();
+		}
+	}
+}
+
+float AELEnemyCharacter::JudgeDuelHit(AELHeroCharacter* Source)
+{
+	const FELBossPhase* Phase = GetPhase(CurrentPhase);
+	const bool bDuelist = EnemyData && EnemyData->bDuelist && !bDecoy;
+	if (!Source || !HasAuthority() || !(bDuelist || (Phase && Phase->bPunishChaos)))
+	{
+		return 1.0f;
+	}
+	const float Now = GetWorld()->GetTimeSeconds();
+	AELPlayerController* PlayerController = Cast<AELPlayerController>(Source->GetController());
+	float Scale = 1.0f;
+	if (bDuelist)
+	{
+		if (!DuelOpponent.IsValid() || !DuelOpponent->IsAlive())
+		{
+			DuelOpponent = Source;
+			if (PlayerController)
+			{
+				PlayerController->ClientShowMessage(FText::Format(NSLOCTEXT("Afterform", "DuelBegins", "{0} accepts your challenge: a fair duel - only you may strike it"), GetDisplayName()), 3.0f);
+			}
+		}
+		else if (DuelOpponent.Get() != Source)
+		{
+			// Not your duel: the blow does little and the river makes you bleed for it.
+			Scale = 0.3f;
+			Source->GetStatusEffects()->AddBuildup(EELStatusEffect::Bleeding, 40.0f, this);
+			if (PlayerController && Now - LastDuelMessage > 3.0f)
+			{
+				LastDuelMessage = Now;
+				PlayerController->ClientShowMessage(FText::Format(NSLOCTEXT("Afterform", "DuelNotYours", "Not your duel: {0} answers only its opponent"), GetDisplayName()), 2.5f);
+			}
+		}
+	}
+	// Chaotic blows: more than five from one hero within 2 s.
+	TArray<float>& Times = RecentHits.FindOrAdd(Source);
+	Times.RemoveAll([Now](float Time) { return Now - Time > 2.0f; });
+	Times.Add(Now);
+	if (Times.Num() > 5)
+	{
+		Times.Reset();
+		Source->GetStatusEffects()->AddBuildup(EELStatusEffect::Bleeding, 60.0f, this);
+		if (PlayerController)
+		{
+			PlayerController->ClientShowMessage(NSLOCTEXT("Afterform", "ChaoticBlows", "Chaotic blows: the duel answers them with Bleeding"), 2.5f);
+		}
+	}
+	return Scale;
+}
+
+void AELEnemyCharacter::NoteStolen(UAbilitySystemComponent* Hero, FActiveGameplayEffectHandle Handle)
+{
+	if (Hero && Handle.IsValid())
+	{
+		Stolen.Emplace(Hero, Handle);
+	}
+}
+
+void AELEnemyCharacter::ReleaseStolen()
+{
+	for (const TPair<TWeakObjectPtr<UAbilitySystemComponent>, FActiveGameplayEffectHandle>& Loot : Stolen)
+	{
+		if (UAbilitySystemComponent* Hero = Loot.Key.Get())
+		{
+			Hero->RemoveActiveGameplayEffect(Loot.Value);
+		}
+	}
+	Stolen.Reset();
+}
+
+void AELEnemyCharacter::CopyKind(EELCopyKind Kind, const AELHeroCharacter* From)
+{
+	if (!HasAuthority())
+	{
+		return;
+	}
+	CopiedKind = Kind;
+	if (Kind == EELCopyKind::Guard && EnemyAbilitySystem)
+	{
+		EnemyAbilitySystem->ApplyTimedTags(FGameplayTagContainer(ELGameplayTags::StateCopiedGuard), 5.0f, true);
+	}
+	Announce(FText::Format(NSLOCTEXT("Afterform", "CopiedAction", "{0} steals your {1}"), GetDisplayName(), ELCopy::GetName(Kind)), 2.5f);
+}
+
+void AELEnemyCharacter::UpdateCopy(float DeltaSeconds)
+{
+	const FELBossPhase* Phase = GetPhase(CurrentPhase);
+	if (!HasAuthority() || !IsAlive() || bDecoy || !Phase || !Phase->bCopyHeroes)
+	{
+		if (HasAuthority() && CopiedKind != EELCopyKind::None && (!Phase || !Phase->bCopyHeroes))
+		{
+			CopiedKind = EELCopyKind::None;
+		}
+		return;
+	}
+	CopyTimer -= DeltaSeconds;
+	if (CopyTimer > 0.0f)
+	{
+		return;
+	}
+	CopyTimer = Phase->CopyInterval;
+	// The hero in range who acted last.
+	const AELHeroCharacter* Latest = nullptr;
+	for (TActorIterator<AELHeroCharacter> It(GetWorld()); It; ++It)
+	{
+		if (It->IsAlive() && FVector::Dist2D(It->GetActorLocation(), GetActorLocation()) <= GetAggroRange()
+			&& It->GetLastActionKind() != EELCopyKind::None && (!Latest || It->GetLastActionTime() > Latest->GetLastActionTime()))
+		{
+			Latest = *It;
+		}
+	}
+	if (!Latest)
+	{
+		return;
+	}
+	EELCopyKind Kind = Latest->GetLastActionKind();
+	if (!Phase->bCopyDefense && (Kind == EELCopyKind::Dash || Kind == EELCopyKind::Guard))
+	{
+		Kind = EELCopyKind::Strike;
+	}
+	CopyKind(Kind, Latest);
+}
+
+void AELEnemyCharacter::OpenForCleanInterval()
+{
+	const FELBossPhase* Phase = GetPhase(CurrentPhase);
+	if (!Phase || !EnemyAbilitySystem)
+	{
+		return;
+	}
+	EnemyAbilitySystem->SetLooseGameplayTagCount(ELGameplayTags::StateInvulnerable, 0, EGameplayTagReplicationState::TagOnly);
+	EnemyAbilitySystem->ApplyTimedTags(FGameplayTagContainer(ELGameplayTags::StateOpen), Phase->ExposeWindow, true);
+	GetWorldTimerManager().SetTimer(VerdictTimer, this, &AELEnemyCharacter::CloseVerdict, Phase->ExposeWindow, false);
+	Announce(FText::Format(NSLOCTEXT("Afterform", "CleanInterval", "Nobody was accused: {0} is open!"), GetDisplayName()), 3.0f);
+}
+
+int32 AELEnemyCharacter::GetShardCount() const
+{
+	int32 Count = 0;
+	for (const TWeakObjectPtr<AELObeliskShard>& Shard : Shards)
+	{
+		Count += Shard.IsValid() ? 1 : 0;
+	}
+	return Count;
+}
+
+void AELEnemyCharacter::ChargeAllShards()
+{
+	for (const TWeakObjectPtr<AELObeliskShard>& Shard : Shards)
+	{
+		if (AELObeliskShard* Valid = Shard.Get())
+		{
+			Valid->FillCharge();
+		}
+	}
+}
+
+void AELEnemyCharacter::SpawnShards(const FELBossPhase& Phase)
+{
+	DestroyShards();
+	if (!HasAuthority() || Phase.ObeliskShards <= 0 || !EnemyAbilitySystem)
+	{
+		return;
+	}
+	const FVector Feet = GetActorLocation() - FVector(0.0f, 0.0f, GetCapsuleComponent()->GetScaledCapsuleHalfHeight());
+	const float StartAngle = FMath::FRandRange(0.0f, 360.0f);
+	for (int32 Index = 0; Index < Phase.ObeliskShards; ++Index)
+	{
+		const float Angle = FMath::DegreesToRadians(StartAngle + 360.0f * Index / Phase.ObeliskShards);
+		const FVector Spot = Feet + FVector(FMath::Cos(Angle), FMath::Sin(Angle), 0.0f) * FMath::Max(Phase.AnchorDistance, 1500.0f);
+		const FTransform SpawnTransform(FRotator::ZeroRotator, Spot);
+		AELObeliskShard* Shard = GetWorld()->SpawnActorDeferred<AELObeliskShard>(AELObeliskShard::StaticClass(), SpawnTransform, this, nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
+		if (Shard)
+		{
+			Shard->SetChargeTime(Phase.ShardChargeTime);
+			Shard->FinishSpawning(SpawnTransform);
+			Shards.Add(Shard);
+		}
+	}
+	bShardsOpen = false;
+	EnemyAbilitySystem->SetLooseGameplayTagCount(ELGameplayTags::StateInvulnerable, 1, EGameplayTagReplicationState::TagOnly);
+	Announce(NSLOCTEXT("Afterform", "ShardsRise", "The shards of the Obelisk rise: hold them all and the Heart will open"), 3.5f);
+}
+
+void AELEnemyCharacter::UpdateShards()
+{
+	const FELBossPhase* Phase = GetPhase(CurrentPhase);
+	if (!HasAuthority() || !IsAlive() || bShardsOpen || !Phase || Phase->ObeliskShards <= 0 || Shards.Num() == 0 || !EnemyAbilitySystem)
+	{
+		return;
+	}
+	for (const TWeakObjectPtr<AELObeliskShard>& Shard : Shards)
+	{
+		if (!Shard.IsValid() || !Shard->IsCharged())
+		{
+			return;
+		}
+	}
+	bShardsOpen = true;
+	EnemyAbilitySystem->SetLooseGameplayTagCount(ELGameplayTags::StateInvulnerable, 0, EGameplayTagReplicationState::TagOnly);
+	EnemyAbilitySystem->ApplyTimedTags(FGameplayTagContainer(ELGameplayTags::StateOpen), Phase->ExposeWindow, true);
+	GetWorldTimerManager().SetTimer(ShardTimer, this, &AELEnemyCharacter::ResetShards, Phase->ExposeWindow, false);
+	Announce(FText::Format(NSLOCTEXT("Afterform", "ShardsOpen", "The Obelisk answers: {0} is exposed!"), GetDisplayName()), 3.0f);
+}
+
+void AELEnemyCharacter::ResetShards()
+{
+	bShardsOpen = false;
+	const FELBossPhase* Phase = GetPhase(CurrentPhase);
+	for (const TWeakObjectPtr<AELObeliskShard>& Shard : Shards)
+	{
+		if (AELObeliskShard* Valid = Shard.Get())
+		{
+			Valid->ResetCharge();
+			Valid->SetChargeTime(Phase ? Phase->ShardChargeTime : 6.0f);
+		}
+	}
+	if (IsAlive() && EnemyAbilitySystem && Phase && Phase->ObeliskShards > 0)
+	{
+		EnemyAbilitySystem->SetLooseGameplayTagCount(ELGameplayTags::StateInvulnerable, 1, EGameplayTagReplicationState::TagOnly);
+	}
+}
+
+void AELEnemyCharacter::DestroyShards()
+{
+	for (const TWeakObjectPtr<AELObeliskShard>& Shard : Shards)
+	{
+		if (AELObeliskShard* Valid = Shard.Get())
+		{
+			Valid->Destroy();
+		}
+	}
+	Shards.Reset();
+	bShardsOpen = false;
+	GetWorldTimerManager().ClearTimer(ShardTimer);
+}
+
+void AELEnemyCharacter::ApplyPortalEmpowerment()
+{
+	const UELRunSubsystem* Run = UELRunSubsystem::Get(this);
+	if (!HasAuthority() || !Run || Run->GetDimensionPortalType() != EELPortalType::Elite || !EnemyData || !EnemyData->BodyModel
+		|| IsBoss() || bDecoy || bMirrorCopy || !EnemyAbilitySystem)
+	{
+		return;
+	}
+	// The enemies of an Elite portal: half again the health, blows 25% stronger (State.Empowered, in the damage).
+	const float Health = GetMaxHealth() * 1.5f;
+	EnemyAbilitySystem->SetNumericAttributeBase(UELHealthSet::GetMaxHealthAttribute(), Health);
+	EnemyAbilitySystem->SetNumericAttributeBase(UELHealthSet::GetHealthAttribute(), Health);
+	EnemyAbilitySystem->SetLooseGameplayTagCount(ELGameplayTags::StateEmpowered, 1, EGameplayTagReplicationState::TagOnly);
 }
 
 void AELEnemyCharacter::SetMirrorCopy(float HealthScale, float DamageScale)
@@ -937,6 +1234,11 @@ uint8 AELEnemyCharacter::GetRulesAt(const UWorld* World, const FVector& Where)
 			Rules |= It->ActiveRules;
 		}
 	}
+	// An Unstable portal: one rule holds the whole dimension.
+	for (TActorIterator<AELDimensionGoal> It(World); It; ++It)
+	{
+		Rules |= It->GetDimensionRules();
+	}
 	return Rules;
 }
 
@@ -1285,6 +1587,13 @@ void AELEnemyCharacter::Tick(float DeltaSeconds)
 	{
 		UpdateWeakPointMarker();
 		UpdateSignalLamp();
+		// An empowered enemy (Elite portal) burns with a red edge of light.
+		if (!bEmpowerShown && VoxelMaterial && HasGameplayTag(ELGameplayTags::StateEmpowered))
+		{
+			bEmpowerShown = true;
+			VoxelMaterial->SetVectorParameterValue(TEXT("RimColor"), FLinearColor(1.0f, 0.12f, 0.12f));
+			VoxelMaterial->SetScalarParameterValue(TEXT("RimAmount"), 0.65f);
+		}
 		UpdateDecoyFlicker();
 		if (IsAlive())
 		{
@@ -1302,6 +1611,8 @@ void AELEnemyCharacter::Tick(float DeltaSeconds)
 		UpdateWeakPointSpot(DeltaSeconds);
 		UpdateRepair(DeltaSeconds);
 		UpdateSplit(DeltaSeconds);
+		UpdateCopy(DeltaSeconds);
+		UpdateShards();
 	}
 	// Slowed (Gwil's Ebb arrow, the snare on elites) or held in Hans's chain zone: 30% slower.
 	if (EnemyData)
@@ -1759,6 +2070,30 @@ void AELEnemyCharacter::EnterPhase(int32 PhaseIndex)
 	GetWorldTimerManager().ClearTimer(ReforgeTimer);
 	// Law seals belong to their phase: they go with it (a seal broken later would count as a plain anchor).
 	const FELBossPhase* LeftPhase = GetPhase(PhaseIndex - 1);
+	// Foreign Faces: the masks left standing become the Toll Collector's faces.
+	if (LeftPhase && LeftPhase->bAnchorsEmpower)
+	{
+		int32 Kept = 0;
+		for (const TWeakObjectPtr<AELEnemyCharacter>& Mask : Anchors)
+		{
+			if (AELEnemyCharacter* Valid = Mask.Get())
+			{
+				if (Valid->IsAlive())
+				{
+					AddCollectedFace();
+					++Kept;
+				}
+				Valid->OnEnemyDied.RemoveAll(this);
+				Valid->Destroy();
+			}
+		}
+		Anchors.Reset();
+		AnchorsAlive = 0;
+		if (Kept > 0)
+		{
+			Announce(FText::Format(NSLOCTEXT("Afterform", "ForeignFaces", "{0} takes the masks left standing: {1} foreign faces"), GetDisplayName(), FText::AsNumber(Kept)), 3.0f);
+		}
+	}
 	if (LeftPhase && LeftPhase->bAnchorsSuspendLaws)
 	{
 		for (const TWeakObjectPtr<AELEnemyCharacter>& Seal : Anchors)
@@ -1806,6 +2141,29 @@ void AELEnemyCharacter::EnterPhase(int32 PhaseIndex)
 		}
 	}
 
+	// The bridge steadies (Right of Passage): a phase without a hazard clears the old one.
+	if (Phase->HazardRadius <= 0.0f && HazardZone.IsValid())
+	{
+		HazardZone->Destroy();
+		HazardZone.Reset();
+	}
+	// The shards of the Obelisk (Heart of the Rift), copying (Borrowed Executioner), the River's judgement.
+	if (Phase->ObeliskShards > 0)
+	{
+		SpawnShards(*Phase);
+	}
+	else
+	{
+		DestroyShards();
+	}
+	CopiedKind = EELCopyKind::None;
+	CopyTimer = 2.0f;
+	bLawBrokenThisInterval = false;
+	if (Phase->bCollectiveLaws && EnemyAbilitySystem)
+	{
+		EnemyAbilitySystem->SetLooseGameplayTagCount(ELGameplayTags::StateInvulnerable, 1, EGameplayTagReplicationState::TagOnly);
+	}
+
 	// The rules of the phase come a moment after its name; the pupil starts wandering anew.
 	ActiveRules = 0;
 	RuleTimer = Phase->RulesAtOnce > 0 ? 2.5f : 0.0f;
@@ -1834,6 +2192,12 @@ void AELEnemyCharacter::OnAnchorDied(AELEnemyCharacter* Anchor)
 
 	// Repair pylons (Repair Paradox): they never protected the boss; when all are down they are built again later.
 	const FELBossPhase* CausePhase = GetPhase(CurrentPhase);
+	// The masks of the Toll Collector: one less mask, one less toll.
+	if (CausePhase && CausePhase->bAnchorsEmpower && IsAlive())
+	{
+		Announce(FText::Format(NSLOCTEXT("Afterform", "MaskBroken", "A mask breaks: {0} weakens"), GetDisplayName()), 2.0f);
+		return;
+	}
 	if (CausePhase && CausePhase->bAnchorsRepair && IsAlive())
 	{
 		if (AnchorsAlive == 0)
@@ -1984,9 +2348,26 @@ void AELEnemyCharacter::SpawnAnchors(const FELBossPhase& Phase)
 			++AnchorsAlive;
 		}
 	}
-	if (AnchorsAlive > 0 && !Phase.bAnchorsSuspendLaws && !Phase.bAnchorsRepair)
+	if (AnchorsAlive > 0 && !Phase.bAnchorsSuspendLaws && !Phase.bAnchorsRepair && !Phase.bAnchorsEmpower)
 	{
 		EnemyAbilitySystem->SetLooseGameplayTagCount(ELGameplayTags::StateInvulnerable, 1, EGameplayTagReplicationState::TagOnly);
+	}
+}
+
+FText ELCopy::GetName(EELCopyKind Kind)
+{
+	switch (Kind)
+	{
+	case EELCopyKind::Strike:
+		return NSLOCTEXT("Afterform", "CopyStrike", "strike");
+	case EELCopyKind::Shot:
+		return NSLOCTEXT("Afterform", "CopyShot", "shot");
+	case EELCopyKind::Dash:
+		return NSLOCTEXT("Afterform", "CopyDash", "dash");
+	case EELCopyKind::Guard:
+		return NSLOCTEXT("Afterform", "CopyGuard", "guard");
+	default:
+		return FText::GetEmpty();
 	}
 }
 
@@ -2132,6 +2513,12 @@ void AELEnemyCharacter::EndLawSuspension()
 
 void AELEnemyCharacter::PickLaws(const FELBossPhase& Phase)
 {
+	// The River That Accuses: a whole interval without a broken law opens it.
+	if (Phase.bCollectiveLaws && ActiveLaws != 0 && !bLawBrokenThisInterval)
+	{
+		OpenForCleanInterval();
+	}
+	bLawBrokenThisInterval = false;
 	TArray<EELLaw> Pool = Phase.Laws;
 	Pool.Remove(EELLaw::None);
 	// A new set never repeats the whole old one, so the change is seen.
@@ -2299,9 +2686,27 @@ void AELEnemyCharacter::PunishHero(AELHeroCharacter* Hero, EELLaw Law, float Sca
 	{
 		Effects->AddBuildup(EELStatusEffect::Weakening, 70.0f * Scale, this);
 	}
+	if (Phase->bCollectiveLaws)
+	{
+		// The River That Accuses: the ground under the offender sinks into the red river for a while.
+		bLawBrokenThisInterval = true;
+		const FVector Feet = Hero->GetActorLocation() - FVector(0.0f, 0.0f, Hero->GetSimpleCollisionHalfHeight() - 3.0f);
+		const FTransform ZoneTransform(FRotator::ZeroRotator, Feet);
+		if (AELStatusZone* Zone = GetWorld()->SpawnActorDeferred<AELStatusZone>(AELStatusZone::StaticClass(), ZoneTransform))
+		{
+			Zone->Effect = EELStatusEffect::Bleeding;
+			Zone->Radius = 450.0f;
+			Zone->BuildupPerSecond = 60.0f;
+			Zone->bAffectsEnemies = false;
+			Zone->FinishSpawning(ZoneTransform);
+			Zone->SetLifeSpan(7.0f);
+		}
+	}
 	if (AELPlayerController* PlayerController = Cast<AELPlayerController>(Hero->GetController()))
 	{
-		PlayerController->ClientShowMessage(FText::Format(NSLOCTEXT("Afterform", "LawBroken", "You broke the law \"{0}\": the court punishes"), ELLaws::GetName(Law)), 2.5f);
+		PlayerController->ClientShowMessage(Phase->bCollectiveLaws
+			? FText::Format(NSLOCTEXT("Afterform", "RiverAccuses", "The River accuses you: \"{0}\" - the ground sinks, and the team loses its opening"), ELLaws::GetName(Law))
+			: FText::Format(NSLOCTEXT("Afterform", "LawBroken", "You broke the law \"{0}\": the court punishes"), ELLaws::GetName(Law)), 2.5f);
 	}
 }
 
@@ -2320,7 +2725,8 @@ void AELEnemyCharacter::OpenForVerdict(AELHeroCharacter* Hero)
 
 void AELEnemyCharacter::CloseVerdict()
 {
-	if (IsAlive() && EnemyAbilitySystem && IsLawVerdict())
+	const FELBossPhase* Phase = GetPhase(CurrentPhase);
+	if (IsAlive() && EnemyAbilitySystem && (IsLawVerdict() || (Phase && Phase->bCollectiveLaws)))
 	{
 		EnemyAbilitySystem->SetLooseGameplayTagCount(ELGameplayTags::StateInvulnerable, 1, EGameplayTagReplicationState::TagOnly);
 	}
@@ -2361,6 +2767,8 @@ void AELEnemyCharacter::CleanUpBossObjects()
 	ActiveLaws = 0;
 	SuspendedLaws = 0;
 	ActiveRules = 0;
+	DestroyShards();
+	ReleaseStolen();
 	{
 		const TArray<TWeakObjectPtr<UAbilitySystemComponent>> Nobody;
 		SyncAuraTag(GravityHeroes, Nobody, ELGameplayTags::StateHeavyGravity);
@@ -2523,6 +2931,7 @@ void AELEnemyCharacter::BeginPlay()
 			CorpseLifetime = 0.5f;
 		}
 		GrantAbilities(TArray<UELAbilitySet*>());
+		ApplyPortalEmpowerment();
 
 		// Where the boss started (on the ground): the middle of its arena (Saint Parallax's ring goes around it).
 		HomeLocation = GetActorLocation() - FVector(0.0f, 0.0f, GetCapsuleComponent()->GetScaledCapsuleHalfHeight());
@@ -2541,6 +2950,14 @@ void AELEnemyCharacter::BeginPlay()
 			if (!bDecoy && (FirstPhase->AnchorCount > 0 || FirstPhase->OrderedAnchors.Num() > 0))
 			{
 				SpawnAnchors(*FirstPhase);
+			}
+			if (!bDecoy && FirstPhase->ObeliskShards > 0)
+			{
+				SpawnShards(*FirstPhase);
+			}
+			if (!bDecoy && FirstPhase->bCollectiveLaws && EnemyAbilitySystem)
+			{
+				EnemyAbilitySystem->SetLooseGameplayTagCount(ELGameplayTags::StateInvulnerable, 1, EGameplayTagReplicationState::TagOnly);
 			}
 		}
 	}
@@ -2767,6 +3184,13 @@ void AELEnemyCharacter::HandleOutOfHealth(AActor* DamageInstigator, AActor* Dama
 	OnEnemyDied.Broadcast(this);
 	SetLifeSpan(FMath::Max(CorpseLifetime, 0.1f));
 
+	// River of Captured Faces: what a Face Thief took comes back; the Collectors near take this face.
+	if (HasAuthority())
+	{
+		ReleaseStolen();
+		NotifyCollectors(this);
+	}
+
 	// Rewards and the artifacts that listen for kills (they are silent outside a run).
 	if (UELRunSubsystem* Run = HasAuthority() ? UELRunSubsystem::Get(this) : nullptr)
 	{
@@ -2780,6 +3204,19 @@ void AELEnemyCharacter::HandleOutOfHealth(AActor* DamageInstigator, AActor* Dama
 	DestroySummons();
 	DestroyDecoys();
 	RefractCharges = 0;
+
+	// A Guardian that falls in an attempt counts toward the Heart of the Rift on every machine (GDD 26.4).
+	if (HasAuthority() && EnemyData && EnemyData->Role == EELEnemyRole::Guardian && !bDecoy && !bMirrorCopy)
+	{
+		const UELRunSubsystem* Run = UELRunSubsystem::Get(this);
+		for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); Run && Run->IsAttemptRunning() && It; ++It)
+		{
+			if (AELPlayerController* PlayerController = Cast<AELPlayerController>(It->Get()))
+			{
+				PlayerController->ClientNoteGuardian(EnemyData->EnemyCode);
+			}
+		}
+	}
 
 	// A broken projection of a boss is not the boss.
 	if (IsBoss() && !bDecoy)
@@ -2812,6 +3249,8 @@ void AELEnemyCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Ou
 	DOREPLIFETIME(AELEnemyCharacter, WeakPointSpot);
 	DOREPLIFETIME(AELEnemyCharacter, RepairTarget);
 	DOREPLIFETIME(AELEnemyCharacter, FormIndex);
+	DOREPLIFETIME(AELEnemyCharacter, CollectedFaces);
+	DOREPLIFETIME(AELEnemyCharacter, CopiedKind);
 	DOREPLIFETIME(AELEnemyCharacter, SuspendedLaws);
 }
 

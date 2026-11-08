@@ -99,8 +99,13 @@ void UELHealthSet::PostGameplayEffectExecute(const FGameplayEffectModCallbackDat
 	}
 	else if (Data.EvaluatedData.Attribute == GetHealingAttribute())
 	{
-		const float IncomingHealing = GetHealing();
+		float IncomingHealing = GetHealing();
 		SetHealing(0.0f);
+		// The Blood Debt of a Cursed portal halves every healing.
+		if (Data.Target.HasMatchingGameplayTag(ELGameplayTags::StateBloodDebt))
+		{
+			IncomingHealing *= 0.5f;
+		}
 
 		if (IncomingHealing > 0.0f && GetHealth() > 0.0f)
 		{

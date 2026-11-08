@@ -420,7 +420,7 @@ def create_abyss_set(surface_master, glass_master, sky_master):
         surface("MI_ELTrace" + key, surface_master, "#101018", "#181820", color, FlatGlow=0.5, PulseSpeed=0.9)
         surface("MI_ELPortal" + key, surface_master, "#1A1B26", "#2C2E3C", color, FlatGlow=0.9, PlateAmount=0.3, PulseSpeed=1.6, CrackWidth=0.0)
         make_instance("MI_ELPortalSurface" + key, glass_master, {"Glow": 0.14, "OpacityInner": 0.22, "OpacityEdge": 0.6}, {"InnerColor": linear(color), "EdgeColor": linear(color)})
-    for key, color in (("Return", "#45D6D0"), ("Deeper", "#C86A32")):
+    for key, color in (("Return", "#45D6D0"), ("Deeper", "#C86A32"), ("Heart", "#F2E6C8")):
         surface("MI_ELPortal" + key, surface_master, "#1A1B26", "#2C2E3C", color, FlatGlow=0.9, PlateAmount=0.3, PulseSpeed=1.6, CrackWidth=0.0)
         make_instance("MI_ELPortalSurface" + key, glass_master, {"Glow": 0.14, "OpacityInner": 0.22, "OpacityEdge": 0.6}, {"InnerColor": linear(color), "EdgeColor": linear(color)})
         surface("MI_ELBeam" + key, surface_master, "#101018", "#181820", color, FlatGlow=1.1, PulseSpeed=1.0)
@@ -506,8 +506,37 @@ def create_entropy_set(surface_master, glass_master, sky_master):
                   {"ZenithColor": linear("#06030C"), "HorizonColor": linear("#3A0C3A"), "SmokeColor": linear("#2A0C2A")})
 
 
+def create_river_set(surface_master, glass_master, sky_master):
+    """River of Captured Faces (Mnemora: wet dark stone and rope, a red river, pale masks; the trace of Mnemora #91B7E8)."""
+    surface("MI_ELRiverFloor", surface_master, "#1A1C22", "#2E3038", "#91B7E8", PlateAmount=0.7, PatchAmount=0.35, VoxelAmount=0.3, CrackWidth=0.08,
+            CrackDark=0.3, CrackGlow=0.2, PulseSpeed=0.8, RoughnessLow=0.35, RoughnessHigh=0.6)
+    surface("MI_ELRiverStone", surface_master, "#14161A", "#262A30", "#B0242C", PlateAmount=0.4, PatchAmount=0.5, CrackWidth=0.1, CrackGlow=0.25,
+            PulseSpeed=1.0, RoughnessLow=0.6, RoughnessHigh=0.85)
+    surface("MI_ELRiverWater", surface_master, "#2A0408", "#4A0A12", "#B0242C", FlatGlow=0.18, PulseSpeed=0.7, RoughnessLow=0.1, RoughnessHigh=0.2)
+    surface("MI_ELRiverRedGlow", surface_master, "#3A0810", "#6A1020", "#FF3C46", FlatGlow=0.9, PulseSpeed=1.4)
+    surface("MI_ELRiverMaskGlow", surface_master, "#2A2C30", "#4A4C52", "#E8F2FF", FlatGlow=0.8, PulseSpeed=1.0)
+    surface("MI_ELRiverRope", surface_master, "#3A2E20", "#5A4630", "#91B7E8", PlateAmount=0.2, PatchAmount=0.6, CrackWidth=0.0, RoughnessLow=0.7,
+            RoughnessHigh=0.95)
+    surface("MI_ELRiverArenaFloor", surface_master, "#1C1A20", "#34303A", "#FF3C46", PlateAmount=0.6, PatchAmount=0.3, VoxelAmount=0.3, CrackWidth=0.12,
+            CrackDark=0.15, CrackGlow=0.7, PulseSpeed=1.2, RoughnessLow=0.35, RoughnessHigh=0.6)
+    make_instance("MI_ELSkyRiver", sky_master, {"SmokeScale": 0.6},
+                  {"ZenithColor": linear("#05040A"), "HorizonColor": linear("#3A0A14"), "SmokeColor": linear("#2A0A12")})
+
+
+def create_heart_set(surface_master, glass_master, sky_master):
+    """Heart of the Rift (ash graphite; the traces of the three worlds #A9D653, #91B7E8, #C13BFF and the pale gold of the Interworld)."""
+    surface("MI_ELHeartFloor", surface_master, "#18181E", "#2C2C36", "#F2E6C8", PlateAmount=0.7, PatchAmount=0.3, VoxelAmount=0.3, CrackWidth=0.1,
+            CrackDark=0.2, CrackGlow=0.5, PulseSpeed=1.0, RoughnessLow=0.4, RoughnessHigh=0.7)
+    surface("MI_ELHeartStone", surface_master, "#101014", "#22222A", "#F2E6C8", PlateAmount=0.4, PatchAmount=0.5, CrackWidth=0.08, CrackGlow=0.3,
+            PulseSpeed=0.8, RoughnessLow=0.6, RoughnessHigh=0.85)
+    for key, color in (("Eydora", "#A9D653"), ("Mnemora", "#91B7E8"), ("NarKael", "#C13BFF"), ("Gold", "#F2E6C8")):
+        surface("MI_ELHeartGlow" + key, surface_master, "#101014", "#1C1C24", color, FlatGlow=0.9, PulseSpeed=1.2)
+    make_instance("MI_ELSkyHeart", sky_master, {"SmokeScale": 0.5},
+                  {"ZenithColor": linear("#040408"), "HorizonColor": linear("#1E1830"), "SmokeColor": linear("#2A2440")})
+
+
 def create_dimension_sets_only():
-    """Only the Amber, Silicon, Archive and Entropy sets, on the masters already made (env EL_MATERIAL_SETS=dimensions): nothing else is rebuilt."""
+    """Only the Amber, Silicon, Archive, Entropy, River, Heart and Abyss sets, on the masters already made (env EL_MATERIAL_SETS=dimensions): nothing else is rebuilt."""
     surface_master = unreal.load_asset(MATERIALS + "/M_ELSurface")
     glass_master = unreal.load_asset(MATERIALS + "/M_ELGlass")
     sky_master = unreal.load_asset(MATERIALS + "/M_ELSkyDome")
@@ -515,6 +544,10 @@ def create_dimension_sets_only():
     create_silicon_set(surface_master, glass_master, sky_master)
     create_archive_set(surface_master, glass_master, sky_master)
     create_entropy_set(surface_master, glass_master, sky_master)
+    create_river_set(surface_master, glass_master, sky_master)
+    create_heart_set(surface_master, glass_master, sky_master)
+    # The portal of the Heart of the Rift (MI_ELPortalHeart...) lives in the Abyss set.
+    create_abyss_set(surface_master, glass_master, sky_master)
     log("Done")
 
 
@@ -533,6 +566,8 @@ def main():
     create_silicon_set(surface_master, glass_master, sky_master)
     create_archive_set(surface_master, glass_master, sky_master)
     create_entropy_set(surface_master, glass_master, sky_master)
+    create_river_set(surface_master, glass_master, sky_master)
+    create_heart_set(surface_master, glass_master, sky_master)
     log("Done")
 
 

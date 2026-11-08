@@ -34,6 +34,17 @@ public:
 	UFUNCTION(Client, Reliable)
 	void ClientBankAttempt(const FELWallet& Kept, const FString& RunId, int32 Depth, uint8 Outcome);
 
+	/** The host: a Guardian fell in this attempt; this machine's profile remembers it (GDD 26.4: three open the Heart of the Rift). */
+	UFUNCTION(Client, Reliable)
+	void ClientNoteGuardian(FName Code);
+
+	/** The host: the Heart of the Rift is closed; this machine's profile remembers it. */
+	UFUNCTION(Client, Reliable)
+	void ClientNoteFinale();
+
+	/** Server: a leaving player's hero is written down as it is before it goes (GDD 22.13: a rejoin brings it back so, never fresher). */
+	virtual void PawnLeavingGame() override;
+
 	/** Text of the current center-screen message. */
 	const FText& GetCenterMessage() const { return CenterMessage; }
 

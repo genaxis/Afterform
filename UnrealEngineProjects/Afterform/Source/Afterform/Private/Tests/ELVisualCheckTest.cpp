@@ -2782,6 +2782,22 @@ bool FELVisualDimensionsTest::RunTest(const FString& Parameters)
 			{ FVector(9000.0f, 6000.0f, 4500.0f), FVector(15000.0f, 13500.0f, 1200.0f) },
 			{ FVector(-8000.0f, 6000.0f, 4500.0f), FVector(-14500.0f, 12500.0f, 1200.0f) },
 			{ FVector(0.0f, 8000.0f, 4000.0f), FVector(0.0f, 17200.0f, 2500.0f) } } },
+		// The River of Captured Faces: overview, start, the Ferry Crossing, the Market, the Toll Bridge, the Execution
+		// Platform, the Accusing Pool.
+		{ TEXT("/Game/Afterform/Maps/L_ELRiver"), TEXT("D5"), {
+			{ FVector(0.0f, -25000.0f, 11000.0f), FVector(0.0f, 3000.0f, 0.0f) },
+			{ FVector(0.0f, -16000.0f, 1500.0f), FVector(0.0f, 0.0f, 1500.0f) },
+			{ FVector(2000.0f, -19000.0f, 2500.0f), FVector(11500.0f, -10000.0f, 0.0f) },
+			{ FVector(0.0f, -9000.0f, 3500.0f), FVector(0.0f, 3000.0f, 600.0f) },
+			{ FVector(9000.0f, 5000.0f, 4500.0f), FVector(15000.0f, 12500.0f, 1200.0f) },
+			{ FVector(-8000.0f, 5000.0f, 4500.0f), FVector(-14500.0f, 12500.0f, 1200.0f) },
+			{ FVector(0.0f, 8000.0f, 4000.0f), FVector(0.0f, 17200.0f, 2500.0f) } } },
+		// The Heart of the Rift: overview, from the pier, from the side, from above.
+		{ TEXT("/Game/Afterform/Maps/L_ELHeart"), TEXT("D9"), {
+			{ FVector(0.0f, -20000.0f, 9000.0f), FVector(0.0f, 0.0f, 1000.0f) },
+			{ FVector(0.0f, -12000.0f, 1500.0f), FVector(0.0f, 0.0f, 2000.0f) },
+			{ FVector(12000.0f, -6000.0f, 3000.0f), FVector(0.0f, 0.0f, 2000.0f) },
+			{ FVector(0.0f, -3000.0f, 15000.0f), FVector(0.0f, 0.0f, 0.0f) } } },
 	};
 	for (const FMapViews& Map : Maps)
 	{

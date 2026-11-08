@@ -226,6 +226,14 @@ public:
 	UPROPERTY()
 	TArray<FString> TreeNodes;
 
+	/** Codes of the Guardians defeated in attempts (GDD 26.4: three open the Heart of the Rift); added in schema 3. */
+	UPROPERTY()
+	TArray<FString> GuardiansDefeated;
+
+	/** Times the Heart of the Rift was closed; added in schema 3. */
+	UPROPERTY()
+	int32 FinalesWon = 0;
+
 	/** True when the player agreed to cloud saves; nothing is sent without it (GDD 23.26). */
 	UPROPERTY()
 	bool bCloudConsent = false;
@@ -253,6 +261,10 @@ public:
 	/** Values of the settings by console name. */
 	UPROPERTY()
 	TMap<FString, float> Values;
+
+	/** Address of the last game this machine joined: the co-op page offers to rejoin it (GDD 22.13). */
+	UPROPERTY()
+	FString LastHost;
 };
 
 /** The header of every save file (sheet SAVE DATA). */
@@ -355,7 +367,7 @@ struct FELSaveRead
 namespace ELSaveFiles
 {
 	/** Schema of the data this build writes. */
-	inline constexpr int32 SchemaVersion = 2;
+	inline constexpr int32 SchemaVersion = 3;
 
 	/** Saves are not limited (decision of 2026-11-02); this only guards the file names against nonsense numbers. */
 	inline constexpr int32 MaxProfileSlot = 9999;

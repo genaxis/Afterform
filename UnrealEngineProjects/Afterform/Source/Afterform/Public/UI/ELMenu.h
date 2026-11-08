@@ -86,6 +86,9 @@ enum class EELMenuCommand : uint8
 	/** Joins the host at the typed address. */
 	Join,
 
+	/** Joins the last game this machine joined again (GDD 22.13: back into the attempt after a severed thread). */
+	Rejoin,
+
 	/** Opens the settings. */
 	OpenSettings,
 

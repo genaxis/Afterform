@@ -63,6 +63,10 @@ struct AFTERFORM_API FELProjectileSettings
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Projectile")
 	FLinearColor Color = FLinearColor(1.0f, 0.35f, 0.05f);
 
+	/** Masked Eel: a hero hit wears a mask for this many seconds (no Awakening). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Projectile", meta = (ClampMin = "0"))
+	float MaskSeconds = 0.0f;
+
 	/** Glitch Archer: the shot jerks this many degrees left or right once, a quarter to a half of the way (0 = straight). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Projectile", meta = (ClampMin = "0"))
 	float GlitchTurn = 0.0f;

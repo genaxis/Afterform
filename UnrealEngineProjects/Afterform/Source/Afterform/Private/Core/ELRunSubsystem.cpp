@@ -24,6 +24,9 @@ namespace ELRunSettings
 	/** Above 0: every attempt uses this seed, so a run can be repeated. */
 	static TAutoConsoleVariable<int32> FixedSeed(TEXT("Afterform.Run.Seed"), 0, TEXT("Above 0: every attempt uses this seed."));
 
+	/** 1: the Heart of the Rift is open without three Guardians (for testers). */
+	static TAutoConsoleVariable<int32> FinaleOpen(TEXT("Afterform.Finale.Open"), 0, TEXT("1: the Heart of the Rift is open without three defeated Guardians."));
+
 	/** Key of the person at this machine: a name may change between launches, a profile may not lose its owner. */
 	static const TCHAR* LocalKey = TEXT("Local");
 
@@ -237,7 +240,9 @@ void UELRunSubsystem::NoteGoalDone(float Seconds)
 FELWallet UELRunSubsystem::ScaleReward(const FELWallet& Reward) const
 {
 	FELWallet Scaled = Reward;
-	Scaled.Echoes = FMath::RoundToInt(Reward.Echoes * ELRoute::GetEchoBonus(GetInstabilityLevel()));
+	// A Treasure portal: Echoes are worth half again in its dimension (2026-11-08).
+	const float Treasure = GetDimensionPortalType() == EELPortalType::Treasure ? 1.5f : 1.0f;
+	Scaled.Echoes = FMath::RoundToInt(Reward.Echoes * ELRoute::GetEchoBonus(GetInstabilityLevel()) * Treasure);
 	return Scaled;
 }
 
@@ -316,6 +321,7 @@ void UELRunSubsystem::FinishAttempt(EELAttemptOutcome Outcome)
 	}
 	LastOutcome = Outcome;
 	LastDepth = Run.RouteDepth;
+	bLastFinale = Outcome == EELAttemptOutcome::Victory && Run.EnteredPortal.Action == EELPortalAction::FinalRift;
 	if (Run.Seed != 0)
 	{
 		WriteBank(Run.RunId, Run.RouteDepth, Outcome);
@@ -343,6 +349,63 @@ void UELRunSubsystem::WriteBank(const FString& RunId, int32 Depth, EELAttemptOut
 	++Profile->AttemptsTotal;
 	Save->SaveProfileAtomic();
 	Save->ClearRunSave();
+}
+
+bool UELRunSubsystem::IsFinaleOpen() const
+{
+	return ELRunSettings::FinaleOpen.GetValueOnGameThread() > 0 || GetGuardiansDefeated() >= GuardiansForFinale;
+}
+
+bool UELRunSubsystem::IsFinaleDone() const
+{
+	const UELSaveSubsystem* Save = GetGameInstance()->GetSubsystem<UELSaveSubsystem>();
+	return Save && Save->GetProfile() && Save->GetProfile()->FinalesWon > 0;
+}
+
+int32 UELRunSubsystem::GetGuardiansDefeated() const
+{
+	const UELSaveSubsystem* Save = GetGameInstance()->GetSubsystem<UELSaveSubsystem>();
+	return Save && Save->GetProfile() ? Save->GetProfile()->GuardiansDefeated.Num() : 0;
+}
+
+bool UELRunSubsystem::NoteGuardian(FName Code)
+{
+	UELSaveSubsystem* Save = GetGameInstance()->GetSubsystem<UELSaveSubsystem>();
+	UELProfileSave* Profile = Save ? Save->GetProfile() : nullptr;
+	if (!Profile || Code.IsNone() || Profile->GuardiansDefeated.Contains(Code.ToString()))
+	{
+		return false;
+	}
+	const bool bWasOpen = IsFinaleOpen();
+	Profile->GuardiansDefeated.Add(Code.ToString());
+	Save->SaveProfileAtomic();
+	return !bWasOpen && IsFinaleOpen();
+}
+
+void UELRunSubsystem::NoteFinale()
+{
+	UELSaveSubsystem* Save = GetGameInstance()->GetSubsystem<UELSaveSubsystem>();
+	if (UELProfileSave* Profile = Save ? Save->GetProfile() : nullptr)
+	{
+		++Profile->FinalesWon;
+		Save->SaveProfileAtomic();
+	}
+}
+
+void UELRunSubsystem::BeginFinale()
+{
+	BeginAttempt();
+	FELPortalSpec Heart;
+	Heart.Action = EELPortalAction::FinalRift;
+	Heart.Type = EELPortalType::Normal;
+	Heart.bActive = true;
+	Heart.Dimension = ELAbyssGenerator::HeartDimension;
+	Heart.RiskTier = 5;
+	Heart.RewardTier = 5;
+	Heart.Seed = Run.Seed;
+	// The Heart is the culmination of its own attempt (GDD 26.4): the goal there is its boss, and only the way home follows.
+	Run.RouteDepth = DimensionsPerAttempt - 1;
+	EnterPortal(Heart);
 }
 
 const TArray<FString>& UELRunSubsystem::GetTreeNodes() const

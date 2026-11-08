@@ -203,14 +203,15 @@ def create(ctx):
     documents = {"hit": {"damage": 12.0, "posture_damage": 12.0}, "shape": circle, "size": 140.0 * S, "reach": 0.0,
                  "trigger_distance": 1800.0 * S, "windup_time": 1.6, "recovery_time": 0.7, "cooldown": 1.5,
                  "placement": on_targets, "marker_count": 4, "marker_scatter": 400.0 * S, "redact_seconds": 5.0}
-    # The 15.8 m static model is centered on the capsule (576 cm x 2.75); the great mask sits 7.3 m over the center.
+    # The 17.1 m static model (heavy since 2026-11-08) is centered on the capsule (576 cm x 2.95); the great mask sits 7.1 m
+    # over the center.
     # (GUARDIANENEMY_90006: judges the player's actions in combat but always provides a readable alternative; tests
     # discipline and understanding of the rules.) Weak point: the great mask at the pivot of the beam.
     ordis = make_enemy(
         "DA_ELEnemyOrdis", "GUARDIANENEMY_90006", "Aspect of Ordis: Nameless Judgment", unreal.ELEnemyRole.GUARDIAN,
         {"max_health": 2200.0, "max_posture": 420.0, "move_speed": 0.0, "damage_reduction": 0.15},
-        masks, 3200.0 * S, 0.0, unreal.LinearColor(0.7, 0.72, 0.8, 1.0), unreal.Vector(3.0, 3.0, 2.75),
-        weak_point(23.0, 0.0, 243.0, 30.0))
+        masks, 3200.0 * S, 0.0, unreal.LinearColor(0.7, 0.72, 0.8, 1.0), unreal.Vector(3.0, 3.0, 2.95),
+        weak_point(43.0, 0.0, 235.0, 32.0))
     ordis.set_editor_property("stationary", True)
     ordis.set_editor_property("static_model", unreal.load_asset(art + "Ordis/SM_ELOrdis"))
     ordis.set_editor_property("landmark_model", unreal.load_asset(art + "Ordis/SM_ELOrdisBeacon"))

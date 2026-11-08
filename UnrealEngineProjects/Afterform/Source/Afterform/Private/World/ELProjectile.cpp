@@ -1,5 +1,6 @@
 #include "World/ELProjectile.h"
 
+#include "Characters/ELHeroCharacter.h"
 #include "AbilitySystem/Abilities/ELAbilityEnemyAttack.h"
 #include "AbilitySystem/ELAbilitySystemComponent.h"
 #include "Characters/ELCharacterBase.h"
@@ -180,6 +181,10 @@ void AELProjectile::OnSphereOverlap(UPrimitiveComponent* OverlappedComponent, AA
 			if (Settings.MarkSeconds > 0.0f)
 			{
 				TargetElAbilitySystem->ApplyTimedTags(FGameplayTagContainer(ELGameplayTags::StateMarked), Settings.MarkSeconds, true);
+			}
+			if (Settings.MaskSeconds > 0.0f && Cast<AELHeroCharacter>(Target))
+			{
+				TargetElAbilitySystem->ApplyTimedTags(FGameplayTagContainer(ELGameplayTags::StateMasked), Settings.MaskSeconds, true);
 			}
 		}
 	}

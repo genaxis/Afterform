@@ -1,5 +1,6 @@
 #include "Core/ELSessionSubsystem.h"
 
+#include "Core/ELSaveSubsystem.h"
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
@@ -219,6 +220,11 @@ void UELSessionSubsystem::TravelTo(const FString& Address)
 		Port = FString::FromInt(GamePort);
 	}
 	const FString Url = Port.IsEmpty() ? Host : Host + TEXT(":") + Port;
+	// GDD 22.13: the co-op page can bring this machine back to the game it joined.
+	if (UELSaveSubsystem* Save = GetGameInstance()->GetSubsystem<UELSaveSubsystem>())
+	{
+		Save->SetLastHost(Url);
+	}
 	if (APlayerController* Player = GetGameInstance()->GetFirstLocalPlayerController())
 	{
 		Player->ClientTravel(Url, TRAVEL_Absolute);

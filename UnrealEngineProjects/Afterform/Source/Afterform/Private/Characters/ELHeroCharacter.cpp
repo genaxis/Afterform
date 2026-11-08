@@ -343,6 +343,30 @@ const TCHAR* AELHeroCharacter::GetOverloadSlotKey(int32 Slot)
 
 void AELHeroCharacter::OnAbilityActivated(UGameplayAbility* Ability)
 {
+	// What the hero just did (the Borrowed Executioner copies the hero who acted last).
+	if (Ability)
+	{
+		const FGameplayTagContainer& AbilityTags = Ability->GetAssetTags();
+		EELCopyKind Kind = EELCopyKind::None;
+		if (AbilityTags.HasTag(ELGameplayTags::AbilityDash) || AbilityTags.HasTag(ELGameplayTags::AbilitySlide) || AbilityTags.HasTag(ELGameplayTags::AbilityDodge))
+		{
+			Kind = EELCopyKind::Dash;
+		}
+		else if (AbilityTags.HasTag(ELGameplayTags::AbilityBlock))
+		{
+			Kind = EELCopyKind::Guard;
+		}
+		else if (AbilityTags.HasTag(ELGameplayTags::AbilityAttackLight) || AbilityTags.HasTag(ELGameplayTags::AbilityAttackHeavy) || AbilityTags.HasTag(ELGameplayTags::AbilitySkill))
+		{
+			Kind = HasGameplayTag(ELGameplayTags::StateAiming) || AbilityTags.HasTag(ELGameplayTags::AbilityAim) ? EELCopyKind::Shot : EELCopyKind::Strike;
+		}
+		if (Kind != EELCopyKind::None)
+		{
+			LastActionKind = Kind;
+			LastActionTime = GetWorld()->GetTimeSeconds();
+		}
+	}
+
 	const AELEnemyCharacter* Domain = AELEnemyCharacter::FindAmberDomain(this);
 	if (!Ability || !AbilitySystem || !Domain || !HasGameplayTag(ELGameplayTags::StateAmberDomain))
 	{
@@ -843,10 +867,14 @@ void AELHeroCharacter::UpdateMovementStance(float DeltaSeconds)
 		Multiplier *= FMath::Lerp(MomentumStartScale, MomentumTopScale, RunMomentum);
 	}
 	// Held by an Index Hand: the legs drag.
-	// Entropy Engine: the rule of acceleration.
+	// Entropy Engine: the rule of acceleration. River of Captured Faces: a Face Thief took some speed.
 	if (HasGameplayTag(ELGameplayTags::StateHaste))
 	{
 		Multiplier *= 1.3f;
+	}
+	if (HasGameplayTag(ELGameplayTags::StateRobbed))
+	{
+		Multiplier *= 0.8f;
 	}
 	if (HasGameplayTag(ELGameplayTags::StateHeld))
 	{

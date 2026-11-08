@@ -33,6 +33,7 @@ bool FELAbyssGenerationTest::RunTest(const FString& Parameters)
 
 	int32 DifferentPlaces = 0;
 	int32 Damaged[2] = { 0, 0 };
+	TSet<int32> MnemoraDimensions;
 	for (int32 Seed = 1; Seed <= 500; ++Seed)
 	{
 		for (const int32 Risk : { 0, 1 })
@@ -53,12 +54,17 @@ bool FELAbyssGenerationTest::RunTest(const FString& Parameters)
 				Stable += Spec.Type == EELPortalType::Normal ? 1 : 0;
 				Dangerous += Spec.Type == EELPortalType::Elite || Spec.Type == EELPortalType::Cursed ? 1 : 0;
 				Rare += Spec.Type == EELPortalType::Treasure || Spec.Type == EELPortalType::Merchant || Spec.Type == EELPortalType::Event ? 1 : 0;
-				Broken += Spec.Type == EELPortalType::Broken || Spec.Type == EELPortalType::Unstable ? 1 : 0;
+				Broken += Spec.Type == EELPortalType::Unstable ? 1 : 0;
 				Open += Spec.bActive ? 1 : 0;
 				Worlds.Add(Spec.World);
-				if (Spec.bHidden && Spec.Type != EELPortalType::Broken)
+				if (Spec.World == EELPortalWorld::Mnemora)
 				{
-					AddError(FString::Printf(TEXT("Seed %d: only a broken portal may hide its card (GDD 11.9)"), Seed));
+					MnemoraDimensions.Add(Spec.Dimension);
+				}
+				// Owner, 2026-11-08: no broken portals, no dead portals, nothing hidden.
+				if (Spec.Type == EELPortalType::Broken || !Spec.bActive || Spec.bHidden)
+				{
+					AddError(FString::Printf(TEXT("Seed %d: a broken, closed or hidden portal was generated (type %d)"), Seed, int32(Spec.Type)));
 				}
 				if (Spec.bActive && (Spec.Dimension < 0 || Spec.Dimension >= ELAbyssGenerator::DimensionCount))
 				{
@@ -66,7 +72,7 @@ bool FELAbyssGenerationTest::RunTest(const FString& Parameters)
 				}
 			}
 			Damaged[Risk] += Broken;
-			if (Stable < 1 || Stable > 3 || Dangerous > 1 || Rare > 1 || Broken > 1 || Open < 1 || Worlds.Num() != 3)
+			if (Stable < 1 || Stable > 3 || Dangerous > 1 || Rare > 1 || Broken > 1 || Open != Layout.Portals.Num() || Worlds.Num() != 3)
 			{
 				AddError(FString::Printf(TEXT("Seed %d: portal set breaks GDD 11.4 (%d stable, %d dangerous, %d rare, %d broken, %d open, %d worlds)"),
 					Seed, Stable, Dangerous, Rare, Broken, Open, Worlds.Num()));
@@ -121,6 +127,11 @@ bool FELAbyssGenerationTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("The Abyss changes from run to run"), DifferentPlaces > 990);
 	AddInfo(FString::Printf(TEXT("Damaged portals in 500 runs: %d calm, %d at high Instability"), Damaged[0], Damaged[1]));
 	TestTrue(TEXT("Instability brings more damaged portals"), Damaged[1] > Damaged[0]);
+	TestTrue(TEXT("Mnemora leads to the Archive and to the River"), MnemoraDimensions.Contains(ELAbyssGenerator::ArchiveDimension) && MnemoraDimensions.Contains(ELAbyssGenerator::RiverDimension) && MnemoraDimensions.Num() == 2);
+	for (const EELPortalType Type : { EELPortalType::Elite, EELPortalType::Merchant, EELPortalType::Treasure, EELPortalType::Event, EELPortalType::Cursed, EELPortalType::Unstable })
+	{
+		TestFalse(TEXT("Every scenario promises its effect"), ELAbyssGenerator::GetTypeEffect(Type).IsEmpty());
+	}
 
 	// Each type has its own outline (GDD 5.10: shape, not only color).
 	TSet<int32> Shapes;

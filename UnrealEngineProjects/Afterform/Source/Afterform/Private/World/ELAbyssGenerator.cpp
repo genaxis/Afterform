@@ -40,7 +40,7 @@ namespace ELAbyssRules
 		{ EELPortalType::Unstable, 3, 3, 15 }
 	};
 
-	/** Fills a portal from its type and world. All three worlds have dimensions: Eydora three, Mnemora the Archive, Nar-Kael the Entropy Engine. */
+	/** Fills a portal from its type and world. All three worlds have dimensions: Eydora three, Mnemora the Archive and the River, Nar-Kael the Entropy Engine. */
 	static FELPortalSpec MakeSpec(EELPortalWorld World, EELPortalType Type, FRandomStream& Random)
 	{
 		FELPortalSpec Spec;
@@ -56,18 +56,20 @@ namespace ELAbyssRules
 				Spec.InstabilityDelta = Row.Instability;
 			}
 		}
-		Spec.bActive = World == EELPortalWorld::Eydora || World == EELPortalWorld::Mnemora || World == EELPortalWorld::NarKael;
+		// Every portal opens (owner, 2026-11-08: no dead portals in the Abyss).
+		Spec.bActive = true;
 		if (World == EELPortalWorld::Eydora)
 		{
 			Spec.Dimension = Random.RandHelper(ELAbyssGenerator::EydoraDimensions);
 		}
 		else
 		{
-			// Mnemora and Nar-Kael have one open dimension each: no random number is drawn, so old seeds keep their layouts.
-			Spec.Dimension = World == EELPortalWorld::Mnemora ? ELAbyssGenerator::ArchiveDimension
-				: World == EELPortalWorld::NarKael ? ELAbyssGenerator::EntropyDimension : -1;
+			// Mnemora's two dimensions follow a high bit of the portal's own seed (its low bits are always zero), Nar-Kael has one: no new random number is drawn, so old
+			// seeds keep their layouts.
+			Spec.Dimension = World == EELPortalWorld::Mnemora ? (((Spec.Seed >> 12) & 1) == 0 ? ELAbyssGenerator::ArchiveDimension : ELAbyssGenerator::RiverDimension)
+				: ELAbyssGenerator::EntropyDimension;
 		}
-		Spec.bHidden = Type == EELPortalType::Broken;
+		Spec.bHidden = false;
 		return Spec;
 	}
 
@@ -143,7 +145,11 @@ FELAbyssLayout ELAbyssGenerator::Build(int32 Seed, float Instability)
 	}
 	if (Random.FRand() < (Instability >= RiskyInstability ? DamagedChanceRisky : DamagedChance))
 	{
-		Specs.Add(MakeSpec(AnyWorld[Random.RandHelper(3)], Random.FRand() < 0.5f ? EELPortalType::Broken : EELPortalType::Unstable, Random));
+		// The damaged slot is always the torn portal now: a broken one promised nothing (owner, 2026-11-08). Its old draw stays,
+		// so the seeds keep their layouts.
+		const EELPortalWorld DamagedWorld = AnyWorld[Random.RandHelper(3)];
+		Random.FRand();
+		Specs.Add(MakeSpec(DamagedWorld, EELPortalType::Unstable, Random));
 	}
 
 	// The places around the landing platform are shuffled, so the portals move from run to run (GDD 8.2).
@@ -219,6 +225,12 @@ FString ELAbyssGenerator::GetDimensionMap(int32 Dimension)
 	case 4:
 		// The first dimension of Nar-Kael (2026-11-08).
 		return TEXT("/Game/Afterform/Maps/L_ELEntropy");
+	case 5:
+		// The second dimension of Mnemora (2026-11-08).
+		return TEXT("/Game/Afterform/Maps/L_ELRiver");
+	case 9:
+		// The finale (GDD 26.4).
+		return TEXT("/Game/Afterform/Maps/L_ELHeart");
 	default:
 		// The Forge as a dimension of its own since 2026-11-07 (L_ELTestArena stays the testers' arena).
 		return TEXT("/Game/Afterform/Maps/L_ELForge");
@@ -239,6 +251,10 @@ FText ELAbyssGenerator::GetDimensionName(int32 Dimension)
 		return NSLOCTEXT("Afterform", "DimensionArchive", "Archive of the Nameless");
 	case 4:
 		return NSLOCTEXT("Afterform", "DimensionEntropy", "Entropy Engine");
+	case 5:
+		return NSLOCTEXT("Afterform", "DimensionRiver", "River of Captured Faces");
+	case 9:
+		return NSLOCTEXT("Afterform", "DimensionHeart", "Heart of the Rift");
 	default:
 		return NSLOCTEXT("Afterform", "DimensionNone", "not open yet");
 	}
@@ -246,7 +262,7 @@ FText ELAbyssGenerator::GetDimensionName(int32 Dimension)
 
 EELPortalWorld ELAbyssGenerator::GetDimensionWorld(int32 Dimension)
 {
-	return Dimension == ArchiveDimension ? EELPortalWorld::Mnemora : Dimension == EntropyDimension ? EELPortalWorld::NarKael : EELPortalWorld::Eydora;
+	return Dimension == ArchiveDimension || Dimension == RiverDimension ? EELPortalWorld::Mnemora : Dimension == EntropyDimension ? EELPortalWorld::NarKael : EELPortalWorld::Eydora;
 }
 
 FText ELAbyssGenerator::GetWorldName(EELPortalWorld World)
@@ -282,6 +298,28 @@ FText ELAbyssGenerator::GetTypeName(EELPortalType Type)
 		return NSLOCTEXT("Afterform", "PortalUnstable", "Unstable");
 	default:
 		return NSLOCTEXT("Afterform", "PortalNormal", "Combat");
+	}
+}
+
+FText ELAbyssGenerator::GetTypeEffect(EELPortalType Type)
+{
+	// Portals with meaning (owner, 2026-11-08): every scenario changes its dimension in a way the card can promise.
+	switch (Type)
+	{
+	case EELPortalType::Elite:
+		return NSLOCTEXT("Afterform", "PortalEffectElite", "Enemies: health x1.5, blows +25%; richer artifacts");
+	case EELPortalType::Merchant:
+		return NSLOCTEXT("Afterform", "PortalEffectMerchant", "Shop: prices -30%, a fourth artifact");
+	case EELPortalType::Treasure:
+		return NSLOCTEXT("Afterform", "PortalEffectTreasure", "Echoes x1.5, one more artifact to choose");
+	case EELPortalType::Event:
+		return NSLOCTEXT("Afterform", "PortalEffectEvent", "A fallen obelisk: raise it for a gift");
+	case EELPortalType::Cursed:
+		return NSLOCTEXT("Afterform", "PortalEffectCursed", "Blood Debt: blows +20%, healing halved; rich reward");
+	case EELPortalType::Unstable:
+		return NSLOCTEXT("Afterform", "PortalEffectUnstable", "A rule of Nar-Kael holds the whole dimension");
+	default:
+		return FText::GetEmpty();
 	}
 }
 

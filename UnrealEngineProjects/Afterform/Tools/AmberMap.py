@@ -30,6 +30,7 @@ import unreal
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 import ForgeLook as look  # noqa: E402
 import ForgeMap as kit  # noqa: E402
+import MapDressing as dressing  # noqa: E402
 
 MAP_PATH = "/Game/Afterform/Maps/L_ELAmber"
 
@@ -226,6 +227,11 @@ def build():
     goal.set_editor_property("elite_enemy", warden)
     goal.set_editor_property("boss_enemy", core)
     goal.set_actor_label("DimensionGoal")
+
+    # ---------- Dressing (2026-11-08) and the event of an Event portal ----------
+    dressing.dress(cube, ISLANDS, BRIDGES, tower, glow_block, conduit, tower, [(128.0, -5.0, 36.0), (-122.0, 152.0, 36.0), (126.0, 156.0, 36.0)], 1108,
+                   unreal.Color(r=255, g=170, b=80, a=255), lights=((0.0, -55.0, 18.0, 24000.0, 60.0), (0.0, 88.0, 20.0, 24000.0, 55.0)))
+    dressing.place_event(kit.M(32.0, -150.0, 0.0), 0.0, [bruiser, hound], enemy_class)
 
     abyss = look.place(unreal.ELFallZone, kit.M(0.0, 0.0, -50.0))
     abyss.set_editor_property("extent", unreal.Vector(60000.0, 60000.0, 2000.0))

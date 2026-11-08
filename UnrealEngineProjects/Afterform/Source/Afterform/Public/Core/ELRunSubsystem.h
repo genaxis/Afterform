@@ -134,6 +134,36 @@ public:
 	/** The running attempt. */
 	const FELRunState& GetRun() const { return Run; }
 
+	/** Scenario of the portal this dimension was entered through (GDD 11.2; Normal outside an attempt): what the dimension does differently. */
+	EELPortalType GetDimensionPortalType() const { return IsAttemptRunning() ? Run.EnteredPortal.Type : EELPortalType::Normal; }
+
+	/** A key for the player that stays the same on the next map and in the next launch (the game mode greets a returning player by it). */
+	static FString GetPlayerKey(const APlayerState* Player) { return MakePlayerKey(Player); }
+
+	/** True when the Heart of the Rift is open (GDD 26.4): three Guardians defeated in attempts, or the console value Afterform.Finale.Open. */
+	bool IsFinaleOpen() const;
+
+	/** True once the person at this machine has closed the Heart of the Rift. */
+	bool IsFinaleDone() const;
+
+	/** Guardians the person at this machine has defeated in attempts. */
+	int32 GetGuardiansDefeated() const;
+
+	/** The person at this machine defeated a Guardian in an attempt; true when this opened the Heart of the Rift. */
+	bool NoteGuardian(FName Code);
+
+	/** The person at this machine closed the Heart of the Rift. */
+	void NoteFinale();
+
+	/** Server: the team enters the Heart of the Rift: an attempt of one dimension, which is its culmination. */
+	void BeginFinale();
+
+	/** True when the attempt that ended last closed the Heart of the Rift. */
+	bool WasLastFinale() const { return bLastFinale; }
+
+	/** Guardians that open the Heart of the Rift. */
+	static constexpr int32 GuardiansForFinale = 3;
+
 	/** True between the first portal and the end of the attempt. */
 	bool IsAttemptRunning() const { return Run.Seed != 0 && Run.RouteDepth > 0; }
 
@@ -234,6 +264,9 @@ private:
 
 	/** Dimensions the last attempt reached. */
 	int32 LastDepth = 0;
+
+	/** True when the attempt that ended last closed the Heart of the Rift. */
+	bool bLastFinale = false;
 
 	/** Chosen heroes by player key. */
 	UPROPERTY(Transient)

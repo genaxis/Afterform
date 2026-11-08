@@ -154,6 +154,10 @@ public:
 	/** Overload of a key, 0..100 (replicated for the HUD). */
 	float GetSlotOverload(int32 Slot) const { return SlotOverload.IsValidIndex(Slot) ? SlotOverload[Slot] : 0.0f; }
 
+	/** What this hero did last (a strike, a shot, a dash, a guard) and when: the Borrowed Executioner copies it. */
+	EELCopyKind GetLastActionKind() const { return LastActionKind; }
+	float GetLastActionTime() const { return LastActionTime; }
+
 	/** Seconds a shorted-out key stays locked (0 = usable). */
 	float GetSlotLockTime(int32 Slot) const { return SlotLock.IsValidIndex(Slot) ? SlotLock[Slot] : 0.0f; }
 
@@ -252,6 +256,10 @@ protected:
 
 	/** Stamina now (owner and server keep their own copy, both spend in the same predicted abilities). */
 	float Stamina = MaxStamina;
+
+	/** What this hero did last and when (the Borrowed Executioner copies it). */
+	EELCopyKind LastActionKind = EELCopyKind::None;
+	float LastActionTime = -100.0f;
 
 	/** Heavy gravity (Entropy Engine): gravity x1.6, jump speed x0.75. */
 	static constexpr float HeavyGravityScale = 1.6f;

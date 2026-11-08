@@ -1,5 +1,6 @@
 #include "Core/ELPlayerController.h"
 
+#include "Characters/ELHeroCharacter.h"
 #include "Core/ELPlayerState.h"
 #include "Core/ELRunSubsystem.h"
 
@@ -63,6 +64,33 @@ void AELPlayerController::ClientBankAttempt_Implementation(const FELWallet& Kept
 	{
 		Run->BankForGuest(Kept, RunId, Depth, (EELAttemptOutcome)Outcome);
 	}
+}
+
+void AELPlayerController::ClientNoteGuardian_Implementation(FName Code)
+{
+	UELRunSubsystem* Run = UELRunSubsystem::Get(this);
+	if (Run && Run->NoteGuardian(Code))
+	{
+		ClientShowMessage(NSLOCTEXT("Afterform", "FinaleOpened", "Three Guardians have fallen: the Heart of the Rift opens in the Interworld"), 6.0f);
+	}
+}
+
+void AELPlayerController::ClientNoteFinale_Implementation()
+{
+	if (UELRunSubsystem* Run = UELRunSubsystem::Get(this))
+	{
+		Run->NoteFinale();
+	}
+}
+
+void AELPlayerController::PawnLeavingGame()
+{
+	UELRunSubsystem* Run = UELRunSubsystem::Get(this);
+	if (AELHeroCharacter* Hero = Cast<AELHeroCharacter>(GetPawn()); Run && Hero && HasAuthority())
+	{
+		Run->StoreHeroes({ Hero });
+	}
+	Super::PawnLeavingGame();
 }
 
 namespace ELDamageNumbersSettings
@@ -279,6 +307,7 @@ void AELPlayerController::RunMenuLine(int32 Index, int32 Step)
 	case EELMenuCommand::Host:
 	case EELMenuCommand::Join:
 	case EELMenuCommand::JoinFound:
+	case EELMenuCommand::Rejoin:
 		if (Save)
 		{
 			// Each player's progress lives on their own machine (GDD 23.3): playing together needs a save here too.
@@ -307,6 +336,17 @@ void AELPlayerController::RunMenuLine(int32 Index, int32 Step)
 			else if (Item.Command == EELMenuCommand::JoinFound && Sessions)
 			{
 				Sessions->JoinFound(Item.Slot);
+			}
+			else if (Item.Command == EELMenuCommand::Rejoin)
+			{
+				if (Sessions)
+				{
+					Sessions->JoinAddress(Save->GetLastHost());
+				}
+				else
+				{
+					UGameplayStatics::OpenLevel(this, FName(*Save->GetLastHost()));
+				}
 			}
 			else if (!Menu.GetAddress().IsEmpty())
 			{

@@ -53,6 +53,10 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Interworld")
 	FVector ResumeSpot = FVector(-1900.0f, 1500.0f, 0.0f);
 
+	/** Where the portal of the Heart of the Rift stands once three Guardians have fallen (cm): the other side of the Link. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Interworld")
+	FVector FinaleSpot = FVector(1900.0f, 1500.0f, 0.0f);
+
 protected:
 	virtual void BeginPlay() override;
 
@@ -62,6 +66,9 @@ private:
 
 	/** Places the portal of an unfinished attempt, if there is one. */
 	void OfferResume();
+
+	/** Places the portal of the Heart of the Rift when it is open (GDD 26.4) and no attempt waits. */
+	void OfferFinale();
 
 	/** Tells the player about an unfinished attempt and about a profile that needed repair. */
 	void ShowNotes();

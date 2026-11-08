@@ -325,6 +325,45 @@ struct AFTERFORM_API FELBossPhase
 	/** Lens Without a Centre: heroes in range lose their markers (State.Redacted) while this phase holds. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Silicon")
 	bool bLensDomain = false;
+
+	/**
+	 * Masked Toll Collector (Passage Toll): the phase anchors are masks that empower the boss instead of protecting it -
+	 * each one standing makes its blows 20% stronger and it takes 15% less; masks left standing when the phase ends become
+	 * its faces (Foreign Faces).
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|River")
+	bool bAnchorsEmpower = false;
+
+	/** Borrowed Executioner: it copies the action of the hero who acted last (attacks bound by RequiredCopy). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|River")
+	bool bCopyHeroes = false;
+
+	/** Seconds between two copies. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|River", meta = (ClampMin = "1"))
+	float CopyInterval = 8.0f;
+
+	/** It may copy a dash or a guard too (Foreign Sentence); otherwise only a strike or a shot. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|River")
+	bool bCopyDefense = false;
+
+	/** Executioner's Face: chaotic blows (more than five in 2 s from one hero) are punished with Bleeding. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|River")
+	bool bPunishChaos = false;
+
+	/**
+	 * The River That Accuses: the laws judge the team - a broken law floods the ground under the offender, and the boss,
+	 * sealed in this phase, opens only after a whole interval in which nobody broke a law.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|River")
+	bool bCollectiveLaws = false;
+
+	/** Heart of the Rift (Interworld): shards of the Obelisk the heroes must hold; all charged expose the sealed boss. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Finale", meta = (ClampMin = "0"))
+	int32 ObeliskShards = 0;
+
+	/** Seconds of standing beside a shard that charge it. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Finale", meta = (ClampMin = "0.5"))
+	float ShardChargeTime = 6.0f;
 };
 
 /**
@@ -593,6 +632,18 @@ public:
 	/** The Law That Never Existed: static models it changes between with every new set of rules (no stable form). */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Afterform|Entropy")
 	TArray<TObjectPtr<UStaticMesh>> FormModels;
+
+	/** Collector of Faces: an ally falling within this range (cm) gives it a face - stronger blows, more armour, some health (0 = none). */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Afterform|River", meta = (ClampMin = "0"))
+	float CollectRange = 0.0f;
+
+	/** Most faces it can wear. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Afterform|River", meta = (ClampMin = "0"))
+	int32 MaxFaces = 5;
+
+	/** Duelist of the Red River: it fights one hero at a time; blows from the others deal 30% and cause Bleeding, chaotic blows too. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Afterform|River")
+	bool bDuelist = false;
 
 	/** Baked clips of the model by clip name (filled by the console command Afterform.BakeAnimations). */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Afterform|Model")

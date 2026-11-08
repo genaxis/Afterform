@@ -51,6 +51,12 @@ public:
 	/** The team takes an unfinished attempt up again: back to the dimension it stopped in (GDD 23.14). */
 	void BeginResume();
 
+	/** The team enters the Heart of the Rift (GDD 26.4): an attempt of its own. */
+	void BeginFinale();
+
+	/** A player left: everyone is told the thread to them is severed (GDD 22.14); a player who comes back is greeted. */
+	virtual void Logout(AController* Exiting) override;
+
 	/** Sends a center-screen message to every player. */
 	void BroadcastMessage(const FText& Message, float Duration) const;
 
@@ -120,4 +126,7 @@ private:
 
 	/** True when the attempt that just ended was a real run: the defeat leads home. */
 	bool bDefeatGoesHome = false;
+
+	/** Keys of the players who left this map; one who comes back is greeted (GDD 22.13). */
+	TSet<FString> SeveredKeys;
 };

@@ -4,10 +4,12 @@
 #include "Core/ELArtifacts.h"
 #include "Core/ELRouteRules.h"
 #include "GameFramework/Actor.h"
+#include "World/ELAbyssTypes.h"
 #include "ELDimensionGoal.generated.h"
 
 class AELPlayerState;
 class AELRewardShard;
+class UAbilitySystemComponent;
 class UELEnemyData;
 
 /** Where a dimension stands in its cycle (GDD 9.2). */
@@ -77,6 +79,18 @@ public:
 	/** Server: writes down what stands here and confirms the attempt: a goal, a taken reward and a purchase cannot be lost or repeated. */
 	void SaveProgress();
 
+	/** Scenario of the portal the team came through (GDD 11.2): what this dimension does differently. Replicated for the HUD. */
+	EELPortalType GetPortalType() const { return PortalType; }
+
+	/** Rules of Nar-Kael that hold the whole dimension (an Unstable portal), a mask of ELRules::Bit. Replicated for the HUD. */
+	uint8 GetDimensionRules() const { return DimensionRules; }
+
+	/** True in the Heart of the Rift (GDD 26.4). */
+	bool IsFinale() const { return bFinale; }
+
+	/** Server: the fallen obelisk of an Event portal stands again: every player gets a free artifact beside it. */
+	void OfferEventReward(const FVector& Where);
+
 	/** Elite of this dimension: the usual goal. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Goal")
 	TObjectPtr<UELEnemyData> EliteEnemy;
@@ -121,6 +135,15 @@ private:
 
 	/** Server: places the exits. */
 	void OpenExits();
+
+	/** Server: what the portal keeps up in this dimension: the Blood Debt of a Cursed portal, the rule of an Unstable one. */
+	void UpdatePortalEffects();
+
+	/** Server: tells everyone what the portal of this dimension changes. */
+	void AnnouncePortal();
+
+	/** A shop price as the portal changes it: a Merchant portal sells for 30% less. */
+	int32 GetShopPrice(int32 Price) const;
 
 	/** Server: places the free choice of one artifact of three. */
 	void OfferChoice();
@@ -173,6 +196,23 @@ private:
 	/** True when this dimension is the culmination. */
 	UPROPERTY(Replicated)
 	bool bCulmination = false;
+
+	/** Scenario of the portal the team came through. */
+	UPROPERTY(Replicated)
+	EELPortalType PortalType = EELPortalType::Normal;
+
+	/** Rules of Nar-Kael that hold the whole dimension. */
+	UPROPERTY(Replicated)
+	uint8 DimensionRules = 0;
+
+	/** True in the Heart of the Rift. */
+	UPROPERTY(Replicated)
+	bool bFinale = false;
+
+	/** Server: heroes that carry this dimension's Blood Debt, heavy gravity and acceleration (one count of each tag). */
+	TArray<TWeakObjectPtr<UAbilitySystemComponent>> DebtHeroes;
+	TArray<TWeakObjectPtr<UAbilitySystemComponent>> GravityHeroes;
+	TArray<TWeakObjectPtr<UAbilitySystemComponent>> HasteHeroes;
 
 	/** Server: the enemy that must fall. */
 	UPROPERTY(Transient)

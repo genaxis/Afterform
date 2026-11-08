@@ -161,6 +161,14 @@ void FELMenu::Build(const APlayerController* Owner)
 		BrowseLine.Detail = LOCTEXT("BrowseDetail", "The same network, or a virtual one (Radmin VPN, ZeroTier) over the internet");
 		Items.Add(BrowseLine);
 		Items.Add(Line(LOCTEXT("JoinGame", "Join by address"), EELMenuCommand::OpenJoin));
+		// GDD 22.13: back into the game whose thread was severed.
+		const UELSaveSubsystem* LastGame = UELSaveSubsystem::Get(Owner);
+		if (LastGame && !LastGame->GetLastHost().IsEmpty())
+		{
+			FELMenuItem RejoinLine = Line(LOCTEXT("Rejoin", "Rejoin the last game"), EELMenuCommand::Rejoin);
+			RejoinLine.Detail = FText::Format(LOCTEXT("RejoinDetail", "{0}: your hero comes back as it left"), FText::FromString(LastGame->GetLastHost()));
+			Items.Add(RejoinLine);
+		}
 		Items.Add(Line(LOCTEXT("Back", "Back"), EELMenuCommand::Back));
 		break;
 	}

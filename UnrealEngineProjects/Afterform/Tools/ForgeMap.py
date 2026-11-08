@@ -287,6 +287,12 @@ def build():
     goal.set_actor_label("DimensionGoal")
 
     # ---------- The abyss under the islands: a fall costs 15% health and returns the hero to the last ground ----------
+    # ---------- Dressing (2026-11-08) and the event of an Event portal ----------
+    import MapDressing as dressing
+    dressing.dress(cube, ISLANDS, BRIDGES, iron, hot, molten, iron, [(140.0, 35.0, 36.0), (-120.0, 160.0, 36.0), (125.0, 168.0, 36.0)], 1107,
+                   unreal.Color(r=255, g=140, b=70, a=255), lights=((0.0, -40.0, 18.0, 26000.0, 60.0), (0.0, 105.0, 22.0, 24000.0, 50.0)))
+    dressing.place_event(M(55.0, -85.0, 0.0), 0.0, [worker, runner], enemy_class)
+
     abyss = look.place(unreal.ELFallZone, M(0.0, 0.0, -50.0))
     abyss.set_editor_property("extent", unreal.Vector(60000.0, 60000.0, 2000.0))
     abyss.set_actor_label("Abyss")

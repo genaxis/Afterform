@@ -30,6 +30,10 @@ import ArchiveMap  # noqa: E402
 import ArchiveRoster  # noqa: E402
 import EntropyMap  # noqa: E402
 import EntropyRoster  # noqa: E402
+import HeartMap  # noqa: E402
+import HeartRoster  # noqa: E402
+import RiverMap  # noqa: E402
+import RiverRoster  # noqa: E402
 import types  # noqa: E402
 
 # GDD 5.6: 1 voxel = 10 cm, heroes are ~5.8 m tall. Distances below are written at human scale and multiplied by S.
@@ -2018,6 +2022,9 @@ def main():
     # The Guardian of the Silicon Terraces and the Entropy Engine (Tools/EntropyRoster.py).
     EntropyRoster.create_lens(roster)
     EntropyRoster.create(roster)
+    # The River of Captured Faces and the Heart of the Rift (Tools/RiverRoster.py, Tools/HeartRoster.py; 2026-11-08).
+    RiverRoster.create(roster)
+    HeartRoster.create(roster)
     hans = create_hans()
     gwil = create_gwil()
     gark = create_gark()
@@ -2046,6 +2053,9 @@ def main():
     ArchiveMap.build()
     # The Entropy Engine (L_ELEntropy).
     EntropyMap.build()
+    # The River of Captured Faces (L_ELRiver) and the Heart of the Rift (L_ELHeart).
+    RiverMap.build()
+    HeartMap.build()
     # Texts written here have no localization key: give them one, or the Russian game shows them in English (LOC-02).
     unreal.SystemLibrary.execute_console_command(None, "Afterform.Loc.KeyAssetTexts")
     log("Done")

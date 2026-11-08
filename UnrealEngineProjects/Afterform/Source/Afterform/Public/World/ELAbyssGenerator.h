@@ -46,8 +46,11 @@ namespace ELAbyssGenerator
 	/** Half width of a portal's island in cells. */
 	static constexpr int32 IslandHalfCells = 2;
 
-	/** Number of dimensions that exist as maps: 0-2 of Eydora, 3 = the Archive of the Nameless (Mnemora), 4 = the Entropy Engine (Nar-Kael). */
-	static constexpr int32 DimensionCount = 5;
+	/**
+	 * Number of dimensions an attempt can draw: 0-2 of Eydora, 3 = the Archive of the Nameless and 5 = the River of Captured
+	 * Faces (Mnemora), 4 = the Entropy Engine (Nar-Kael). The Heart of the Rift (HeartDimension) stands apart: no draw reaches it.
+	 */
+	static constexpr int32 DimensionCount = 6;
 
 	/** Number of Eydora's dimensions (the first ones of the list). */
 	static constexpr int32 EydoraDimensions = 3;
@@ -57,6 +60,12 @@ namespace ELAbyssGenerator
 
 	/** The dimension of Nar-Kael that exists as a map (the Entropy Engine). */
 	static constexpr int32 EntropyDimension = 4;
+
+	/** The second dimension of Mnemora (the River of Captured Faces, 2026-11-08). */
+	static constexpr int32 RiverDimension = 5;
+
+	/** The Heart of the Rift (GDD 26.4): the finale, entered only from the Interworld. */
+	static constexpr int32 HeartDimension = 9;
 
 	/** Instability from which a damaged portal becomes likely (GDD 11.2, 9.8: above "Cracks"). */
 	static constexpr float RiskyInstability = 50.0f;
@@ -81,6 +90,9 @@ namespace ELAbyssGenerator
 
 	/** Name of a portal type for the card. */
 	AFTERFORM_API FText GetTypeName(EELPortalType Type);
+
+	/** What a portal type changes in its dimension, one short line for the card and the goal panel; empty for a plain fight. */
+	AFTERFORM_API FText GetTypeEffect(EELPortalType Type);
 
 	/** Corners of a portal's outline on a unit circle; X across, Y up. Seed gives broken and torn shapes their damage. */
 	AFTERFORM_API TArray<FVector2D> MakePortalOutline(EELPortalType Type, int32 Seed);

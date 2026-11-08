@@ -209,6 +209,39 @@ public:
 	/** Order of this heart among the ordered anchors of its boss (Law of Cause; -1 = not an ordered heart). */
 	int32 GetAnchorOrder() const { return AnchorOrder; }
 
+	/** Living empowering masks of the phase (Masked Toll Collector): each one, its blows +20% and the damage it takes -15%. */
+	int32 GetAnchorEmpowerment() const;
+
+	/** Faces this enemy wears (Collector of Faces, Toll Collector's Foreign Faces). Replicated for the plate. */
+	int32 GetCollectedFaces() const { return CollectedFaces; }
+
+	/** Server: one more face - stronger blows, more armour, a little health. */
+	void AddCollectedFace();
+
+	/**
+	 * Server, from the damage of a hero's blow: the share of the damage it deals. A Duelist takes its first striker as its
+	 * opponent and takes 30% from anybody else (with Bleeding for them); chaotic blows - more than five in 2 s - bleed.
+	 */
+	float JudgeDuelHit(AELHeroCharacter* Source);
+
+	/** The hero this Duelist fights, or null. */
+	AELHeroCharacter* GetDuelOpponent() const { return DuelOpponent.Get(); }
+
+	/** Server: a Face Thief took something from a hero; it is given back early if the thief dies. */
+	void NoteStolen(UAbilitySystemComponent* Hero, FActiveGameplayEffectHandle Handle);
+
+	/** What the Borrowed Executioner copies now. Replicated for the HUD. */
+	EELCopyKind GetCopiedKind() const { return CopiedKind; }
+
+	/** Server, tests: copies this action now, as if from this hero. */
+	void CopyKind(EELCopyKind Kind, const AELHeroCharacter* From);
+
+	/** Living shards of the Obelisk of this boss (Heart of the Rift). */
+	int32 GetShardCount() const;
+
+	/** Server, tests: fills every shard of the Obelisk. */
+	void ChargeAllShards();
+
 	/** Server: a hero stood at the end of the true path when the warning ended - the sealed boss is exposed. */
 	void ExposeOnTruePath();
 
@@ -738,6 +771,71 @@ private:
 
 	/** Shows the static model of the current form. */
 	void ApplyForm();
+
+	/** Faces worn. */
+	UPROPERTY(Replicated)
+	int32 CollectedFaces = 0;
+
+	/** The Duelist's opponent. */
+	TWeakObjectPtr<AELHeroCharacter> DuelOpponent;
+
+	/** When each hero struck it lately (chaotic blows). */
+	TMap<TWeakObjectPtr<AELHeroCharacter>, TArray<float>> RecentHits;
+
+	/** When a hero was last told why its blow did little (no message spam). */
+	float LastDuelMessage = -100.0f;
+
+	/** What a Face Thief took: the heroes and their Robbed effects. */
+	TArray<TPair<TWeakObjectPtr<UAbilitySystemComponent>, FActiveGameplayEffectHandle>> Stolen;
+
+	/** Server: gives back what this thief took. */
+	void ReleaseStolen();
+
+	/** Server: the faces of a fallen enemy go to the Collectors near it. */
+	static void NotifyCollectors(const AELEnemyCharacter* Fallen);
+
+	/** What the Borrowed Executioner copies. */
+	UPROPERTY(Replicated)
+	EELCopyKind CopiedKind = EELCopyKind::None;
+
+	/** Seconds to the next copy. */
+	float CopyTimer = 0.0f;
+
+	/** Server: copies the hero who acted last, in time. */
+	void UpdateCopy(float DeltaSeconds);
+
+	/** The River That Accuses: true when somebody broke a law in this interval. */
+	bool bLawBrokenThisInterval = false;
+
+	/** Server: The River That Accuses opens after a clean interval. */
+	void OpenForCleanInterval();
+
+	/** Shards of the Obelisk of the phase. */
+	TArray<TWeakObjectPtr<class AELObeliskShard>> Shards;
+
+	/** Timer of the exposure the shards give. */
+	FTimerHandle ShardTimer;
+
+	/** True while the shards keep the Heart open. */
+	bool bShardsOpen = false;
+
+	/** Server: places the shards of a phase around the boss and seals it. */
+	void SpawnShards(const FELBossPhase& Phase);
+
+	/** Server: all shards charged - the boss is exposed. */
+	void UpdateShards();
+
+	/** Server: the exposure ended - the shards go dark, the boss is sealed again. */
+	void ResetShards();
+
+	/** Server: removes the shards. */
+	void DestroyShards();
+
+	/** Server: the enemies of an Elite portal are empowered (more health, stronger blows). */
+	void ApplyPortalEmpowerment();
+
+	/** Clients: the empowered look was shown. */
+	bool bEmpowerShown = false;
 
 	/** The terrace field of this boss (Architect of False Steps). Replicated: the guest's boss bar tells what the field asks. */
 	UPROPERTY(Replicated)

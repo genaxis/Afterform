@@ -62,6 +62,11 @@ namespace ELGameplayTags
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(StateHeavyGravity, "State.HeavyGravity", "A rule of the area (Entropy Engine): the hero falls faster and jumps lower.");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(StateHaste, "State.Haste", "A rule of the area (Entropy Engine): the hero moves faster.");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(StateStalled, "State.Stalled", "An Error Leech jammed the hero: no personal resource is gained until it fades.");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(StateEmpowered, "State.Empowered", "An enemy of an Elite portal (or a thief with its loot): more health, blows 25% stronger.");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(StateBloodDebt, "State.BloodDebt", "The curse of a Cursed portal: the hero deals 20% more damage, healing is halved.");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(StateRobbed, "State.Robbed", "A Face Thief stole from the hero: slower until it fades or the thief dies.");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(StateMasked, "State.Masked", "A Masked Eel's mask clings to the hero: no Awakening until it falls off.");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(StateCopiedGuard, "State.CopiedGuard", "The Borrowed Executioner copied a guard: blows on it deal 40%.");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(StateSignaled, "State.Signaled", "Marked by a Signal Moth: enemy attacks lead the hero and ranged windups are shorter.");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(StateCarapaceCrack, "State.CarapaceCrack", "Three stacks of Hans's Fracture: hits deal 25% more health and posture damage.");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(StateChainBound, "State.ChainBound", "Inside Hans's chain zone (Grace of the Fall): slowed, every hit of Hans adds Fracture.");

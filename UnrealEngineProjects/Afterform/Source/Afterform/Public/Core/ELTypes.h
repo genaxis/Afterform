@@ -154,6 +154,35 @@ enum class EELAreaRule : uint8
 	Inversion UMETA(DisplayName = "Inversion")
 };
 
+/**
+ * What the Borrowed Executioner (River of Captured Faces, GDD 15.9) copies from the hero who acted last: a strike, a
+ * shot, a dash or a guard. An attack can be bound to one of them (FELEnemyAttack::RequiredCopy).
+ */
+UENUM(BlueprintType)
+enum class EELCopyKind : uint8
+{
+	/** Nothing copied. */
+	None UMETA(DisplayName = "None"),
+
+	/** A blow at close range. */
+	Strike UMETA(DisplayName = "Strike"),
+
+	/** A shot from afar. */
+	Shot UMETA(DisplayName = "Shot"),
+
+	/** A dash, a slide or a dodge. */
+	Dash UMETA(DisplayName = "Dash"),
+
+	/** A block. */
+	Guard UMETA(DisplayName = "Guard")
+};
+
+namespace ELCopy
+{
+	/** The copied action as messages write it ("strike"). */
+	AFTERFORM_API FText GetName(EELCopyKind Kind);
+}
+
 namespace ELRules
 {
 	/** The rule as the HUD writes it ("HEAVY GRAVITY"). */
@@ -523,6 +552,18 @@ struct AFTERFORM_API FELEnemyAttack
 	/** Glitch Archer: the shot jerks this many degrees left or right once on its way (0 = it flies straight). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|EnemyAttack", meta = (ClampMin = "0"))
 	float GlitchTurn = 0.0f;
+
+	/** Face Thief: a hero hit is Robbed for this many seconds (slower, a part of the resource taken) - unless the thief dies first. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|EnemyAttack", meta = (ClampMin = "0"))
+	float StealSeconds = 0.0f;
+
+	/** Masked Eel: a hero hit wears a mask for this many seconds - no Awakening while it clings. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|EnemyAttack", meta = (ClampMin = "0"))
+	float MaskSeconds = 0.0f;
+
+	/** Borrowed Executioner: the attack is used only while it has copied this action (None = always). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|EnemyAttack")
+	EELCopyKind RequiredCopy = EELCopyKind::None;
 
 	/**
 	 * Mother Traffic Core: the attack is used only while this traffic signal is lit (None = always). A hero hit by a

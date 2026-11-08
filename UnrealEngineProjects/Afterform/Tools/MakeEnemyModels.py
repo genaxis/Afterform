@@ -64,6 +64,12 @@ COLORS = {
     "repair_glow": (110, 255, 120), "heart_red": (255, 70, 70), "heart_amber": (255, 176, 40), "heart_violet": (190, 90, 255),
     # Lens Without a Centre (Silicon Terraces): living glass.
     "lens_white": (230, 240, 248), "lens_shade": (178, 196, 216), "lens_vein": (210, 140, 180),
+    # River of Captured Faces (Mnemora: a red river, white masks taken from the fallen, wet dark skin, rope and steel).
+    "river": (120, 22, 34), "river_dark": (70, 12, 22), "river_light": (168, 44, 52),
+    "mask": (226, 220, 206), "mask_shade": (170, 162, 150), "wet": (46, 54, 62), "wet_light": (78, 88, 98),
+    "steel": (150, 156, 166), "rope": (128, 104, 74), "river_glow": (255, 60, 70), "tear_glow": (190, 230, 255),
+    # Heart of the Rift: a dark shell, the three worlds in its veins and the pale gold of the Interworld.
+    "heart_shell": (40, 38, 52), "heart_shell_light": (78, 74, 96), "eydora_glow": (150, 255, 90), "interworld_glow": (255, 236, 190),
 }
 NAMES = list(COLORS)
 PALETTE = [COLORS[name] + (255,) for name in NAMES]
@@ -125,7 +131,8 @@ class Model:
                   "amber": "amber_dark", "sandstone": "sandstone_dark", "sandstone_light": "sandstone",
                   "silicon": "silicon_dark", "silicon_light": "silicon", "obsidian_light": "obsidian",
                   "parchment": "parchment_dark", "parchment_light": "parchment", "ink_light": "ink_blue", "silver": "silver_dark",
-                  "machine": "machine_dark", "machine_light": "machine", "void_light": "void", "lens_white": "lens_shade"}
+                  "machine": "machine_dark", "machine_light": "machine", "void_light": "void", "lens_white": "lens_shade",
+                  "river": "river_dark", "river_light": "river", "mask": "mask_shade", "wet_light": "wet", "heart_shell_light": "heart_shell"}
         for path, voxels in self.parts.items():
             if "Glow" in path[-1]:
                 continue
@@ -1869,29 +1876,47 @@ def law_seal():
     m.write("LawSeal")
 
 
-# Aspect of Ordis: Nameless Judgment (GUARDIANENEMY_90006): enormous scales assembled from masks and documents. 18 m,
-# a static body. Weak point: the mask at the pivot of the beam.
+# Aspect of Ordis: Nameless Judgment (GUARDIANENEMY_90006): enormous scales assembled from masks and documents. 17 m,
+# a static body. Heavy since 2026-11-08 (owner: "the model looks very thin"): a stepped plinth, a pillar 1.6 m thick, a
+# beam a metre deep, broad pans. Weak point: the great mask at the pivot of the beam.
 def ordis():
     m = Model()
     body = ("Body_0",)
-    m.box(body, -12, 11, -12, 11, 0, 5, ["ink", "ink_blue"])                     # base
-    m.box(body, -4, 3, -4, 3, 6, 140, ["silver", "silver_dark"])                 # pillar
-    m.band(40, 42, ["gold", "gold_dark"], only={body})
-    m.band(100, 102, ["gold", "gold_dark"], only={body})
-    m.box(body, -60, 59, -3, 2, 140, 145, ["gold", "gold_dark", "silver"])       # the beam
-    for x0 in (-60, 49):
-        m.box(body, x0 + 5, x0 + 6, -1, 0, 100, 139, "silver_dark")             # cords
-        page_stack(m, body, x0, x0 + 11, -6, 5, 92, 99)                          # pans heaped with documents
-        for x in range(x0 + 1, x0 + 11, 4):
-            m.box(body, x, x + 2, -7, -7, 95, 98, "parchment_light")
-    # Masks along the pillar and the beam.
-    for z in (30, 60, 90, 120):
-        m.box(body, -3, 2, -6, -5, z, z + 6, ["silver", "parchment_light"])
-        m.put(body, -2, -7, z + 4, "ink")
-        m.put(body, 1, -7, z + 4, "ink")
-    m.box(body, -6, 5, -7, -5, 146, 158, ["silver", "parchment_light"])          # the great mask at the pivot
-    m.box(("BodyGlow_0",), -3, -2, -8, -8, 153, 154, "mnemora_glow")
-    m.box(("BodyGlow_0",), 1, 2, -8, -8, 153, 154, "mnemora_glow")
+    glow = ("BodyGlow_0",)
+    # A stepped plinth of ink stone.
+    m.box(body, -20, 19, -20, 19, 0, 6, ["ink", "ink_blue", "ink"])
+    m.box(body, -15, 14, -15, 14, 7, 12, ["ink_blue", "ink_light"])
+    m.box(body, -11, 10, -11, 10, 13, 18, ["silver_dark", "ink_blue"])
+    # The pillar: thick, banded with gold, covered with documents and the masks of the judged.
+    m.box(body, -8, 7, -8, 7, 19, 132, ["silver", "silver_dark", "silver"])
+    for z0 in (34, 70, 106):
+        m.box(body, -9, 8, -9, 8, z0, z0 + 3, ["gold", "gold_dark"])
+    for (x0, z0) in ((-6, 44), (2, 52), (-5, 80), (1, 88), (-6, 116)):
+        page_stack(m, body, x0, x0 + 4, -9, -9, z0, z0 + 8)
+    for z in (24, 58, 94):
+        mask_face(m, body, glow, -4, 3, -10, z, z + 9, eyes="mnemora_glow")
+        m.box(body, 9, 9, -3, 2, z + 1, z + 8, ["mask", "mask_shade"])
+        m.box(body, -10, -10, -3, 2, z + 1, z + 8, ["mask", "mask_shade"])
+    m.box(body, -11, 10, -11, 10, 128, 136, ["gold", "gold_dark", "silver"])     # the collar under the beam
+    # The beam: 13 m long and a metre deep, heavy caps at its ends.
+    m.box(body, -64, 63, -5, 4, 137, 146, ["gold", "gold_dark", "silver"])
+    for x0 in (-67, 58):
+        m.box(body, x0, x0 + 8, -6, 5, 134, 149, ["gold_dark", "gold"])
+    # Cords and pans heaped with documents and masks.
+    for cx in (-58, 57):
+        for y in (-6, 5):
+            m.box(body, cx - 1, cx, y, y, 100, 136, ["silver_dark", "gold_dark"])
+        m.box(body, cx - 12, cx + 11, -12, 11, 92, 95, ["gold", "gold_dark"])
+        m.carve([body], lambda x, y, z, cx=cx: not (92 <= z <= 95 and abs(x - cx + 0.5) <= 12.5) or (x - cx + 0.5) ** 2 + (y + 0.5) ** 2 <= 12.5 ** 2)
+        page_stack(m, body, cx - 9, cx + 8, -9, 8, 96, 102)
+        m.carve([body], lambda x, y, z, cx=cx: not (96 <= z <= 102 and abs(x - cx + 0.5) <= 9.5 and abs(y + 0.5) <= 9.5)
+                or (x - cx + 0.5) ** 2 + (y + 0.5) ** 2 <= (9.5 - (z - 96) * 0.9) ** 2)
+        for (dx, dz) in ((-5, 101), (3, 102)):
+            m.box(body, cx + dx, cx + dx + 2, -10, -10, dz - 1, dz + 2, ["mask", "mask_shade"])
+    # The great mask at the pivot, set on a silver block.
+    m.box(body, -9, 8, -12, -6, 148, 164, ["silver", "mask_shade"])
+    mask_face(m, body, glow, -10, 9, -13, 147, 165, eyes="mnemora_glow")
+    m.box(body, -6, 5, -6, 5, 165, 170, ["gold", "gold_dark"])                     # its crown
     m.shade_bottoms()
     m.write("Ordis")
 
@@ -2237,7 +2262,396 @@ def law_beacon():
     m.write("LawBeacon")
 
 
+# =============================================================================================
+# River of Captured Faces (Mnemora; GDD 15.9: property theft, bridges, elites). A red river under narrow bridges, white
+# masks taken from the fallen, wet dark skin, rope and steel. Placeholders.
+# =============================================================================================
+
+def mask_face(m, path, glow, x0, x1, y, z0, z1, eyes="river_glow"):
+    """A white mask on the plane y (it reads from the front and the back): two glowing eye slits and a dark mouth."""
+    m.box(path, x0, x1, y, y, z0, z1, ["mask", "mask", "mask_shade"])
+    width, height = x1 - x0 + 1, z1 - z0 + 1
+    eye = max(1, width // 6)
+    top = z0 + (height * 2) // 3
+    for ex in (x0 + width // 4, x1 - width // 4 - eye + 1):
+        m.box(glow, ex, ex + eye - 1, y, y, top, top + max(0, height // 8 - 1), eyes)
+    mouth = z0 + height // 4
+    m.box(path, x0 + width // 3, x1 - width // 3, y, y, mouth, mouth, "river_dark")
+
+
+# Face Thief (COMMONENEMY_50030, status threat): a slender humanoid with stolen masks hanging from its belt. 6.3 m.
+# Weak point: the stolen mask over its face.
+def face_thief():
+    m = Model()
+    coat = ["wet", "wet", "wet_light", "river_dark"]
+    skin = ["wet_light", "wet"]
+    legs(m, 1, 3, (-3, 1, 0, 1), (-1, 1, 2, 24), (-2, 1, 25, 33), "wet", skin, coat)
+    m.box(PELVIS, -5, 4, -2, 2, 31, 35, coat)
+    m.box(ABS, -4, 3, -2, 2, 36, 41, coat)
+    m.box(CHEST, -5, 4, -3, 2, 42, 51, coat)
+    m.band(49, 49, "rope", only={CHEST})
+    m.box(NECK, -1, 0, -1, 0, 52, 53, skin)
+    m.box(HEAD, -2, 1, -3, 1, 54, 61, skin)
+    m.box(HEAD, -3, 2, -2, 2, 60, 63, ["river_dark", "river"])                   # hood
+    mask_face(m, HEAD, (BODY, "HeadGlow_0"), -3, 2, -4, 54, 60)
+    # Stolen masks on its belt, every one a different face.
+    for x, z in ((-5, 30), (-2, 29), (1, 30), (4, 29)):
+        m.box(PELVIS, x, x + 1, -3, -3, z, z + 2, ["mask", "mask_shade"])
+        m.put(PELVIS, x, -3, z + 2, "river_dark")
+    arms(m, (6, 12, -1, 1, 47, 49), (13, 21, -1, 1, 47, 49), (22, 24, -2, 2, 46, 50), coat, skin)
+    # Long fingers that take what is not theirs.
+    for z in (46, 48, 50):
+        m.box(arm("L", "Hand"), 25, 28, -1, -1, z, z, "wet_light")
+        m.box(arm("R", "Hand"), -29, -26, -1, -1, z, z, "wet_light")
+    m.shade_bottoms()
+    m.write("FaceThief")
+
+
+# Bridge Butcher (COMMONENEMY_50031, frontal pressure): a broad butcher with a hook, a stained apron, a sack hood. 7 m.
+# Weak point: the face behind the sack.
+def bridge_butcher():
+    m = Model()
+    apron = ["river", "river_dark", "mask_shade", "river"]
+    skin = ["wet", "wet_light"]
+    legs(m, 3, 7, (-5, 2, 0, 3), (-3, 2, 4, 20), (-3, 3, 21, 31), "wet", skin, ["rope", "wet"])
+    m.box(PELVIS, -9, 8, -5, 5, 28, 36, ["rope", "wet"])
+    m.box(PELVIS, -8, 7, -6, -6, 16, 35, apron)                                   # the stained apron
+    m.box(ABS, -9, 8, -5, 5, 37, 45, skin)
+    m.box(CHEST, -11, 10, -6, 5, 46, 59, skin)
+    m.box(CHEST, -8, 7, -7, -7, 40, 58, apron)
+    m.box(NECK, -2, 1, -2, 1, 60, 61, skin)
+    m.box(HEAD, -4, 3, -4, 3, 62, 70, ["mask_shade", "wet_light"])               # a sack hood
+    mask_face(m, HEAD, (BODY, "HeadGlow_0"), -4, 3, -5, 62, 69)
+    arms(m, (12, 19, -3, 2, 52, 57), (20, 28, -3, 2, 52, 57), (29, 33, -4, 3, 51, 58), skin, skin)
+    # The hook in the right hand: a steel shaft and a hook bent forward.
+    m.box(arm("R", "Hand"), -33, -32, -1, 0, 30, 68, ["steel", "rope"])
+    m.box(arm("R", "Hand"), -33, -32, -6, -1, 30, 31, "steel")
+    m.box(arm("R", "Hand"), -33, -32, -7, -6, 31, 36, "steel")
+    m.box(arm("R", "HandGlow"), -33, -32, -7, -7, 37, 37, "river_glow")
+    # Masks hung over its shoulders.
+    for x in (-10, -6, 5, 9):
+        m.box(CHEST, x, x + 1, -7, -7, 52, 54, ["mask", "mask_shade"])
+    m.shade_bottoms()
+    m.write("BridgeButcher")
+
+
+# Masked Eel (COMMONENEMY_50032, ranged pressure): a long water silhouette standing up from its coiled tail, a mask for a
+# face; it spits masks. 5.6 m. Weak point: the mask.
+def masked_eel():
+    m = Model()
+    scales = ["wet", "wet", "river_dark", "wet_light"]
+    # The tail: both legs are one coil under it.
+    legs(m, 0, 4, (-6, 4, 0, 3), (-3, 3, 4, 14), (-3, 3, 15, 22), scales, scales, scales)
+    m.box(PELVIS, -6, 5, -4, 4, 18, 26, scales)
+    m.box(ABS, -5, 4, -3, 3, 27, 34, scales)
+    m.box(CHEST, -5, 4, -3, 3, 35, 44, scales)
+    m.box(CHEST, -1, 0, 4, 6, 26, 46, "river")                                    # the fin along its back
+    m.box(NECK, -2, 1, -2, 2, 45, 46, scales)
+    m.box(HEAD, -4, 3, -4, 3, 47, 54, scales)
+    mask_face(m, HEAD, (BODY, "HeadGlow_0"), -4, 3, -5, 46, 53)
+    m.box(HEAD, -1, 0, 4, 5, 50, 56, "river")                                      # head fin
+    # Fins instead of arms.
+    arms(m, (6, 9, -1, 1, 38, 40), (10, 13, -1, 1, 38, 40), (14, 16, -2, 2, 37, 41), scales, "river")
+    m.shade_bottoms()
+    m.write("MaskedEel")
+
+
+# Sorrowful Ferryman (COMMONENEMY_50033, space control): a stooped boatman with a pole and a lantern. 6 m (the pole 8 m).
+# Weak point: the face in the hood, with its glowing tear.
+def sorrowful_ferryman():
+    m = Model()
+    cloak = ["wet", "wet", "river_dark", "wet_light"]
+    legs(m, 2, 4, (-3, 1, 0, 1), (-1, 1, 2, 20), (-2, 2, 21, 28), "wet", cloak, cloak)
+    m.box(PELVIS, -6, 5, -3, 3, 22, 32, cloak)
+    m.box(ABS, -5, 4, -4, 2, 33, 39, cloak)
+    # Stooped: the chest and the head lean forward.
+    m.box(CHEST, -6, 5, -6, 1, 40, 49, cloak)
+    m.box(NECK, -1, 0, -6, -4, 49, 50, cloak)
+    m.box(HEAD, -3, 2, -9, -3, 50, 57, ["wet_light", "wet"])
+    m.box(HEAD, -4, 3, -9, -2, 55, 59, ["river_dark", "wet"])                     # wide hood
+    m.box(HEAD, -2, 1, -10, -10, 51, 55, "wet")                                    # the face in shadow
+    m.box((BODY, "HeadGlow_0"), -2, -2, -10, -10, 54, 54, "tear_glow")
+    m.box((BODY, "HeadGlow_0"), 1, 1, -10, -10, 54, 54, "tear_glow")
+    m.box((BODY, "HeadGlow_0"), 1, 1, -10, -10, 51, 53, "tear_glow")              # a tear
+    arms(m, (7, 12, -3, -1, 44, 46), (13, 20, -3, -1, 44, 46), (21, 24, -4, 0, 43, 47), cloak, "wet_light")
+    # The pole in the right hand, longer than the boatman; a lantern hangs from its top.
+    m.box(arm("R", "Hand"), -24, -23, -3, -2, 4, 80, ["rope", "wet_light", "rope"])
+    m.box(arm("R", "Hand"), -26, -21, -3, -2, 74, 75, "rope")
+    m.box(arm("R", "HandGlow"), -27, -26, -3, -2, 69, 72, "tear_glow")
+    m.shade_bottoms()
+    m.write("SorrowfulFerryman")
+
+
+# Collector of Faces (ELITEENEMY_60015, support + status): a tall figure with a fan of masks on its back; the masks of the
+# fallen join the fan. 8.6 m. Weak point: the pale mask in the middle of the fan, on its back.
+def collector_of_faces():
+    m = Model()
+    robe = ["river_dark", "river", "river_dark", "wet"]
+    legs(m, 2, 5, (-4, 1, 0, 2), (-2, 1, 3, 28), (-3, 2, 29, 40), "wet", robe, robe)
+    m.box(PELVIS, -7, 6, -4, 4, 30, 44, robe)
+    m.box(ABS, -6, 5, -3, 3, 45, 52, robe)
+    m.box(CHEST, -8, 7, -4, 4, 53, 66, robe)
+    m.band(64, 64, ["gold", "gold_dark"], only={CHEST})
+    m.box(NECK, -1, 0, -1, 0, 67, 69, "wet_light")
+    m.box(HEAD, -3, 2, -3, 2, 70, 79, ["mask_shade", "wet_light"])
+    mask_face(m, HEAD, (BODY, "HeadGlow_0"), -3, 2, -4, 70, 77)
+    m.box(HEAD, -4, 3, -2, 3, 78, 86, ["gold_dark", "river_dark"])               # a tall crown
+    arms(m, (9, 16, -2, 1, 60, 63), (17, 25, -2, 1, 60, 63), (26, 29, -3, 2, 59, 64), robe, "wet_light")
+    # The fan of masks on its back: a half ring of faces on a gold frame; the one in the middle glows pale.
+    m.box(CHEST, -1, 0, 5, 6, 58, 80, "gold_dark")
+    for index in range(9):
+        a = math.radians(180.0 * index / 8.0)
+        x = int(round(math.cos(a) * 18))
+        z = 66 + int(round(math.sin(a) * 16))
+        m.box(CHEST, min(0, x), max(0, x), 6, 6, z, z, "gold_dark")
+        mask_face(m, CHEST, (BODY, "ChestGlow_0"), x - 2, x + 2, 7, z - 3, z + 3, eyes="tear_glow" if index == 4 else "river_glow")
+    m.shade_bottoms()
+    m.write("CollectorOfFaces")
+
+
+# Duelist of the Red River (ELITEENEMY_60016, frontal pressure): a slender duelist with a long blade, a half mask and a
+# red heart glowing through its breastplate. 7.6 m. Weak point: the heart.
+def duelist_of_the_red_river():
+    m = Model()
+    coat = ["river", "river", "river_dark", "river_light"]
+    skin = ["wet_light", "mask_shade"]
+    legs(m, 1, 3, (-4, 1, 0, 1), (-1, 1, 2, 30), (-2, 1, 31, 40), "wet", ["wet", "wet_light"], coat)
+    m.box(PELVIS, -5, 4, -3, 3, 32, 42, coat)
+    m.box(PELVIS, -5, 4, 2, 4, 14, 41, coat)                                       # long coat tails behind
+    m.box(ABS, -3, 2, -2, 2, 43, 49, coat)                                         # a narrow waist
+    m.box(CHEST, -6, 5, -4, 3, 50, 62, coat)
+    m.box(CHEST, -4, 3, -5, -5, 52, 61, ["river_dark", "wet"])                     # the breastplate
+    m.box((BODY, "ChestGlow_0"), -1, 0, -5, -5, 56, 59, "river_glow")              # the red heart (weak point)
+    m.box(NECK, -1, 0, -1, 0, 63, 64, skin)
+    m.box(HEAD, -2, 1, -3, 1, 65, 73, skin)
+    m.box(HEAD, -3, 2, -2, 2, 72, 76, ["river_dark", "river"])                     # a duelist's hat
+    m.box(HEAD, -2, 1, -4, -4, 68, 71, "mask")                                     # half mask over the eyes
+    arms(m, (7, 13, -1, 1, 57, 59), (14, 21, -1, 1, 57, 59), (22, 24, -2, 2, 56, 60), coat, skin)
+    # The long blade in the right hand.
+    m.box(arm("R", "Hand"), -27, -25, -2, 1, 56, 60, "gold_dark")                  # guard
+    m.box(arm("R", "Hand"), -60, -28, -1, 0, 58, 58, "steel")
+    m.box(arm("R", "HandGlow"), -64, -61, -1, 0, 58, 58, "river_glow")
+    m.shade_bottoms()
+    m.write("DuelistOfTheRedRiver")
+
+
+# Masked Toll Collector (MINIBOSSENEMY_70008): an enormous bridge guardian with a face on its chest, a toll bowl and a
+# gate bar; masks hang from its belt. 12 m. Weak point: the face on its chest.
+def toll_collector():
+    m = Model()
+    stone = ["wet", "wet_light", "river_dark", "wet"]
+    legs(m, 5, 12, (-8, 5, 0, 5), (-6, 4, 6, 30), (-6, 5, 31, 46), "wet", stone, stone)
+    m.box(PELVIS, -15, 14, -8, 8, 42, 56, stone)
+    m.box(ABS, -14, 13, -8, 8, 57, 66, stone)
+    m.box(CHEST, -17, 16, -10, 9, 67, 98, stone)
+    mask_face(m, CHEST, (BODY, "ChestGlow_0"), -9, 8, -11, 70, 88)                 # the face on its chest
+    m.box(NECK, -3, 2, -3, 2, 99, 101, stone)
+    m.box(HEAD, -5, 4, -5, 4, 102, 112, ["wet_light", "wet"])                     # a small blind head
+    m.box(HEAD, -6, 5, -4, 5, 110, 116, ["river_dark", "gold_dark"])              # toll cap
+    arms(m, (18, 28, -4, 3, 86, 94), (29, 40, -4, 3, 86, 94), (41, 47, -5, 4, 85, 95), stone, "wet_light")
+    # A toll bowl in the left hand, a gate bar in the right.
+    m.box(arm("L", "Hand"), 40, 50, -8, 5, 80, 84, ["gold", "gold_dark"])
+    m.box(arm("L", "HandGlow"), 43, 47, -5, 2, 85, 85, "river_glow")
+    m.box(arm("R", "Hand"), -46, -43, -2, 1, 40, 118, ["steel", "rope"])
+    for x in (-13, -8, 6, 11):
+        mask_face(m, PELVIS, (BODY, "PelvisGlow_0"), x - 2, x + 2, -9, 44, 50)
+    m.shade_bottoms()
+    m.write("TollCollector")
+
+
+# Reflection of Gark: Borrowed Executioner (BOSSENEMY_80008): an executioner assembled from stolen faces - Gark's hood
+# and apron, a great axe, faces sewn all over it. 13 m. Weak point: its own face, deep in the hood.
+def borrowed_executioner():
+    m = Model()
+    hide = ["wet", "river_dark", "wet", "wet_light"]
+    legs(m, 4, 9, (-6, 4, 0, 4), (-4, 3, 5, 40), (-4, 4, 41, 58), "wet", hide, hide)
+    m.box(PELVIS, -12, 11, -6, 6, 52, 66, hide)
+    m.box(PELVIS, -11, 10, -7, -7, 30, 64, ["river", "river_dark"])               # the executioner's apron
+    m.box(ABS, -11, 10, -6, 6, 67, 78, hide)
+    m.box(CHEST, -14, 13, -7, 6, 79, 104, hide)
+    m.box(NECK, -2, 1, -2, 1, 105, 108, hide)
+    m.box(HEAD, -6, 5, -6, 5, 109, 121, ["river_dark", "wet"])                    # the hood
+    m.box(HEAD, -4, 3, -7, -7, 112, 120, "wet")
+    m.box((BODY, "HeadGlow_0"), -3, -2, -7, -7, 117, 118, "river_glow")
+    m.box((BODY, "HeadGlow_0"), 1, 2, -7, -7, 117, 118, "river_glow")
+    m.box(HEAD, -7, 6, -5, 6, 122, 130, ["river_dark", "river"])                  # its point
+    m.carve([HEAD], lambda x, y, z: z < 122 or abs(x + 0.5) <= 7.5 - (z - 122) * 0.8)
+    # Stolen faces sewn all over its body.
+    for (x, z) in ((-10, 84), (-4, 93), (4, 86), (9, 97), (-7, 72), (5, 71)):
+        part = CHEST if z >= 79 else ABS
+        mask_face(m, part, (BODY, "ChestGlow_0"), x - 2, x + 2, -8 if z >= 79 else -7, z - 3, z + 3)
+    arms(m, (15, 25, -3, 3, 95, 101), (26, 38, -3, 3, 95, 101), (39, 44, -4, 4, 94, 102), hide, "wet_light")
+    # The great axe in the right hand.
+    m.box(arm("R", "Hand"), -44, -41, -2, 1, 60, 130, ["rope", "wet"])
+    m.box(arm("R", "Hand"), -57, -45, -2, 1, 106, 128, ["steel", "steel", "mask_shade"])
+    m.carve([arm("R", "Hand")], lambda x, y, z: x >= -44 or -45 - x <= 3 + (z - 106) * 0.45)
+    m.box(arm("R", "HandGlow"), -58, -58, -1, 0, 112, 127, "river_glow")
+    m.shade_bottoms()
+    m.write("BorrowedExecutioner")
+
+
+# A mask of the Toll Collector (its phase anchor): a white mask on a post of rope and wet wood. 3.4 m.
+def toll_mask():
+    m = Model()
+    post = ("Anchor_0",)
+    m.box(post, -5, 4, -5, 4, 0, 2, ["wet", "river_dark"])
+    m.box(post, -1, 0, -1, 0, 3, 22, ["rope", "wet"])
+    m.box(post, -6, 5, -1, 0, 18, 19, "rope")
+    mask_face(m, post, ("AnchorGlow_0",), -5, 4, -2, 20, 33)
+    m.write("TollMask")
+
+
+# Aspect of Ordis: The River That Accuses (GUARDIANENEMY_90008): a column of red water rising from its pool, a great mask
+# in it and two arms of water reaching for the accused. 15 m, a static body. Weak point: the mask.
+def ordis_river():
+    m = Model()
+    body = ("Body_0",)
+    glow = ("BodyGlow_0",)
+    water = ["river", "river_dark", "river_light", "river"]
+    for x in range(-26, 26):
+        for y in range(-26, 26):
+            if (x + 0.5) ** 2 + (y + 0.5) ** 2 <= 26 ** 2:
+                for z in range(0, 5):
+                    m.put(body, x, y, z, pick(["river_dark", "wet", "river"], x, y, z))
+    # The column: a shell of water, wide at the base, swaying as it rises.
+    for z in range(5, 152):
+        radius = 15.0 - z * 0.04 + 1.6 * math.sin(z * 0.19)
+        for x in range(-18, 18):
+            for y in range(-18, 18):
+                if radius - 2.5 < math.hypot(x + 0.5, y + 0.5) <= radius:
+                    m.put(body, x, y, z, pick(water, x, y, z))
+    # Streams running down the column in a slow spiral: it flows.
+    for z in range(5, 152):
+        radius = 15.0 - z * 0.04 + 1.6 * math.sin(z * 0.19)
+        for k in range(8):
+            a = math.radians(k * 45 + z * 1.5)
+            x, y = int(math.floor(math.cos(a) * (radius - 0.5))), int(math.floor(math.sin(a) * (radius - 0.5)))
+            if (x, y, z) in m.owner:
+                m.put(body, x, y, z, "river_light" if k % 2 else "mask_shade")
+    # The accusing face.
+    m.box(body, -9, 8, -16, -8, 117, 141, water)
+    mask_face(m, body, glow, -11, 10, -17, 116, 142)
+    # Arms of water reaching forward, hands open.
+    for side in (1, -1):
+        for step in range(40):
+            t = step / 39.0
+            x = side * int(round(13 + t * 22))
+            y = int(round(-4 - t * 20))
+            z = int(round(100 - t * 40 + math.sin(t * math.pi) * 18))
+            m.box(body, x - 3, x + 3, y - 3, y + 3, z - 3, z + 3, water)
+        for finger in range(-2, 3):
+            fx = side * (35 + finger * 2)
+            m.box(body, fx, fx, -26, -24, 56, 62 - abs(finger), ["river_light", "river"])
+    m.shade_bottoms()
+    m.write("OrdisRiver")
+
+
+def river_beacon():
+    """The landmark of the River That Accuses: a red column of light (stretched upward by the game)."""
+    m = Model()
+    m.box(("Handle_0",), -1, 0, -1, 0, 0, 0, "river_dark")
+    m.box(("Socket_0",), -5, 4, -5, 4, 1, 2, ["river", "river_dark"])
+    m.box(("BeaconGlow_0",), -3, 2, -3, 2, 3, 99, ["river_glow", "river_glow", "tear_glow"])
+    m.write("RiverBeacon")
+
+
+# =============================================================================================
+# Heart of the Rift (GDD 26.4-26.6): the finale. A dark heart of crystal split between the three worlds - Eydora's green
+# veins, Mnemora's blue, Nar-Kael's violet - ringed by the pale gold of the Interworld and rooted in the ground.
+# =============================================================================================
+
+def rift_heart():
+    m = Model()
+    shell = ("Body_0",)
+    glow = ("BodyGlow_0",)
+    # Roots spreading over the ground and a twisted stem up to the heart's point.
+    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, 1), (1, -1), (-1, -1)):
+        for step in range(26):
+            x = int(round(dx * (6 + step)))
+            y = int(round(dy * (6 + step)))
+            m.box(shell, x - 1, x + 1, y - 1, y + 1, 0, max(1, 9 - step // 3), ["wet", "heart_shell", "rope"])
+    for z in range(0, 54):
+        offset = int(round(2.0 * math.sin(z * 0.3)))
+        m.box(shell, -4 + offset, 3 + offset, -4, 3, z, z, ["wet", "heart_shell", "rope"])
+    # The heart: (u^2 + v^2 - 1)^3 - u^2 v^3 <= 0 with its lobes up, deep in the middle.
+    radius, middle = 34.0, 84.0
+    for z in range(48, 130):
+        for x in range(-42, 42):
+            u = (x + 0.5) / radius
+            v = (z + 0.5 - middle) / radius
+            if (u * u + v * v - 1) ** 3 - u * u * v ** 3 > 0:
+                continue
+            depth = 16.0 * max(0.25, 1.0 - 0.45 * (u * u + v * v))
+            for y in range(-int(depth) - 1, int(depth) + 1):
+                if abs(y + 0.5) <= depth:
+                    m.put(shell, x, y, z, pick(["heart_shell", "heart_shell", "heart_shell_light"], x, y, z))
+    # Veins of the three worlds on its faces: Nar-Kael on its right, Eydora on its left, Mnemora between them.
+    for (x, y, z), path in list(m.owner.items()):
+        if path != shell or z < 52 or (x + 2 * z) % 9:
+            continue
+        if (x, y - 1, z) in m.owner and (x, y + 1, z) in m.owner:
+            continue
+        color = "heart_violet" if x < -9 else "eydora_glow" if x > 8 else "mnemora_glow"
+        m.put(glow, x, y, z, color)
+    # The Interworld ring around it, studded with light.
+    for step in range(0, 360, 2):
+        a = math.radians(step)
+        x = int(round(math.cos(a) * 44))
+        y = int(round(math.sin(a) * 22))
+        m.box(shell, x - 1, x, y - 1, y, 86, 87, ["gold", "gold_dark"])
+        if step % 30 == 0:
+            m.box(glow, x - 1, x, y - 1, y, 88, 88, "interworld_glow")
+    # The core in its front (weak point).
+    front = -17
+    for z in range(74, 87):
+        half = 5 - abs(z - 80) // 2
+        m.box(glow, -half, half - 1, front, front, z, z, "interworld_glow")
+    m.shade_bottoms()
+    m.write("RiftHeart")
+
+
+def heart_root():
+    """A root of the Heart (its Eydora phase anchor): a twisted root with a green bud that grows back. 3.4 m."""
+    m = Model()
+    post = ("Anchor_0",)
+    m.box(post, -7, 6, -7, 6, 0, 3, ["wet", "heart_shell"])
+    for z in range(4, 30):
+        offset = int(round(2.0 * math.sin(z * 0.4)))
+        m.box(post, -2 + offset, 1 + offset, -2, 1, z, z, ["rope", "wet"])
+    m.box(("AnchorGlow_0",), -3, 2, -3, 2, 30, 34, "eydora_glow")
+    m.write("HeartRoot")
+
+
+def heart_beacon():
+    """The landmark of the Heart of the Rift: a column of the three worlds' light (stretched upward by the game)."""
+    m = Model()
+    m.box(("Handle_0",), -1, 0, -1, 0, 0, 0, "heart_shell")
+    m.box(("Socket_0",), -5, 4, -5, 4, 1, 2, ["gold", "gold_dark"])
+    m.box(("BeaconGlow_0",), -3, 2, -3, 2, 3, 99, ["interworld_glow", "eydora_glow", "mnemora_glow", "heart_violet"])
+    m.write("HeartBeacon")
+
+
 if __name__ == "__main__":
+    # Only some models: EL_MODELS=FaceThief,RiftHeart (function names of this file, comma-separated).
+    only = [name.strip() for name in os.environ.get("EL_MODELS", "").split(",") if name.strip()]
+    if only:
+        for name in only:
+            globals()[name]()
+        sys.exit(0)
+    face_thief()
+    bridge_butcher()
+    masked_eel()
+    sorrowful_ferryman()
+    collector_of_faces()
+    duelist_of_the_red_river()
+    toll_collector()
+    borrowed_executioner()
+    toll_mask()
+    ordis_river()
+    river_beacon()
+    rift_heart()
+    heart_root()
+    heart_beacon()
     lens_eye()
     lens_beacon()
     piston_of_lawlessness()

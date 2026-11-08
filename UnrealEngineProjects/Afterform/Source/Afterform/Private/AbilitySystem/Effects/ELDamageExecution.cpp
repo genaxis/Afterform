@@ -1,5 +1,6 @@
 #include "AbilitySystem/Effects/ELDamageExecution.h"
 
+#include "Characters/ELHeroCharacter.h"
 #include "AbilitySystemComponent.h"
 #include "AbilitySystem/Attributes/ELCombatSet.h"
 #include "AbilitySystem/Attributes/ELHealthSet.h"
@@ -154,6 +155,34 @@ void UELDamageExecution::Execute_Implementation(const FGameplayEffectCustomExecu
 	if (TargetAbilitySystem->HasMatchingGameplayTag(ELGameplayTags::StateIndebted) && Cast<AELEnemyCharacter>(SourceActor))
 	{
 		FinalDamage *= 1.3f;
+	}
+
+	// Portals with meaning: the empowered enemies of an Elite portal (and a Face Thief with its loot) strike harder; the
+	// Blood Debt of a Cursed portal makes the heroes' blows harder too.
+	if (SourceAbilitySystem->HasMatchingGameplayTag(ELGameplayTags::StateEmpowered))
+	{
+		FinalDamage *= 1.25f;
+	}
+	if (SourceAbilitySystem->HasMatchingGameplayTag(ELGameplayTags::StateBloodDebt))
+	{
+		FinalDamage *= 1.2f;
+	}
+	// River of Captured Faces: a copied guard; the masks of the Toll Collector; the Duelist's fair duel.
+	if (TargetAbilitySystem->HasMatchingGameplayTag(ELGameplayTags::StateCopiedGuard))
+	{
+		FinalDamage *= 0.4f;
+	}
+	if (const AELEnemyCharacter* SourceEnemy = Cast<AELEnemyCharacter>(SourceActor))
+	{
+		FinalDamage *= 1.0f + 0.2f * SourceEnemy->GetAnchorEmpowerment();
+	}
+	if (AELEnemyCharacter* TargetEnemy = Cast<AELEnemyCharacter>(TargetActor))
+	{
+		FinalDamage *= FMath::Max(0.1f, 1.0f - 0.15f * TargetEnemy->GetAnchorEmpowerment());
+		if (AELHeroCharacter* Striker = Cast<AELHeroCharacter>(SourceActor))
+		{
+			FinalDamage *= TargetEnemy->JudgeDuelHit(Striker);
+		}
 	}
 
 	// 3. Precise hits on a weak point.
