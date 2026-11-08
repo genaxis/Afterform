@@ -100,7 +100,7 @@ void AHeroSwitchPoint_AF::SetupShell()
 {
 	const AHeroCharacter_AF* Hero = HeroClass ? HeroClass->GetDefaultObject<AHeroCharacter_AF>() : nullptr;
 	const UHeroData_AF* Data = Hero ? Hero->GetHeroData() : nullptr;
-	if (Data && Data->StaticBody)
+	if (Data && Data->StaticBody && !Data->BodyModel)
 	{
 		// The static-mesh hero: the same pale look on every part.
 		StaticShellMesh->SetStaticMesh(Data->StaticBody);

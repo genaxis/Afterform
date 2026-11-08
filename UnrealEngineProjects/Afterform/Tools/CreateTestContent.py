@@ -152,7 +152,9 @@ def make_enemy(name, code, display_name, role, attributes, attack, aggro, prefer
     if model is None or not model.get_sockets_by_tag(""):
         model = None
         unreal.log_warning("[AfterformContent] No voxel body for " + name + ": run Tools/VoxToFbx.py and Tools/ImportVoxelModels.py")
-    enemy.set_editor_property("body_model", None)
+    # The skeletal body moves in the game (rigid parts on bones); the Static Mesh is kept for painting weights.
+    skeletal = "%s/Art/Enemies/%s/SK_%s" % (ROOT, model_name, model_name)
+    enemy.set_editor_property("body_model", unreal.load_asset(skeletal) if model and asset_library.does_asset_exist(skeletal) else None)
     enemy.set_editor_property("static_body", model)
 
     attack = dict(attack)  # the caller may reuse the same dict for boss phases
@@ -1053,7 +1055,7 @@ def weapon(mesh_path, bone, offset, rest_rotation, keep_upright, long_axis=None,
 
 
 def set_model(hero, body_path, pose_style, weapons):
-    hero.set_editor_property("body_model", None)
+    hero.set_editor_property("body_model", load_art(body_path.replace("/SM_", "/SK_")))
     hero.set_editor_property("static_body", load_art(body_path))
     hero.set_editor_property("pose_style", pose_style)
     hero.set_editor_property("weapons", [entry for entry in weapons if entry.get_editor_property("mesh")])
@@ -1508,7 +1510,7 @@ def create_echo_dummy():
     dummy = make_enemy("DA_EnemyEchoDummy", "ENEMY_ECHO", "Echo Dummy", unreal.EnemyRole_AF.FRONTLINE,
                        {"max_health": 100000.0, "max_posture": 100000.0, "move_speed": 0.0}, never, 0.0, 0.0,
                        unreal.LinearColor(0.3, 0.8, 0.75, 1.0), unreal.Vector(1.0, 1.0, 1.0), weak_point(18.0, 0.0, 70.0, 24.0))
-    dummy.set_editor_property("body_model", None)
+    dummy.set_editor_property("body_model", unreal.load_asset(ROOT + "/Art/Enemies/ChainWorker/SK_ChainWorker"))
     dummy.set_editor_property("static_body", unreal.load_asset(ROOT + "/Art/Enemies/ChainWorker/SM_ChainWorker"))
     dummy.set_editor_property("echo_dummy", True)
     asset_library.save_loaded_asset(dummy)

@@ -2981,7 +2981,7 @@ void AEnemyCharacter_AF::ApplyLook()
 		GetCharacterMovement()->MaxWalkSpeed = EnemyData->Attributes.MoveSpeed;
 
 		// The static-mesh body (2026-11-08): rigid, feet at the capsule bottom, the old body component as its parent.
-		if (UStaticMesh* StaticBodyModel = EnemyData->StaticBody)
+		if (UStaticMesh* StaticBodyModel = EnemyData->BodyModel ? nullptr : EnemyData->StaticBody.Get())
 		{
 			VoxelBody->SetRelativeLocation(FVector(0.0f, 0.0f, -GetCapsuleComponent()->GetUnscaledCapsuleHalfHeight()));
 			VoxelBody->SetVisibility(false);

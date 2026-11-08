@@ -360,15 +360,13 @@ bool FVisualCheckTest_AF::RunTest(const FString& Parameters)
 	ADD_LATENT_AUTOMATION_COMMAND(FVisualStep_AF([this]()
 	{
 		AHeroCharacter_AF* Hero = GetHero();
-		// Since 2026-11-08 the body is the Static Mesh the hero's effects use.
-		UStaticMeshComponent* Body = Hero ? Cast<UStaticMeshComponent>(static_cast<const ACharacterBase_AF*>(Hero)->GetBodyMeshForEffects()) : nullptr;
+		// The body the hero's effects use: the moving skeletal model (or the Static Mesh when there is none).
+		UMeshComponent* Body = Hero ? static_cast<const ACharacterBase_AF*>(Hero)->GetBodyMeshForEffects() : nullptr;
 		if (TestNotNull(TEXT("Hero has a voxel body"), Body))
 		{
-			const UStaticMesh* Mesh = Body->GetStaticMesh();
 			const UMaterialInterface* Material = Body->GetMaterial(0);
 			TestTrue(TEXT("Voxel body is visible"), Body->IsVisible());
 			TestTrue(TEXT("Voxel body uses M_Voxel"), Material && Material->GetMaterial() && Material->GetMaterial()->GetName() == TEXT("M_Voxel"));
-			TestTrue(TEXT("Voxel body has its parts"), Mesh && Mesh->GetStaticMaterials().Num() > 10);
 		}
 	}));
 

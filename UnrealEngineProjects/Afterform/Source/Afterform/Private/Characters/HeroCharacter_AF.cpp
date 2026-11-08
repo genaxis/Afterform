@@ -148,8 +148,8 @@ AHeroCharacter_AF::AHeroCharacter_AF()
 
 void AHeroCharacter_AF::SetupVoxelModel()
 {
-	// The static-mesh body (2026-11-08) wins over the old skeletal one.
-	if (UStaticMesh* StaticModel = HeroData ? HeroData->StaticBody.Get() : nullptr)
+	// The skeletal body moves (rigid parts on bones); the Static Mesh alone is shown only when no skeletal body exists.
+	if (UStaticMesh* StaticModel = HeroData && !HeroData->BodyModel ? HeroData->StaticBody.Get() : nullptr)
 	{
 		const float ModelHeight = StaticModel->GetBounds().BoxExtent.Z * 2.0f;
 		const float HalfHeight = GetCapsuleComponent()->GetUnscaledCapsuleHalfHeight();

@@ -339,6 +339,57 @@ def add_sockets(asset, short, folder):
     return len(joints)
 
 
+GLB_EXPORT = os.path.join(PROJECT, "Intermediate", "VoxelExport")
+
+
+def import_skeletal(name, folder, material):
+    """The moving body of a character (2026-11-08, owner: bring the movement back): a skeletal mesh from Tools/VoxToGltf.py
+    where every part is bound rigidly to its own bone. The game moves it; the Static Mesh stays for painting weights."""
+    source = os.path.join(GLB_EXPORT, name + ".glb")
+    if not os.path.exists(source):
+        raise RuntimeError("Missing " + source + ": run python -I Tools/VoxToGltf.py first")
+    task = unreal.AssetImportTask()
+    task.set_editor_property("filename", source)
+    task.set_editor_property("destination_path", folder)
+    task.set_editor_property("destination_name", name)
+    task.set_editor_property("automated", True)
+    task.set_editor_property("replace_existing", True)
+    task.set_editor_property("save", False)
+    asset_tools.import_asset_tasks([task])
+    mesh = None
+    for imported_path in task.get_editor_property("imported_object_paths"):
+        asset = unreal.load_asset(imported_path)
+        if asset is None or isinstance(asset, (unreal.MaterialInterface, unreal.Texture)):
+            continue
+        target = folder + "/" + asset.get_name()
+        if asset.get_path_name().split(".")[0] != target:
+            if asset_library.does_asset_exist(target):
+                asset_library.delete_asset(target)
+            asset_library.rename_asset(asset.get_path_name().split(".")[0], target)
+            asset = unreal.load_asset(target)
+        if isinstance(asset, unreal.SkeletalMesh):
+            mesh = asset
+    if mesh is None:
+        raise RuntimeError("Import failed for " + source)
+    slots = []
+    for old_slot in mesh.get_editor_property("materials"):
+        slot = unreal.SkeletalMaterial()
+        slot.set_editor_property("material_interface", material)
+        slot.set_editor_property("material_slot_name", old_slot.get_editor_property("material_slot_name"))
+        slots.append(slot)
+    mesh.set_editor_property("materials", slots)
+    asset_library.save_loaded_asset(mesh)
+    # The glTF importer's own materials and empty folders go.
+    for path in asset_library.list_assets(folder, recursive=True, include_folder=False):
+        loaded = unreal.load_asset(path)
+        if isinstance(loaded, (unreal.MaterialInterface, unreal.Texture)) and loaded != material:
+            asset_library.delete_asset(path)
+    for path in asset_library.list_assets(folder, recursive=True, include_folder=True):
+        if path.endswith("/") and not asset_library.list_assets(path, recursive=True, include_folder=False):
+            asset_library.delete_directory(path)
+    return mesh
+
+
 def main():
     material = create_voxel_material()
     # EL_IMPORT_ONLY / AF_IMPORT_ONLY="Hans,Trion" imports only those models (short names, the others stay as they are).
@@ -346,6 +397,8 @@ def main():
     for name, folder in MODELS.items():
         if only and short_name(name) not in only and name not in only:
             continue
+        if name.startswith("SK_"):
+            import_skeletal(name, folder, material)
         asset, short = import_model(name, folder)
         assign_material(asset, material)
         sockets = add_sockets(asset, short, folder) if name.startswith("SK_") else 0
