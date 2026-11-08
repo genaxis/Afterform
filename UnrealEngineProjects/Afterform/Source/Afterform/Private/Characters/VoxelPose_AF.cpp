@@ -253,6 +253,60 @@ namespace VoxelPose_AF
 					Out.PelvisOffset = FVector(0.0f, 0.0f, -30.0f * Dip);
 					GripLeft = 95.0f;
 				}
+				else if (Motion == VoxelClips_AF::SkillStep)
+				{
+					// Grim Stride (Gark): he glides low with Trion trailing behind, whips it up over the shoulder and
+					// brings it down at ~62% (the blow), then rises with the blade still in the ground.
+					const float Glide = Ramp(0.0f, 0.2f, A) * (1.0f - Ramp(0.6f, 0.8f, A));
+					const float Lift = Ramp(0.32f, 0.5f, A);
+					const float Chop = Ramp(0.5f, 0.62f, A);
+					const float Settle = Ramp(0.78f, 1.0f, A);
+					FQuat Right = FQuat::Slerp(HangingArm(false, 38.0f, -60.0f), Turn(UpAxis, -10.0f) * ForwardArm(false, 135.0f), Lift);
+					Right = FQuat::Slerp(Right, Turn(UpAxis, -6.0f) * ForwardArm(false, -48.0f), Chop);
+					SetArm(Out, false, FQuat::Slerp(Right, HangingArm(false, SwordCarryHang, SwordCarrySwing), Settle), 12.0f);
+					const FQuat LeftOnShaft = Turn(UpAxis, 26.0f) * ForwardArm(true, FMath::Lerp(130.0f, -48.0f, Chop));
+					SetArm(Out, true, FQuat::Slerp(HangingArm(true, 55.0f, 30.0f * Glide), LeftOnShaft, Lift * (1.0f - Settle)), 25.0f);
+					Out.Rotations.Add(Spine01, Turn(LeftAxis, -24.0f * Glide + FMath::Lerp(10.0f * Lift, -30.0f, Chop) * (1.0f - Settle)));
+					Out.Rotations.Add(Spine02, Turn(UpAxis, -18.0f * Glide) * Turn(LeftAxis, -10.0f * Glide - 12.0f * Chop * (1.0f - Settle)));
+					Out.Rotations.Add(Head, Turn(LeftAxis, 14.0f * Glide));
+					SetLeg(Out, true, Turn(LeftAxis, 48.0f * Glide + 30.0f * Chop * (1.0f - Settle)), 55.0f * Glide + 30.0f * Chop * (1.0f - Settle));
+					SetLeg(Out, false, Turn(LeftAxis, -38.0f * Glide - 20.0f * Chop * (1.0f - Settle)), 18.0f * Glide);
+					Out.PelvisOffset = FVector(0.0f, 0.0f, -45.0f * Glide - 35.0f * Chop * (1.0f - Settle));
+				}
+				else if (Motion == VoxelClips_AF::SkillMask)
+				{
+					// The Mask of the Condemned (Gark): the free hand sweeps over his face like a mask, the head bows, then the
+					// hand points at the condemned while Trion stays upright at his side.
+					const float Cover = Envelope(A, 0.0f, 0.3f, 0.45f, 0.6f);
+					const float Point = Ramp(0.45f, 0.62f, A) * (1.0f - Ramp(0.88f, 1.0f, A));
+					const FQuat ToFace = Turn(UpAxis, -42.0f) * ForwardArm(true, 62.0f);
+					const FQuat AtTarget = Turn(UpAxis, 8.0f) * ForwardArm(true, 8.0f);
+					SetArm(Out, true, FQuat::Slerp(FQuat::Slerp(HangingArm(true, RelaxedArmAngle, 0.0f), ToFace, Cover), AtTarget, Point), 125.0f * Cover);
+					SetArm(Out, false, HangingArm(false, SwordCarryHang, SwordCarrySwing - 10.0f), 20.0f);
+					Out.Rotations.Add(Head, Turn(LeftAxis, -18.0f * Cover + 6.0f * Point));
+					Out.Rotations.Add(Spine02, Turn(UpAxis, 10.0f * Point) * Turn(LeftAxis, -6.0f * Cover));
+					SetLeg(Out, true, Turn(LeftAxis, 12.0f * Point), 10.0f * Point);
+					SetLeg(Out, false, Turn(LeftAxis, -6.0f * Point), 4.0f);
+					GripLeft = Cover > 0.4f ? 20.0f : 85.0f;
+					bPointRight = false;
+				}
+				else if (Motion == VoxelClips_AF::AwakenSentence)
+				{
+					// The Last Sentence (Gark): Trion lifted level over the head in both hands like a law read aloud,
+					// held, then lowered at arm's length to point at the condemned; the stance widens and sinks.
+					const float Lift = Ramp(0.05f, 0.35f, A);
+					const float Lower = Ramp(0.62f, 0.8f, A);
+					const float Wide = Ramp(0.0f, 0.4f, A);
+					const float Pitch = FMath::Lerp(FMath::Lerp(-20.0f, 108.0f, Lift), 5.0f, Lower);
+					SetArm(Out, false, Turn(UpAxis, FMath::Lerp(-35.0f, -6.0f, Lower)) * ForwardArm(false, Pitch), FMath::Lerp(45.0f, 5.0f, Lower));
+					SetArm(Out, true, Turn(UpAxis, FMath::Lerp(35.0f, 22.0f, Lower)) * ForwardArm(true, Pitch), FMath::Lerp(45.0f, 25.0f, Lower));
+					Out.Rotations.Add(Spine01, Turn(LeftAxis, 8.0f * Lift * (1.0f - Lower) - 10.0f * Lower));
+					Out.Rotations.Add(Spine02, Turn(LeftAxis, 10.0f * Lift * (1.0f - Lower)));
+					Out.Rotations.Add(Head, Turn(LeftAxis, 20.0f * Lift * (1.0f - Lower) - 6.0f * Lower));
+					SetLeg(Out, true, Turn(ForwardAxis, -14.0f * Wide) * Turn(LeftAxis, 10.0f * Lower), 26.0f * Wide);
+					SetLeg(Out, false, Turn(ForwardAxis, 14.0f * Wide) * Turn(LeftAxis, -8.0f * Lower), 26.0f * Wide);
+					Out.PelvisOffset = FVector(0.0f, 0.0f, -28.0f * Wide);
+				}
 				return;
 			}
 
@@ -303,18 +357,20 @@ namespace VoxelPose_AF
 				}
 				else if (Motion == VoxelClips_AF::Awaken)
 				{
-					// Sky Pierce: a short dip, then Raito raised straight up to call the dragon.
-					const float Dip = StartDip(A, 0.3f);
-					const float Raise = Ramp(0.2f, 0.55f, A);
-					SetArm(Out, false, FQuat::Slerp(HangingArm(false, SpearCarryHang, SpearCarrySwing), Turn(UpAxis, -8.0f) * ForwardArm(false, 95.0f), Raise), 0.0f);
-					SetArm(Out, true, FQuat::Slerp(HangingArm(true, RelaxedArmAngle, 0.0f), HangingArm(true, 20.0f, 15.0f), Raise), 10.0f);
-					Out.Rotations.Add(Spine01, Turn(LeftAxis, 10.0f * Raise));
-					Out.Rotations.Add(Spine02, Turn(LeftAxis, 8.0f * Raise));
-					Out.Rotations.Add(Head, Turn(LeftAxis, 25.0f * Raise));
-					SetLeg(Out, true, Turn(ForwardAxis, -10.0f), 30.0f * Dip);
-					SetLeg(Out, false, Turn(ForwardAxis, 10.0f), 30.0f * Dip);
-					Out.PelvisOffset = FVector(0.0f, 0.0f, -30.0f * Dip);
-					GripLeft = 10.0f;
+					// Sky Pierce (2026-11-09, his own): a deep crouch, then he springs up with Raito held overhead in both
+					// hands, point to the sky, one knee drawn up, the back arched; he lands back on both feet.
+					const float Crouch = StartDip(A, 0.32f);
+					const float Rise = Ramp(0.25f, 0.45f, A) * (1.0f - Ramp(0.8f, 1.0f, A));
+					const float Reach = Ramp(0.22f, 0.42f, A);
+					SetArm(Out, false, FQuat::Slerp(HangingArm(false, SpearCarryHang, SpearCarrySwing), Turn(UpAxis, -10.0f) * ForwardArm(false, 100.0f), Reach), 12.0f * Reach);
+					SetArm(Out, true, FQuat::Slerp(HangingArm(true, RelaxedArmAngle, 0.0f), Turn(UpAxis, 14.0f) * ForwardArm(true, 100.0f), Reach), 25.0f * Reach);
+					Out.Rotations.Add(Spine01, Turn(LeftAxis, 14.0f * Rise - 10.0f * Crouch));
+					Out.Rotations.Add(Spine02, Turn(LeftAxis, 12.0f * Rise));
+					Out.Rotations.Add(Head, Turn(LeftAxis, 32.0f * Reach));
+					SetLeg(Out, true, Turn(LeftAxis, 30.0f * Crouch + 55.0f * Rise), 55.0f * Crouch + 80.0f * Rise);
+					SetLeg(Out, false, Turn(LeftAxis, 25.0f * Crouch - 10.0f * Rise), 55.0f * Crouch + 10.0f * Rise);
+					Out.PelvisOffset = FVector(0.0f, 0.0f, -50.0f * Crouch);
+					Out.RootOffset = FVector(0.0f, 0.0f, 90.0f * Rise);
 				}
 				return;
 			}
@@ -350,17 +406,33 @@ namespace VoxelPose_AF
 				}
 				else if (Motion == VoxelClips_AF::Awaken)
 				{
-					// Shell Overload: a dip, then the saber raised high and the blaster arm thrown out, the core flaring.
-					const float Dip = StartDip(A, 0.3f);
-					const float Raise = Ramp(0.2f, 0.55f, A);
-					SetArm(Out, false, FQuat::Slerp(HangingArm(false, SwordCarryHang, SwordCarrySwing), Turn(UpAxis, -8.0f) * ForwardArm(false, 95.0f), Raise), 0.0f);
-					SetArm(Out, true, FQuat::Slerp(HangingArm(true, 68.0f, 15.0f), HangingArm(true, 15.0f, 20.0f), Raise), 10.0f);
-					Out.Rotations.Add(Spine01, Turn(LeftAxis, 10.0f * Raise));
-					Out.Rotations.Add(Spine02, Turn(LeftAxis, 8.0f * Raise));
-					Out.Rotations.Add(Head, Turn(LeftAxis, 25.0f * Raise));
-					SetLeg(Out, true, Turn(ForwardAxis, -10.0f), 30.0f * Dip);
-					SetLeg(Out, false, Turn(ForwardAxis, 10.0f), 30.0f * Dip);
-					Out.PelvisOffset = FVector(0.0f, 0.0f, -30.0f * Dip);
+					// Shell Overload (2026-11-09, his own): he curls in over the core, then bursts open: both arms thrown
+					// wide and back, the chest pushed out, the head back, the knees bent as the shell vents.
+					const float Curl = Envelope(A, 0.0f, 0.22f, 0.3f, 0.4f);
+					const float Burst = Ramp(0.32f, 0.45f, A);
+					const float Shake = FMath::Sin(A * 60.0f) * 2.0f * Burst * (1.0f - Ramp(0.85f, 1.0f, A));
+					SetArm(Out, false, FQuat::Slerp(Turn(UpAxis, 50.0f) * ForwardArm(false, 10.0f), HangingArm(false, -15.0f, -30.0f), Burst), 100.0f * Curl);
+					SetArm(Out, true, FQuat::Slerp(Turn(UpAxis, -50.0f) * ForwardArm(true, 10.0f), HangingArm(true, -15.0f, -30.0f), Burst), 100.0f * Curl);
+					Out.Rotations.Add(Spine01, Turn(LeftAxis, -18.0f * Curl + 12.0f * Burst + Shake));
+					Out.Rotations.Add(Spine02, Turn(LeftAxis, -14.0f * Curl + 10.0f * Burst));
+					Out.Rotations.Add(Head, Turn(LeftAxis, -15.0f * Curl + 28.0f * Burst));
+					SetLeg(Out, true, Turn(ForwardAxis, -12.0f * Burst) * Turn(LeftAxis, 18.0f * Curl), 40.0f * Curl + 30.0f * Burst);
+					SetLeg(Out, false, Turn(ForwardAxis, 12.0f * Burst) * Turn(LeftAxis, 18.0f * Curl), 40.0f * Curl + 30.0f * Burst);
+					Out.PelvisOffset = FVector(0.0f, 0.0f, -35.0f * Curl - 25.0f * Burst);
+					GripLeft = GripRight = FMath::Lerp(85.0f, 40.0f, Burst);
+				}
+				else if (Motion == VoxelClips_AF::SkillSwitch)
+				{
+					// The protocol switch: the saber arm crosses the chest while the blaster arm swings out and back, a sharp
+					// twist of the shoulders, then both settle into the other mode's carry.
+					const float Cross = Envelope(A, 0.0f, 0.35f, 0.55f, 0.9f);
+					SetArm(Out, false, FQuat::Slerp(HangingArm(false, SwordCarryHang, SwordCarrySwing), Turn(UpAxis, 62.0f) * ForwardArm(false, 25.0f), Cross), 95.0f * Cross + SwordCarryElbow * (1.0f - Cross));
+					SetArm(Out, true, FQuat::Slerp(HangingArm(true, 68.0f, 15.0f), HangingArm(true, 85.0f, -35.0f), Cross), 30.0f);
+					Out.Rotations.Add(Spine02, Turn(UpAxis, 22.0f * Cross));
+					Out.Rotations.Add(Head, Turn(UpAxis, -12.0f * Cross));
+					SetLeg(Out, true, Turn(LeftAxis, 6.0f * Cross), 12.0f * Cross);
+					SetLeg(Out, false, Turn(LeftAxis, -4.0f * Cross), 12.0f * Cross);
+					Out.PelvisOffset = FVector(0.0f, 0.0f, -12.0f * Cross);
 				}
 				return;
 			}

@@ -70,21 +70,15 @@ namespace GoalRules_AF
 		Current = Wanted;
 	}
 
-	/** Promise of the way deeper (GDD 11.5: better rewards, more risk); the next dimension comes from the run's seed. */
-	static FPortalSpec_AF MakeDeeperSpec(int32 Dimension, int32 Depth, int32 Seed)
+	/** The way back to the Abyss (owner, 2026-11-09): every finished dimension leads there, the next choice is made in the Abyss. */
+	static FPortalSpec_AF MakeToAbyssSpec(int32 Seed)
 	{
 		FPortalSpec_AF Spec;
-		Spec.Action = EPortalAction_AF::Deeper;
-		// Portals with meaning (2026-11-08): the way deeper has a scenario of its own, read on its card before the choice.
-		const EPortalType_AF Types[] = { EPortalType_AF::Normal, EPortalType_AF::Normal, EPortalType_AF::Elite, EPortalType_AF::Treasure, EPortalType_AF::Merchant, EPortalType_AF::Event };
-		FRandomStream Random(Seed * 13 + Depth);
-		Spec.Type = Types[Random.RandHelper(UE_ARRAY_COUNT(Types))];
+		Spec.Action = EPortalAction_AF::ToAbyss;
+		Spec.Type = EPortalType_AF::Normal;
 		Spec.bActive = true;
-		Spec.Dimension = Dimension;
-		Spec.World = AbyssGenerator_AF::GetDimensionWorld(Dimension);
-		Spec.RiskTier = FMath::Min(Depth + 2, 5);
-		Spec.RewardTier = FMath::Min(Depth + 2, 5);
-		Spec.InstabilityDelta = 5;
+		Spec.RiskTier = 1;
+		Spec.RewardTier = 1;
 		Spec.Seed = Seed;
 		return Spec;
 	}
@@ -467,8 +461,8 @@ void ADimensionGoal_AF::FinishGoal()
 	if (const AGameMode_AF* GameMode = GetWorld()->GetAuthGameMode<AGameMode_AF>())
 	{
 		GameMode->BroadcastMessage(bFinale ? NSLOCTEXT("Afterform", "FinaleDone", "The Heart of the Rift is closed: Eydora, Mnemora and Nar-Kael hold again. The way home gathers.")
-			: bCulmination ? NSLOCTEXT("Afterform", "CulminationDone", "The culmination is over. The way home gathers.")
-			: NSLOCTEXT("Afterform", "GoalDone", "The goal is done. The exit gathers."), bFinale ? 7.0f : 4.0f);
+			: bCulmination ? NSLOCTEXT("Afterform", "CulminationDoneAbyss", "The culmination is over. The way back to the Abyss gathers: from there, home.")
+			: NSLOCTEXT("Afterform", "GoalDoneAbyss", "The goal is done. The way back to the Abyss gathers."), bFinale ? 7.0f : 4.0f);
 	}
 }
 
@@ -755,15 +749,10 @@ void ADimensionGoal_AF::OpenExits()
 		}
 	};
 
-	// After the culmination there is only one way left (GDD 9.1).
+	// One way out (owner, 2026-11-09): back to the Abyss, where the team picks the next portal or the way home. The Heart of
+	// the Rift is entered from the Interworld, so its way out leads home.
 	const int32 Seed = Run->GetRun().Seed + Depth;
-	if (bCulmination)
-	{
-		Place(GoalRules_AF::MakeReturnSpec(Seed), 0.0f);
-		return;
-	}
-	Place(GoalRules_AF::MakeReturnSpec(Seed), -ExitSpacing);
-	Place(GoalRules_AF::MakeDeeperSpec(Run->PickNextDimension(), Depth, Seed), ExitSpacing);
+	Place(bFinale ? GoalRules_AF::MakeReturnSpec(Seed) : GoalRules_AF::MakeToAbyssSpec(Seed), 0.0f);
 }
 
 void ADimensionGoal_AF::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const

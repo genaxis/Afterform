@@ -63,6 +63,11 @@ void UAbilityAwakening_AF::ActivateAbility(const FGameplayAbilitySpecHandle Hand
 		OnAwaken();
 	}
 	// The hero raises the weapon to the sky (each weapon style has its own Awaken clip).
-	PlayMotionEverywhere(VoxelClips_AF::Awaken, 0.9f);
+	PlayMotionEverywhere(GetAwakenMotion(), 0.9f);
 	EndAbility(Handle, ActorInfo, ActivationInfo, true, false);
+}
+
+FName UAbilityAwakening_AF::GetAwakenMotion() const
+{
+	return VoxelClips_AF::Awaken;
 }

@@ -167,6 +167,11 @@ void URunSubsystem_AF::EnterPortal(const FPortalSpec_AF& Portal)
 	Run.EnteredPortal = Portal;
 	Run.VisitedDimensions.AddUnique(Portal.Dimension);
 	++Run.RouteDepth;
+	Run.bInAbyss = false;
+	if (Portal.Site >= 0)
+	{
+		Run.SpentSites.AddUnique(Portal.Site);
+	}
 
 	// A new dimension: nothing of the last one counts here, and a new second chance waits (GDD 23.15).
 	Run.Dimension = FDimensionProgress_AF();
@@ -290,6 +295,47 @@ int32 URunSubsystem_AF::PickNextDimension() const
 	}
 	FRandomStream Random(Run.Seed + Run.RouteDepth);
 	return Left[Random.RandHelper(Left.Num())];
+}
+
+FPortalSpec_AF URunSubsystem_AF::GetAbyssPortal(const FPortalSpec_AF& Generated) const
+{
+	FPortalSpec_AF Spec = Generated;
+	if (!IsAttemptRunning())
+	{
+		return Spec;
+	}
+	if (IsRouteComplete() || Run.SpentSites.Contains(Spec.Site))
+	{
+		Spec.bActive = false;
+		Spec.bSpent = true;
+		return Spec;
+	}
+	if (!Run.VisitedDimensions.Contains(Spec.Dimension))
+	{
+		return Spec;
+	}
+
+	// The same answer on every machine and after a crash: the draw follows the portal's own seed.
+	TArray<int32> SameWorld;
+	TArray<int32> Others;
+	for (int32 Dimension = 0; Dimension < AbyssGenerator_AF::DimensionCount; ++Dimension)
+	{
+		if (!Run.VisitedDimensions.Contains(Dimension))
+		{
+			(AbyssGenerator_AF::GetDimensionWorld(Dimension) == Spec.World ? SameWorld : Others).Add(Dimension);
+		}
+	}
+	const TArray<int32>& Pool = SameWorld.IsEmpty() ? Others : SameWorld;
+	if (Pool.IsEmpty())
+	{
+		Spec.bActive = false;
+		Spec.bSpent = true;
+		return Spec;
+	}
+	FRandomStream Random(Spec.Seed + Run.RouteDepth);
+	Spec.Dimension = Pool[Random.RandHelper(Pool.Num())];
+	Spec.World = AbyssGenerator_AF::GetDimensionWorld(Spec.Dimension);
+	return Spec;
 }
 
 void URunSubsystem_AF::FinishAttempt(EAttemptOutcome_AF Outcome)

@@ -42,6 +42,10 @@ namespace VoxelClips_AF
 	const FName SkillAnvil(TEXT("SkillAnvil"));
 	const FName SkillBridge(TEXT("SkillBridge"));
 	const FName SkillSunder(TEXT("SkillSunder"));
+	const FName SkillStep(TEXT("SkillStep"));
+	const FName SkillMask(TEXT("SkillMask"));
+	const FName AwakenSentence(TEXT("AwakenSentence"));
+	const FName SkillSwitch(TEXT("SkillSwitch"));
 	const FName SkillEbb(TEXT("SkillEbb"));
 	const FName SkillDexo(TEXT("SkillDexo"));
 	const FName SkillSnare(TEXT("SkillSnare"));

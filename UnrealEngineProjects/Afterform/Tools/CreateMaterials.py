@@ -410,22 +410,29 @@ def create_interworld_set(surface_master, sky_master):
 
 
 def create_abyss_set(surface_master, glass_master, sky_master):
-    """The Abyss of Broken Forms (ArtData PALETTES 5.3.3: ash graphite, white-turquoise seams, the traces of the three worlds)."""
-    surface("MI_AbyssStone", surface_master, "#252733", "#3D3F50", "#A7F6FF", PlateAmount=0.3, PatchAmount=0.45, VoxelAmount=0.3, CrackWidth=0.08, CrackDark=0.3,
-            CrackGlow=0.2, PulseSpeed=1.0, RoughnessLow=0.75, RoughnessHigh=0.92)
-    surface("MI_AbyssSeam", surface_master, "#1E2030", "#34364A", "#A7F6FF", PlateAmount=0.3, PatchAmount=0.3, VoxelAmount=0.3, CrackWidth=0.2, CrackDark=0.0,
-            CrackGlow=0.7, PulseSpeed=1.4, RoughnessLow=0.75, RoughnessHigh=0.92)
+    """
+    The Abyss of Broken Forms (2026-11-09): a pale, silent void of stone blocks out to the horizon. Bone-grey stone with dark seams,
+    white-turquoise light only in the rims of the floor, the traces of the three worlds in the portals.
+    """
+    # The floor is warmer and darker than the blocks around it, so the way reads at a glance; its rims glow.
+    surface("MI_AbyssStone", surface_master, "#5C5751", "#8C867B", "#A7F6FF", PlateAmount=0.45, PatchAmount=0.35, VoxelAmount=0.3, CrackWidth=0.08, CrackDark=0.6,
+            CrackGlow=0.0, RoughnessLow=0.8, RoughnessHigh=0.95)
+    surface("MI_AbyssSeam", surface_master, "#4E4A45", "#7C766C", "#A7F6FF", PlateAmount=0.3, PatchAmount=0.3, VoxelAmount=0.25, CrackWidth=0.22, CrackDark=0.0,
+            CrackGlow=1.6, PulseSpeed=1.4, RoughnessLow=0.8, RoughnessHigh=0.95)
+    surface("MI_AbyssTower", surface_master, "#7D7A74", "#BDB8AD", None, PlateAmount=0.55, PatchAmount=0.25, VoxelAmount=0.2, CrackWidth=0.1, CrackDark=0.9,
+            RoughnessLow=0.85, RoughnessHigh=0.97)
     surface("MI_LightThread", surface_master, "#0E2030", "#123040", "#A7F6FF", FlatGlow=0.6, PulseSpeed=0.8)
     for key, color in (("Eydora", "#A9D653"), ("Mnemora", "#91B7E8"), ("NarKael", "#C13BFF")):
         surface("MI_Trace" + key, surface_master, "#101018", "#181820", color, FlatGlow=0.5, PulseSpeed=0.9)
-        surface("MI_Portal" + key, surface_master, "#1A1B26", "#2C2E3C", color, FlatGlow=0.9, PlateAmount=0.3, PulseSpeed=1.6, CrackWidth=0.0)
-        make_instance("MI_PortalSurface" + key, glass_master, {"Glow": 0.14, "OpacityInner": 0.22, "OpacityEdge": 0.6}, {"InnerColor": linear(color), "EdgeColor": linear(color)})
+        # Strong enough to stand out of the pale void of the Abyss (2026-11-09).
+        surface("MI_Portal" + key, surface_master, "#1A1B26", "#2C2E3C", color, FlatGlow=2.4, PlateAmount=0.3, PulseSpeed=1.6, CrackWidth=0.0)
+        make_instance("MI_PortalSurface" + key, glass_master, {"Glow": 0.45, "OpacityInner": 0.3, "OpacityEdge": 0.75}, {"InnerColor": linear(color), "EdgeColor": linear(color)})
     for key, color in (("Return", "#45D6D0"), ("Deeper", "#C86A32"), ("Heart", "#F2E6C8")):
-        surface("MI_Portal" + key, surface_master, "#1A1B26", "#2C2E3C", color, FlatGlow=0.9, PlateAmount=0.3, PulseSpeed=1.6, CrackWidth=0.0)
-        make_instance("MI_PortalSurface" + key, glass_master, {"Glow": 0.14, "OpacityInner": 0.22, "OpacityEdge": 0.6}, {"InnerColor": linear(color), "EdgeColor": linear(color)})
+        surface("MI_Portal" + key, surface_master, "#1A1B26", "#2C2E3C", color, FlatGlow=2.4, PlateAmount=0.3, PulseSpeed=1.6, CrackWidth=0.0)
+        make_instance("MI_PortalSurface" + key, glass_master, {"Glow": 0.45, "OpacityInner": 0.3, "OpacityEdge": 0.75}, {"InnerColor": linear(color), "EdgeColor": linear(color)})
         surface("MI_Beam" + key, surface_master, "#101018", "#181820", color, FlatGlow=1.1, PulseSpeed=1.0)
-    make_instance("MI_SkyAbyss", sky_master, {"SmokeScale": 0.7},
-                  {"ZenithColor": linear("#03040A"), "HorizonColor": linear("#120B1F"), "SmokeColor": linear("#1C0F30")})
+    make_instance("MI_SkyAbyss", sky_master, {"SmokeScale": 0.4},
+                  {"ZenithColor": linear("#A9ACB3"), "HorizonColor": linear("#DCD9D1"), "SmokeColor": linear("#C4C2BB")})
 
 
 def create_forge_set(surface_master):

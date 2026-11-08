@@ -162,6 +162,14 @@ namespace VoxelClips_AF
 	AFTERFORM_API extern const FName SkillAnvil;
 	AFTERFORM_API extern const FName SkillBridge;
 	AFTERFORM_API extern const FName SkillSunder;
+
+	/** Executioner (Gark, sword style with Trion): Grim Stride, the Mask of the Condemned, the Last Sentence (his own Awakening). */
+	AFTERFORM_API extern const FName SkillStep;
+	AFTERFORM_API extern const FName SkillMask;
+	AFTERFORM_API extern const FName AwakenSentence;
+
+	/** Nemo's protocol switch: the saber and the blaster trade places across the chest. */
+	AFTERFORM_API extern const FName SkillSwitch;
 	AFTERFORM_API extern const FName SkillEbb;
 	AFTERFORM_API extern const FName SkillDexo;
 	AFTERFORM_API extern const FName SkillSnare;

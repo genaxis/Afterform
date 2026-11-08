@@ -158,6 +158,9 @@ public:
 	/** Server: the team enters the Heart of the Rift: an attempt of one dimension, which is its culmination. */
 	void BeginFinale();
 
+	/** This machine: the last map ended in the mist of a way out, so the next one clears it (APlayerController_AF). */
+	bool bArriveInMist = false;
+
 	/** True when the attempt that ended last closed the Heart of the Rift. */
 	bool WasLastFinale() const { return bLastFinale; }
 
@@ -169,6 +172,21 @@ public:
 
 	/** The next dimension of this attempt: one it has not played, drawn from its seed. */
 	int32 PickNextDimension() const;
+
+	/** Server: the team leaves a finished dimension for the Abyss (owner, 2026-11-09); a resumed attempt starts there too. */
+	void NoteBackInAbyss() { Run.bInAbyss = true; }
+
+	/** True while the team stands in the Abyss between two dimensions. */
+	bool IsBackInAbyss() const { return IsAttemptRunning() && Run.bInAbyss; }
+
+	/** True once the attempt has no dimension left to enter: the culmination is done, only the way home remains. */
+	bool IsRouteComplete() const { return Run.bCulminationDone || Run.RouteDepth >= DimensionsPerAttempt; }
+
+	/**
+	 * An Abyss portal as the team finds it on its way back (owner, 2026-11-09): a place already gone through is spent; a portal
+	 * into a dimension already played leads to one of the same world it has not played, else to any other, else it is spent.
+	 */
+	FPortalSpec_AF GetAbyssPortal(const FPortalSpec_AF& Generated) const;
 
 	/** The goal of the culmination is done. */
 	void NoteCulminationDone() { Run.bCulminationDone = true; }

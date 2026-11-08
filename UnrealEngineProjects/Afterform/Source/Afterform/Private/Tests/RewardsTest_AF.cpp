@@ -199,7 +199,7 @@ bool FRewardsTest_AF::RunTest(const FString& Parameters)
 			Debug->KillAllEnemies();
 		}
 	}));
-	ADD_LATENT_AUTOMATION_COMMAND(FRewardWait_AF(this, TEXT("the exits and the shop"), []() { return FindPortal(EPortalAction_AF::Return) != nullptr; }, 0.0));
+	ADD_LATENT_AUTOMATION_COMMAND(FRewardWait_AF(this, TEXT("the exits and the shop"), []() { return FindPortal(EPortalAction_AF::ToAbyss) != nullptr; }, 0.0));
 	ADD_LATENT_AUTOMATION_COMMAND(FRewardStep_AF([this, Before]()
 	{
 		APlayerState_AF* Player = GetPlayer();
@@ -255,8 +255,13 @@ bool FRewardsTest_AF::RunTest(const FString& Parameters)
 		URunSubsystem_AF* Run = URunSubsystem_AF::Get(Hero);
 		TestFalse(TEXT("An offer above the wallet is refused"), Run->Pay(GetPlayer(), Before->Echoes + 1, 0));
 		TestEqual(TEXT("A refused price costs nothing"), GetPlayer()->GetWallet().Echoes, Before->Echoes);
-		Use(FindPortal(EPortalAction_AF::Deeper));
+		Use(FindPortal(EPortalAction_AF::ToAbyss));
 	}));
+	// Every dimension leads back to the Abyss (2026-11-09); the next portal is taken there.
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(4.5f));
+	ADD_LATENT_AUTOMATION_COMMAND(FRewardWait_AF(this, TEXT("back in the Abyss"), []() { return FindPortal(EPortalAction_AF::Return) != nullptr && FindPortal(EPortalAction_AF::Enter) != nullptr; }, 0.0));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.5f));
+	ADD_LATENT_AUTOMATION_COMMAND(FRewardStep_AF([]() { Use(FindPortal(EPortalAction_AF::Enter)); }));
 	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(4.5f));
 	ADD_LATENT_AUTOMATION_COMMAND(FRewardWait_AF(this, TEXT("the second dimension"), []() { return InDimension(); }, 0.0));
 
@@ -274,7 +279,11 @@ bool FRewardsTest_AF::RunTest(const FString& Parameters)
 			Debug->KillAllEnemies();
 		}
 	}));
+	ADD_LATENT_AUTOMATION_COMMAND(FRewardWait_AF(this, TEXT("the way back to the Abyss"), []() { return FindPortal(EPortalAction_AF::ToAbyss) != nullptr; }, 0.0));
+	ADD_LATENT_AUTOMATION_COMMAND(FRewardStep_AF([]() { Use(FindPortal(EPortalAction_AF::ToAbyss)); }));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(4.5f));
 	ADD_LATENT_AUTOMATION_COMMAND(FRewardWait_AF(this, TEXT("the way home"), []() { return FindPortal(EPortalAction_AF::Return) != nullptr; }, 0.0));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.5f));
 	ADD_LATENT_AUTOMATION_COMMAND(FRewardStep_AF([Before]()
 	{
 		*Before = GetPlayer()->GetWallet();

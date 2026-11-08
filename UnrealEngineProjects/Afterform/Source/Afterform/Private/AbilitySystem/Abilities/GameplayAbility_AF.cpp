@@ -384,7 +384,7 @@ TArray<AActor*> UGameplayAbility_AF::FindTargetsInArc(float Range, float ArcDegr
 	}
 	DrawAttackArcForDebug(Range, ArcDegrees, CenterYaw);
 
-	// Colliders, the Dark Souls way (2026-11-02): the strike is a blade-shaped box that sweeps the arc in steps of a few
+	// Colliders (2026-11-02): the strike is a blade-shaped box that sweeps the arc in steps of a few
 	// degrees, and only the bodies its box really touches are hit (their capsules, at their height: a low enemy under a high
 	// swing or a hero in the air above it is missed). The blade starts at the owner's middle, so an enemy pressed against the owner is hit too.
 	const FVector Origin = Owner->GetActorLocation();

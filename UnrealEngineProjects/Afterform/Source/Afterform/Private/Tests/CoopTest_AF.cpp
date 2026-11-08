@@ -441,7 +441,7 @@ bool FCoopAttemptTest_AF::RunTest(const FString& Parameters)
 		OwnHero->ProcessEvent(OwnHero->FindFunctionChecked(TEXT("ServerSetInteractHeld")), &bHeld);
 		ClearMap();
 	}));
-	ADD_LATENT_AUTOMATION_COMMAND(FCoopWait_AF(this, TEXT("the exits"), []() { return FindPortal(EPortalAction_AF::Return) != nullptr && GetGoal(false) && GetGoal(false)->GetPhase() == EGoalPhase_AF::Open; }, 0.0));
+	ADD_LATENT_AUTOMATION_COMMAND(FCoopWait_AF(this, TEXT("the exits"), []() { return FindPortal(EPortalAction_AF::ToAbyss) != nullptr && GetGoal(false) && GetGoal(false)->GetPhase() == EGoalPhase_AF::Open; }, 0.0));
 	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.5f));
 
 	// Each looks at the same spots from their own window: the crystals there are not the same.
@@ -526,8 +526,13 @@ bool FCoopAttemptTest_AF::RunTest(const FString& Parameters)
 		Memory->GuestHealth = Guest->GetHealth() / Guest->GetMaxHealth();
 		Memory->Guest = GetGuestOnHost()->GetWallet();
 		Memory->Host = GetLocalPlayer(true)->GetWallet();
-		UseTogether(FindPortal(EPortalAction_AF::Deeper));
+		UseTogether(FindPortal(EPortalAction_AF::ToAbyss));
 	}));
+	// Every dimension leads back to the Abyss (2026-11-09); both take the next portal there.
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(4.0f));
+	ADD_LATENT_AUTOMATION_COMMAND(FCoopWait_AF(this, TEXT("both back in the Abyss"), []() { return BothOnMap(TEXT("L_Abyss")) && FindPortal(EPortalAction_AF::Return) != nullptr && FindPortal(EPortalAction_AF::Enter) != nullptr; }, 0.0));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(1.0f));
+	ADD_LATENT_AUTOMATION_COMMAND(FCoopStep_AF([]() { UseTogether(FindPortal(EPortalAction_AF::Enter)); }));
 	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(4.0f));
 	ADD_LATENT_AUTOMATION_COMMAND(FCoopWait_AF(this, TEXT("the second dimension"), []() { return InDimension(2); }, 0.0));
 	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.5f));
@@ -573,7 +578,11 @@ bool FCoopAttemptTest_AF::RunTest(const FString& Parameters)
 
 	// Home: both banks.
 	ADD_LATENT_AUTOMATION_COMMAND(FCoopStep_AF([]() { ClearMap(); }));
-	ADD_LATENT_AUTOMATION_COMMAND(FCoopWait_AF(this, TEXT("the way home"), []() { return FindPortal(EPortalAction_AF::Return) != nullptr; }, 0.0));
+	ADD_LATENT_AUTOMATION_COMMAND(FCoopWait_AF(this, TEXT("the way back to the Abyss"), []() { return FindPortal(EPortalAction_AF::ToAbyss) != nullptr; }, 0.0));
+	ADD_LATENT_AUTOMATION_COMMAND(FCoopStep_AF([]() { UseTogether(FindPortal(EPortalAction_AF::ToAbyss)); }));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(4.0f));
+	ADD_LATENT_AUTOMATION_COMMAND(FCoopWait_AF(this, TEXT("the way home in the Abyss"), []() { return BothOnMap(TEXT("L_Abyss")) && FindPortal(EPortalAction_AF::Return) != nullptr; }, 0.0));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(1.0f));
 	ADD_LATENT_AUTOMATION_COMMAND(FCoopStep_AF([Memory]()
 	{
 		Memory->Host = GetLocalPlayer(true)->GetWallet();

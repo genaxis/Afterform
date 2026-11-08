@@ -164,7 +164,7 @@ public:
 	/** True while a key is locked by an overload short-out: its ability cannot start. */
 	bool IsSlotLocked(int32 Slot) const { return GetSlotLockTime(Slot) > 0.0f; }
 
-	/** Stamina now, 0..MaxStamina (whole charges spend; parts refill). Dash and the second jump pay with it (Deadlock way). */
+	/** Stamina now, 0..MaxStamina (whole charges spend; parts refill). Dash and the second jump pay with it. */
 	float GetStamina() const { return Stamina; }
 
 	/** The hero's own dodge (its style and length), from the ability on the dodge key; null when it has none. */
@@ -185,7 +185,7 @@ public:
 	/** The second jump of this flight is spent (one stamina); landing gives it back. */
 	void SpendAirJump();
 
-	/** How built up the run is, 0..1: a hero running on in one direction speeds up a little (Deadlock way). */
+	/** How built up the run is, 0..1: a hero running on in one direction speeds up a little. */
 	float GetRunMomentum() const { return RunMomentum; }
 
 	/** Pace of a run that has just started, as a share of the jog (the hero speeds up from it). */

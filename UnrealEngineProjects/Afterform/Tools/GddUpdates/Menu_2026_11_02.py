@@ -1,6 +1,6 @@
 """
 GDD update of 2026-11-02, both languages (python -X utf8 Tools/GddUpdates/Menu_2026_11_02.py). Safe to run again.
-The owner's decisions of 2026-11-02: the game's menu (6.2), movement the Deadlock way (14.6, 21.15, 21.16), an emblem of
+The owner's decisions of 2026-11-02: the game's menu (6.2), fast movement (14.6, 21.15, 21.16), an emblem of
 health for every hero (21.3), ability descriptions with marked words (21.5), saves without a limit (23.2); the version.
 """
 
@@ -33,7 +33,7 @@ update(
     [
         ("2.14, 2026-11-02", "2.15, 2026-11-02"),
         ("A dodge avoids a readable attack, is limited, does not erase every mistake, opens a counterattack and reads through animation. Default pace is a jog; holding Run speeds up; Walk is a toggle. Every hero climbs obstacles up to about 5 m and vaults thin ones with the jump button. Verticality serves combat too.",
-         "A dodge avoids a readable attack, is limited, does not erase every mistake, opens a counterattack and reads through animation. Movement follows Deadlock (the owner's decision of 2026-11-02): the default pace is a jog, and a run kept in one direction builds up speed by itself; Shift dashes and keeps the run while held; Space jumps, and in the air jumps a second time; a jump during a dash is a long dash jump; Ctrl slides out of a run. The dash and the second jump cost stamina: three charges that refill by themselves (prototype: one in 2.4 s, the run builds up to +18% in 1.6 s). The dash gives no invulnerability, the dodge (E) does. Walk is a toggle. Every hero climbs obstacles up to about 5 m and vaults thin ones with the jump button. Verticality serves combat too."),
+         "A dodge avoids a readable attack, is limited, does not erase every mistake, opens a counterattack and reads through animation. Movement (the owner's decision of 2026-11-02): the default pace is a jog, and a run kept in one direction builds up speed by itself; Shift dashes and keeps the run while held; Space jumps, and in the air jumps a second time; a jump during a dash is a long dash jump; Ctrl slides out of a run. The dash and the second jump cost stamina: three charges that refill by themselves (prototype: one in 2.4 s, the run builds up to +18% in 1.6 s). The dash gives no invulnerability, the dodge (E) does. Walk is a toggle. Every hero climbs obstacles up to about 5 m and vaults thin ones with the jump button. Verticality serves combat too."),
         ("Shift (hold)", "Shift"),
         ("jump; climb or vault in front of an obstacle", "jump; again in the air a second jump (1 stamina); climb or vault in front of an obstacle"),
         ("ability 1, by default dash or dodge; movement abilities sit on ability keys, not on Shift",
@@ -62,7 +62,7 @@ update(
     [
         ("2.14, 2026-11-02", "2.15, 2026-11-02"),
         ("Уклонение спасает от читаемой атаки, ограничено, не отменяет любую ошибку, открывает контратаку и читается по анимации. Обычный темп — лёгкий бег; удержание Бега ускоряет; Шаг включается отдельно. Каждый герой забирается на препятствия примерно до 5 м и перемахивает тонкие кнопкой прыжка. Вертикаль служит и бою.",
-         "Уклонение спасает от читаемой атаки, ограничено, не отменяет любую ошибку, открывает контратаку и читается по анимации. Движение как в Deadlock (решение автора от 2026-11-02): обычный темп — лёгкий бег, а бег в одном направлении сам немного разгоняется; Shift делает рывок и, если его держать, сохраняет бег; Пробел — прыжок, в воздухе второй прыжок; прыжок во время рывка — длинный прыжок с рывка; Ctrl из бега — подкат. Рывок и второй прыжок тратят выносливость: три заряда, которые восполняются сами (прототип: один за 2,4 с, разгон до +18% за 1,6 с). Рывок не даёт неуязвимости, её даёт уклонение (E). Шаг включается отдельно. Каждый герой забирается на препятствия примерно до 5 м и перемахивает тонкие кнопкой прыжка. Вертикаль служит и бою."),
+         "Уклонение спасает от читаемой атаки, ограничено, не отменяет любую ошибку, открывает контратаку и читается по анимации. Движение (решение автора от 2026-11-02): обычный темп — лёгкий бег, а бег в одном направлении сам немного разгоняется; Shift делает рывок и, если его держать, сохраняет бег; Пробел — прыжок, в воздухе второй прыжок; прыжок во время рывка — длинный прыжок с рывка; Ctrl из бега — подкат. Рывок и второй прыжок тратят выносливость: три заряда, которые восполняются сами (прототип: один за 2,4 с, разгон до +18% за 1,6 с). Рывок не даёт неуязвимости, её даёт уклонение (E). Шаг включается отдельно. Каждый герой забирается на препятствия примерно до 5 м и перемахивает тонкие кнопкой прыжка. Вертикаль служит и бою."),
         ("Shift (удержание)", "Shift"),
         ("прыжок; перед препятствием забраться или перемахнуть", "прыжок; в воздухе второй прыжок (1 выносливость); перед препятствием забраться или перемахнуть"),
         ("способность 1, по умолчанию рывок или уклонение; способности движения стоят на клавишах способностей, а не на Shift",

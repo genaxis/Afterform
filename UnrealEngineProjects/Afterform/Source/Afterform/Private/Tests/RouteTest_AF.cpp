@@ -333,7 +333,7 @@ bool FRoutePressureTest_AF::RunTest(const FString& Parameters)
 			Debug->KillAllEnemies();
 		}
 	}));
-	ADD_LATENT_AUTOMATION_COMMAND(FRouteWait_AF(this, TEXT("the exits"), []() { return FindPortal(EPortalAction_AF::Return) != nullptr; }, 0.0));
+	ADD_LATENT_AUTOMATION_COMMAND(FRouteWait_AF(this, TEXT("the exits"), []() { return FindPortal(EPortalAction_AF::ToAbyss) != nullptr; }, 0.0));
 
 	// The goal paid the Tempo, the Tempo shaped the choice, Instability put the service in the shop.
 	ADD_LATENT_AUTOMATION_COMMAND(FRouteStep_AF([this, Before]()

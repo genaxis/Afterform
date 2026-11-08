@@ -107,7 +107,8 @@ void AGameMode_AF::BeginResume()
 	{
 		// At once, without storing heroes: the heroes of the hub have nothing to do with the attempt.
 		bDiving = true;
-		GetWorld()->ServerTravel(AbyssGenerator_AF::GetDimensionMap(Run->GetRun().EnteredPortal.Dimension));
+		// An attempt saved between two dimensions waits in the Abyss (2026-11-09).
+		GetWorld()->ServerTravel(Run->IsBackInAbyss() ? FString(AbyssGenerator_AF::AbyssMap) : AbyssGenerator_AF::GetDimensionMap(Run->GetRun().EnteredPortal.Dimension));
 	}
 }
 
@@ -119,6 +120,15 @@ void AGameMode_AF::TravelSoon(const FString& TargetMap, const FText& Message)
 	}
 	bDiving = true;
 	BroadcastMessage(Message, DiveDelay + 0.5f);
+
+	// The view fills with mist while the heroes still move, and stays so through the load (no cut between maps).
+	for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
+	{
+		if (APlayerController_AF* PlayerController = Cast<APlayerController_AF>(It->Get()))
+		{
+			PlayerController->ClientCoverWithMist(DiveDelay);
+		}
+	}
 
 	FTimerHandle Timer;
 	GetWorldTimerManager().SetTimer(Timer, FTimerDelegate::CreateWeakLambda(this, [this, TargetMap]()

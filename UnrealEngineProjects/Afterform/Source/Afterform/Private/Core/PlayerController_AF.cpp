@@ -83,6 +83,19 @@ void APlayerController_AF::ClientNoteFinale_Implementation()
 	}
 }
 
+void APlayerController_AF::ClientCoverWithMist_Implementation(float Seconds)
+{
+	if (PlayerCameraManager)
+	{
+		PlayerCameraManager->StartCameraFade(0.0f, 1.0f, FMath::Max(Seconds, 0.05f), GetMistColor(), false, true);
+	}
+	// The game instance outlives the map: the next map's controller clears the mist it finds noted here.
+	if (URunSubsystem_AF* Run = URunSubsystem_AF::Get(this))
+	{
+		Run->bArriveInMist = true;
+	}
+}
+
 void APlayerController_AF::PawnLeavingGame()
 {
 	URunSubsystem_AF* Run = URunSubsystem_AF::Get(this);
@@ -160,6 +173,14 @@ void APlayerController_AF::BeginPlay()
 	{
 		PlayerCameraManager->ViewPitchMin = CameraPitchMin;
 		PlayerCameraManager->ViewPitchMax = CameraPitchMax;
+	}
+
+	// The mist of the last map's way out clears slowly here: the move between maps reads as one motion.
+	URunSubsystem_AF* MistRun = IsLocalController() ? URunSubsystem_AF::Get(this) : nullptr;
+	if (MistRun && MistRun->bArriveInMist && PlayerCameraManager)
+	{
+		MistRun->bArriveInMist = false;
+		PlayerCameraManager->StartCameraFade(1.0f, 0.0f, 2.4f, GetMistColor(), false, false);
 	}
 
 	if (ShouldShowTitle())

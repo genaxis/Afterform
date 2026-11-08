@@ -111,6 +111,14 @@ struct FRunState_AF
 	UPROPERTY(BlueprintReadOnly, Category = "Afterform|Run")
 	bool bCulminationDone = false;
 
+	/** True while the team stands in the Abyss between two dimensions (owner, 2026-11-09): a resumed attempt starts there. */
+	UPROPERTY(BlueprintReadOnly, Category = "Afterform|Run")
+	bool bInAbyss = false;
+
+	/** Places of the Abyss portals already gone through in this attempt (FPortalSpec_AF::Site). */
+	UPROPERTY(BlueprintReadOnly, Category = "Afterform|Run")
+	TArray<int32> SpentSites;
+
 	/** Transition Tempo, 0..100 (GDD 9.7). */
 	UPROPERTY(BlueprintReadOnly, Category = "Afterform|Run")
 	int32 Tempo = Route_AF::StartTempo;

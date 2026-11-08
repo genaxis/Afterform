@@ -1,4 +1,4 @@
-// Every hero's own dodge (the owner's decision of 2026-11-02, the Risk of Rain 2 way): each of the twelve dodges moves the
+// Every hero's own dodge (the owner's decision of 2026-11-02): each of the twelve dodges moves the
 // hero, protects it while it lasts and looks its own way (roll, flip, vault, blink, vanish, spin...).
 
 #include "Misc/AutomationTest.h"

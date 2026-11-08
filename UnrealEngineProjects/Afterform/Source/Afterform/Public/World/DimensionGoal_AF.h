@@ -32,7 +32,7 @@ enum class EGoalPhase_AF : uint8
 /**
  * The main goal of a dimension during a run (GDD 9.1, 10.3) and the exits it opens (10.6, 11.5). One per dimension map.
  * The goal of the prototype is "defeat the elite"; the third dimension of an attempt is its culmination, and the goal there is the
- * boss (GDD 9.1). Then the way out gathers at this actor's place: Return ends the attempt, Deeper leads to the next dimension.
+ * boss (GDD 9.1). Then the way out gathers at this actor's place: one portal back to the Abyss (2026-11-09), where the team picks the next portal or the way home.
  * On a map opened without a run this actor stays silent, so tests and level work are not disturbed.
  */
 UCLASS()

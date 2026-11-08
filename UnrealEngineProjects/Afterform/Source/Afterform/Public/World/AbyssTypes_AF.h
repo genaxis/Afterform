@@ -53,7 +53,7 @@ enum class EPortalAction_AF : uint8
 	/** From the Abyss into a dimension. */
 	Enter,
 
-	/** From a dimension into the next one: better rewards, more risk, a new second chance. */
+	/** From a dimension straight into the next one. No longer made (owner, 2026-11-09: every dimension leads back to the Abyss); kept for old saves. */
 	Deeper,
 
 	/** Back to the Interworld: safe, the attempt ends. */
@@ -63,7 +63,9 @@ enum class EPortalAction_AF : uint8
 	Resume,
 
 	/** From the Interworld into the Heart of the Rift (GDD 26.4): an attempt of its own, opened by three Guardians. */
-	FinalRift
+	FinalRift,
+	/** From a dimension back into the Abyss after its goal (owner, 2026-11-09): there the team picks the next portal or the way home. */
+	ToAbyss
 };
 
 /** The states of GDD 11.7 the prototype uses. */
@@ -132,4 +134,12 @@ struct FPortalSpec_AF
 	/** Number in the attempt of the dimension a Resume portal returns to. */
 	UPROPERTY(BlueprintReadOnly, Category = "Afterform|Abyss")
 	int32 Depth = 0;
+
+	/** Place of an Abyss portal in its layout (FAbyssLayout_AF::Portals); -1 for exits and hub portals. */
+	UPROPERTY(BlueprintReadOnly, Category = "Afterform|Abyss")
+	int32 Site = -1;
+
+	/** True for an Abyss portal the team has already gone through in this attempt: it stays dark, its card says so. */
+	UPROPERTY(BlueprintReadOnly, Category = "Afterform|Abyss")
+	bool bSpent = false;
 };

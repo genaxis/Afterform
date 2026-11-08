@@ -282,7 +282,7 @@ bool FMovementTest_AF::RunTest(const FString& Parameters)
 		TestEqual(TEXT("The ping placed one marker"), Pings, 1);
 	}));
 
-	// Movement of 2026-11-02 (the Deadlock way): the run builds up, the dash and the second jump spend stamina, the slide.
+	// Movement of 2026-11-02: the run builds up, the dash and the second jump spend stamina, the slide.
 	TSharedPtr<FVector> Start = MakeShared<FVector>();
 	TSharedPtr<float> StaminaBefore = MakeShared<float>(0.0f);
 	ADD_LATENT_AUTOMATION_COMMAND(FMovementStep_AF([]()

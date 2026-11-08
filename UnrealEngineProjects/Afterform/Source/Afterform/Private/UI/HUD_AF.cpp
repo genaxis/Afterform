@@ -3093,6 +3093,8 @@ void AHUD_AF::DrawPortalCard(const AHeroCharacter_AF* Hero)
 		{
 			const EPortalAction_AF Action = It->GetSpec().Action;
 			const FString Label = Action == EPortalAction_AF::Return ? FString(LOCTEXT("ReturnToTheInterworld", "Return to the Interworld").ToString()) : Action == EPortalAction_AF::Deeper ? FString(LOCTEXT("Deeper", "Deeper").ToString())
+				: Action == EPortalAction_AF::ToAbyss ? FString(LOCTEXT("BackToTheAbyssLabel", "Back to the Abyss").ToString())
+				: It->GetSpec().bSpent ? FString(LOCTEXT("PortalPassedLabel", "Passed").ToString())
 				: Action == EPortalAction_AF::Resume ? FString(LOCTEXT("UnfinishedAttempt", "Unfinished attempt").ToString())
 				: Action == EPortalAction_AF::FinalRift ? FString(LOCTEXT("HeartOfTheRiftLabel", "Heart of the Rift").ToString()) : FText::Format(LOCTEXT("WorldAndType", "{0}: {1}"), AbyssGenerator_AF::GetWorldName(It->GetSpec().World), AbyssGenerator_AF::GetTypeName(It->GetSpec().Type)).ToString();
 			DrawPixelText(Label, Screen.X, Screen.Y, It->GetSpec().bActive ? HUDStyle_AF::Text : HUDStyle_AF::Dim, TextScale, ETextAlign::Center);
@@ -3117,6 +3119,12 @@ void AHUD_AF::DrawPortalCard(const AHeroCharacter_AF* Hero)
 		// GDD 11.5: the safe way, and it ends the attempt: the card says both.
 		Lines.Emplace(LOCTEXT("BackToTheInterworld", "Back to the Interworld").ToString(), HUDStyle_AF::Text);
 		Lines.Emplace(LOCTEXT("SafeTheAttemptEndsHere", "Safe: the attempt ends here").ToString(), HUDStyle_AF::Text);
+	}
+	else if (Spec.Action == EPortalAction_AF::ToAbyss)
+	{
+		// 2026-11-09: every dimension leads back to the Abyss; the next choice is made there.
+		Lines.Emplace(LOCTEXT("CardToAbyss", "Back to the Abyss").ToString(), HUDStyle_AF::Text);
+		Lines.Emplace(LOCTEXT("CardToAbyssChoice", "There: the next portal or the way home").ToString(), HUDStyle_AF::Soul);
 	}
 	else if (Spec.Action == EPortalAction_AF::Deeper)
 	{
@@ -3155,6 +3163,13 @@ void AHUD_AF::DrawPortalCard(const AHeroCharacter_AF* Hero)
 	{
 		// The lines above are the whole promise of an exit.
 	}
+	else if (Spec.bSpent)
+	{
+		// The way back (2026-11-09): a portal already gone through, or a route with nothing left but home.
+		const URunSubsystem_AF* Run = URunSubsystem_AF::Get(this);
+		Lines.Emplace((Run && Run->IsRouteComplete() ? LOCTEXT("CardRouteComplete", "The route is complete: the way home is in the middle")
+			: LOCTEXT("CardPortalPassed", "Passed: this way is behind you")).ToString(), HUDStyle_AF::Dim);
+	}
 	else if (Spec.bHidden)
 	{
 		// GDD 11.9: only a broken portal may hide this, and the card says so.
@@ -3172,7 +3187,10 @@ void AHUD_AF::DrawPortalCard(const AHeroCharacter_AF* Hero)
 			Lines.Emplace(Effect.ToString(), HUDStyle_AF::Soul);
 		}
 	}
-	Lines.Emplace(Spec.bActive ? FText::Format(LOCTEXT("HoldKeyToEnter", "Hold {0} to enter"), InteractKeyText(Hero)).ToString() : LOCTEXT("SealedThisWayDoesNotOpen", "Sealed: this way does not open").ToString(), Spec.bActive ? HUDStyle_AF::Gold : HUDStyle_AF::Dim);
+	if (Spec.bActive || !Spec.bSpent)
+	{
+		Lines.Emplace(Spec.bActive ? FText::Format(LOCTEXT("HoldKeyToEnter", "Hold {0} to enter"), InteractKeyText(Hero)).ToString() : LOCTEXT("SealedThisWayDoesNotOpen", "Sealed: this way does not open").ToString(), Spec.bActive ? HUDStyle_AF::Gold : HUDStyle_AF::Dim);
+	}
 
 	float Width = 150.0f * U;
 	for (const TPair<FString, FLinearColor>& Line : Lines)
@@ -3217,7 +3235,7 @@ void AHUD_AF::DrawGoalPanel()
 		Line = LOCTEXT("GoalDoneTheExitGathers", "Goal done: the exit gathers").ToString();
 		break;
 	case EGoalPhase_AF::Open:
-		Line = Goal->IsCulmination() ? LOCTEXT("TakeTheWayHome", "Take the way home").ToString() : LOCTEXT("ChooseHomeOrDeeper", "Choose: home or deeper").ToString();
+		Line = Goal->IsFinale() ? LOCTEXT("TakeTheWayHome", "Take the way home").ToString() : LOCTEXT("TakeTheWayToTheAbyss", "Take the way back to the Abyss").ToString();
 		break;
 	default:
 		Line = FText::Format(LOCTEXT("GoalDefeat", "Goal: defeat {0}"), Goal->GetTargetName()).ToString();

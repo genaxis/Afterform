@@ -32,7 +32,7 @@ TEXTS = [
      "Из бега - <k>подкат</>: герой скользит низко и сохраняет скорость; прыжок из подката уносит её в воздух."),
     ("AbilityDodge_AF", "A short dash during which <p>every blow misses</>. The answer to any attack you see coming.",
      "Короткий рывок, во время которого <p>все удары проходят мимо</>. Ответ на любую замеченную атаку."),
-    # Every hero's own dodge (2026-11-02, the Risk of Rain 2 way).
+    # Every hero's own dodge (2026-11-02).
     ("AbilityHansDodge_AF", "Iron Roll: a heavy forward <k>combat roll</>; <p>every blow misses</> while it lasts.",
      "Железный кувырок: тяжёлый <k>боевой кувырок</> вперёд; пока он длится, <p>все удары проходят мимо</>."),
     ("AbilityGwilDodge_AF", "Backflip: up and <k>back</>, away from where Gwil looks, the bow still on target; <p>untouchable</> in the air.",

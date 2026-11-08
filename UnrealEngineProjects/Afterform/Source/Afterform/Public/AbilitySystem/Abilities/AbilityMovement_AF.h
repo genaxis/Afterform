@@ -7,7 +7,7 @@
 
 /**
  * Jump (GDD 14.6). An ability so that death, stun and Soul Form can block it through tags.
- * Movement of 2026-11-02 (the Deadlock way, prototype): in the air it is a second jump for one stamina (once per flight);
+ * Movement of 2026-11-02 (prototype): in the air it is a second jump for one stamina (once per flight);
  * during a dash it becomes a dash jump, a long low leap that keeps the dash's speed; during a slide it keeps the slide's speed.
  */
 UCLASS()
@@ -37,7 +37,7 @@ protected:
 };
 
 /**
- * Dash (Left Shift, the Deadlock way): a quick burst of speed in the direction the player steers, on the ground or in the
+ * Dash (Left Shift): a quick burst of speed in the direction the player steers, on the ground or in the
  * air, for one stamina. Unlike the dodge (E) it gives no invulnerability: it is for moving, the dodge is for surviving.
  * Holding Shift after it keeps the sprint pace. A jump during a dash turns it into a dash jump.
  */
@@ -135,7 +135,7 @@ private:
 	FMantleTarget_AF Target;
 };
 
-/** How a hero dodges (the owner's decision of 2026-11-02, the Risk of Rain 2 way: every hero escapes in its own manner). */
+/** How a hero dodges (the owner's decision of 2026-11-02: every hero escapes in its own manner). */
 UENUM(BlueprintType)
 enum class EDodgeStyle_AF : uint8
 {

@@ -191,4 +191,7 @@ class AFTERFORM_API UAbilityGarkLastSentence_AF : public UAbilityAwakening_AF
 
 public:
 	UAbilityGarkLastSentence_AF();
+
+	/** Trion lifted level over the head, then lowered at the condemned (his own motion, 2026-11-09). */
+	virtual FName GetAwakenMotion() const override;
 };

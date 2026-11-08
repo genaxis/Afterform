@@ -47,11 +47,11 @@ public:
 
 	/** Distance (cm) within which a hero can use the portal. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Portal", meta = (ClampMin = "100"))
-	float UseRadius = 1100.0f;
+	float UseRadius = 800.0f;
 
-	/** Radius of the outline in cm: 28 m across (GDD 5.6: a portal arch is 140-350 voxels high). */
+	/** Radius of the outline in cm: about 19 m across (owner, 2026-11-09: portals 1.5 times smaller than the first 28 m). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Portal", meta = (ClampMin = "100"))
-	float OutlineRadius = 1400.0f;
+	float OutlineRadius = 933.0f;
 
 #if WITH_DEV_AUTOMATION_TESTS
 	/** A test holds F for the hero standing here. */

@@ -104,7 +104,7 @@ protected:
 
 	/** Seconds between the jump and the change of map: the fall has to be felt. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Afterform|Interworld", meta = (ClampMin = "0"))
-	float DiveDelay = 0.9f;
+	float DiveDelay = 1.3f;
 
 	/** A hero cannot be switched while a living enemy is closer than this (cm). */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Afterform|Heroes", meta = (ClampMin = "0"))

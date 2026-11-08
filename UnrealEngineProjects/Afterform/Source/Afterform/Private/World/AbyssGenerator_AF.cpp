@@ -73,6 +73,68 @@ namespace AbyssRules_AF
 		return Spec;
 	}
 
+	/** The field of blocks: one candidate on every TowerStep cells, out to TowerReach cells from the middle. */
+	static constexpr int32 TowerStep = 4;
+	static constexpr int32 TowerReach = 72;
+	static constexpr float TowerChance = 0.5f;
+
+	/** Blocks that rise above the floor keep at least this many cells away from it: near the floor the void opens downward. */
+	static constexpr int32 TallTowerClearCells = 12;
+
+	/** Places the void's blocks around the floor (2026-11-09). Its own random stream: the floor and portals of a seed do not change. */
+	static void AddTowers(FAbyssLayout_AF& Layout, const TSet<FIntPoint>& Cells, int32 Seed)
+	{
+		using namespace AbyssGenerator_AF;
+		FRandomStream Random(Seed * 7 + 1013);
+		const auto NearFloor = [&Cells](const FIntPoint& Low, const FIntPoint& High, int32 Clear)
+		{
+			for (int32 Y = Low.Y - Clear; Y <= High.Y + Clear; ++Y)
+			{
+				for (int32 X = Low.X - Clear; X <= High.X + Clear; ++X)
+				{
+					if (Cells.Contains(FIntPoint(X, Y)))
+					{
+						return true;
+					}
+				}
+			}
+			return false;
+		};
+
+		for (int32 GridY = -TowerReach; GridY <= TowerReach; GridY += TowerStep)
+		{
+			for (int32 GridX = -TowerReach; GridX <= TowerReach; GridX += TowerStep)
+			{
+				if (GridX * GridX + GridY * GridY > TowerReach * TowerReach || Random.FRand() > TowerChance)
+				{
+					continue;
+				}
+				// Blocks of every size; a few above the floor rise like walls far off, most stand below it like a city seen from above.
+				const FIntPoint Middle(GridX + Random.RandRange(-1, 1), GridY + Random.RandRange(-1, 1));
+				const FIntPoint Half(Random.RandRange(1, 3), Random.RandRange(1, 3));
+				const float Roll = Random.FRand();
+				const float Top = Roll < 0.6f ? -Random.FRandRange(1500.0f, 9000.0f) : Roll < 0.88f ? Random.FRandRange(-1500.0f, 600.0f) : Random.FRandRange(2500.0f, 11000.0f);
+				const int32 Clear = Top > 0.0f ? TallTowerClearCells : TowerClearCells;
+				if (NearFloor(Middle - Half, Middle + Half, Clear))
+				{
+					continue;
+				}
+				FAbyssTower_AF Tower;
+				Tower.Center = CellToWorld(Middle);
+				Tower.HalfSize = (FVector2D(Half) + FVector2D(0.5f, 0.5f)) * CellSize;
+				Tower.Top = Top;
+				Tower.Bottom = Top - Random.FRandRange(6000.0f, 32000.0f);
+				Layout.Towers.Add(Tower);
+			}
+		}
+
+		// The floor stands on columns of uneven depth: from the side it is one more cluster of blocks.
+		for (int32 Index = 0; Index < Layout.Cells.Num(); ++Index)
+		{
+			Layout.CellDepths.Add(Random.FRandRange(600.0f, 4200.0f));
+		}
+	}
+
 	/** Adds a square of cells. */
 	static void AddSquare(TSet<FIntPoint>& Cells, const FIntPoint& Center, int32 Half)
 	{
@@ -207,6 +269,7 @@ FAbyssLayout_AF AbyssGenerator_AF::Build(int32 Seed, float Instability)
 			}
 		}
 	}
+	AddTowers(Layout, Cells, Seed);
 	return Layout;
 }
 

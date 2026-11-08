@@ -42,6 +42,16 @@ public:
 	UFUNCTION(Client, Reliable)
 	void ClientNoteFinale();
 
+	/**
+	 * The host moves the team to another map: the view fills with the pale mist of the rift over Seconds and stays so through
+	 * the load; the next map clears it (owner, 2026-11-09: the fall into the Abyss and every portal are one motion, never a cut).
+	 */
+	UFUNCTION(Client, Reliable)
+	void ClientCoverWithMist(float Seconds);
+
+	/** Color of the mist between maps: the pale void of the Abyss. */
+	static FLinearColor GetMistColor() { return FLinearColor(0.80f, 0.81f, 0.84f); }
+
 	/** Server: a leaving player's hero is written down as it is before it goes (GDD 22.13: a rejoin brings it back so, never fresher). */
 	virtual void PawnLeavingGame() override;
 

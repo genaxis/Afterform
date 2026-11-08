@@ -152,7 +152,7 @@ namespace SmokeRun_AF
 		{
 			It->bHeldByTest = false;
 		}
-		if (!UsePortal(World, Hero, EPortalAction_AF::Deeper) && !UsePortal(World, Hero, EPortalAction_AF::Return))
+		if (!UsePortal(World, Hero, EPortalAction_AF::ToAbyss) && !UsePortal(World, Hero, EPortalAction_AF::Return))
 		{
 			Finish(false, TEXT("no exit stands"));
 		}
@@ -214,11 +214,18 @@ namespace SmokeRun_AF
 		}
 		if (Map.Contains(TEXT("L_Abyss")))
 		{
-			Arrive(TEXT("Abyss"));
-			if (SecondsHere() >= LookSeconds && UsePortal(World, Hero, EPortalAction_AF::Enter))
+			// Every dimension leads back here (2026-11-09): the next portal while the route lasts, then the way home.
+			const int32 Depth = Run ? Run->GetRun().RouteDepth : 0;
+			Arrive(FString::Printf(TEXT("Abyss, after %d dimensions"), Depth));
+			if (SecondsHere() >= LookSeconds && !bLeaving)
 			{
-				Shoot(TEXT("Abyss"));
-				PlaceStart = FPlatformTime::Seconds();
+				const bool bHome = Run && Run->IsAttemptRunning() && Run->IsRouteComplete();
+				if (UsePortal(World, Hero, bHome ? EPortalAction_AF::Return : EPortalAction_AF::Enter))
+				{
+					Shoot(TEXT("Abyss") + FString::FromInt(Depth));
+					bLeaving = true;
+					PlaceStart = FPlatformTime::Seconds();
+				}
 			}
 			return true;
 		}

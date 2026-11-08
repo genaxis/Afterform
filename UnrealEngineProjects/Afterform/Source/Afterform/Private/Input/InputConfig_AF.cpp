@@ -51,7 +51,7 @@ UInputConfig_AF* UInputConfig_AF::CreateDefaultConfig(UObject* Outer)
 	Context->MapKey(Config->PingAction, EKeys::Gamepad_DPad_Up);
 
 	// ---------- Actions (GDD 21.15 keyboard, 21.16 gamepad) ----------
-	// Movement of 2026-11-02 (the Deadlock way): Shift dashes, Ctrl slides out of a run, Space jumps and jumps again in the
+	// Movement of 2026-11-02: Shift dashes, Ctrl slides out of a run, Space jumps and jumps again in the
 	// air. E is the hero's own dodge (only some heroes have one since 2026-11-07).
 	// The Xbox layout of 2026-11-07 (every action has a button): A jump, B dodge, X interact, Y Awakening, RB / LB the
 	// abilities Q / X, RT attack (hold = heavy), LT stance or aim, L3 dash, R3 slide, D-pad: up ping, down special,

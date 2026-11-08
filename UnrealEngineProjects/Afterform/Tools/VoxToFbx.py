@@ -11,8 +11,10 @@ For each model it writes, under D:\\Gamedev\\Assets\\Export:
                          so in Unreal a single part can be selected (by material slot or polygroup) to paint weights;
   Fbx\\<Name>.json       sockets for a character: the rest position and axes of every joint, weapons attach to them.
 
-Hand-made files win: a .fbx exported by hand from Qubicle into D:\\Gamedev\\Assets\\Source\\Qubicle\\<Name>.fbx is imported
-instead of the generated one (Tools/ImportVoxelModels.py).
+Qubicle (2026-11-09): open Export\\Qubicle\\<Name>.qb in Qubicle, edit, save as D:\\Gamedev\\Assets\\Source\\Qubicle\\<Name>.qbcl
+and run this script again: the .qbcl (or a .qb saved there) replaces the .vox voxels, its matrix names are the parts,
+the joints still come from the .vox. A .fbx exported by hand from Qubicle into Source\\Qubicle\\<Name>.fbx is imported
+instead of the generated one (Tools/ImportVoxelModels.py), but then the parts are whatever Qubicle wrote.
 
 Rules: 1 voxel = 10 cm; Unreal axes: X forward (the model's front, -Y in MagicaVoxel), Y right, Z up. A character's
 origin is on the ground between the feet; a weapon's origin is its grip; any other model's origin is its middle.
@@ -27,9 +29,11 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import VoxToGltf as gltf  # noqa: E402
-from VoxReader import read_vox  # noqa: E402
+import QubicleFiles as qubicle  # noqa: E402
+from VoxReader import VoxModel, read_vox  # noqa: E402
 
 EXPORT = r"D:\Gamedev\Assets\Export"
+QUBICLE_SOURCE = r"D:\Gamedev\Assets\Source\Qubicle"
 CM = 10.0  # one voxel in centimeters
 
 
@@ -136,32 +140,42 @@ def write_fbx(path, parts):
 
 
 def write_qb(path, model, part_of):
-    """Qubicle Binary 1.1: one matrix per part, named after it; RGBA colors, alpha 255 = solid."""
-    groups = {}
+    """Qubicle Binary 1.1: one matrix per part, named after it (Tools/QubicleFiles.py keeps the axes)."""
+    parts = {}
     for position, color_index in model.voxels.items():
-        groups.setdefault(part_of(position), []).append((position, color_index))
-    out = bytearray(struct.pack("<4BIIIII", 1, 1, 0, 0, 0, 1, 0, 0, len(groups)))
-    for name, voxels in sorted(groups.items()):
-        xs = [p[0] for p, _ in voxels]
-        ys = [p[1] for p, _ in voxels]
-        zs = [p[2] for p, _ in voxels]
-        x0, y0, z0 = min(xs), min(ys), min(zs)
-        sx, sy, sz = max(xs) - x0 + 1, max(ys) - y0 + 1, max(zs) - z0 + 1
-        encoded = name.encode("ascii", "replace")[:255]
-        # Qubicle is Y up: its y is MagicaVoxel's z, its z is MagicaVoxel's y.
-        out += struct.pack("<B", len(encoded)) + encoded + struct.pack("<IIIiii", sx, sz, sy, x0, z0, y0)
-        grid = {(p[0] - x0, p[2] - z0, p[1] - y0): c for p, c in voxels}
-        for qz in range(sy):
-            for qy in range(sz):
-                for qx in range(sx):
-                    c = grid.get((qx, qy, qz))
-                    if c is None:
-                        out += b"\x00\x00\x00\x00"
-                    else:
-                        r, g, b, _a = model.palette[c]
-                        out += struct.pack("4B", r, g, b, 255)
-    with open(path, "wb") as file:
-        file.write(out)
+        parts.setdefault(part_of(position), {})[position] = model.palette[color_index][:3]
+    qubicle.write_qb(path, parts)
+
+
+def edited_in_qubicle(short):
+    """The owner's Qubicle file of this model (Assets/Source/Qubicle/<Name>.qbcl or .qb), or None."""
+    for extension in (".qbcl", ".qb"):
+        path = os.path.join(QUBICLE_SOURCE, short + extension)
+        if os.path.exists(path):
+            return path
+    return None
+
+
+def model_from_qubicle(path, glow_colors):
+    """
+    A Qubicle file as a model: voxels with their own palette, the part of every voxel (its matrix name) and the glowing
+    voxels (a matrix whose name has "Glow", or a color the .vox uses only on glow parts).
+    """
+    model = VoxModel()
+    model.palette = [(0, 0, 0, 0)]
+    colors = {}
+    part = {}
+    glowing = set()
+    for name, voxels in qubicle.read_any(path).items():
+        for position, color in voxels.items():
+            if color not in colors:
+                colors[color] = len(model.palette)
+                model.palette.append(color + (255,))
+            model.voxels[position] = colors[color]
+            part[position] = part_label(name)
+            if "glow" in name.lower() or color in glow_colors:
+                glowing.add(position)
+    return model, part, glowing
 
 
 def _quaternion(axes):
@@ -216,6 +230,15 @@ def convert(name, folder, base, kind):
         def part_of(position):
             path = path_of.get(position)
             return part_label(path[-1]) if path else "Body"
+
+    # A model edited in Qubicle wins: its matrices are the parts, the joints still come from the .vox (same space).
+    edited = edited_in_qubicle(short)
+    if edited:
+        glow_colors = {merged.palette[c][:3] for p, c in merged.voxels.items() if p in glowing}
+        merged, part_by_position, glowing = model_from_qubicle(edited, glow_colors)
+
+        def part_of(position):
+            return part_by_position[position]
 
     parts = build_parts(merged, part_of, glowing, origin)
     os.makedirs(os.path.join(EXPORT, "Fbx"), exist_ok=True)

@@ -1,6 +1,7 @@
 """
 The lower layer of the Interworld, the Abyss of Broken Forms (GDD 8.2, ArtData PALETTES 5.3.3), on L_Abyss: what does not depend on
-the seed. Light, sky, the threads of light that join top and bottom, the far echo islands and the debris a hero falls past.
+the seed. Light, sky, the threads of light that join top and bottom and the debris a hero falls past. Since 2026-11-09 the Abyss is a
+pale void of stone blocks out to the horizon; the blocks come from the seed (AAbyssDirector_AF).
 The floor and the portals are built from the seed at run time (AAbyssDirector_AF).
 Tools/CreateTestContent.py calls dress_abyss() when it builds the map. Run alone it replaces only what it placed before:
   UnrealEditor-Cmd.exe Afterform.uproject -run=pythonscript -script="<path>/Tools/AbyssLook.py" -unattended -nosplash
@@ -17,27 +18,27 @@ import ForgeLook as look  # noqa: E402
 
 MAP_PATH = "/Game/Afterform/Maps/L_Abyss"
 
-# Lower and darker than the top: cold light from above, violet from the depth.
+# A pale, silent void (2026-11-09): soft white light from above, a cool fill, a bright haze that swallows the far blocks.
 LIGHT = {
-    "sun_rotation": unreal.Rotator(roll=0.0, pitch=-62.0, yaw=40.0),
-    "sun_intensity": 2.4,
-    "sun_color": unreal.Color(r=150, g=165, b=210, a=255),
-    "fill_rotation": unreal.Rotator(roll=0.0, pitch=45.0, yaw=200.0),
-    "fill_intensity": 1.1,
-    "fill_color": unreal.Color(r=170, g=80, b=230, a=255),
-    "sky_intensity": 9.0,
-    "fog_density": 0.002,
-    "fog_falloff": 0.02,
-    "fog_color": unreal.LinearColor(0.003, 0.0015, 0.008, 1.0),
-    "fog_start": 12000.0,
-    "exposure": 1.5,
+    "sun_rotation": unreal.Rotator(roll=0.0, pitch=-58.0, yaw=35.0),
+    "sun_intensity": 3.6,
+    "sun_color": unreal.Color(r=245, g=240, b=228, a=255),
+    "fill_rotation": unreal.Rotator(roll=0.0, pitch=40.0, yaw=210.0),
+    "fill_intensity": 0.9,
+    "fill_color": unreal.Color(r=170, g=185, b=215, a=255),
+    "sky_intensity": 7.0,
+    "fog_density": 0.012,
+    "fog_falloff": 0.004,
+    "fog_color": unreal.LinearColor(0.62, 0.62, 0.64, 1.0),
+    "fog_start": 9000.0,
+    "exposure": 0.6,
 }
 
 # Threads of light from the top of the world down (GDD 8.2): (x, y, material) in meters.
 THREADS = ((-90.0, 40.0, "MI_LightThread"), (110.0, -60.0, "MI_LightThread"), (40.0, 130.0, "MI_TraceEydora"), (-130.0, -80.0, "MI_TraceMnemora"),
            (140.0, 70.0, "MI_TraceNarKael"), (-30.0, -140.0, "MI_LightThread"), (60.0, -115.0, "MI_TraceEydora"), (-150.0, 20.0, "MI_TraceNarKael"))
-# Echo islands far away: (x, y, z, size) in meters. Their shapes tell of other worlds, and they cannot be reached.
-ECHOES = ((-320.0, 180.0, 60.0, 60.0), (300.0, 240.0, -40.0, 80.0), (360.0, -160.0, 90.0, 50.0), (-260.0, -280.0, -70.0, 70.0), (60.0, 380.0, 130.0, 55.0), (-40.0, -360.0, 40.0, 65.0))
+# Echo islands far away: (x, y, z, size) in meters. Since 2026-11-09 the field of blocks of AAbyssDirector_AF fills the distance instead.
+ECHOES = ()
 # Debris along the fall: pieces that flash past a falling hero.
 DEBRIS = 70
 

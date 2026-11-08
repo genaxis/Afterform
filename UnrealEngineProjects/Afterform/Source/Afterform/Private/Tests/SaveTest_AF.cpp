@@ -453,7 +453,7 @@ bool FSaveResumeTest_AF::RunTest(const FString& Parameters)
 			Debug->KillAllEnemies();
 		}
 	}));
-	ADD_LATENT_AUTOMATION_COMMAND(FSaveWait_AF(this, TEXT("the exits and the shop"), []() { return FindPortal(EPortalAction_AF::Return) != nullptr; }, 0.0));
+	ADD_LATENT_AUTOMATION_COMMAND(FSaveWait_AF(this, TEXT("the exits and the shop"), []() { return FindPortal(EPortalAction_AF::ToAbyss) != nullptr; }, 0.0));
 	ADD_LATENT_AUTOMATION_COMMAND(FSaveStep_AF([this, Memory]()
 	{
 		AHeroCharacter_AF* Hero = GetHero();
@@ -521,7 +521,7 @@ bool FSaveResumeTest_AF::RunTest(const FString& Parameters)
 		Use(FindPortal(EPortalAction_AF::Resume));
 	}));
 	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(3.0f));
-	ADD_LATENT_AUTOMATION_COMMAND(FSaveWait_AF(this, TEXT("the dimension again"), []() { return GetHero() && GetGoal() && FindPortal(EPortalAction_AF::Return) != nullptr; }, 0.0));
+	ADD_LATENT_AUTOMATION_COMMAND(FSaveWait_AF(this, TEXT("the dimension again"), []() { return GetHero() && GetGoal() && FindPortal(EPortalAction_AF::ToAbyss) != nullptr; }, 0.0));
 	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.5f));
 	ADD_LATENT_AUTOMATION_COMMAND(FSaveStep_AF([this, Memory]()
 	{
@@ -535,9 +535,14 @@ bool FSaveResumeTest_AF::RunTest(const FString& Parameters)
 		TestEqual(TEXT("The taken free choice does not come back"), FindShards(IsChoice).Num(), 0);
 		TestEqual(TEXT("The shop stands as it stood: what was sold, the reroll, its price"), DescribeShop(), Memory->Shelves);
 		TestEqual(TEXT("The enemies that paid do not come back"), CountEnemies(), 0);
-		TestNotNull(TEXT("The way deeper stands"), FindPortal(EPortalAction_AF::Deeper));
-		Use(FindPortal(EPortalAction_AF::Return));
+		TestNotNull(TEXT("The way back to the Abyss stands"), FindPortal(EPortalAction_AF::ToAbyss));
+		Use(FindPortal(EPortalAction_AF::ToAbyss));
 	}));
+	// Home goes through the Abyss (2026-11-09).
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(3.0f));
+	ADD_LATENT_AUTOMATION_COMMAND(FSaveWait_AF(this, TEXT("back in the Abyss"), []() { return FindPortal(EPortalAction_AF::Return) != nullptr; }, 0.0));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.5f));
+	ADD_LATENT_AUTOMATION_COMMAND(FSaveStep_AF([]() { Use(FindPortal(EPortalAction_AF::Return)); }));
 	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(3.0f));
 	ADD_LATENT_AUTOMATION_COMMAND(FSaveWait_AF(this, TEXT("the Interworld"), []() { return InHub(); }, 0.0));
 	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.5f));

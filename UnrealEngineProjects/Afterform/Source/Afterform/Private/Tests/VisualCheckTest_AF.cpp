@@ -464,9 +464,10 @@ bool FVisualCheckTest_AF::RunTest(const FString& Parameters)
 	SwitchTo(TEXT("/Game/Afterform/Blueprints/Characters/BP_HeroGark.BP_HeroGark_C"));
 	MotionShot(TEXT("60_GarkFront"), 0.0f, []() {});
 	MotionShot(TEXT("61_GarkThreeQuarter"), 40.0f, []() {});
-	MotionShot(TEXT("62_GarkStep"), 75.0f, Motion(VoxelClips_AF::SkillAnvil, 1.1f));
+	MotionShot(TEXT("62_GarkStep"), 75.0f, Motion(VoxelClips_AF::SkillStep, 1.1f));
 	MotionShot(TEXT("63_GarkVerdict"), 20.0f, SwingFor(1.6f, 330.0f, false));
-	MotionShot(TEXT("64_GarkAwaken"), 25.0f, Motion(VoxelClips_AF::Awaken, 0.9f));
+	MotionShot(TEXT("64_GarkAwaken"), 25.0f, Motion(VoxelClips_AF::AwakenSentence, 0.9f));
+	MotionShot(TEXT("64b_GarkMask"), 30.0f, Motion(VoxelClips_AF::SkillMask, 1.6f));
 	SwitchTo(TEXT("/Game/Afterform/Blueprints/Characters/BP_HeroLancer.BP_HeroLancer_C"));
 	MotionShot(TEXT("65_LancerFront"), 0.0f, []() {});
 	MotionShot(TEXT("66_LancerThreeQuarter"), 40.0f, []() {});
@@ -495,6 +496,7 @@ bool FVisualCheckTest_AF::RunTest(const FString& Parameters)
 	ADD_LATENT_AUTOMATION_COMMAND(FVisualStep_AF(VexMode(false)));
 	MotionShot(TEXT("76_NemoServo"), 80.0f, Motion(VoxelClips_AF::SkillServo, 1.6f));
 	MotionShot(TEXT("77_NemoScan"), 30.0f, Motion(VoxelClips_AF::SkillScan, 1.6f));
+	MotionShot(TEXT("77b_NemoSwitch"), 30.0f, Motion(VoxelClips_AF::SkillSwitch, 1.2f));
 	MotionShot(TEXT("78_NemoAwaken"), 25.0f, Motion(VoxelClips_AF::Awaken, 0.9f));
 	ADD_LATENT_AUTOMATION_COMMAND(FVisualStep_AF(ShowHud(true)));
 	Shot(TEXT("79_NemoHud"), 20.0f);

@@ -29,6 +29,9 @@ protected:
 	/** Server: the Awakening begins (spawn its zone, its effects...). */
 	virtual void OnAwaken() {}
 
+	/** The motion of this Awakening: the weapon style's Awaken clip unless a hero has one of its own (Gark, 2026-11-09). */
+	virtual FName GetAwakenMotion() const;
+
 	/** Seconds the Awakening lasts. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Afterform|Awakening", meta = (ClampMin = "0.5"))
 	float Duration = 10.0f;

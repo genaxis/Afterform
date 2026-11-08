@@ -152,7 +152,7 @@ void UAbilityGarkStep_AF::ActivateAbility(const FGameplayAbilitySpecHandle Handl
 	}
 
 	// Trion rises during the step and falls at the moment of the blow (the motion's blade lands at ~62%).
-	PlayMotionEverywhere(VoxelClips_AF::SkillAnvil, Strike.WindupTime / 0.62f);
+	PlayMotionEverywhere(VoxelClips_AF::SkillStep, Strike.WindupTime / 0.62f);
 	UAbilityTask_WaitDelay* ImpactTask = UAbilityTask_WaitDelay::WaitDelay(this, Strike.WindupTime);
 	ImpactTask->OnFinish.AddDynamic(this, &UAbilityGarkStep_AF::OnImpact);
 	ImpactTask->ReadyForActivation();
@@ -230,11 +230,8 @@ void UAbilityGarkMask_AF::ActivateAbility(const FGameplayAbilitySpecHandle Handl
 	}
 	TargetAbilitySystem->ApplyTimedTags(FGameplayTagContainer(GameplayTags_AF::StateSentenced), SentenceSeconds, true);
 
-	// Gark points at the condemned.
-	if (AHeroCharacter_AF* Gark = Cast<AHeroCharacter_AF>(GetELCharacter()))
-	{
-		Gark->MulticastPlayPing();
-	}
+	// Gark covers his face with the mask and points at the condemned (his own motion since 2026-11-09).
+	PlayMotionEverywhere(VoxelClips_AF::SkillMask, 0.8f);
 	EndAbility(Handle, ActorInfo, ActivationInfo, true, false);
 }
 
@@ -328,4 +325,9 @@ UAbilityGarkLastSentence_AF::UAbilityGarkLastSentence_AF()
 	HudIcon = TEXT("LastSentence");
 	Duration = 10.0f;
 	AwakenedTag = GameplayTags_AF::StateAwakeningLastSentence;
+}
+
+FName UAbilityGarkLastSentence_AF::GetAwakenMotion() const
+{
+	return VoxelClips_AF::AwakenSentence;
 }

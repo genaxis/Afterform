@@ -12,6 +12,7 @@
 #include "Engine/Engine.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "HAL/IConsoleManager.h"
 #include "Tests/AutomationCommon.h"
@@ -189,12 +190,30 @@ bool FRunLoopTest_AF::RunTest(const FString& Parameters)
 				Debug->KillAllEnemies();
 			}
 		}));
-		ADD_LATENT_AUTOMATION_COMMAND(FLoopWait_AF(this, TEXT("the exit"), []() { return FindPortal(EPortalAction_AF::Return) != nullptr; }, 0.0));
+		// 2026-11-09: one exit, back to the Abyss; the next choice is made there.
+		ADD_LATENT_AUTOMATION_COMMAND(FLoopWait_AF(this, TEXT("the exit"), []() { return FindPortal(EPortalAction_AF::ToAbyss) != nullptr; }, 0.0));
+		ADD_LATENT_AUTOMATION_COMMAND(FLoopStep_AF([this]()
+		{
+			TestNull(TEXT("No way home inside a dimension"), FindPortal(EPortalAction_AF::Return));
+			TestNull(TEXT("No way straight deeper"), FindPortal(EPortalAction_AF::Deeper));
+			Use(FindPortal(EPortalAction_AF::ToAbyss));
+		}));
+		ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(4.5f));
+		ADD_LATENT_AUTOMATION_COMMAND(FLoopWait_AF(this, TEXT("back in the Abyss"), []() { return GetPlayWorld() && GetPlayWorld()->GetMapName().Contains(TEXT("L_Abyss")) && FindPortal(EPortalAction_AF::Return) != nullptr; }, 0.0));
+		ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.5f));
 		ADD_LATENT_AUTOMATION_COMMAND(FLoopStep_AF([this, Depth]()
 		{
 			const bool bLast = Depth == URunSubsystem_AF::DimensionsPerAttempt;
-			TestEqual(TEXT("The way deeper stands until the culmination"), FindPortal(EPortalAction_AF::Deeper) != nullptr, !bLast);
-			Use(FindPortal(bLast ? EPortalAction_AF::Return : EPortalAction_AF::Deeper));
+			int32 Spent = 0;
+			for (TActorIterator<AAbyssPortal_AF> It(GetPlayWorld()); It; ++It)
+			{
+				Spent += It->GetSpec().bSpent ? 1 : 0;
+			}
+			const AHeroCharacter_AF* Hero = GetHero();
+			TestTrue(TEXT("Back in the Abyss the hero stands on the floor"), Hero && Hero->GetCharacterMovement()->IsMovingOnGround());
+			TestEqual(TEXT("A portal stays open until the culmination"), FindPortal(EPortalAction_AF::Enter) != nullptr, !bLast);
+			TestTrue(TEXT("The portals already taken are dark"), bLast ? Spent >= Depth : Spent == Depth);
+			Use(FindPortal(bLast ? EPortalAction_AF::Return : EPortalAction_AF::Enter));
 		}));
 		// The world changes after the portal: the old goal must be gone before the next wait starts.
 		ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(4.5f));

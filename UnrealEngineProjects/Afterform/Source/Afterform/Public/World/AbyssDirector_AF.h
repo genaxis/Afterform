@@ -10,9 +10,11 @@ class UInstancedStaticMeshComponent;
 
 /**
  * Runs the Abyss of Broken Forms on L_Abyss (GDD 8.2, 10.2): the visual step and the activation of the generator.
- * Heroes arrive high above the place and fall: while they fall the floor assembles out of flying blocks, they steer where to land,
- * collision switches on when the last block is home, and the portals open. Only the seed crosses the network: every machine
- * builds the same floor from it (GDD 10.1).
+ * Heroes arrive high above the place and fall: while they fall the floor assembles out of flying blocks and the field of the void's
+ * blocks rises around it, they steer where to land, collision switches on when the last block is home, and the portals open.
+ * After a dimension the team comes back here (2026-11-09): the floor already stands, the heroes step out of the portal they took,
+ * that portal is dark, and a portal home stands in the middle. Only the seed crosses the network: every machine builds the same
+ * floor from it (GDD 10.1).
  */
 UCLASS()
 class AFTERFORM_API AAbyssDirector_AF : public AActor
@@ -42,9 +44,16 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Abyss", meta = (ClampMin = "100"))
 	float FallSpeed = 3800.0f;
 
-	/** A hero who has not landed and sinks this far under the floor (cm) is set down on the landing platform. */
+	/** A hero who has not landed and sinks this far under the floor (cm) is carried back up by a current of the void (no jump cut). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Abyss", meta = (ClampMin = "100"))
 	float CatchDepth = 1500.0f;
+
+	/** Below this height over the floor (cm) a falling hero who is not over it drifts toward its nearest edge. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Abyss", meta = (ClampMin = "0"))
+	float GuideHeight = 6000.0f;
+
+	/** True when the team came back from a dimension (replicated with the seed). */
+	bool IsReturning() const { return bReturning; }
 
 protected:
 	virtual void BeginPlay() override;
@@ -60,6 +69,10 @@ protected:
 	/** Rock hanging under the floor (no collision). */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Afterform|Abyss")
 	TObjectPtr<UInstancedStaticMeshComponent> RubbleBlocks;
+
+	/** The field of the void's blocks around the floor (solid once home, so nothing passes through them). */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Afterform|Abyss")
+	TObjectPtr<UInstancedStaticMeshComponent> TowerBlocks;
 
 private:
 	/** One block on its way home. */
@@ -89,11 +102,36 @@ private:
 	void OpenPortals();
 
 	/** Server: keeps falling heroes steerable and slow, sees them land. */
-	void UpdateFallingHeroes();
+	void UpdateFallingHeroes(float DeltaSeconds);
+
+	/** Server: a hero back from a dimension steps out of the portal the team took. */
+	void PlaceReturningHero(AHeroCharacter_AF* Hero);
+
+	/** Server: the portal home in the middle of the landing platform, for a team back from a dimension. */
+	void OpenWayHome();
+
+	/** True when a point (cm) is over a walkable cell. */
+	bool IsOverFloor(const FVector& Location) const;
+
+	/** Nearest walkable cell's middle (cm) to a point. */
+	FVector2D FindNearestFloor(const FVector& Location) const;
 
 	/** The seed of this Abyss. */
 	UPROPERTY(ReplicatedUsing = OnRepSeed)
 	int32 Seed = 0;
+
+	/** True when the team came back from a dimension: the floor stands at once. Arrives with the seed. */
+	UPROPERTY(Replicated)
+	bool bReturning = false;
+
+	/** Walkable cells, for quick looks. */
+	TSet<FIntPoint> FloorCells;
+
+	/** Flights of the void's blocks. */
+	TArray<FBlockFlight> TowerFlights;
+
+	/** Server: heroes whose fall has been given its first speed, so the fall from the Edge goes on without a stop. */
+	TSet<TWeakObjectPtr<AHeroCharacter_AF>> StartedHeroes;
 
 	/** The place this seed gives. */
 	FAbyssLayout_AF Layout;

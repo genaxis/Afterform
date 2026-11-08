@@ -91,6 +91,10 @@ namespace AnimationBaker_AF
 			Clips.Add({ VoxelClips_AF::SkillBridge, 0.4f, Motion(VoxelClips_AF::SkillBridge) });
 			Clips.Add({ VoxelClips_AF::SkillSunder, 0.85f, Motion(VoxelClips_AF::SkillSunder) });
 			Clips.Add({ VoxelClips_AF::Awaken, 0.7f, Motion(VoxelClips_AF::Awaken) });
+			// Gark shares the sword style: his three motions of 2026-11-09.
+			Clips.Add({ VoxelClips_AF::SkillStep, 0.75f, Motion(VoxelClips_AF::SkillStep) });
+			Clips.Add({ VoxelClips_AF::SkillMask, 0.7f, Motion(VoxelClips_AF::SkillMask) });
+			Clips.Add({ VoxelClips_AF::AwakenSentence, 0.9f, Motion(VoxelClips_AF::AwakenSentence) });
 			break;
 		case EVoxelPoseStyle_AF::Spear:
 			// Thrusts: the sign of the arc only aims them a little left or right (see VoxelPose_AF).
@@ -114,6 +118,7 @@ namespace AnimationBaker_AF
 			Clips.Add({ VoxelClips_AF::Release, 0.25f, [](float Alpha, float Time, FVoxelPoseInput_AF& In) { In.SwingAlpha = Alpha; In.SwingArc = 0.0f; In.bAltMode = true; In.Time = Time; } });
 			Clips.Add({ VoxelClips_AF::SkillServo, 0.4f, Motion(VoxelClips_AF::SkillServo) });
 			Clips.Add({ VoxelClips_AF::SkillScan, 0.7f, Motion(VoxelClips_AF::SkillScan) });
+			Clips.Add({ VoxelClips_AF::SkillSwitch, 0.45f, Motion(VoxelClips_AF::SkillSwitch) });
 			Clips.Add({ VoxelClips_AF::Awaken, 0.7f, Motion(VoxelClips_AF::Awaken) });
 			break;
 		case EVoxelPoseStyle_AF::Akimbo:

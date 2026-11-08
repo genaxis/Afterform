@@ -16,8 +16,8 @@
 
 namespace PortalLook_AF
 {
-	/** Thickness of the outline in cm: it reads from the far side of the Abyss. */
-	static constexpr float OutlineThickness = 110.0f;
+	/** Thickness of the outline in cm: it reads from the far side of the Abyss (1.5 times thinner with the smaller portals). */
+	static constexpr float OutlineThickness = 75.0f;
 
 	/** Glow of a closed outline; an open one has 0.9. */
 	static constexpr float ClosedGlow = 0.16f;
@@ -34,7 +34,7 @@ namespace PortalLook_AF
 			// The Heart of the Rift: the pale gold of the Obelisk.
 			return FLinearColor(FColor(0xF2, 0xE6, 0xC8));
 		}
-		if (Spec.Action == EPortalAction_AF::Deeper || Spec.Action == EPortalAction_AF::Resume)
+		if (Spec.Action == EPortalAction_AF::Deeper || Spec.Action == EPortalAction_AF::Resume || Spec.Action == EPortalAction_AF::ToAbyss)
 		{
 			return FLinearColor(FColor(0xC8, 0x6A, 0x32));
 		}
@@ -60,7 +60,7 @@ namespace PortalLook_AF
 		{
 			return TEXT("Heart");
 		}
-		if (Spec.Action == EPortalAction_AF::Deeper || Spec.Action == EPortalAction_AF::Resume)
+		if (Spec.Action == EPortalAction_AF::Deeper || Spec.Action == EPortalAction_AF::Resume || Spec.Action == EPortalAction_AF::ToAbyss)
 		{
 			return TEXT("Deeper");
 		}
@@ -288,6 +288,16 @@ void AAbyssPortal_AF::UpdateCharge(float DeltaSeconds)
 		else if (Spec.Action == EPortalAction_AF::FinalRift)
 		{
 			GameMode->BeginFinale();
+		}
+		else if (Spec.Action == EPortalAction_AF::ToAbyss)
+		{
+			// Back to the Abyss (owner, 2026-11-09): the file learns of it now, so a crash resumes there.
+			if (Run)
+			{
+				Run->NoteBackInAbyss();
+				Run->Checkpoint(Heroes);
+			}
+			GameMode->BeginPortalTravel(AbyssGenerator_AF::AbyssMap);
 		}
 		else
 		{

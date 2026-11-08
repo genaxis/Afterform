@@ -98,6 +98,25 @@ bool FAbyssGenerationTest_AF::RunTest(const FString& Parameters)
 			{
 				AddError(FString::Printf(TEXT("Seed %d: %d of %d floor cells cannot be reached"), Seed, Cells.Num() - Reached.Num(), Cells.Num()));
 			}
+
+			// The field of the void's blocks (2026-11-09): plenty of it, and never on or beside a walkable cell.
+			if (Layout.Towers.Num() < 150 || Layout.CellDepths.Num() != Layout.Cells.Num())
+			{
+				AddError(FString::Printf(TEXT("Seed %d: only %d blocks of the void"), Seed, Layout.Towers.Num()));
+			}
+			for (const FAbyssTower_AF& Tower : Layout.Towers)
+			{
+				const float Clear = AbyssGenerator_AF::TowerClearCells * AbyssGenerator_AF::CellSize;
+				for (const FIntPoint& Cell : Cells)
+				{
+					const FVector2D Place = AbyssGenerator_AF::CellToWorld(Cell);
+					if (FMath::Abs(Place.X - Tower.Center.X) < Tower.HalfSize.X + Clear && FMath::Abs(Place.Y - Tower.Center.Y) < Tower.HalfSize.Y + Clear)
+					{
+						AddError(FString::Printf(TEXT("Seed %d: a block of the void stands on the floor"), Seed));
+						break;
+					}
+				}
+			}
 			for (int32 A = 0; A < Layout.Portals.Num(); ++A)
 			{
 				const FVector2D& Spot = Layout.Portals[A].Location;

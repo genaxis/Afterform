@@ -875,7 +875,7 @@ void AHeroCharacter_AF::UpdateMovementStance(float DeltaSeconds)
 		Multiplier = FMath::Min(Multiplier, AimMoveSpeedMultiplier);
 	}
 
-	// The run builds up (the Deadlock way, 2026-11-02): a hero starts a little slower than the jog and, running on in one
+	// The run builds up (2026-11-02): a hero starts a little slower than the jog and, running on in one
 	// direction, speeds up to a sprint; stopping or a stance lose it quickly, a sharp turn loses half of it. A run kept in the
 	// air (a jump, a dash) is not lost. Both machines see the same velocity, so they agree on the pace.
 	const FVector RunDirection = GetVelocity().GetSafeNormal2D();

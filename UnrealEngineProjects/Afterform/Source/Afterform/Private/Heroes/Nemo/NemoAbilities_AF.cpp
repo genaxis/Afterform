@@ -1,5 +1,7 @@
 #include "Heroes/Nemo/NemoAbilities_AF.h"
 
+#include "Characters/VoxelAnimator_AF.h"
+
 #include "Abilities/Tasks/AbilityTask_WaitDelay.h"
 #include "Abilities/Tasks/AbilityTask_WaitGameplayEvent.h"
 #include "AbilitySystem/Attributes/ResourceSet_AF.h"
@@ -239,6 +241,7 @@ void UAbilityNemoSwitch_AF::ActivateAbility(const FGameplayAbilitySpecHandle Han
 	// The protocol is a replicated tag: every machine shows the right weapon pose and the right abilities on the HUD.
 	const bool bToVex = !AbilitySystem->HasMatchingGameplayTag(GameplayTags_AF::StateVexMode);
 	AbilitySystem->SetLooseGameplayTagCount(GameplayTags_AF::StateVexMode, bToVex ? 1 : 0, EGameplayTagReplicationState::TagOnly);
+	PlayMotionEverywhere(VoxelClips_AF::SkillSwitch, 0.45f);
 
 	// Right after a landed hit the other weapon starts stronger.
 	const ANemoCharacter_AF* Nemo = Cast<ANemoCharacter_AF>(GetAvatarActorFromActorInfo());
