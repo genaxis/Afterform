@@ -19,7 +19,8 @@ public class Afterform : ModuleRules
 			"AIModule",
 			"NavigationSystem",
 			"NetCore",
-			"UMG"
+			"UMG",
+			"ProceduralMeshComponent"
 		});
 
 		PrivateDependencyModuleNames.AddRange(new[]

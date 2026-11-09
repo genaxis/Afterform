@@ -317,7 +317,7 @@ void UVoxelAnimator_AF::UpdateTrail()
 		Trail->End();
 		return;
 	}
-	// The weapons in the hands: from a third of the way out to the far end of the mesh along its length.
+	// The weapons in the hands: from 40% of the way out to the far end of the mesh along its length.
 	bool bAny = false;
 	for (int32 Index = 0; Index < WeaponComponents.Num() && Index < WeaponModels.Num(); ++Index)
 	{
@@ -335,7 +335,7 @@ void UVoxelAnimator_AF::UpdateTrail()
 		const float Reach = FMath::Abs(High) >= FMath::Abs(Low) ? High : Low;
 		const FVector Out = Direction.GetAbs() * Reach;
 		const FTransform& Place = Weapon->GetComponentTransform();
-		Trail->AddSample(Place.TransformPosition(Out * 0.3f), Place.TransformPosition(Out));
+		Trail->AddSample(Place.TransformPosition(Out * 0.4f), Place.TransformPosition(Out));
 		bAny = true;
 		// One trail per character: the first weapon in a hand is the one that strikes.
 		break;

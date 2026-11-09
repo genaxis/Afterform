@@ -178,8 +178,8 @@ public:
 	/** Opens a menu page (None closes it); in single player the game pauses while a menu is open. */
 	void OpenMenu(EMenuPage_AF Page);
 
-	/** Runs a menu line as if it were chosen; Step is -1 / +1 for a setting changed with the arrows. */
-	void RunMenuLine(int32 Index, int32 Step = 1);
+	/** Runs a menu line as if it were chosen; Step is -1 / +1 for a setting changed with its arrows (0 only picks a setting). */
+	void RunMenuLine(int32 Index, int32 Step = 0);
 
 	/** How far the camera may look down and up (degrees): it never dives under the floor or straight down on the hero. */
 	static constexpr float CameraPitchMin = -70.0f;

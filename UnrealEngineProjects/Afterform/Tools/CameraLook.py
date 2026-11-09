@@ -11,7 +11,8 @@ And gives M_Surface (the world) and M_Voxel (models) the dithering: a pixel betw
 that line, is dropped in a 4x4 screen pattern while DitherOn is up (shadows keep the whole object), so a pillar or a block's edge never hides the hero.
 
 CreateMaterials.py (M_Surface) and ImportVoxelModels.py (M_Voxel) call add_occlusion_dither after they rebuild their graphs;
-run alone, this script adds it to masters that do not have it yet and rebuilds MPC_Camera and M_Outline.
+run alone, this script adds it to masters that do not have it yet, binds their MPC_Camera nodes again and rebuilds M_Outline
+and M_Trail (MPC_Camera itself is kept: see create_collection).
 Voxel meshes are imported with Nanite off: a post process line over millions of Nanite triangles would shimmer far away.
 """
 
@@ -28,13 +29,26 @@ def log(message):
     unreal.log("[AfterformCameraLook] " + message)
 
 
+COLLECTION_NAMES = ("HeroPosition", "DitherRadius", "DitherOn")
+
+
 def create_collection():
-    """MPC_Camera with the three values the hero's camera sets every frame."""
+    """
+    MPC_Camera with the three values the hero's camera sets every frame. A collection that exists already is left as it is:
+    materials find its values by hidden ids, Python cannot read those ids, and writing the lists back once gave the values new
+    ids, so every dithering node of M_Surface and M_Voxel lost its value and both masters fell back to the engine's grey
+    material (owner, 2026-11-09: "where are all the textures"). Only missing values are added.
+    """
     path = MATERIALS + "/MPC_Camera"
     if asset_library.does_asset_exist(path):
         collection = unreal.load_asset(path)
     else:
         collection = asset_tools.create_asset("MPC_Camera", MATERIALS, unreal.MaterialParameterCollection, unreal.MaterialParameterCollectionFactoryNew())
+    vectors = [str(p.get_editor_property("parameter_name")) for p in collection.get_editor_property("vector_parameters")]
+    scalars = [str(p.get_editor_property("parameter_name")) for p in collection.get_editor_property("scalar_parameters")]
+    if "HeroPosition" in vectors and "DitherRadius" in scalars and "DitherOn" in scalars:
+        log("MPC_Camera kept")
+        return collection
     vector = unreal.CollectionVectorParameter()
     vector.set_editor_property("parameter_name", "HeroPosition")
     vector.set_editor_property("default_value", unreal.LinearColor(0.0, 0.0, 0.0, 1.0))
@@ -44,14 +58,29 @@ def create_collection():
     switch = unreal.CollectionScalarParameter()
     switch.set_editor_property("parameter_name", "DitherOn")
     switch.set_editor_property("default_value", 0.0)
-    # Keep the ids of parameters that exist already (materials refer to them by id).
-    old_vectors = {p.get_editor_property("parameter_name"): p for p in collection.get_editor_property("vector_parameters")}
-    old_scalars = {p.get_editor_property("parameter_name"): p for p in collection.get_editor_property("scalar_parameters")}
-    collection.set_editor_property("vector_parameters", [old_vectors.get("HeroPosition", vector)])
-    collection.set_editor_property("scalar_parameters", [old_scalars.get("DitherRadius", radius), old_scalars.get("DitherOn", switch)])
+    collection.set_editor_property("vector_parameters", [vector])
+    collection.set_editor_property("scalar_parameters", [radius, switch])
     asset_library.save_loaded_asset(collection)
-    log("MPC_Camera")
+    log("MPC_Camera made")
     return collection
+
+
+def rebind_collection_nodes(material, collection):
+    """
+    Points every collection node of a material at its value again (by name; the engine then takes the value's id). The
+    dithering's three nodes stand one under the other in the order of COLLECTION_NAMES, so a node whose name was lost gets it
+    back from its place. Returns the number of nodes bound.
+    """
+    nodes = [node for node in unreal.ObjectIterator(unreal.MaterialExpressionCollectionParameter) if node.get_outer() == material]
+    nodes.sort(key=lambda node: node.get_editor_property("material_expression_editor_y"))
+    for index, node in enumerate(nodes):
+        name = str(node.get_editor_property("parameter_name"))
+        if name not in COLLECTION_NAMES:
+            name = COLLECTION_NAMES[index % len(COLLECTION_NAMES)]
+        node.set_editor_property("collection", collection)
+        node.set_editor_property("parameter_name", "None")
+        node.set_editor_property("parameter_name", name)
+    return len(nodes)
 
 
 def collection_value(material, collection, name, x, y):
@@ -179,10 +208,22 @@ def create_outline():
     return material
 
 
+TRAIL_CODE = """
+// U = age (0 new .. 1 gone), V = inner edge 0 .. tip 1. A soft body that grows toward the tip, a bright rim on the tip's path
+// that turns toward white, everything fading with age (squared, so the end of the ribbon thins out quickly).
+float life = saturate(1.0 - UV.x);
+life *= life;
+float body = pow(saturate(UV.y), 1.8) * 0.8;
+float rim = smoothstep(0.78, 1.0, UV.y);
+float3 light = Color.rgb * body + lerp(Color.rgb, float3(1.0, 1.0, 1.0), 0.55) * rim * 1.3;
+return light * life * Strength;
+"""
+
+
 def create_trail():
     """
-    M_Trail: the light of a weapon's swing (UWeaponTrail_AF). Unlit and additive, both sides drawn; Color x Strength, each
-    instance fades by its custom value 0 (1 = new, 0 = gone).
+    M_Trail: the light of a weapon's swing (UWeaponTrail_AF, a ribbon along the real blade, heroes and enemies). Unlit and
+    additive, both sides drawn; the texture coordinates of the ribbon carry its age (U) and the place across it (V).
     """
     path = MATERIALS + "/M_Trail"
     if asset_library.does_asset_exist(path):
@@ -193,17 +234,15 @@ def create_trail():
     material.set_editor_property("blend_mode", unreal.BlendMode.BLEND_ADDITIVE)
     material.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_UNLIT)
     material.set_editor_property("two_sided", True)
-    material.set_editor_property("used_with_instanced_static_meshes", True)
     color = graph.create_material_expression(material, unreal.MaterialExpressionVectorParameter, -700, -100)
     color.set_editor_property("parameter_name", "Color")
     color.set_editor_property("default_value", unreal.LinearColor(0.85, 0.9, 1.0, 1.0))
     strength = graph.create_material_expression(material, unreal.MaterialExpressionScalarParameter, -700, 50)
     strength.set_editor_property("parameter_name", "Strength")
-    strength.set_editor_property("default_value", 2.5)
-    fade = graph.create_material_expression(material, unreal.MaterialExpressionPerInstanceCustomData, -700, 150)
-    fade.set_editor_property("data_index", 0)
-    light = custom(material, "return Color * Strength * Fade * Fade;",
-                   {"Color": (color, ""), "Strength": (strength, ""), "Fade": (fade, "")}, -350, 0, unreal.CustomMaterialOutputType.CMOT_FLOAT3)
+    strength.set_editor_property("default_value", 2.2)
+    coordinates = graph.create_material_expression(material, unreal.MaterialExpressionTextureCoordinate, -700, 150)
+    light = custom(material, TRAIL_CODE,
+                   {"Color": (color, ""), "Strength": (strength, ""), "UV": (coordinates, "")}, -350, 0, unreal.CustomMaterialOutputType.CMOT_FLOAT3)
     graph.connect_material_property(light, "", unreal.MaterialProperty.MP_EMISSIVE_COLOR)
     graph.recompile_material(material)
     asset_library.save_loaded_asset(material)
@@ -212,18 +251,17 @@ def create_trail():
 
 
 def give_dither(path, collection):
-    """Adds the dithering to a master once (a masked master already has it)."""
+    """Adds the dithering to a master once (a masked master already has it) and binds its collection nodes again."""
     material = unreal.load_asset(path)
     if material is None:
         log("Missing " + path)
         return
-    if material.get_editor_property("blend_mode") == unreal.BlendMode.BLEND_MASKED:
-        log(path + " already dithers")
-        return
-    add_occlusion_dither(material, collection)
+    if material.get_editor_property("blend_mode") != unreal.BlendMode.BLEND_MASKED:
+        add_occlusion_dither(material, collection)
+        log("Dithering added to " + path)
+    log("%s: %d collection nodes bound" % (path, rebind_collection_nodes(material, collection)))
     graph.recompile_material(material)
     asset_library.save_loaded_asset(material)
-    log("Dithering added to " + path)
 
 
 def main():

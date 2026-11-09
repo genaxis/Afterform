@@ -134,6 +134,36 @@ protected:
 	/** Where the mouse was when the menu was drawn last: a line is picked by hovering only when the mouse really moves. */
 	FVector2D LastMenuMouse = FVector2D(-1.0f, -1.0f);
 
+	/**
+	 * The menu's text size (one for every line, tab and hint of every page; the page titles and the logo keep theirs): the
+	 * largest whole scale up to twice the HUD's at which the settings tabs fit one row (owner, 2026-11-09).
+	 */
+	int32 GetMenuTextScale(float WindowWidth, float Margin) const;
+
+	/** Top of the menu window as drawn now: it slides to a new page's place instead of jumping (owner, 2026-11-09). */
+	float ShownMenuTop = 0.0f;
+
+	/** Height of the menu window as drawn now (see ShownMenuTop). */
+	float ShownMenuHeight = 0.0f;
+
+	/** True while the window has a place to slide from (false while the menu is closed). */
+	bool bMenuShown = false;
+
+	/** The page drawn last: a new page fades in. */
+	int32 ShownMenuPage = -1;
+
+	/** The tab drawn last: a new tab fades its lines in. */
+	int32 ShownMenuTab = -1;
+
+	/** Real time the page drawn now first showed. */
+	double MenuPageSince = 0.0;
+
+	/** Real time the lines drawn now (page or tab) first showed. */
+	double MenuLinesSince = 0.0;
+
+	/** Real time of the last menu frame. */
+	double LastMenuFrame = 0.0;
+
 	/** Bottom-left block of a living hero: heart, health, posture, resource (GDD 21.3, 21.4). */
 	void DrawHeroBlock(const AHeroCharacter_AF* Hero);
 

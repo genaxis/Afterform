@@ -951,6 +951,29 @@ bool FVisualAbilitiesTest_AF::RunTest(const FString& Parameters)
 		}
 	};
 
+	// The trail of a blow (owner, 2026-11-09): one ribbon along the real blade, caught twice during Hans's swing.
+	ADD_LATENT_AUTOMATION_COMMAND(FVisualStep_AF([Stage]()
+	{
+		Stage();
+		if (AHeroCharacter_AF* Hero = GetHero())
+		{
+			Hero->GetController()->SetControlRotation(FRotator(-14.0f, -35.0f, 0.0f));
+		}
+	}));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.5f));
+	ADD_LATENT_AUTOMATION_COMMAND(FVisualStep_AF([]()
+	{
+		if (AHeroCharacter_AF* Hero = GetHero())
+		{
+			Hero->GetELAbilitySystem()->AbilityInputTagPressed(GameplayTags_AF::InputTagAttackPrimary);
+			Hero->GetELAbilitySystem()->AbilityInputTagReleased(GameplayTags_AF::InputTagAttackPrimary);
+		}
+	}));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.2f));
+	ADD_LATENT_AUTOMATION_COMMAND(FVisualShot_AF(TEXT("20_HansSwingTrail")));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.1f));
+	ADD_LATENT_AUTOMATION_COMMAND(FVisualShot_AF(TEXT("20_HansSwingTrailLate")));
+
 	// Hans awakens: the chain zone with its posts; the HUD shows the new slots and the white seal.
 	ADD_LATENT_AUTOMATION_COMMAND(FVisualStep_AF([Stage]()
 	{
@@ -1610,7 +1633,7 @@ bool FVisualMenuTest_AF::RunTest(const FString& Parameters)
 			Controller->OpenMenu(Page == EMenuPage_AF::Saves || Page == EMenuPage_AF::Settings ? EMenuPage_AF::Title : Page);
 			if (Page == EMenuPage_AF::Saves || Page == EMenuPage_AF::Settings)
 			{
-				Controller->RunMenuLine(Page == EMenuPage_AF::Saves ? 2 : 4);
+				Controller->RunMenuLine(Page == EMenuPage_AF::Saves ? 1 : 3);
 			}
 		}
 	};
@@ -1635,7 +1658,7 @@ bool FVisualMenuTest_AF::RunTest(const FString& Parameters)
 			AHeroCharacter_AF* Hero = GetHero();
 			if (APlayerController_AF* Controller = Hero ? Cast<APlayerController_AF>(Hero->GetController()) : nullptr)
 			{
-				Controller->RunMenuLine(5);
+				Controller->RunMenuLine(4);
 			}
 		}));
 		ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.4f));

@@ -57,12 +57,15 @@ namespace Language_AF
 		// In the editor the game's texts follow the preview language, whoever turned it on (the menu or a test).
 		if (GIsEditor)
 		{
-			// A preview a test turned on itself counts as Russian, the only other language.
-			if (!FTextLocalizationManager::Get().IsGameLocalizationPreviewEnabled())
+			// English asked for is English at once (owner, 2026-11-09: the line said Russian, the texts were English). The engine
+			// loads a language's texts in the background and keeps its preview flag up while it does, even while it goes back to
+			// English; the menu rebuilt its lines right after the press and read that flag as Russian.
+			if (EditorPreview == Cultures[0] || !FTextLocalizationManager::Get().IsGameLocalizationPreviewEnabled())
 			{
 				return Cultures[0];
 			}
-			return EditorPreview.IsEmpty() || EditorPreview == Cultures[0] ? FString(Cultures[1]) : EditorPreview;
+			// A preview a test turned on itself counts as Russian, the only other language.
+			return EditorPreview.IsEmpty() ? FString(Cultures[1]) : EditorPreview;
 		}
 #endif
 		const FString Current = FInternationalization::Get().GetCurrentLanguage()->GetTwoLetterISOLanguageName();

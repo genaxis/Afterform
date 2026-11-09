@@ -787,7 +787,7 @@
   "AfterformMenu,HostingDetailNoNet": "Друзьям: Совместная игра - Игры рядом",
   "Afterform,HostNotAnnounced": "Игру не удалось показать в сети: друзья могут подключиться по адресу.",
   "Afterform,SearchFailed": "Поиск не сработал: попробуйте снова или подключитесь по адресу.",
-  "Afterform,JoinFailed": "Не удалось подключиться: игра заполнена или уже закрыта. Поищите снова или подключитесь по адресу.",
+  "Afterform,JoinFailed": "Не удалось начать совместную игру: {0}",
   "Afterform,EdgeNotReady": "Команда ещё не у Края: {0} из {1}. Все встают в конце моста, потом прыжок.",
   "Afterform,EdgeAllReady": "Все у Края: прыгайте, чтобы начать попытку.",
   "Afterform,EdgeWaiting": "У Края: {0} из {1}. Прыжок откроется, когда здесь встанут все.",
@@ -1000,8 +1000,8 @@
   "AfterformMenu,TabGraphics": "Графика",
   "AfterformMenu,TabControls": "Управление",
   "AfterformMenu,TabInterface": "Интерфейс",
-  "AfterformMenu,TabGameplay": "Игровой процесс",
-  "AfterformMenu,TabAccessibility": "Спец. возможности",
+  "AfterformMenu,TabGameplay": "Игра",
+  "AfterformMenu,TabAccessibility": "Доступность",
   "AfterformMenu,GraphicsQuality": "Качество",
   "AfterformMenu,FieldOfView": "Поле зрения",
   "AfterformMenu,Outline": "Контур объектов",
@@ -1089,5 +1089,12 @@
   "Afterform,LeaderboardLoading": "Загрузка...",
   "Afterform,LeaderboardFailed": "Steam не ответил: попробуйте позже",
   "Afterform,LeaderboardEmpty": "Пока нет результатов: завершите попытку",
-  "AfterformHUD,PortalMarkLabelMine": "моя"
+  "AfterformHUD,PortalMarkLabelMine": "моя",
+  "AfterformMenu,ContinueProfile": "Профиль: {0}",
+  "AfterformMenu,ProfileChosen": "выбран",
+  "AfterformMenu,CreateProfileLine": "Создать профиль",
+  "AfterformMenu,ProfileIsChosen": "Этот профиль выбран",
+  "AfterformMenu,ChooseProfile": "Выбрать этот профиль",
+  "AfterformMenu,CreateProfileOnly": "Создать профиль",
+  "Afterform,JoinFoundFailed": "Не удалось подключиться: игра заполнена или уже закрыта. Поищите снова или подключитесь по адресу."
 }

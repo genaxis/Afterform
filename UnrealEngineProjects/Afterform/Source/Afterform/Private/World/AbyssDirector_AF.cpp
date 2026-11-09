@@ -196,7 +196,7 @@ void AAbyssDirector_AF::Tick(float DeltaSeconds)
 		{
 			// Activation: the floor becomes solid only now, moving blocks never carry bodies.
 			bAssembled = true;
-			for (UInstancedStaticMeshComponent* Blocks : { StoneBlocks.Get(), SeamBlocks.Get(), TowerBlocks.Get(), DeepBlocks.Get() })
+			for (UInstancedStaticMeshComponent* Blocks : { StoneBlocks.Get(), SeamBlocks.Get(), TowerBlocks.Get(), DeepBlocks.Get(), DriftBlocks.Get() })
 			{
 				Blocks->SetCollisionProfileName(TEXT("BlockAll"));
 				Blocks->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
@@ -209,18 +209,21 @@ void AAbyssDirector_AF::Tick(float DeltaSeconds)
 		}
 	}
 
-	// The void lives (2026-11-09): some far blocks drift slowly up and down. Only the look: they have no collision, every
-	// machine moves its own.
+	// The void lives (2026-11-09): some far blocks drift slowly up and down. They are solid like the rest (a hero rides one:
+	// at most 1.5 m a second, the walk keeps to the floor); every machine moves its own from the same clock.
 	if (bAssembled && DriftFlights.Num() > 0)
 	{
 		const float Time = GetWorld()->GetTimeSeconds();
+		TArray<FTransform> Moved;
+		Moved.Reserve(DriftFlights.Num());
 		for (int32 Index = 0; Index < DriftFlights.Num(); ++Index)
 		{
-			FTransform Moved = DriftFlights[Index].To;
+			FTransform Place = DriftFlights[Index].To;
 			const float Phase = Index * 1.618f;
-			Moved.AddToTranslation(FVector(0.0f, 0.0f, FMath::Sin(Time * (0.12f + 0.05f * FMath::Frac(Phase)) + Phase) * 900.0f));
-			DriftBlocks->UpdateInstanceTransform(Index, Moved, false, Index == DriftFlights.Num() - 1, true);
+			Place.AddToTranslation(FVector(0.0f, 0.0f, FMath::Sin(Time * (0.12f + 0.05f * FMath::Frac(Phase)) + Phase) * 900.0f));
+			Moved.Add(Place);
 		}
+		DriftBlocks->BatchUpdateInstancesTransforms(0, Moved, false, true, true);
 	}
 
 	if (HasAuthority())

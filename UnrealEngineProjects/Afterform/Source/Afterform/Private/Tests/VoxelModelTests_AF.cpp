@@ -1,6 +1,8 @@
 // Checks of the imported voxel art (Tools/VoxToGltf.py + Tools/ImportVoxelModels.py):
 // the hero skeletons have the bones the procedural animation needs, the meshes keep their painted colors,
-// the size follows GDD 5.6 (1 voxel = 10 cm) and the hero data points at the models.
+// the size follows GDD 5.6 (1 voxel = 10 cm) and the hero data points at the models. It also checks that the masters of the world
+// and of the models (M_Surface, M_Voxel) find every value of their material parameter collections: a lost value makes the
+// engine draw its grey default material instead, in the editor and in a built game (owner, 2026-11-09: "where are all the textures").
 
 #include "Misc/AutomationTest.h"
 
@@ -9,7 +11,10 @@
 #include "Characters/CharacterData_AF.h"
 #include "Engine/SkeletalMesh.h"
 #include "Engine/StaticMesh.h"
+#include "Materials/Material.h"
+#include "Materials/MaterialExpressionCollectionParameter.h"
 #include "Materials/MaterialInterface.h"
+#include "Materials/MaterialParameterCollection.h"
 #include "MeshDescription.h"
 #include "Rendering/SkeletalMeshLODModel.h"
 #include "Rendering/SkeletalMeshModel.h"
@@ -172,6 +177,27 @@ bool FVoxelModelTest_AF::RunTest(const FString& Parameters)
 				const float WeaponPainted = PaintedShare(Weapon.Mesh.Get());
 				TestTrue(FString::Printf(TEXT("%s weapon %s keeps its colors (%.0f%%)"), Hero.Name, *Weapon.Mesh->GetName(), WeaponPainted * 100.0f), WeaponPainted > 0.5f);
 			}
+		}
+	}
+
+	// Every collection node of the masters names a value its collection really has (and holds that value's id).
+	const TCHAR* const Masters[] = { TEXT("/Game/Afterform/Materials/M_Surface.M_Surface"), TEXT("/Game/Afterform/Art/Materials/M_Voxel.M_Voxel") };
+	for (const TCHAR* Path : Masters)
+	{
+		const UMaterial* Master = LoadObject<UMaterial>(nullptr, Path);
+		if (!TestNotNull(FString::Printf(TEXT("%s exists"), Path), Master))
+		{
+			continue;
+		}
+		for (const UMaterialExpression* Expression : Master->GetExpressions())
+		{
+			const UMaterialExpressionCollectionParameter* Node = Cast<UMaterialExpressionCollectionParameter>(Expression);
+			if (!Node)
+			{
+				continue;
+			}
+			const bool bBound = Node->Collection && !Node->ParameterName.IsNone() && Node->Collection->GetParameterId(Node->ParameterName) == Node->ParameterId;
+			TestTrue(FString::Printf(TEXT("%s: collection value %s is found (else the master falls back to grey)"), Path, *Node->ParameterName.ToString()), bBound);
 		}
 	}
 	return true;

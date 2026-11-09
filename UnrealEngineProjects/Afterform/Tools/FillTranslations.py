@@ -107,7 +107,9 @@ def main():
     filled = 0
     out = list(lines)
     for start, end, context, source, translation in reversed(read_entries(lines)):
-        if not source or translation.strip():
+        # A filled line stays, unless the table names it by "Namespace,Key": then the table is the truth and a changed
+        # translation replaces the old one (2026-11-09: shorter Russian names of the settings tabs).
+        if not source or (translation.strip() and context not in table):
             continue
         key = context.split(",")[-1] if "," in context else context
         # A "Namespace,Key" entry in the table wins over the same English text elsewhere (one word, two meanings).

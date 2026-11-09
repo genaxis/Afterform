@@ -299,7 +299,7 @@ void USessionSubsystem_AF::OnJoinDone(FName SessionName, EOnJoinSessionCompleteR
 	FString Address;
 	if (Result != EOnJoinSessionCompleteResult::Success || !Sessions.IsValid() || !Sessions->GetResolvedConnectString(SessionName, Address))
 	{
-		LastError = NSLOCTEXT("Afterform", "JoinFailed", "Could not join this game: it may be full or gone. Search again, or join by address.");
+		LastError = NSLOCTEXT("Afterform", "JoinFoundFailed", "Could not join this game: it may be full or gone. Search again, or join by address.");
 		OnChanged.Broadcast();
 		return;
 	}

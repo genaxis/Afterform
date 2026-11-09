@@ -174,9 +174,11 @@ void FMenu_AF::BuildProfile(const APlayerController* Owner)
 	using namespace MenuText_AF;
 	const USaveSubsystem_AF* Save = USaveSubsystem_AF::Get(Owner);
 	const UProfileSave_AF* Profile = Save ? USaveSubsystem_AF::Get(Owner)->PeekProfile(PendingSlot) : nullptr;
-	FMenuItem_AF Play = Line(LOCTEXT("PlayProfile", "Play"), EMenuCommand_AF::LoadSave);
-	Play.Slot = PendingSlot;
-	Items.Add(Play);
+	// Choosing makes it the profile Continue plays; the chosen one says so instead.
+	const bool bChosen = Save && Save->IsProfileSaved() && Save->GetActiveSlot() == PendingSlot;
+	FMenuItem_AF Choose = Line(bChosen ? LOCTEXT("ProfileIsChosen", "This profile is chosen") : LOCTEXT("ChooseProfile", "Choose this profile"), EMenuCommand_AF::ChooseProfile, !bChosen);
+	Choose.Slot = PendingSlot;
+	Items.Add(Choose);
 	if (Profile)
 	{
 		// Statistics of everything (owner, 2026-11-09).
@@ -224,11 +226,12 @@ void FMenu_AF::Build(const APlayerController* Owner)
 			const TArray<FProfileEntry_AF> Profiles = Save->GetProfiles();
 			const FProfileEntry_AF* Last = Profiles.FindByPredicate([Save](const FProfileEntry_AF& Entry) { return Entry.Slot == Save->GetActiveSlot(); });
 			Last = Last ? Last : &Profiles[0];
-			Continue.Detail = FText::Format(LOCTEXT("ContinueDetail", "{0}   {1}"), FText::FromString(USaveSubsystem_AF::GetEntryName(*Last)), SaveDetail(*Last));
+			// Only who plays (owner, 2026-11-09: the long line ran out of the window); the Profiles page tells the rest.
+			Continue.Detail = FText::Format(LOCTEXT("ContinueProfile", "Profile: {0}"), FText::FromString(USaveSubsystem_AF::GetEntryName(*Last)));
 		}
 		Items.Add(Continue);
-		Items.Add(Line(LOCTEXT("NewProfile", "New profile"), EMenuCommand_AF::NewGame));
-		Items.Add(Line(LOCTEXT("Profiles", "Profiles"), EMenuCommand_AF::OpenSaves, bHasSaves));
+		// Profiles are chosen, made and removed on their own page (owner, 2026-11-09), open even before the first one exists.
+		Items.Add(Line(LOCTEXT("Profiles", "Profiles"), EMenuCommand_AF::OpenSaves));
 		Items.Add(Line(LOCTEXT("Coop", "Co-op"), EMenuCommand_AF::OpenCoop));
 		Items.Add(Line(LOCTEXT("Settings", "Settings"), EMenuCommand_AF::OpenSettings));
 		Items.Add(Line(LOCTEXT("Controls", "Controls"), EMenuCommand_AF::OpenControls));
@@ -260,14 +263,17 @@ void FMenu_AF::Build(const APlayerController* Owner)
 		break;
 	}
 	case EMenuPage_AF::Saves:
-		// Profiles, each named by its nickname (owner, 2026-11-09); a line opens the profile's page.
+		// Profiles, each named by its nickname (owner, 2026-11-09): a line opens the profile's page (choose, statistics, remove);
+		// the chosen one (the one Continue plays) says so; a new one is made here and only made, never played at once.
 		for (const FProfileEntry_AF& Entry : Save ? Save->GetProfiles() : TArray<FProfileEntry_AF>())
 		{
 			FMenuItem_AF Item = Line(FText::FromString(USaveSubsystem_AF::GetEntryName(Entry)), EMenuCommand_AF::OpenProfile);
 			Item.Detail = SaveDetail(Entry);
 			Item.Slot = Entry.Slot;
+			Item.Value = Save->IsProfileSaved() && Entry.Slot == Save->GetActiveSlot() ? LOCTEXT("ProfileChosen", "chosen") : FText::GetEmpty();
 			Items.Add(Item);
 		}
+		Items.Add(Line(LOCTEXT("CreateProfileLine", "Create a profile"), EMenuCommand_AF::NewGame));
 		Items.Add(Line(LOCTEXT("Back", "Back"), EMenuCommand_AF::Back));
 		break;
 	case EMenuPage_AF::Profile:
@@ -316,7 +322,8 @@ void FMenu_AF::Build(const APlayerController* Owner)
 		NameLine.Detail = LOCTEXT("NicknameDetail", "Other players see this name");
 		NameLine.bTextEntry = true;
 		Items.Add(NameLine);
-		Items.Add(Line(bRenaming ? LOCTEXT("ApplyNickname", "Save the nickname") : LOCTEXT("CreateProfile", "Create and play"), EMenuCommand_AF::CreateProfile,
+		// Only made, not played (owner, 2026-11-09): the new profile waits in the list.
+		Items.Add(Line(bRenaming ? LOCTEXT("ApplyNickname", "Save the nickname") : LOCTEXT("CreateProfileOnly", "Create the profile"), EMenuCommand_AF::CreateProfile,
 			!USaveSubsystem_AF::CleanNickname(TypedName).TrimEnd().IsEmpty()));
 		Items.Add(Line(LOCTEXT("Back", "Back"), EMenuCommand_AF::Back));
 		break;
@@ -417,9 +424,11 @@ void FMenu_AF::Build(const APlayerController* Owner)
 		// The same pages as the F2 reference, built from the real layout and the hero's abilities.
 		const TArray<FControlsPage_AF> Pages = ControlsReference_AF::BuildPages(Owner ? Cast<AHeroCharacter_AF>(Owner->GetPawn()) : nullptr);
 		ControlsTabNames.Reset();
+		ControlsTabLines.Reset();
 		for (const FControlsPage_AF& Each : Pages)
 		{
 			ControlsTabNames.Add(Each.Title);
+			ControlsTabLines.Add(Each.Rows.Num() + 1);
 		}
 		ControlsTab = Pages.Num() > 0 ? FMath::Clamp(ControlsTab, 0, Pages.Num() - 1) : 0;
 		if (Pages.IsValidIndex(ControlsTab))
@@ -541,7 +550,7 @@ EMenuPage_AF FMenu_AF::GetParentPage() const
 	case EMenuPage_AF::Coop:
 		return EMenuPage_AF::Title;
 	case EMenuPage_AF::NewProfile:
-		return bRenaming ? EMenuPage_AF::Profile : EMenuPage_AF::Title;
+		return bRenaming ? EMenuPage_AF::Profile : EMenuPage_AF::Saves;
 	case EMenuPage_AF::Profile:
 	case EMenuPage_AF::ConfirmDelete:
 		return EMenuPage_AF::Saves;
@@ -590,7 +599,7 @@ void FMenu_AF::Move(int32 Direction)
 
 void FMenu_AF::Scroll(int32 Lines)
 {
-	if (IsCompact() || Items.Num() <= VisibleLines)
+	if (Items.Num() <= VisibleLines)
 	{
 		return;
 	}
@@ -617,6 +626,38 @@ FString FMenu_AF::GetTabName(int32 Tab) const
 		return MenuText_AF::SettingsTabName(Tab).ToString();
 	}
 	return ControlsTabNames.IsValidIndex(Tab) ? ControlsTabNames[Tab] : FString();
+}
+
+int32 FMenu_AF::GetSettingsTabCount()
+{
+	return MenuText_AF::SettingsTabs;
+}
+
+FString FMenu_AF::GetSettingsTabName(int32 Tab)
+{
+	return MenuText_AF::SettingsTabName(Tab).ToString();
+}
+
+int32 FMenu_AF::GetMostTabLines() const
+{
+	int32 Most = 0;
+	if (Page == EMenuPage_AF::Settings)
+	{
+		// Each tab's lines, Back included (see BuildSettings).
+		static const int32 SettingsLines[MenuText_AF::SettingsTabs] = { 7, 5, 4, 3, 2 };
+		for (const int32 Lines : SettingsLines)
+		{
+			Most = FMath::Max(Most, Lines);
+		}
+	}
+	else if (Page == EMenuPage_AF::Controls)
+	{
+		for (const int32 Lines : ControlsTabLines)
+		{
+			Most = FMath::Max(Most, Lines);
+		}
+	}
+	return FMath::Min(Most, VisibleLines);
 }
 
 void FMenu_AF::TurnTab(int32 Step, const APlayerController* Owner)
@@ -686,13 +727,19 @@ namespace MenuSettings_AF
 	/** A slider: its console value, the values of its ends, one arrow step, and how its number reads. */
 	struct FSlider
 	{
+		/** The setting of the slider. */
 		EMenuCommand_AF Setting;
+		/** Its console value. */
 		const TCHAR* Name;
+		/** Value at the left end. */
 		float Min;
+		/** Value at the right end. */
 		float Max;
+		/** One press of an arrow. */
 		float Step;
+		/** Value when nothing was saved. */
 		float Default;
-		/** The menu shows Value x Shown (100 = percent). */
+		/** The menu shows Value x Shown (100 = percent); the mouse moves it by one shown unit (1%, 1 degree). */
 		float Shown;
 	};
 
@@ -702,6 +749,14 @@ namespace MenuSettings_AF
 		{ EMenuCommand_AF::PadLookSpeed, TEXT("Afterform.Pad.LookSpeed"), 0.0f, 2.0f, 0.1f, 1.0f, 100.0f },
 		{ EMenuCommand_AF::FieldOfView, TEXT("Afterform.Camera.FOV"), 70.0f, 110.0f, 5.0f, 90.0f, 1.0f },
 	};
+
+	/** The next value of a slider one arrow step away: from a value between steps the first press lands on the nearest step that way. */
+	static float StepSlider(const FSlider& Slider, float Value, int32 Step)
+	{
+		const float Steps = (Value - Slider.Min) / Slider.Step;
+		const float Landed = Step > 0 ? FMath::FloorToFloat(Steps + 0.001f) + 1.0f : FMath::CeilToFloat(Steps - 0.001f) - 1.0f;
+		return FMath::Clamp(Slider.Min + Landed * Slider.Step, Slider.Min, Slider.Max);
+	}
 
 	/** The slider of a setting, or null. */
 	static const FSlider* FindSlider(EMenuCommand_AF Setting)
@@ -806,9 +861,10 @@ namespace MenuSettings_AF
 		{
 			return;
 		}
-		// The mouse lands on whole steps, so the number under the bar is always a round one.
+		// The mouse moves the value by one shown unit (owner, 2026-11-09: 0, 1, 2, 3... %), so the number is always a whole one.
 		const float Raw = FMath::Lerp(Slider->Min, Slider->Max, FMath::Clamp(Fraction, 0.0f, 1.0f));
-		const float Snapped = FMath::Clamp(FMath::GridSnap(Raw - Slider->Min, Slider->Step) + Slider->Min, Slider->Min, Slider->Max);
+		const float Unit = 1.0f / Slider->Shown;
+		const float Snapped = FMath::Clamp(FMath::GridSnap(Raw - Slider->Min, Unit) + Slider->Min, Slider->Min, Slider->Max);
 		if (!FMath::IsNearlyEqual(Value->GetFloat(), Snapped))
 		{
 			Value->Set(Snapped, ECVF_SetByConsole);
@@ -824,8 +880,7 @@ namespace MenuSettings_AF
 		{
 			if (IConsoleVariable* Value = FindValue(Slider->Name))
 			{
-				const float Next = FMath::Clamp(FMath::GridSnap(Value->GetFloat() - Slider->Min, Slider->Step) + Slider->Min + Step * Slider->Step, Slider->Min, Slider->Max);
-				Value->Set(Next, ECVF_SetByConsole);
+				Value->Set(StepSlider(*Slider, Value->GetFloat(), Step), ECVF_SetByConsole);
 				SaveConsoleSettings(Owner);
 				return true;
 			}

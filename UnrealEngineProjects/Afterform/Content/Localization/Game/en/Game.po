@@ -4,8 +4,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Game\n"
-"POT-Creation-Date: 2026-11-09 09:21\n"
-"PO-Revision-Date: 2026-11-09 09:21\n"
+"POT-Creation-Date: 2026-11-09 14:01\n"
+"PO-Revision-Date: 2026-11-09 14:01\n"
 "Language-Team: \n"
 "Language: en\n"
 "MIME-Version: 1.0\n"
@@ -2947,8 +2947,8 @@ msgid "Three Guardians have fallen: the Heart of the Rift opens in the Interworl
 msgstr "Three Guardians have fallen: the Heart of the Rift opens in the Interworld"
 
 #. Key:	InviteNeedsSteam
-#. SourceLocation:	Source/Afterform/Private/Core/PlayerController_AF.cpp(387)
-#: Source/Afterform/Private/Core/PlayerController_AF.cpp(387)
+#. SourceLocation:	Source/Afterform/Private/Core/PlayerController_AF.cpp(416)
+#: Source/Afterform/Private/Core/PlayerController_AF.cpp(416)
 msgctxt "Afterform,InviteNeedsSteam"
 msgid "Invites need the Steam overlay: Steam must be running"
 msgstr "Invites need the Steam overlay: Steam must be running"
@@ -8490,6 +8490,13 @@ msgctxt "Afterform,SearchFailed"
 msgid "The search did not work: try again, or join by address."
 msgstr "The search did not work: try again, or join by address."
 
+#. Key:	JoinFoundFailed
+#. SourceLocation:	Source/Afterform/Private/Core/SessionSubsystem_AF.cpp(302)
+#: Source/Afterform/Private/Core/SessionSubsystem_AF.cpp(302)
+msgctxt "Afterform,JoinFoundFailed"
+msgid "Could not join this game: it may be full or gone. Search again, or join by address."
+msgstr "Could not join this game: it may be full or gone. Search again, or join by address."
+
 #. Key:	LeaderboardNeedsSteam
 #. SourceLocation:	Source/Afterform/Private/Core/SessionSubsystem_AF.cpp(385)
 #: Source/Afterform/Private/Core/SessionSubsystem_AF.cpp(385)
@@ -11081,260 +11088,260 @@ msgid "HOLD"
 msgstr "HOLD"
 
 #. Key:	BuildLabel
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(1644)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(1644)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(1732)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(1732)
 msgctxt "AfterformHUD,BuildLabel"
 msgid "Build {0}"
 msgstr "Build {0}"
 
 #. Key:	CompassE
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(1677)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(1677)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(1765)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(1765)
 msgctxt "AfterformHUD,CompassE"
 msgid "E"
 msgstr "E"
 
 #. Key:	CompassN
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(1677)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(1677)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(1765)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(1765)
 msgctxt "AfterformHUD,CompassN"
 msgid "N"
 msgstr "N"
 
 #. Key:	CompassNE
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(1677)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(1677)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(1765)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(1765)
 msgctxt "AfterformHUD,CompassNE"
 msgid "NE"
 msgstr "NE"
 
 #. Key:	CompassSE
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(1677)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(1677)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(1765)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(1765)
 msgctxt "AfterformHUD,CompassSE"
 msgid "SE"
 msgstr "SE"
 
 #. Key:	CompassNW
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(1678)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(1678)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(1766)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(1766)
 msgctxt "AfterformHUD,CompassNW"
 msgid "NW"
 msgstr "NW"
 
 #. Key:	CompassS
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(1678)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(1678)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(1766)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(1766)
 msgctxt "AfterformHUD,CompassS"
 msgid "S"
 msgstr "S"
 
 #. Key:	CompassSW
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(1678)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(1678)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(1766)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(1766)
 msgctxt "AfterformHUD,CompassSW"
 msgid "SW"
 msgstr "SW"
 
 #. Key:	CompassW
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(1678)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(1678)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(1766)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(1766)
 msgctxt "AfterformHUD,CompassW"
 msgid "W"
 msgstr "W"
 
 #. Key:	Meters
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(1757)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(1757)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(1845)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(1845)
 msgctxt "AfterformHUD,Meters"
 msgid "{0}m"
 msgstr "{0}m"
 
 #. Key:	DimensionGuardian
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(1861)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(1861)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(1949)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(1949)
 msgctxt "AfterformHUD,DimensionGuardian"
 msgid "DIMENSION GUARDIAN"
 msgstr "DIMENSION GUARDIAN"
 
 #. Key:	Furnaces
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(1898)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(1898)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(1986)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(1986)
 msgctxt "AfterformHUD,Furnaces"
 msgid "FURNACES"
 msgstr "FURNACES"
 
 #. Key:	OverheatedStrikeTheFurnace
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(1907)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(1907)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(1995)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(1995)
 msgctxt "AfterformHUD,OverheatedStrikeTheFurnace"
 msgid "OVERHEATED - STRIKE THE FURNACE"
 msgstr "OVERHEATED - STRIKE THE FURNACE"
 
 #. Key:	ArmoredEveryStrikeHeatsTheFurnaces
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(1911)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(1911)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(1999)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(1999)
 msgctxt "AfterformHUD,ArmoredEveryStrikeHeatsTheFurnaces"
 msgid "ARMORED: EVERY STRIKE HEATS THE FURNACES"
 msgstr "ARMORED: EVERY STRIKE HEATS THE FURNACES"
 
 #. Key:	Anchor
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(1917)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(1917)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2005)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2005)
 msgctxt "AfterformHUD,Anchor"
 msgid "ANCHOR"
 msgstr "ANCHOR"
 
 #. Key:	AnchoredBreak
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(1918)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(1918)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2006)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2006)
 msgctxt "AfterformHUD,AnchoredBreak"
 msgid "ANCHORED: BREAK {0} {1}S"
 msgstr "ANCHORED: BREAK {0} {1}S"
 
 #. Key:	ExposedStrikeBeforeTheChainReForges
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(1927)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(1927)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2015)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2015)
 msgctxt "AfterformHUD,ExposedStrikeBeforeTheChainReForges"
 msgid "EXPOSED - STRIKE BEFORE THE CHAIN RE-FORGES"
 msgstr "EXPOSED - STRIKE BEFORE THE CHAIN RE-FORGES"
 
 #. Key:	ExposedStrikeNow
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(1927)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(1927)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2015)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2015)
 msgctxt "AfterformHUD,ExposedStrikeNow"
 msgid "EXPOSED - STRIKE NOW"
 msgstr "EXPOSED - STRIKE NOW"
 
 #. Key:	SignalRed
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(1937)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(1937)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2025)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2025)
 msgctxt "AfterformHUD,SignalRed"
 msgid "RED: WALK"
 msgstr "RED: WALK"
 
 #. Key:	SignalYellow
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(1938)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(1938)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2026)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2026)
 msgctxt "AfterformHUD,SignalYellow"
 msgid "YELLOW: LINES"
 msgstr "YELLOW: LINES"
 
 #. Key:	SignalGreen
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(1939)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(1939)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2027)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2027)
 msgctxt "AfterformHUD,SignalGreen"
 msgid "GREEN: SPEED"
 msgstr "GREEN: SPEED"
 
 #. Key:	SealedCompleteTheSignalCleanly
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(1961)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(1961)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2049)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2049)
 msgctxt "AfterformHUD,SealedCompleteTheSignalCleanly"
 msgid "SEALED: COMPLETE THE SIGNAL CLEANLY"
 msgstr "SEALED: COMPLETE THE SIGNAL CLEANLY"
 
 #. Key:	SignalBrokenTheCoreStaysSealed
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(1961)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(1961)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2049)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2049)
 msgctxt "AfterformHUD,SignalBrokenTheCoreStaysSealed"
 msgid "SIGNAL BROKEN - THE CORE STAYS SEALED"
 msgstr "SIGNAL BROKEN - THE CORE STAYS SEALED"
 
 #. Key:	AmberDomainARepeatedActionOverloadsItsKe
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(1971)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(1971)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2059)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2059)
 msgctxt "AfterformHUD,AmberDomainARepeatedActionOverloadsItsKe"
 msgid "AMBER DOMAIN: A REPEATED ACTION OVERLOADS ITS KEY"
 msgstr "AMBER DOMAIN: A REPEATED ACTION OVERLOADS ITS KEY"
 
 #. Key:	AmberCascadeDodgeNow
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(1978)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(1978)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2066)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2066)
 msgctxt "AfterformHUD,AmberCascadeDodgeNow"
 msgid "AMBER CASCADE - DODGE NOW"
 msgstr "AMBER CASCADE - DODGE NOW"
 
 #. Key:	Cascade
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(1983)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(1983)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2071)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2071)
 msgctxt "AfterformHUD,Cascade"
 msgid "CASCADE"
 msgstr "CASCADE"
 
 #. Key:	FalseStepsFlickerStandOnSteadyCyan
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(1999)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(1999)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2087)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2087)
 msgctxt "AfterformHUD,FalseStepsFlickerStandOnSteadyCyan"
 msgid "FALSE STEPS FLICKER - STAND ON STEADY CYAN"
 msgstr "FALSE STEPS FLICKER - STAND ON STEADY CYAN"
 
 #. Key:	AmberPlatformsMoveFalseStepsFlicker
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2002)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2002)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2090)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2090)
 msgctxt "AfterformHUD,AmberPlatformsMoveFalseStepsFlicker"
 msgid "AMBER PLATFORMS MOVE - FALSE STEPS FLICKER"
 msgstr "AMBER PLATFORMS MOVE - FALSE STEPS FLICKER"
 
 #. Key:	SealedStandAtTheEndOfTheSteadyPath
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2005)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2005)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2093)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2093)
 msgctxt "AfterformHUD,SealedStandAtTheEndOfTheSteadyPath"
 msgid "SEALED: STAND AT THE END OF THE STEADY PATH"
 msgstr "SEALED: STAND AT THE END OF THE STEADY PATH"
 
 #. Key:	ProjectionsFindTheShadowAndTheLitLens
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2024)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2024)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2112)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2112)
 msgctxt "AfterformHUD,ProjectionsFindTheShadowAndTheLitLens"
 msgid "PROJECTIONS: FIND THE SHADOW AND THE LIT LENS"
 msgstr "PROJECTIONS: FIND THE SHADOW AND THE LIT LENS"
 
 #. Key:	ProjectionsPaleWarningsAreFalse
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2024)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2024)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2112)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2112)
 msgctxt "AfterformHUD,ProjectionsPaleWarningsAreFalse"
 msgid "PROJECTIONS: PALE WARNINGS ARE FALSE"
 msgstr "PROJECTIONS: PALE WARNINGS ARE FALSE"
 
 #. Key:	RuleLine
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2038)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2038)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2126)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2126)
 msgctxt "AfterformHUD,RuleLine"
 msgid "RULE: {0}"
 msgstr "RULE: {0}"
 
 #. Key:	LawSuspendedLine
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2054)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2054)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2142)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2142)
 msgctxt "AfterformHUD,LawSuspendedLine"
 msgid "LAW: {0} (SUSPENDED)"
 msgstr "LAW: {0} (SUSPENDED)"
 
 #. Key:	LawLine
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2055)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2055)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2143)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2143)
 msgctxt "AfterformHUD,LawLine"
 msgid "LAW: {0}"
 msgstr "LAW: {0}"
 
 #. Key:	VerdictHint
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2061)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2061)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2149)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2149)
 msgctxt "AfterformHUD,VerdictHint"
 msgid "VERDICT: BREAK ONE LAW, KEEP THE OTHER"
 msgstr "VERDICT: BREAK ONE LAW, KEEP THE OTHER"
 
 #. Key:	ChainWeightPostureRecoversSlowly
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2069)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2069)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2157)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2157)
 msgctxt "AfterformHUD,ChainWeightPostureRecoversSlowly"
 msgid "CHAIN WEIGHT: POSTURE RECOVERS SLOWLY"
 msgstr "CHAIN WEIGHT: POSTURE RECOVERS SLOWLY"
 
 #. Key:	PortalMarkLabelMine
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2084)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2084)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2172)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2172)
 msgctxt "AfterformHUD,PortalMarkLabelMine"
 msgid "mine"
 msgstr "mine"
@@ -11424,638 +11431,638 @@ msgid "Knight's Heart"
 msgstr "Knight's Heart"
 
 #. Key:	VitalSubtitle
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2324)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2324)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2412)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2412)
 msgctxt "AfterformHUD,VitalSubtitle"
 msgid "Health"
 msgstr "Health"
 
 #. Key:	VitalBody
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2325)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2325)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2413)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2413)
 msgctxt "AfterformHUD,VitalBody"
 msgid "The emblem of this hero's <k>health</>. Below half it <d>beats</>, below a quarter it beats fast and the frame <d>cracks</>. At zero the hero falls: alone the <p>second chance</> may catch it, in co-op the hero becomes a <p>soul</> an ally can restore."
 msgstr "The emblem of this hero's <k>health</>. Below half it <d>beats</>, below a quarter it beats fast and the frame <d>cracks</>. At zero the hero falls: alone the <p>second chance</> may catch it, in co-op the hero becomes a <p>soul</> an ally can restore."
 
 #. Key:	ResourceCool
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2382)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2382)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2470)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2470)
 msgctxt "AfterformHUD,ResourceCool"
 msgid "{0} COOL"
 msgstr "{0} COOL"
 
 #. Key:	ResourceEmpty
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2382)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2382)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2470)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2470)
 msgctxt "AfterformHUD,ResourceEmpty"
 msgid "{0} EMPTY"
 msgstr "{0} EMPTY"
 
 #. Key:	Buff
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2471)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2471)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2559)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2559)
 msgctxt "AfterformHUD,Buff"
 msgid "Buff"
 msgstr "Buff"
 
 #. Key:	Debuff
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2471)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2471)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2559)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2559)
 msgctxt "AfterformHUD,Debuff"
 msgid "Debuff"
 msgstr "Debuff"
 
 #. Key:	Mode
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2471)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2471)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2559)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2559)
 msgctxt "AfterformHUD,Mode"
 msgid "Mode"
 msgstr "Mode"
 
 #. Key:	SecondsLeft
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2474)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2474)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2562)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2562)
 msgctxt "AfterformHUD,SecondsLeft"
 msgid " - {0} s left"
 msgstr " - {0} s left"
 
 #. Key:	Strengthened
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2478)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2478)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2566)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2566)
 msgctxt "AfterformHUD,Strengthened"
 msgid " - strengthened"
 msgstr " - strengthened"
 
 #. Key:	TooltipKey
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2565)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2565)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2653)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2653)
 msgctxt "AfterformHUD,TooltipKey"
 msgid "Key {0}"
 msgstr "Key {0}"
 
 #. Key:	CooldownSeconds
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2568)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2568)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2656)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2656)
 msgctxt "AfterformHUD,CooldownSeconds"
 msgid " - cooldown {0} s"
 msgstr " - cooldown {0} s"
 
 #. Key:	AwakeningCharge
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2758)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2758)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2846)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2846)
 msgctxt "AfterformHUD,AwakeningCharge"
 msgid "Key {0} - Awakening {1}%"
 msgstr "Key {0} - Awakening {1}%"
 
 #. Key:	SoulForm
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2797)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2797)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2885)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2885)
 msgctxt "AfterformHUD,SoulForm"
 msgid "SOUL FORM"
 msgstr "SOUL FORM"
 
 #. Key:	ShellMeters
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2815)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2815)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2903)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2903)
 msgctxt "AfterformHUD,ShellMeters"
 msgid "SHELL {0}m"
 msgstr "SHELL {0}m"
 
 #. Key:	ReturnPercent
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2816)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2816)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2904)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2904)
 msgctxt "AfterformHUD,ReturnPercent"
 msgid "RETURN {0}%"
 msgstr "RETURN {0}%"
 
 #. Key:	ShellLost
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2822)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2822)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2910)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2910)
 msgctxt "AfterformHUD,ShellLost"
 msgid "SHELL LOST"
 msgstr "SHELL LOST"
 
 #. Key:	NoAttacksAllyHoldsFAtYourShell
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2828)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2828)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2916)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2916)
 msgctxt "AfterformHUD,NoAttacksAllyHoldsFAtYourShell"
 msgid "No attacks. Ally holds F at your shell"
 msgstr "No attacks. Ally holds F at your shell"
 
 #. Key:	ToBringYouBack
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2830)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2830)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2918)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2918)
 msgctxt "AfterformHUD,ToBringYouBack"
 msgid "to bring you back."
 msgstr "to bring you back."
 
 #. Key:	Soul
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2870)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2870)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2958)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2958)
 msgctxt "AfterformHUD,Soul"
 msgid "SOUL"
 msgstr "SOUL"
 
 #. Key:	Mirror
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3070)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3070)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3158)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3158)
 msgctxt "AfterformHUD,Mirror"
 msgid "Mirror "
 msgstr "Mirror "
 
 #. Key:	Open
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3078)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3078)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3166)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3166)
 msgctxt "AfterformHUD,Open"
 msgid "OPEN"
 msgstr "OPEN"
 
 #. Key:	Current
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3149)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3149)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3237)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3237)
 msgctxt "AfterformHUD,Current"
 msgid " (current)"
 msgstr " (current)"
 
 #. Key:	PressKey
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3153)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3153)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3241)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3241)
 msgctxt "AfterformHUD,PressKey"
 msgid " - press {0}"
 msgstr " - press {0}"
 
 #. Key:	HoldKeyToRestore
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3200)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3200)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3288)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3288)
 msgctxt "AfterformHUD,HoldKeyToRestore"
 msgid "{0} - hold {2} to restore {1}%"
 msgstr "{0} - hold {2} to restore {1}%"
 
 #. Key:	CardRow
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3263)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3263)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3351)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3351)
 msgctxt "AfterformHUD,CardRow"
 msgid "{0}: {1}"
 msgstr "{0}: {1}"
 
 #. Key:	Weapons
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3266)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3266)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3354)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3354)
 msgctxt "AfterformHUD,Weapons"
 msgid "Weapons"
 msgstr "Weapons"
 
 #. Key:	Resource
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3267)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3267)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3355)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3355)
 msgctxt "AfterformHUD,Resource"
 msgid "Resource"
 msgstr "Resource"
 
 #. Key:	Style
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3268)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3268)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3356)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3356)
 msgctxt "AfterformHUD,Style"
 msgid "Style"
 msgstr "Style"
 
 #. Key:	Home
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3269)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3269)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3357)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3357)
 msgctxt "AfterformHUD,Home"
 msgid "Home"
 msgstr "Home"
 
 #. Key:	SoulForm547
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3270)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3270)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3358)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3358)
 msgctxt "AfterformHUD,SoulForm547"
 msgid "Soul Form"
 msgstr "Soul Form"
 
 #. Key:	Deeper
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3298)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3298)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3386)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3386)
 msgctxt "AfterformHUD,Deeper"
 msgid "Deeper"
 msgstr "Deeper"
 
 #. Key:	ReturnToTheInterworld
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3298)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3298)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3386)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3386)
 msgctxt "AfterformHUD,ReturnToTheInterworld"
 msgid "Return to the Interworld"
 msgstr "Return to the Interworld"
 
 #. Key:	BackToTheAbyssLabel
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3299)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3299)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3387)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3387)
 msgctxt "AfterformHUD,BackToTheAbyssLabel"
 msgid "Back to the Abyss"
 msgstr "Back to the Abyss"
 
 #. Key:	PortalPassedLabel
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3300)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3300)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3388)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3388)
 msgctxt "AfterformHUD,PortalPassedLabel"
 msgid "Passed"
 msgstr "Passed"
 
 #. Key:	UnfinishedAttempt
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3301)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3301)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3389)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3389)
 msgctxt "AfterformHUD,UnfinishedAttempt"
 msgid "Unfinished attempt"
 msgstr "Unfinished attempt"
 
 #. Key:	HeartOfTheRiftLabel
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3302)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3302)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3390)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3390)
 msgctxt "AfterformHUD,HeartOfTheRiftLabel"
 msgid "Heart of the Rift"
 msgstr "Heart of the Rift"
 
 #. Key:	WorldAndType
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3302)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3302)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3390)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3390)
 msgctxt "AfterformHUD,WorldAndType"
 msgid "{0}: {1}"
 msgstr "{0}: {1}"
 
 #. Key:	BackToTheInterworld
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3323)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3323)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3411)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3411)
 msgctxt "AfterformHUD,BackToTheInterworld"
 msgid "Back to the Interworld"
 msgstr "Back to the Interworld"
 
 #. Key:	SafeTheAttemptEndsHere
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3324)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3324)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3412)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3412)
 msgctxt "AfterformHUD,SafeTheAttemptEndsHere"
 msgid "Safe: the attempt ends here"
 msgstr "Safe: the attempt ends here"
 
 #. Key:	CardToAbyss
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3329)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3329)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3417)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3417)
 msgctxt "AfterformHUD,CardToAbyss"
 msgid "Back to the Abyss"
 msgstr "Back to the Abyss"
 
 #. Key:	CardToAbyssChoice
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3330)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3330)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3418)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3418)
 msgctxt "AfterformHUD,CardToAbyssChoice"
 msgid "There: the next portal or the way home"
 msgstr "There: the next portal or the way home"
 
 #. Key:	CardDimension
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3334)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3334)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3422)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3422)
 msgctxt "AfterformHUD,CardDimension"
 msgid "Dimension: {0}"
 msgstr "Dimension: {0}"
 
 #. Key:	CardType
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3338)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3338)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3426)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3426)
 msgctxt "AfterformHUD,CardType"
 msgid "Type: {0}"
 msgstr "Type: {0}"
 
 #. Key:	CardRisk
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3341)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3341)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3429)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3429)
 msgctxt "AfterformHUD,CardRisk"
 msgid "Risk: {0} of 5"
 msgstr "Risk: {0} of 5"
 
 #. Key:	CardReward
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3342)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3342)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3430)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3430)
 msgctxt "AfterformHUD,CardReward"
 msgid "Reward: {0} of 5"
 msgstr "Reward: {0} of 5"
 
 #. Key:	CardInstability
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3343)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3343)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3431)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3431)
 msgctxt "AfterformHUD,CardInstability"
 msgid "Instability: +{0}"
 msgstr "Instability: +{0}"
 
 #. Key:	ANewSecondChance
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3344)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3344)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3432)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3432)
 msgctxt "AfterformHUD,ANewSecondChance"
 msgid "A new second chance"
 msgstr "A new second chance"
 
 #. Key:	CardHeartWorlds
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3349)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3349)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3437)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3437)
 msgctxt "AfterformHUD,CardHeartWorlds"
 msgid "Eydora, Mnemora, Nar-Kael and the Interworld in one fight"
 msgstr "Eydora, Mnemora, Nar-Kael and the Interworld in one fight"
 
 #. Key:	CardHeartEnd
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3351)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3351)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3439)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3439)
 msgctxt "AfterformHUD,CardHeartEnd"
 msgid "Its fall closes the Rift"
 msgstr "Its fall closes the Rift"
 
 #. Key:	CardDepth
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3357)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3357)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3445)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3445)
 msgctxt "AfterformHUD,CardDepth"
 msgid "Depth: {0}"
 msgstr "Depth: {0}"
 
 #. Key:	AJumpFromTheEdgeGivesItUpAQuarterIsKept
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3358)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3358)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3446)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3446)
 msgctxt "AfterformHUD,AJumpFromTheEdgeGivesItUpAQuarterIsKept"
 msgid "A jump from the Edge gives it up: a quarter is kept"
 msgstr "A jump from the Edge gives it up: a quarter is kept"
 
 #. Key:	CardWorld
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3362)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3362)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3450)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3450)
 msgctxt "AfterformHUD,CardWorld"
 msgid "World: {0}"
 msgstr "World: {0}"
 
 #. Key:	CardRouteComplete
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3373)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3373)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3461)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3461)
 msgctxt "AfterformHUD,CardRouteComplete"
 msgid "The route is complete: the way home is in the middle"
 msgstr "The route is complete: the way home is in the middle"
 
 #. Key:	CardPortalPassed
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3374)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3374)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3462)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3462)
 msgctxt "AfterformHUD,CardPortalPassed"
 msgid "Passed: this way is behind you"
 msgstr "Passed: this way is behind you"
 
 #. Key:	DamagedItsPromiseCannotBeRead
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3379)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3379)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3467)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3467)
 msgctxt "AfterformHUD,DamagedItsPromiseCannotBeRead"
 msgid "Damaged: its promise cannot be read"
 msgstr "Damaged: its promise cannot be read"
 
 #. Key:	HoldKeyToEnter
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3395)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3395)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3483)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3483)
 msgctxt "AfterformHUD,HoldKeyToEnter"
 msgid "Hold {0} to enter"
 msgstr "Hold {0} to enter"
 
 #. Key:	SealedThisWayDoesNotOpen
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3395)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3395)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3483)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3483)
 msgctxt "AfterformHUD,SealedThisWayDoesNotOpen"
 msgid "Sealed: this way does not open"
 msgstr "Sealed: this way does not open"
 
 #. Key:	Exit
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3409)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3409)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3497)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3497)
 msgctxt "AfterformHUD,Exit"
 msgid "EXIT"
 msgstr "EXIT"
 
 #. Key:	Portal
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3409)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3409)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3497)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3497)
 msgctxt "AfterformHUD,Portal"
 msgid "PORTAL"
 msgstr "PORTAL"
 
 #. Key:	GoalDoneTheExitGathers
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3438)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3438)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3526)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3526)
 msgctxt "AfterformHUD,GoalDoneTheExitGathers"
 msgid "Goal done: the exit gathers"
 msgstr "Goal done: the exit gathers"
 
 #. Key:	TakeTheWayHome
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3441)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3441)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3529)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3529)
 msgctxt "AfterformHUD,TakeTheWayHome"
 msgid "Take the way home"
 msgstr "Take the way home"
 
 #. Key:	TakeTheWayToTheAbyss
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3441)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3441)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3529)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3529)
 msgctxt "AfterformHUD,TakeTheWayToTheAbyss"
 msgid "Take the way back to the Abyss"
 msgstr "Take the way back to the Abyss"
 
 #. Key:	GoalDefeat
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3444)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3444)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3532)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3532)
 msgctxt "AfterformHUD,GoalDefeat"
 msgid "Goal: defeat {0}"
 msgstr "Goal: defeat {0}"
 
 #. Key:	Culmination
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3447)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3447)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3535)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3535)
 msgctxt "AfterformHUD,Culmination"
 msgid "CULMINATION"
 msgstr "CULMINATION"
 
 #. Key:	DimensionOf
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3447)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3447)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3535)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3535)
 msgctxt "AfterformHUD,DimensionOf"
 msgid "DIMENSION {0} OF {1}"
 msgstr "DIMENSION {0} OF {1}"
 
 #. Key:	HeartHead
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3447)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3447)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3535)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3535)
 msgctxt "AfterformHUD,HeartHead"
 msgid "HEART OF THE RIFT"
 msgstr "HEART OF THE RIFT"
 
 #. Key:	WalletLine
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3451)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3451)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3539)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3539)
 msgctxt "AfterformHUD,WalletLine"
 msgid "Echoes {0}  Memories {1}  Sparks {2}"
 msgstr "Echoes {0}  Memories {1}  Sparks {2}"
 
 #. Key:	ScaleOf
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3488)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3488)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3576)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3576)
 msgctxt "AfterformHUD,ScaleOf"
 msgid "{0} of {1}"
 msgstr "{0} of {1}"
 
 #. Key:	TempoTitle
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3488)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3488)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3576)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3576)
 msgctxt "AfterformHUD,TempoTitle"
 msgid "Tempo: {0}"
 msgstr "Tempo: {0}"
 
 #. Key:	InstabilityTitle
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3491)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3491)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3579)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3579)
 msgctxt "AfterformHUD,InstabilityTitle"
 msgid "Instability: {0}"
 msgstr "Instability: {0}"
 
 #. Key:	MoneyEchoes
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3571)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3571)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3659)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3659)
 msgctxt "AfterformHUD,MoneyEchoes"
 msgid "{0} Echoes"
 msgstr "{0} Echoes"
 
 #. Key:	MoneyMemories
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3572)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3572)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3660)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3660)
 msgctxt "AfterformHUD,MoneyMemories"
 msgid ", {0} Memories"
 msgstr ", {0} Memories"
 
 #. Key:	MoneySparks
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3573)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3573)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3661)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3661)
 msgctxt "AfterformHUD,MoneySparks"
 msgid ", {0} Sparks"
 msgstr ", {0} Sparks"
 
 #. Key:	TreeNodeLine
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3581)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3581)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3669)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3669)
 msgctxt "AfterformHUD,TreeNodeLine"
 msgid "{0} - {1}, {2}"
 msgstr "{0} - {1}, {2}"
 
 #. Key:	Returned
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3589)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3589)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3677)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3677)
 msgctxt "AfterformHUD,Returned"
 msgid "Returned"
 msgstr "Returned"
 
 #. Key:	NotInTheGameYet
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3592)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3592)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3680)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3680)
 msgctxt "AfterformHUD,NotInTheGameYet"
 msgid "Not in the game yet"
 msgstr "Not in the game yet"
 
 #. Key:	TreeNeeds
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3597)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3597)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3685)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3685)
 msgctxt "AfterformHUD,TreeNeeds"
 msgid "Needs: {0}"
 msgstr "Needs: {0}"
 
 #. Key:	TreePrice
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3601)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3601)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3689)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3689)
 msgctxt "AfterformHUD,TreePrice"
 msgid "Price: {0}"
 msgstr "Price: {0}"
 
 #. Key:	HoldKeyToReturnIt
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3602)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3602)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3690)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3690)
 msgctxt "AfterformHUD,HoldKeyToReturnIt"
 msgid "Hold {0} to return it"
 msgstr "Hold {0} to return it"
 
 #. Key:	NotEnoughInTheBank
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3602)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3602)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3690)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3690)
 msgctxt "AfterformHUD,NotEnoughInTheBank"
 msgid "Not enough in the bank"
 msgstr "Not enough in the bank"
 
 #. Key:	TreeBank
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3605)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3605)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3693)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3693)
 msgctxt "AfterformHUD,TreeBank"
 msgid "Bank: {0}"
 msgstr "Bank: {0}"
 
 #. Key:	HoldKeyToTakeOnlyOneOfThese
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3664)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3664)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3752)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3752)
 msgctxt "AfterformHUD,HoldKeyToTakeOnlyOneOfThese"
 msgid "Hold {0} to take: only one of these"
 msgstr "Hold {0} to take: only one of these"
 
 #. Key:	HoldKeyToTakeTheGift
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3669)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3669)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3757)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3757)
 msgctxt "AfterformHUD,HoldKeyToTakeTheGift"
 msgid "A gift: hold {0} to take"
 msgstr "A gift: hold {0} to take"
 
 #. Key:	OfferPriceMemories
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3673)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3673)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3761)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3761)
 msgctxt "AfterformHUD,OfferPriceMemories"
 msgid "Price: {0} Echoes, {1} Memories"
 msgstr "Price: {0} Echoes, {1} Memories"
 
 #. Key:	OfferPrice
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3674)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3674)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3762)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3762)
 msgctxt "AfterformHUD,OfferPrice"
 msgid "Price: {0} Echoes"
 msgstr "Price: {0} Echoes"
 
 #. Key:	HoldKeyToBuy
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3676)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3676)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3764)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3764)
 msgctxt "AfterformHUD,HoldKeyToBuy"
 msgid "Hold {0} to buy"
 msgstr "Hold {0} to buy"
 
 #. Key:	NotEnoughCurrency
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3676)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3676)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3764)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3764)
 msgctxt "AfterformHUD,NotEnoughCurrency"
 msgid "Not enough currency"
 msgstr "Not enough currency"
 
 #. Key:	Focused
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3739)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3739)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3827)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3827)
 msgctxt "AfterformHUD,Focused"
 msgid "FOCUSED"
 msgstr "FOCUSED"
 
 #. Key:	WeakPoint
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3762)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3762)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3850)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3850)
 msgctxt "AfterformHUD,WeakPoint"
 msgid "WEAK POINT"
 msgstr "WEAK POINT"
 
 #. Key:	F2AllControls
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3903)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3903)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3991)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3991)
 msgctxt "AfterformHUD,F2AllControls"
 msgid "F2|All controls"
 msgstr "F2|All controls"
 
 #. Key:	AltCursorPointAtAnIconToReadIt
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3904)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3904)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3992)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3992)
 msgctxt "AfterformHUD,AltCursorPointAtAnIconToReadIt"
 msgid "Alt|Cursor: point at an icon to read it"
 msgstr "Alt|Cursor: point at an icon to read it"
@@ -12081,19 +12088,19 @@ msgctxt "AfterformHUD,LeftRightOrADPages"
 msgid "Left / Right or A / D: pages"
 msgstr "Left / Right or A / D: pages"
 
-#. Key:	CapHOLD
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(59)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(59)
-msgctxt "AfterformHUD,CapHOLD"
-msgid "HOLD"
-msgstr "HOLD"
-
 #. Key:	CapHold
 #. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(59)
 #: Source/Afterform/Private/UI/HUD_AF.cpp(59)
 msgctxt "AfterformHUD,CapHold"
 msgid "Hold"
 msgstr "Hold"
+
+#. Key:	CapHOLD
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(59)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(59)
+msgctxt "AfterformHUD,CapHOLD"
+msgid "HOLD"
+msgstr "HOLD"
 
 #. Key:	CapLMB
 #. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(59)
@@ -12256,6 +12263,34 @@ msgctxt "AfterformHUD,CornerKeysPad"
 msgid "F1 DEBUG    VIEW CONTROLS"
 msgstr "F1 DEBUG    VIEW CONTROLS"
 
+#. Key:	PercentValue
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1001)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(1001)
+msgctxt "AfterformMenu,PercentValue"
+msgid "{0}%"
+msgstr "{0}%"
+
+#. Key:	Fullscreen
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1011)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(1011)
+msgctxt "AfterformMenu,Fullscreen"
+msgid "Full screen"
+msgstr "Full screen"
+
+#. Key:	Borderless
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1013)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(1013)
+msgctxt "AfterformMenu,Borderless"
+msgid "Borderless window"
+msgstr "Borderless window"
+
+#. Key:	Windowed
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1015)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(1015)
+msgctxt "AfterformMenu,Windowed"
+msgid "Window"
+msgstr "Window"
+
 #. Key:	TabGraphics
 #. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(102)
 #: Source/Afterform/Private/UI/Menu_AF.cpp(102)
@@ -12263,12 +12298,110 @@ msgctxt "AfterformMenu,TabGraphics"
 msgid "Graphics"
 msgstr "Graphics"
 
+#. Key:	ResolutionValue
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1020)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(1020)
+msgctxt "AfterformMenu,ResolutionValue"
+msgid "{0} x {1}"
+msgstr "{0} x {1}"
+
+#. Key:	QualityHigh
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1027)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(1027)
+msgctxt "AfterformMenu,QualityHigh"
+msgid "High"
+msgstr "High"
+
+#. Key:	QualityLow
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1027)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(1027)
+msgctxt "AfterformMenu,QualityLow"
+msgid "Low"
+msgstr "Low"
+
+#. Key:	QualityMedium
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1027)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(1027)
+msgctxt "AfterformMenu,QualityMedium"
+msgid "Medium"
+msgstr "Medium"
+
+#. Key:	QualityCustom
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1028)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(1028)
+msgctxt "AfterformMenu,QualityCustom"
+msgid "Custom"
+msgstr "Custom"
+
+#. Key:	QualityEpic
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1028)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(1028)
+msgctxt "AfterformMenu,QualityEpic"
+msgid "Epic"
+msgstr "Epic"
+
+#. Key:	ScaleAuto
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1034)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(1034)
+msgctxt "AfterformMenu,ScaleAuto"
+msgid "By screen"
+msgstr "By screen"
+
+#. Key:	ScaleFixed
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1034)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(1034)
+msgctxt "AfterformMenu,ScaleFixed"
+msgid "x{0}"
+msgstr "x{0}"
+
 #. Key:	TabControls
 #. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(104)
 #: Source/Afterform/Private/UI/Menu_AF.cpp(104)
 msgctxt "AfterformMenu,TabControls"
 msgid "Controls"
 msgstr "Controls"
+
+#. Key:	ShakeFull
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1040)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(1040)
+msgctxt "AfterformMenu,ShakeFull"
+msgid "Full"
+msgstr "Full"
+
+#. Key:	ShakeHalf
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1040)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(1040)
+msgctxt "AfterformMenu,ShakeHalf"
+msgid "Half"
+msgstr "Half"
+
+#. Key:	ShakeOff
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1040)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(1040)
+msgctxt "AfterformMenu,ShakeOff"
+msgid "Off"
+msgstr "Off"
+
+#. Key:	PromptsAuto
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1054)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(1054)
+msgctxt "AfterformMenu,PromptsAuto"
+msgid "Device used last"
+msgstr "Device used last"
+
+#. Key:	PromptsKeyboard
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1054)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(1054)
+msgctxt "AfterformMenu,PromptsKeyboard"
+msgid "Keyboard and mouse"
+msgstr "Keyboard and mouse"
+
+#. Key:	PromptsXbox
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1054)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(1054)
+msgctxt "AfterformMenu,PromptsXbox"
+msgid "Xbox gamepad"
+msgstr "Xbox gamepad"
 
 #. Key:	TabInterface
 #. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(106)
@@ -12410,278 +12543,264 @@ msgctxt "AfterformMenu,Back"
 msgid "Back"
 msgstr "Back"
 
-#. Key:	PlayProfile
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(177)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(177)
-msgctxt "AfterformMenu,PlayProfile"
-msgid "Play"
-msgstr "Play"
+#. Key:	ChooseProfile
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(179)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(179)
+msgctxt "AfterformMenu,ChooseProfile"
+msgid "Choose this profile"
+msgstr "Choose this profile"
+
+#. Key:	ProfileIsChosen
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(179)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(179)
+msgctxt "AfterformMenu,ProfileIsChosen"
+msgid "This profile is chosen"
+msgstr "This profile is chosen"
 
 #. Key:	StatEnemies
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(184)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(184)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(186)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(186)
 msgctxt "AfterformMenu,StatEnemies"
 msgid "Enemies defeated"
 msgstr "Enemies defeated"
 
 #. Key:	StatElites
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(185)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(185)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(187)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(187)
 msgctxt "AfterformMenu,StatElites"
 msgid "Elites defeated"
 msgstr "Elites defeated"
 
 #. Key:	StatBosses
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(186)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(186)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(188)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(188)
 msgctxt "AfterformMenu,StatBosses"
 msgid "Bosses defeated"
 msgstr "Bosses defeated"
 
 #. Key:	StatGuardians
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(187)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(187)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(189)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(189)
 msgctxt "AfterformMenu,StatGuardians"
 msgid "Guardians defeated"
 msgstr "Guardians defeated"
 
 #. Key:	StatDeaths
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(188)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(188)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(190)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(190)
 msgctxt "AfterformMenu,StatDeaths"
 msgid "Deaths"
 msgstr "Deaths"
 
 #. Key:	StatAttempts
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(189)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(189)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(191)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(191)
 msgctxt "AfterformMenu,StatAttempts"
 msgid "Attempts"
 msgstr "Attempts"
 
 #. Key:	StatReturns
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(190)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(190)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(192)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(192)
 msgctxt "AfterformMenu,StatReturns"
 msgid "Safe returns"
 msgstr "Safe returns"
 
 #. Key:	StatDimensions
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(191)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(191)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(193)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(193)
 msgctxt "AfterformMenu,StatDimensions"
 msgid "Dimensions cleared"
 msgstr "Dimensions cleared"
 
 #. Key:	StatPortals
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(192)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(192)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(194)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(194)
 msgctxt "AfterformMenu,StatPortals"
 msgid "Portals passed"
 msgstr "Portals passed"
 
 #. Key:	StatDepth
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(193)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(193)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(195)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(195)
 msgctxt "AfterformMenu,StatDepth"
 msgid "Deepest route"
 msgstr "Deepest route"
 
 #. Key:	StatArtifacts
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(194)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(194)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(196)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(196)
 msgctxt "AfterformMenu,StatArtifacts"
 msgid "Artifacts taken"
 msgstr "Artifacts taken"
 
 #. Key:	StatEchoes
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(195)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(195)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(197)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(197)
 msgctxt "AfterformMenu,StatEchoes"
 msgid "Echoes earned"
 msgstr "Echoes earned"
 
 #. Key:	StatTime
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(196)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(196)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(198)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(198)
 msgctxt "AfterformMenu,StatTime"
 msgid "Time played"
 msgstr "Time played"
 
 #. Key:	OpenAchievements
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(197)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(197)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(199)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(199)
 msgctxt "AfterformMenu,OpenAchievements"
 msgid "Achievements"
 msgstr "Achievements"
 
 #. Key:	AchievementCount
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(198)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(198)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(200)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(200)
 msgctxt "AfterformMenu,AchievementCount"
 msgid "{0} / {1}"
 msgstr "{0} / {1}"
 
 #. Key:	OpenLeaderboard
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(201)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(201)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(203)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(203)
 msgctxt "AfterformMenu,OpenLeaderboard"
 msgid "Leaderboard"
 msgstr "Leaderboard"
 
 #. Key:	RenameProfile
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(202)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(202)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(204)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(204)
 msgctxt "AfterformMenu,RenameProfile"
 msgid "Change the nickname"
 msgstr "Change the nickname"
 
 #. Key:	RemoveProfile
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(203)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(203)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(205)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(205)
 msgctxt "AfterformMenu,RemoveProfile"
 msgid "Remove the profile"
 msgstr "Remove the profile"
 
 #. Key:	Continue
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(220)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(220)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(222)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(222)
 msgctxt "AfterformMenu,Continue"
 msgid "Continue"
 msgstr "Continue"
 
-#. Key:	ContinueDetail
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(227)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(227)
-msgctxt "AfterformMenu,ContinueDetail"
-msgid "{0}   {1}"
-msgstr "{0}   {1}"
-
-#. Key:	NewProfile
+#. Key:	ContinueProfile
 #. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(230)
 #: Source/Afterform/Private/UI/Menu_AF.cpp(230)
-msgctxt "AfterformMenu,NewProfile"
-msgid "New profile"
-msgstr "New profile"
+msgctxt "AfterformMenu,ContinueProfile"
+msgid "Profile: {0}"
+msgstr "Profile: {0}"
 
 #. Key:	Profiles
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(231)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(231)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(234)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(234)
 msgctxt "AfterformMenu,Profiles"
 msgid "Profiles"
 msgstr "Profiles"
 
 #. Key:	Coop
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(232)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(232)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(235)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(235)
 msgctxt "AfterformMenu,Coop"
 msgid "Co-op"
 msgstr "Co-op"
 
 #. Key:	Settings
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(233)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(233)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(236)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(236)
 msgctxt "AfterformMenu,Settings"
 msgid "Settings"
 msgstr "Settings"
 
 #. Key:	Controls
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(234)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(234)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(237)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(237)
 msgctxt "AfterformMenu,Controls"
 msgid "Controls"
 msgstr "Controls"
 
 #. Key:	Quit
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(235)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(235)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(238)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(238)
 msgctxt "AfterformMenu,Quit"
 msgid "Quit"
 msgstr "Quit"
 
 #. Key:	Resume
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(240)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(240)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(243)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(243)
 msgctxt "AfterformMenu,Resume"
 msgid "Resume"
 msgstr "Resume"
 
 #. Key:	Hosting
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(246)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(246)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(249)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(249)
 msgctxt "AfterformMenu,Hosting"
 msgid "You host this game"
 msgstr "You host this game"
 
 #. Key:	HostingDetail
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(247)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(247)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(250)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(250)
 msgctxt "AfterformMenu,HostingDetail"
 msgid "Friends: Co-op - Games nearby, or the address {0}"
 msgstr "Friends: Co-op - Games nearby, or the address {0}"
 
 #. Key:	HostingDetailNoNet
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(248)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(248)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(251)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(251)
 msgctxt "AfterformMenu,HostingDetailNoNet"
 msgid "Friends: Co-op - Games nearby"
 msgstr "Friends: Co-op - Games nearby"
 
 #. Key:	InviteFriends
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(254)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(254)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(257)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(257)
 msgctxt "AfterformMenu,InviteFriends"
 msgid "Invite friends (Steam)"
 msgstr "Invite friends (Steam)"
 
 #. Key:	MainMenu
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(258)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(258)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(261)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(261)
 msgctxt "AfterformMenu,MainMenu"
 msgid "Main menu"
 msgstr "Main menu"
 
+#. Key:	ProfileChosen
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(273)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(273)
+msgctxt "AfterformMenu,ProfileChosen"
+msgid "chosen"
+msgstr "chosen"
+
+#. Key:	CreateProfileLine
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(276)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(276)
+msgctxt "AfterformMenu,CreateProfileLine"
+msgid "Create a profile"
+msgstr "Create a profile"
+
 #. Key:	AchievementDone
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(282)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(282)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(288)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(288)
 msgctxt "AfterformMenu,AchievementDone"
 msgid "earned"
 msgstr "earned"
 
 #. Key:	AchievementProgress
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(283)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(283)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(289)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(289)
 msgctxt "AfterformMenu,AchievementProgress"
 msgid "{0} / {1}"
 msgstr "{0} / {1}"
-
-#. Key:	Nickname
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(314)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(314)
-msgctxt "AfterformMenu,Nickname"
-msgid "Nickname"
-msgstr "Nickname"
-
-#. Key:	NicknameDetail
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(316)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(316)
-msgctxt "AfterformMenu,NicknameDetail"
-msgid "Other players see this name"
-msgstr "Other players see this name"
-
-#. Key:	ApplyNickname
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(319)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(319)
-msgctxt "AfterformMenu,ApplyNickname"
-msgid "Save the nickname"
-msgstr "Save the nickname"
-
-#. Key:	CreateProfile
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(319)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(319)
-msgctxt "AfterformMenu,CreateProfile"
-msgid "Create and play"
-msgstr "Create and play"
 
 #. Key:	Off
 #. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(32)
@@ -12697,131 +12816,152 @@ msgctxt "AfterformMenu,On"
 msgid "On"
 msgstr "On"
 
+#. Key:	Nickname
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(320)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(320)
+msgctxt "AfterformMenu,Nickname"
+msgid "Nickname"
+msgstr "Nickname"
+
+#. Key:	NicknameDetail
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(322)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(322)
+msgctxt "AfterformMenu,NicknameDetail"
+msgid "Other players see this name"
+msgstr "Other players see this name"
+
+#. Key:	ApplyNickname
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(326)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(326)
+msgctxt "AfterformMenu,ApplyNickname"
+msgid "Save the nickname"
+msgstr "Save the nickname"
+
+#. Key:	CreateProfileOnly
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(326)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(326)
+msgctxt "AfterformMenu,CreateProfileOnly"
+msgid "Create the profile"
+msgstr "Create the profile"
+
 #. Key:	Host
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(330)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(330)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(337)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(337)
 msgctxt "AfterformMenu,Host"
 msgid "Host a game"
 msgstr "Host a game"
 
 #. Key:	HostDetailStore
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(332)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(332)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(339)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(339)
 msgctxt "AfterformMenu,HostDetailStore"
 msgid "A Steam lobby: invite friends from the pause menu; nearby players see it too"
 msgstr "A Steam lobby: invite friends from the pause menu; nearby players see it too"
 
 #. Key:	HostDetail
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(333)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(333)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(340)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(340)
 msgctxt "AfterformMenu,HostDetail"
 msgid "Friends see it under Games nearby; by address: {0}"
 msgstr "Friends see it under Games nearby; by address: {0}"
 
 #. Key:	HostDetailNoNet
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(334)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(334)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(341)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(341)
 msgctxt "AfterformMenu,HostDetailNoNet"
 msgid "Friends see it under Games nearby"
 msgstr "Friends see it under Games nearby"
 
 #. Key:	HostLocal
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(339)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(339)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(346)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(346)
 msgctxt "AfterformMenu,HostLocal"
 msgid "Host on this network"
 msgstr "Host on this network"
 
 #. Key:	Browse
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(344)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(344)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(351)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(351)
 msgctxt "AfterformMenu,Browse"
 msgid "Games nearby"
 msgstr "Games nearby"
 
 #. Key:	BrowseStore
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(344)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(344)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(351)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(351)
 msgctxt "AfterformMenu,BrowseStore"
 msgid "Find a game"
 msgstr "Find a game"
 
 #. Key:	BrowseDetailStore
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(345)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(345)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(352)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(352)
 msgctxt "AfterformMenu,BrowseDetailStore"
 msgid "Steam lobbies of your friends and games on this network"
 msgstr "Steam lobbies of your friends and games on this network"
 
 #. Key:	BrowseDetail
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(346)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(346)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(353)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(353)
 msgctxt "AfterformMenu,BrowseDetail"
 msgid "The same network, or a virtual one (Radmin VPN, ZeroTier) over the internet"
 msgstr "The same network, or a virtual one (Radmin VPN, ZeroTier) over the internet"
 
 #. Key:	JoinGame
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(348)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(348)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(355)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(355)
 msgctxt "AfterformMenu,JoinGame"
 msgid "Join by address"
 msgstr "Join by address"
 
 #. Key:	Rejoin
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(353)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(353)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(360)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(360)
 msgctxt "AfterformMenu,Rejoin"
 msgid "Rejoin the last game"
 msgstr "Rejoin the last game"
 
 #. Key:	RejoinDetail
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(354)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(354)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(361)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(361)
 msgctxt "AfterformMenu,RejoinDetail"
 msgid "{0}: your hero comes back as it left"
 msgstr "{0}: your hero comes back as it left"
 
 #. Key:	Searching
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(365)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(365)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(372)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(372)
 msgctxt "AfterformMenu,Searching"
 msgid "Looking for games..."
 msgstr "Looking for games..."
 
 #. Key:	FoundDetail
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(373)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(373)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(380)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(380)
 msgctxt "AfterformMenu,FoundDetail"
 msgid "Players: {0} of {1}   ping {2} ms"
 msgstr "Players: {0} of {1}   ping {2} ms"
 
 #. Key:	FoundDetailLobby
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(373)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(373)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(380)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(380)
 msgctxt "AfterformMenu,FoundDetailLobby"
 msgid "Steam lobby   players: {0} of {1}"
 msgstr "Steam lobby   players: {0} of {1}"
 
 #. Key:	NoGames
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(380)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(380)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(387)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(387)
 msgctxt "AfterformMenu,NoGames"
 msgid "No games found"
 msgstr "No games found"
 
 #. Key:	NoGamesDetail
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(381)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(381)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(388)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(388)
 msgctxt "AfterformMenu,NoGamesDetail"
 msgid "The host picks Host a game first; a firewall may ask to let the game through"
 msgstr "The host picks Host a game first; a firewall may ask to let the game through"
-
-#. Key:	SearchAgain
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(389)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(389)
-msgctxt "AfterformMenu,SearchAgain"
-msgid "Search again"
-msgstr "Search again"
 
 #. Key:	PlayTimeValue
 #. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(39)
@@ -12830,215 +12970,208 @@ msgctxt "AfterformMenu,PlayTimeValue"
 msgid "{0} h {1} min"
 msgstr "{0} h {1} min"
 
-#. Key:	Address
+#. Key:	SearchAgain
 #. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(396)
 #: Source/Afterform/Private/UI/Menu_AF.cpp(396)
+msgctxt "AfterformMenu,SearchAgain"
+msgid "Search again"
+msgstr "Search again"
+
+#. Key:	Address
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(403)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(403)
 msgctxt "AfterformMenu,Address"
 msgid "Host address"
 msgstr "Host address"
 
 #. Key:	AddressDetailPlain
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(398)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(398)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(405)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(405)
 msgctxt "AfterformMenu,AddressDetailPlain"
 msgid "The host sees the address on its Co-op page (Host a game); the port is 7777"
 msgstr "The host sees the address on its Co-op page (Host a game); the port is 7777"
 
 #. Key:	PasteAddress
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(400)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(400)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(407)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(407)
 msgctxt "AfterformMenu,PasteAddress"
 msgid "Paste the address (Ctrl + V)"
 msgstr "Paste the address (Ctrl + V)"
 
 #. Key:	DeleteYes
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(408)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(408)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(415)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(415)
 msgctxt "AfterformMenu,DeleteYes"
 msgid "Remove"
 msgstr "Remove"
 
 #. Key:	DeleteNo
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(409)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(409)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(416)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(416)
 msgctxt "AfterformMenu,DeleteNo"
 msgid "Keep"
 msgstr "Keep"
 
 #. Key:	LeaveYes
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(412)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(412)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(419)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(419)
 msgctxt "AfterformMenu,LeaveYes"
 msgid "Leave"
 msgstr "Leave"
 
 #. Key:	LeaveNo
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(413)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(413)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(420)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(420)
 msgctxt "AfterformMenu,LeaveNo"
 msgid "Stay"
 msgstr "Stay"
 
 #. Key:	PauseTitle
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(459)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(459)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(468)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(468)
 msgctxt "AfterformMenu,PauseTitle"
 msgid "Pause"
 msgstr "Pause"
 
 #. Key:	ProfilesTitle
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(461)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(461)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(470)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(470)
 msgctxt "AfterformMenu,ProfilesTitle"
 msgid "Profiles"
 msgstr "Profiles"
 
 #. Key:	AchievementsTitle
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(465)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(465)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(474)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(474)
 msgctxt "AfterformMenu,AchievementsTitle"
 msgid "Achievements: {0}"
 msgstr "Achievements: {0}"
 
 #. Key:	LeaderboardTitle
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(467)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(467)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(476)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(476)
 msgctxt "AfterformMenu,LeaderboardTitle"
 msgid "Leaderboard: deepest route"
 msgstr "Leaderboard: deepest route"
 
 #. Key:	NewProfileTitle
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(469)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(469)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(478)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(478)
 msgctxt "AfterformMenu,NewProfileTitle"
 msgid "New profile"
 msgstr "New profile"
 
 #. Key:	RenameTitle
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(469)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(469)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(478)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(478)
 msgctxt "AfterformMenu,RenameTitle"
 msgid "New nickname"
 msgstr "New nickname"
 
 #. Key:	CoopTitle
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(471)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(471)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(480)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(480)
 msgctxt "AfterformMenu,CoopTitle"
 msgid "Co-op"
 msgstr "Co-op"
 
 #. Key:	JoinTitle
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(473)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(473)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(482)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(482)
 msgctxt "AfterformMenu,JoinTitle"
 msgid "Join by address"
 msgstr "Join by address"
 
 #. Key:	BrowseTitle
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(475)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(475)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(484)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(484)
 msgctxt "AfterformMenu,BrowseTitle"
 msgid "Games nearby"
 msgstr "Games nearby"
 
 #. Key:	SettingsTitle
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(477)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(477)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(486)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(486)
 msgctxt "AfterformMenu,SettingsTitle"
 msgid "Settings"
 msgstr "Settings"
 
 #. Key:	DeleteProfileTitle
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(479)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(479)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(488)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(488)
 msgctxt "AfterformMenu,DeleteProfileTitle"
 msgid "Remove the profile {0} for good?"
 msgstr "Remove the profile {0} for good?"
 
 #. Key:	LeaveTitle
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(481)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(481)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(490)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(490)
 msgctxt "AfterformMenu,LeaveTitle"
 msgid "Leave for the main menu?"
 msgstr "Leave for the main menu?"
 
 #. Key:	ControlsTitle
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(483)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(483)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(492)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(492)
 msgctxt "AfterformMenu,ControlsTitle"
 msgid "Controls"
 msgstr "Controls"
 
 #. Key:	PadHintProfiles
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(496)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(496)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(505)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(505)
 msgctxt "AfterformMenu,PadHintProfiles"
 msgid "A: open   Y: remove   B: back"
 msgstr "A: open   Y: remove   B: back"
 
 #. Key:	PadHintJoin
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(498)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(498)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(507)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(507)
 msgctxt "AfterformMenu,PadHintJoin"
 msgid "A: join   B: back"
 msgstr "A: join   B: back"
 
 #. Key:	PadHintSettingsTabs
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(500)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(500)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(509)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(509)
 msgctxt "AfterformMenu,PadHintSettingsTabs"
 msgid "LB RB: tab   up / down: choose   left / right: change   B: back"
 msgstr "LB RB: tab   up / down: choose   left / right: change   B: back"
 
 #. Key:	PadHintNewProfile
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(502)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(502)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(511)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(511)
 msgctxt "AfterformMenu,PadHintNewProfile"
 msgid "A: confirm   B: back"
 msgstr "A: confirm   B: back"
 
 #. Key:	HintLeave
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(504)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(504)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(513)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(513)
 msgctxt "AfterformMenu,HintLeave"
 msgid "The attempt waits at its last checkpoint: continue it from the Interworld"
 msgstr "The attempt waits at its last checkpoint: continue it from the Interworld"
 
 #. Key:	PadHintTitle
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(506)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(506)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(515)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(515)
 msgctxt "AfterformMenu,PadHintTitle"
 msgid "D-pad: choose   A: confirm"
 msgstr "D-pad: choose   A: confirm"
 
 #. Key:	PadHintControls
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(508)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(508)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(517)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(517)
 msgctxt "AfterformMenu,PadHintControls"
 msgid "D-pad left / right: another group   B: back"
 msgstr "D-pad left / right: another group   B: back"
 
 #. Key:	PadHintDefault
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(510)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(510)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(519)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(519)
 msgctxt "AfterformMenu,PadHintDefault"
 msgid "A: choose   B: back"
 msgstr "A: choose   B: back"
-
-#. Key:	HintProfiles
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(516)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(516)
-msgctxt "AfterformMenu,HintProfiles"
-msgid "Enter: open   Delete or RMB: remove   Esc: back"
-msgstr "Enter: open   Delete or RMB: remove   Esc: back"
-
-#. Key:	HintJoinPaste
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(518)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(518)
-msgctxt "AfterformMenu,HintJoinPaste"
-msgid "Digits and dots: address   Ctrl + V: paste   Enter: join   Esc: back"
-msgstr "Digits and dots: address   Ctrl + V: paste   Enter: join   Esc: back"
 
 #. Key:	NoHero
 #. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(52)
@@ -13047,44 +13180,58 @@ msgctxt "AfterformMenu,NoHero"
 msgid "no hero yet"
 msgstr "no hero yet"
 
+#. Key:	HintProfiles
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(525)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(525)
+msgctxt "AfterformMenu,HintProfiles"
+msgid "Enter: open   Delete or RMB: remove   Esc: back"
+msgstr "Enter: open   Delete or RMB: remove   Esc: back"
+
+#. Key:	HintJoinPaste
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(527)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(527)
+msgctxt "AfterformMenu,HintJoinPaste"
+msgid "Digits and dots: address   Ctrl + V: paste   Enter: join   Esc: back"
+msgstr "Digits and dots: address   Ctrl + V: paste   Enter: join   Esc: back"
+
 #. Key:	HintBrowse
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(520)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(520)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(529)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(529)
 msgctxt "AfterformMenu,HintBrowse"
 msgid "W S: choose   Enter: join   Esc: back"
 msgstr "W S: choose   Enter: join   Esc: back"
 
 #. Key:	HintSettingsTabs
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(522)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(522)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(531)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(531)
 msgctxt "AfterformMenu,HintSettingsTabs"
 msgid "Q E: tab   W S: choose   A D: change   Esc: back"
 msgstr "Q E: tab   W S: choose   A D: change   Esc: back"
 
 #. Key:	HintNewProfile
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(524)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(524)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(533)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(533)
 msgctxt "AfterformMenu,HintNewProfile"
 msgid "Type the nickname   Enter: confirm   Esc: back"
 msgstr "Type the nickname   Enter: confirm   Esc: back"
 
 #. Key:	HintTitle
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(528)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(528)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(537)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(537)
 msgctxt "AfterformMenu,HintTitle"
 msgid "W S: choose   Enter: confirm"
 msgstr "W S: choose   Enter: confirm"
 
 #. Key:	HintControls
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(530)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(530)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(539)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(539)
 msgctxt "AfterformMenu,HintControls"
 msgid "A D: another group   Esc: back"
 msgstr "A D: another group   Esc: back"
 
 #. Key:	HintMenu
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(532)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(532)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(541)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(541)
 msgctxt "AfterformMenu,HintMenu"
 msgid "W S: choose   Enter: confirm   Esc: back"
 msgstr "W S: choose   Enter: confirm   Esc: back"
@@ -13095,132 +13242,6 @@ msgstr "W S: choose   Enter: confirm   Esc: back"
 msgctxt "AfterformMenu,ProfileDetail"
 msgid "{0}   {1}   attempts {2}   enemies {3}   depth {4}"
 msgstr "{0}   {1}   attempts {2}   enemies {3}   depth {4}"
-
-#. Key:	PercentValue
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(946)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(946)
-msgctxt "AfterformMenu,PercentValue"
-msgid "{0}%"
-msgstr "{0}%"
-
-#. Key:	Fullscreen
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(956)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(956)
-msgctxt "AfterformMenu,Fullscreen"
-msgid "Full screen"
-msgstr "Full screen"
-
-#. Key:	Borderless
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(958)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(958)
-msgctxt "AfterformMenu,Borderless"
-msgid "Borderless window"
-msgstr "Borderless window"
-
-#. Key:	Windowed
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(960)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(960)
-msgctxt "AfterformMenu,Windowed"
-msgid "Window"
-msgstr "Window"
-
-#. Key:	ResolutionValue
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(965)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(965)
-msgctxt "AfterformMenu,ResolutionValue"
-msgid "{0} x {1}"
-msgstr "{0} x {1}"
-
-#. Key:	QualityHigh
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(972)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(972)
-msgctxt "AfterformMenu,QualityHigh"
-msgid "High"
-msgstr "High"
-
-#. Key:	QualityLow
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(972)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(972)
-msgctxt "AfterformMenu,QualityLow"
-msgid "Low"
-msgstr "Low"
-
-#. Key:	QualityMedium
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(972)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(972)
-msgctxt "AfterformMenu,QualityMedium"
-msgid "Medium"
-msgstr "Medium"
-
-#. Key:	QualityCustom
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(973)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(973)
-msgctxt "AfterformMenu,QualityCustom"
-msgid "Custom"
-msgstr "Custom"
-
-#. Key:	QualityEpic
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(973)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(973)
-msgctxt "AfterformMenu,QualityEpic"
-msgid "Epic"
-msgstr "Epic"
-
-#. Key:	ScaleAuto
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(979)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(979)
-msgctxt "AfterformMenu,ScaleAuto"
-msgid "By screen"
-msgstr "By screen"
-
-#. Key:	ScaleFixed
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(979)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(979)
-msgctxt "AfterformMenu,ScaleFixed"
-msgid "x{0}"
-msgstr "x{0}"
-
-#. Key:	ShakeFull
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(985)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(985)
-msgctxt "AfterformMenu,ShakeFull"
-msgid "Full"
-msgstr "Full"
-
-#. Key:	ShakeHalf
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(985)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(985)
-msgctxt "AfterformMenu,ShakeHalf"
-msgid "Half"
-msgstr "Half"
-
-#. Key:	ShakeOff
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(985)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(985)
-msgctxt "AfterformMenu,ShakeOff"
-msgid "Off"
-msgstr "Off"
-
-#. Key:	PromptsAuto
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(999)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(999)
-msgctxt "AfterformMenu,PromptsAuto"
-msgid "Device used last"
-msgstr "Device used last"
-
-#. Key:	PromptsKeyboard
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(999)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(999)
-msgctxt "AfterformMenu,PromptsKeyboard"
-msgid "Keyboard and mouse"
-msgstr "Keyboard and mouse"
-
-#. Key:	PromptsXbox
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(999)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(999)
-msgctxt "AfterformMenu,PromptsXbox"
-msgid "Xbox gamepad"
-msgstr "Xbox gamepad"
 
 #. Key:	ClosedProtocol
 #. SourceLocation:	Source/Afterform/Private/UI/StatusCatalog_AF.cpp(100)
@@ -14182,22 +14203,22 @@ msgid "Inside Zart's seal: negative effects build up half as fast, Distortion fa
 msgstr "Inside Zart's seal: negative effects build up half as fast, Distortion fades."
 
 #. Key:	AbyssBackDone
-#. SourceLocation:	Source/Afterform/Private/World/AbyssDirector_AF.cpp(325)
-#: Source/Afterform/Private/World/AbyssDirector_AF.cpp(325)
+#. SourceLocation:	Source/Afterform/Private/World/AbyssDirector_AF.cpp(328)
+#: Source/Afterform/Private/World/AbyssDirector_AF.cpp(328)
 msgctxt "Afterform,AbyssBackDone"
 msgid "Back in the Abyss. The route is complete: the way home stands in the middle."
 msgstr "Back in the Abyss. The route is complete: the way home stands in the middle."
 
 #. Key:	AbyssBack
-#. SourceLocation:	Source/Afterform/Private/World/AbyssDirector_AF.cpp(326)
-#: Source/Afterform/Private/World/AbyssDirector_AF.cpp(326)
+#. SourceLocation:	Source/Afterform/Private/World/AbyssDirector_AF.cpp(329)
+#: Source/Afterform/Private/World/AbyssDirector_AF.cpp(329)
 msgctxt "Afterform,AbyssBack"
 msgid "Back in the Abyss: choose the next portal, or the way home in the middle."
 msgstr "Back in the Abyss: choose the next portal, or the way home in the middle."
 
 #. Key:	AbyssLanded
-#. SourceLocation:	Source/Afterform/Private/World/AbyssDirector_AF.cpp(365)
-#: Source/Afterform/Private/World/AbyssDirector_AF.cpp(365)
+#. SourceLocation:	Source/Afterform/Private/World/AbyssDirector_AF.cpp(368)
+#: Source/Afterform/Private/World/AbyssDirector_AF.cpp(368)
 msgctxt "Afterform,AbyssLanded"
 msgid "Choose your portal"
 msgstr "Choose your portal"

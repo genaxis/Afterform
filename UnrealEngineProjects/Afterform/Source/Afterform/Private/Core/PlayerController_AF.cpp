@@ -299,8 +299,12 @@ void APlayerController_AF::RunMenuLine(int32 Index, int32 Step)
 	URunSubsystem_AF* Run = URunSubsystem_AF::Get(this);
 	if (Item.bAdjustable)
 	{
-		MenuSettings_AF::Change(Item.Command, Step, this);
-		Menu.Refresh(this);
+		// A setting changes only through its arrows (owner, 2026-11-09): choosing the line itself only picks it.
+		if (Step != 0)
+		{
+			MenuSettings_AF::Change(Item.Command, Step, this);
+			Menu.Refresh(this);
+		}
 		return;
 	}
 	switch (Item.Command)
@@ -352,19 +356,44 @@ void APlayerController_AF::RunMenuLine(int32 Index, int32 Step)
 			Menu.Open(EMenuPage_AF::Profile, this);
 			break;
 		}
-		if (Run && Run->IsAttemptRunning())
-		{
-			Run->LeaveAttempt();
-		}
+		// Only made (owner, 2026-11-09: no "create and play"): the chosen profile stays chosen; the very first one becomes the
+		// chosen one, so Continue has something to play. The list shows the new one picked.
+		const bool bHadProfile = Save->IsProfileSaved();
+		const int32 Keep = Save->GetActiveSlot();
+		Save->FlushStats();
 		const int32 Slot = Save->CreateProfile(Name);
-		Save->SetTitleDone(true);
-		if (Run)
+		if (bHadProfile)
+		{
+			Save->LoadProfile(Keep);
+		}
+		else if (Run)
 		{
 			Run->UseProfile(Slot);
 		}
-		UGameplayStatics::OpenLevel(this, FName(HubMap));
+		Menu.Open(EMenuPage_AF::Saves, this);
+		for (int32 Line = 0; Line < Menu.GetItems().Num(); ++Line)
+		{
+			if (Menu.GetItems()[Line].Command == EMenuCommand_AF::OpenProfile && Menu.GetItems()[Line].Slot == Slot)
+			{
+				Menu.Select(Line);
+			}
+		}
 		break;
 	}
+	case EMenuCommand_AF::ChooseProfile:
+		// The chosen profile is the one Continue plays: the Interworld is built again from it, under the main menu.
+		if (Save && Run && Item.Slot != Save->GetActiveSlot())
+		{
+			Save->FlushStats();
+			if (Run->IsAttemptRunning())
+			{
+				Run->LeaveAttempt();
+			}
+			Run->UseProfile(Item.Slot);
+			Save->SetTitleDone(false);
+			UGameplayStatics::OpenLevel(this, FName(HubMap));
+		}
+		break;
 	case EMenuCommand_AF::OpenProfile:
 		Menu.SetPendingSlot(Item.Slot);
 		Menu.Open(EMenuPage_AF::Profile, this);
@@ -712,6 +741,17 @@ bool APlayerController_AF::HandleMenuKey(const FKey& Key)
 				return true;
 			}
 		}
+		// The arrows of a setting (owner, 2026-11-09: settings change through the arrows, not by a click on the line).
+		for (int32 Index = 0; Key == EKeys::LeftMouseButton && Index < Menu.LeftArrowBoxes.Num() && Index < Menu.RightArrowBoxes.Num(); ++Index)
+		{
+			const int32 Step = Menu.LeftArrowBoxes[Index].bIsValid && Menu.LeftArrowBoxes[Index].IsInside(FVector2D(MouseX, MouseY)) ? -1
+				: Menu.RightArrowBoxes[Index].bIsValid && Menu.RightArrowBoxes[Index].IsInside(FVector2D(MouseX, MouseY)) ? 1 : 0;
+			if (Step != 0)
+			{
+				RunMenuLine(Index, Step);
+				return true;
+			}
+		}
 		for (int32 Index = 0; Index < Menu.ItemBoxes.Num(); ++Index)
 		{
 			if (!Menu.ItemBoxes[Index].IsInside(FVector2D(MouseX, MouseY)))
@@ -726,14 +766,11 @@ bool APlayerController_AF::HandleMenuKey(const FKey& Key)
 					Menu.SetPendingSlot(Item.Slot);
 					Menu.Open(EMenuPage_AF::ConfirmDelete, this);
 				}
-				else if (Item.bAdjustable)
-				{
-					RunMenuLine(Index, -1);
-				}
 			}
 			else
 			{
-				RunMenuLine(Index, 1);
+				// A setting's line is only picked; any other line runs.
+				RunMenuLine(Index);
 			}
 			break;
 		}

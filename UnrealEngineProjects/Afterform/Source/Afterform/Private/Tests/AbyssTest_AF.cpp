@@ -18,6 +18,7 @@
 #include "Tests/AutomationEditorCommon.h"
 #include "World/AbyssDirector_AF.h"
 #include "Core/PlayerController_AF.h"
+#include "Components/InstancedStaticMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "World/AbyssGenerator_AF.h"
 #include "World/AbyssPortal_AF.h"
@@ -313,6 +314,42 @@ bool FAbyssMapTest_AF::RunTest(const FString& Parameters)
 
 	ADD_LATENT_AUTOMATION_COMMAND(FAbyssFall_AF(this, 0.0, 0.0));
 	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.5f));
+
+	// The far blocks hold a walking hero, the still ones and the drifting ones (owner, 2026-11-09, second pass: "I can still pass
+	// through the far blocks"): the hero is put over one, falls onto it and must stand on its top.
+	for (const bool bDrifting : { false, true })
+	{
+		ADD_LATENT_AUTOMATION_COMMAND(FAbyssStep_AF([this, bDrifting]()
+		{
+			AHeroCharacter_AF* Hero = GetHero();
+			AAbyssDirector_AF* Director = GetDirector();
+			const UInstancedStaticMeshComponent* Far = Director ? Director->GetFarBlocks(bDrifting) : nullptr;
+			FTransform Block;
+			if (Hero && Far && Far->GetInstanceCount() > 0 && Far->GetInstanceTransform(0, Block, true))
+			{
+				const FVector Top = Block.GetLocation() + FVector(0.0f, 0.0f, Block.GetScale3D().Z * 50.0f);
+				Hero->SetActorLocation(Top + FVector(0.0f, 0.0f, Hero->GetSimpleCollisionHalfHeight() + 600.0f), false, nullptr, ETeleportType::TeleportPhysics);
+				Hero->GetCharacterMovement()->Velocity = FVector::ZeroVector;
+			}
+		}));
+		ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(2.0f));
+		ADD_LATENT_AUTOMATION_COMMAND(FAbyssStep_AF([this, bDrifting]()
+		{
+			AHeroCharacter_AF* Hero = GetHero();
+			AAbyssDirector_AF* Director = GetDirector();
+			const UInstancedStaticMeshComponent* Far = Director ? Director->GetFarBlocks(bDrifting) : nullptr;
+			FTransform Block;
+			if (!Hero || !Far || Far->GetInstanceCount() == 0 || !Far->GetInstanceTransform(0, Block, true))
+			{
+				AddError(TEXT("No far block to stand on"));
+				return;
+			}
+			const float Top = Block.GetLocation().Z + Block.GetScale3D().Z * 50.0f;
+			const float Feet = Hero->GetActorLocation().Z - Hero->GetSimpleCollisionHalfHeight();
+			TestTrue(FString::Printf(TEXT("A %s far block holds the hero (feet %.0f, top %.0f)"), bDrifting ? TEXT("drifting") : TEXT("still"), Feet, Top),
+				FMath::Abs(Feet - Top) < 120.0f && Hero->GetCharacterMovement()->IsMovingOnGround());
+		}));
+	}
 
 	// Portals stand, silhouettes refuse, the open one takes the hero.
 	ADD_LATENT_AUTOMATION_COMMAND(FAbyssStep_AF([this]()

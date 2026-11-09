@@ -5,6 +5,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 
+#include "Core/Language_AF.h"
 #include "Core/PlayerController_AF.h"
 #include "Core/RunSubsystem_AF.h"
 #include "Core/SaveData_AF.h"
@@ -125,26 +126,28 @@ bool FMenuTest_AF::RunTest(const FString& Parameters)
 
 		// The main menu: its lines, the pause it brings, the pages behind it.
 		Controller->OpenMenu(EMenuPage_AF::Title);
-		TestEqual(TEXT("The main menu has seven lines"), Controller->GetMenu().GetItems().Num(), 7);
+		TestEqual(TEXT("The main menu has six lines (profiles are made on their own page)"), Controller->GetMenu().GetItems().Num(), 6);
 		TestTrue(TEXT("Continue is open when saves exist"), Controller->GetMenu().GetItems()[0].bEnabled);
 		TestTrue(TEXT("The menu pauses single player"), Controller->IsPaused());
-		Controller->RunMenuLine(2);
+		Controller->RunMenuLine(1);
 		TestTrue(TEXT("Profiles opens the list of profiles"), Controller->GetMenu().GetPage() == EMenuPage_AF::Saves);
-		TestEqual(TEXT("The list shows four profiles and Back"), Controller->GetMenu().GetItems().Num(), 5);
-		// A profile's page: play, statistics, achievements, rename, remove (owner, 2026-11-09).
+		TestEqual(TEXT("The list shows four profiles, Create a profile and Back"), Controller->GetMenu().GetItems().Num(), 6);
+		// A profile's page: choose, statistics, achievements, rename, remove (owner, 2026-11-09).
 		Controller->RunMenuLine(0);
 		TestTrue(TEXT("A profile line opens its page"), Controller->GetMenu().GetPage() == EMenuPage_AF::Profile);
-		TestTrue(TEXT("The page plays the profile first"), Controller->GetMenu().GetItems()[0].Command == EMenuCommand_AF::LoadSave);
+		TestTrue(TEXT("The page chooses the profile first"), Controller->GetMenu().GetItems()[0].Command == EMenuCommand_AF::ChooseProfile);
 		TestTrue(TEXT("The page lists statistics"), Controller->GetMenu().GetItems().Num() > 10);
 		Controller->OpenMenu(Controller->GetMenu().GetParentPage());
 		Controller->OpenMenu(Controller->GetMenu().GetParentPage());
 		TestTrue(TEXT("Back returns to the main menu"), Controller->GetMenu().GetPage() == EMenuPage_AF::Title);
-		Controller->RunMenuLine(4);
+		Controller->RunMenuLine(3);
 		TestTrue(TEXT("Settings open"), Controller->GetMenu().GetPage() == EMenuPage_AF::Settings);
 		TestEqual(TEXT("Settings have five tabs"), Controller->GetMenu().GetTabCount(), 5);
 		Controller->GetMenu().SetTab(2, Controller);
 		IConsoleVariable* Numbers = IConsoleManager::Get().FindConsoleVariable(TEXT("Afterform.DamageNumbers"));
 		const int32 Before = Numbers->GetInt();
+		Controller->RunMenuLine(2);
+		TestEqual(TEXT("Choosing a setting's line only picks it (the arrows change it)"), Numbers->GetInt(), Before);
 		Controller->RunMenuLine(2, 1);
 		TestNotEqual(TEXT("A setting of the Interface tab changes with the arrows"), Numbers->GetInt(), Before);
 		Controller->RunMenuLine(2, 1);
@@ -164,6 +167,14 @@ bool FMenuTest_AF::RunTest(const FString& Parameters)
 		TestEqual(TEXT("...and 0%"), DeadZone->GetFloat(), 0.0f);
 		MenuSettings_AF::SetFraction(EMenuCommand_AF::PadLookSpeed, 1.0f, Controller);
 		TestEqual(TEXT("The stick camera speed reaches 200%"), LookSpeed->GetFloat(), 2.0f);
+		// The mouse moves a slider by 1% (owner, 2026-11-09); an arrow then lands on the next whole step that way.
+		MenuSettings_AF::SetFraction(EMenuCommand_AF::PadDeadZone, 0.373f, Controller);
+		TestTrue(TEXT("The mouse sets the dead zone to 37%"), FMath::IsNearlyEqual(DeadZone->GetFloat(), 0.37f, 0.001f));
+		MenuSettings_AF::Change(EMenuCommand_AF::PadDeadZone, 1, Controller);
+		TestTrue(TEXT("The right arrow goes on to 40%"), FMath::IsNearlyEqual(DeadZone->GetFloat(), 0.40f, 0.001f));
+		MenuSettings_AF::SetFraction(EMenuCommand_AF::PadDeadZone, 0.373f, Controller);
+		MenuSettings_AF::Change(EMenuCommand_AF::PadDeadZone, -1, Controller);
+		TestTrue(TEXT("The left arrow goes back to 35%"), FMath::IsNearlyEqual(DeadZone->GetFloat(), 0.35f, 0.001f));
 		DeadZone->Set(DeadZoneBefore, ECVF_SetByConsole);
 		LookSpeed->Set(LookBefore, ECVF_SetByConsole);
 
@@ -172,11 +183,28 @@ bool FMenuTest_AF::RunTest(const FString& Parameters)
 		Controller->GetMenu().Scroll(1);
 		TestEqual(TEXT("The wheel leaves the pick of a short page"), Controller->GetMenu().GetSelected(), Picked);
 
-		// A new profile is named; the nickname is what the others see; statistics and achievements count.
-		Controller->OpenMenu(EMenuPage_AF::Title);
-		Controller->RunMenuLine(1);
-		TestTrue(TEXT("New profile asks for a nickname"), Controller->GetMenu().GetPage() == EMenuPage_AF::NewProfile);
+		// A new profile is named on the Profiles page and only made, not played (owner, 2026-11-09); the chosen one stays chosen.
+		Controller->OpenMenu(EMenuPage_AF::Saves);
+		const int32 Chosen = Save->GetActiveSlot();
+		Controller->RunMenuLine(Controller->GetMenu().GetItems().Num() - 2);
+		TestTrue(TEXT("Create a profile asks for a nickname"), Controller->GetMenu().GetPage() == EMenuPage_AF::NewProfile);
 		Controller->GetMenu().StartName(TEXT(""), false);
+		for (const TCHAR Letter : FString(TEXT("Mira 02")))
+		{
+			Controller->HandleMenuChar(Letter);
+		}
+		Controller->RunMenuLine(1);
+		TestTrue(TEXT("Creating returns to the list of profiles"), Controller->GetMenu().GetPage() == EMenuPage_AF::Saves);
+		TestEqual(TEXT("The chosen profile stays chosen"), Save->GetActiveSlot(), Chosen);
+		TestEqual(TEXT("The list grew by one"), Controller->GetMenu().GetItems().Num(), 7);
+		const FMenuItem_AF& Made = Controller->GetMenu().GetItems()[Controller->GetMenu().GetSelected()];
+		TestEqual(TEXT("The new profile is picked in the list"), Made.Label.ToString(), FString(TEXT("Mira 02")));
+		Save->DeleteProfile(Made.Slot);
+		TestEqual(TEXT("Removing it keeps the chosen one"), Save->GetActiveSlot(), Chosen);
+
+		// The nickname is what the others see; statistics and achievements count.
+		Controller->GetMenu().StartName(TEXT(""), false);
+		Controller->GetMenu().Open(EMenuPage_AF::NewProfile, Controller);
 		for (const TCHAR Letter : FString(TEXT("Hans 01")))
 		{
 			Controller->HandleMenuChar(Letter);
@@ -203,6 +231,41 @@ bool FMenuTest_AF::RunTest(const FString& Parameters)
 		TestTrue(TEXT("Pause menu open"), Controller->GetMenu().GetPage() == EMenuPage_AF::Pause);
 		Controller->OpenMenu(Controller->GetMenu().GetParentPage());
 		TestFalse(TEXT("Esc closes the pause menu"), Controller->GetMenu().IsOpen());
+
+		// The language through the menu's own line (owner, 2026-11-09: the line said Russian, the texts stayed English).
+		Controller->OpenMenu(EMenuPage_AF::Title);
+		Controller->RunMenuLine(3);
+		Controller->GetMenu().SetTab(2, Controller);
+		TestTrue(TEXT("The Interface tab starts with the language"), Controller->GetMenu().GetItems()[0].Command == EMenuCommand_AF::Language);
+		Controller->RunMenuLine(0, 1);
+	}));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(1.0f));
+	ADD_LATENT_AUTOMATION_COMMAND(FMenuStep_AF([this]()
+	{
+		APlayerController_AF* Controller = GetController();
+		if (!TestNotNull(TEXT("Controller"), Controller))
+		{
+			return;
+		}
+		TestEqual(TEXT("The language is Russian"), Language_AF::GetLanguage(), FString(TEXT("ru")));
+		TestEqual(TEXT("The page's own title turned Russian"), Controller->GetMenu().GetTitle().ToString(), FString(TEXT("\u041d\u0430\u0441\u0442\u0440\u043e\u0439\u043a\u0438")));
+		TestEqual(TEXT("The flag follows the language"), Controller->GetMenu().GetItems()[0].Flag, FString(TEXT("ru")));
+		Controller->RunMenuLine(0, 1);
+		// The line tells the new language at once, while the engine still loads its texts.
+		TestEqual(TEXT("The line says English right after the press"), Controller->GetMenu().GetItems()[0].Value.ToString(), FString(TEXT("English")));
+		TestEqual(TEXT("The flag is English right after the press"), Controller->GetMenu().GetItems()[0].Flag, FString(TEXT("en")));
+	}));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(1.0f));
+	ADD_LATENT_AUTOMATION_COMMAND(FMenuStep_AF([this]()
+	{
+		APlayerController_AF* Controller = GetController();
+		if (!TestNotNull(TEXT("Controller"), Controller))
+		{
+			return;
+		}
+		TestEqual(TEXT("Back to English"), Language_AF::GetLanguage(), FString(TEXT("en")));
+		TestEqual(TEXT("The title is English again"), Controller->GetMenu().GetTitle().ToString(), FString(TEXT("Settings")));
+		Controller->OpenMenu(EMenuPage_AF::None);
 	}));
 
 	ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());

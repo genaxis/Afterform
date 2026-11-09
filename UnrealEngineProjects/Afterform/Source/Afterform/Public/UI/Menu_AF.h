@@ -189,7 +189,10 @@ enum class EMenuCommand_AF : uint8
 	InviteFriends,
 
 	/** Hosts a game of this network only (no Steam lobby). */
-	HostLocal
+	HostLocal,
+
+	/** Makes the profile of the page the one Continue plays (owner, 2026-11-09: choose, create and remove on the Profiles page). */
+	ChooseProfile
 };
 
 /** One line of a menu page. */
@@ -330,9 +333,6 @@ public:
 	/** Screen boxes of the tabs as the HUD drew them last (for the mouse). */
 	TArray<FBox2D> TabBoxes;
 
-	/** True on pages with many small lines (Controls): smaller text, the label left and the value right. */
-	bool IsCompact() const { return Page == EMenuPage_AF::Controls; }
-
 	/** The profile a confirmation or the profile page is about. */
 	int32 GetPendingSlot() const { return PendingSlot; }
 
@@ -341,6 +341,18 @@ public:
 
 	/** The page Back returns to from the open one. */
 	EMenuPage_AF GetParentPage() const;
+
+	/** Number of settings tabs. */
+	static int32 GetSettingsTabCount();
+
+	/** Name of a settings tab, whatever page is open (the HUD sizes the menu's text so these always fit one row). */
+	static FString GetSettingsTabName(int32 Tab);
+
+	/**
+	 * The most lines one tab of the open page shows (Settings, Controls), counting at most VisibleLines: the window keeps that
+	 * height for every tab, so it never jumps when the tab changes (owner, 2026-11-09). 0 on pages without tabs.
+	 */
+	int32 GetMostTabLines() const;
 
 	/** True when the menu was opened over a running game (Esc), not at the start. */
 	bool IsInGame() const { return bInGame; }
@@ -353,6 +365,15 @@ public:
 
 	/** Screen boxes of the slider bars as the HUD drew them last (empty boxes for other lines). */
 	TArray<FBox2D> SliderBoxes;
+
+	/**
+	 * Screen boxes of the left and right arrows of the settings as the HUD drew them last (empty boxes for other lines): a setting
+	 * changes only through its arrows (owner, 2026-11-09), a click on the rest of its line only picks it.
+	 */
+	TArray<FBox2D> LeftArrowBoxes;
+
+	/** See LeftArrowBoxes. */
+	TArray<FBox2D> RightArrowBoxes;
 
 	/** Rebuilds the lines of the open page (after a setting changed). */
 	void Refresh(const APlayerController* Owner);
@@ -403,6 +424,9 @@ private:
 	/** Names of the Controls tabs, filled when the page is built. */
 	TArray<FString> ControlsTabNames;
 
+	/** Number of lines of each Controls tab (with Back), filled when the page is built. */
+	TArray<int32> ControlsTabLines;
+
 	/** True when the menu belongs to a running game. */
 	bool bInGame = false;
 };
@@ -422,6 +446,6 @@ namespace MenuSettings_AF
 	/** How full a slider is, 0..1. */
 	AFTERFORM_API float GetFraction(EMenuCommand_AF Setting);
 
-	/** Sets a slider from 0..1 (the mouse on its bar) and saves it. */
+	/** Sets a slider from 0..1 (the mouse on its bar, in steps of 1 shown unit: 1%, 1 degree) and saves it. */
 	AFTERFORM_API void SetFraction(EMenuCommand_AF Setting, float Fraction, const APlayerController* Owner);
 }

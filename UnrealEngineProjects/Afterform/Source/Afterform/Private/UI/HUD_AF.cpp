@@ -1361,92 +1361,127 @@ void AHUD_AF::DrawFlag(const FString& Code, float X, float Y, int32 Pixel)
 	}
 }
 
+int32 AHUD_AF::GetMenuTextScale(float WindowWidth, float Margin) const
+{
+	// The settings tabs are the widest thing that must stay on one row (owner, 2026-11-09: the Russian tabs went into two rows).
+	for (int32 Scale = TextScale * 2; Scale > TextScale; --Scale)
+	{
+		float Row = 0.0f;
+		for (int32 Tab = 0; Tab < FMenu_AF::GetSettingsTabCount(); ++Tab)
+		{
+			Row += MeasurePixelText(FMenu_AF::GetSettingsTabName(Tab), Scale) + 6.0f * Scale;
+		}
+		if (Row <= WindowWidth - 2.0f * Margin)
+		{
+			return Scale;
+		}
+	}
+	return TextScale;
+}
+
 void AHUD_AF::DrawMenu()
 {
 	APlayerController_AF* PlayerController = Cast<APlayerController_AF>(GetOwningPlayerController());
 	if (!PlayerController || !PlayerController->GetMenu().IsOpen())
 	{
+		bMenuShown = false;
 		return;
 	}
 	FMenu_AF& Menu = PlayerController->GetMenu();
 	const EMenuPage_AF Page = Menu.GetPage();
 	const bool bTitle = Page == EMenuPage_AF::Title;
 	const float U = Unit;
-	const float SmallLine = 18.0f * TextScale;
 	const float Margin = 8.0f * U;
 	const TArray<FMenuItem_AF>& Items = Menu.GetItems();
-	const bool bCompact = Menu.IsCompact();
-	const bool bScroll = !bCompact && Items.Num() > FMenu_AF::VisibleLines;
+	const bool bScroll = Items.Num() > FMenu_AF::VisibleLines;
 	const int32 First = bScroll ? Menu.GetFirstVisible() : 0;
 	const int32 Last = bScroll ? FMath::Min(First + FMenu_AF::VisibleLines, Items.Num()) : Items.Num();
-	const bool bTabs = Menu.HasTabs();
+	const bool bTabs = Menu.HasTabs() && Menu.GetTabCount() > 0;
 
-	// One width for every page and every language: it follows the screen only, never the words, so nothing jumps.
-	// In the main menu the window stands on the left, so the island of the picture stays in sight.
+	// One width for every page and every language: it follows the screen only, never the words. In the main menu the window
+	// stands on the left, so the island of the picture stays in sight.
 	const bool bLeftLayout = !Menu.IsInGame() && Canvas->ClipX > Canvas->ClipY * 1.2f;
-	const float Width = Snap(FMath::Clamp(Canvas->ClipX * (bLeftLayout ? 0.46f : 0.6f), FMath::Min(320.0f * U, Canvas->ClipX - 16.0f * U), Canvas->ClipX - 16.0f * U));
-	const float PanelCenter = bLeftLayout ? Canvas->ClipX * 0.05f + Width * 0.5f : Canvas->ClipX * 0.5f;
+	const float Width = Snap(FMath::Clamp(Canvas->ClipX * 0.6f, FMath::Min(320.0f * U, Canvas->ClipX - 16.0f * U), Canvas->ClipX - 16.0f * U));
+	const float X = Snap(bLeftLayout ? Canvas->ClipX * 0.04f : (Canvas->ClipX - Width) * 0.5f);
 	const float Inner = Width - 2.0f * Margin - 8.0f * U;
+	const float TextLeft = X + Margin + 4.0f * U;
+	const float TextRight = X + Width - Margin - 4.0f * U;
 
-	// The right side of a line at a scale: the value between arrows, a flag before a language, a bar before a slider's number.
+	// One text size for everything on every page (owner, 2026-11-09): lines, values, details, tabs and hints. Only the page
+	// title and the name of the game keep their own sizes. What does not fit is wrapped, never written smaller.
+	const int32 S = GetMenuTextScale(Width, Margin);
+	const float Line = 18.0f * S;
+	const float Gap = 7.0f * S;
+	const int32 TitleScale = TextScale * 2;
+	const float ArrowWidth = MeasurePixelText(TEXT("<"), S);
+	const float SliderWidth = Snap(56.0f * S);
+
+	// The value of a line as written: a key gets the player's key names.
 	const auto ValueText = [](const FMenuItem_AF& Item)
 	{
-		const FString Value = Item.bKeyValue ? HudText_AF::KeyCap(Item.Value.ToString()) : Item.Value.ToString();
-		return Item.bAdjustable ? FString::Printf(TEXT("<  %s  >"), *Value) : Value;
+		return Item.bKeyValue ? HudText_AF::KeyCap(Item.Value.ToString()) : Item.Value.ToString();
 	};
-	const auto SliderWidth = [this](int32 Scale) { return Snap(56.0f * Scale); };
-	const auto ValueWidth = [&](const FMenuItem_AF& Item, int32 Scale)
+	// The settings of the page share one value column, so their arrows stand one under the other.
+	float MostValue = 0.0f;
+	for (const FMenuItem_AF& Item : Items)
 	{
-		if (Item.Value.IsEmpty())
+		if (Item.bAdjustable)
 		{
-			return 0.0f;
+			MostValue = FMath::Max(MostValue, MeasurePixelText(ValueText(Item), S) + (Item.Flag.IsEmpty() ? 0.0f : 18.0f * S));
 		}
-		float Wide = MeasurePixelText(ValueText(Item), Scale);
-		Wide += Item.Flag.IsEmpty() ? 0.0f : 18.0f * Scale;
-		Wide += Item.bSlider ? SliderWidth(Scale) + 6.0f * U : 0.0f;
-		return Wide;
-	};
-	const auto LineWidth = [&](const FMenuItem_AF& Item, int32 Scale)
-	{
-		return MeasurePixelText(Item.Label.ToString(), Scale) + (Item.Value.IsEmpty() ? 0.0f : ValueWidth(Item, Scale) + 12.0f * U);
-	};
+	}
+	const float ArrowSpan = 2.0f * ArrowWidth + 2.0f * Gap + MostValue;
 
-	// One size for the whole page (owner, 2026-11-09: lines too long were written smaller and the page looked broken): the
-	// largest whole scale at which every line fits the window, never smaller than the small text.
-	int32 LogoScale = bTitle ? TextScale * 5 : 0;
-	int32 PageScale = bCompact ? TextScale : TextScale * 2;
-	for (bool bFits = false; !bFits && PageScale > TextScale; )
+	// Each shown line: its label and detail cut into rows that fit, and its height.
+	struct FRowLook
 	{
-		bFits = true;
-		for (const FMenuItem_AF& Item : Items)
-		{
-			bFits &= LineWidth(Item, PageScale) <= Inner;
-		}
-		PageScale -= bFits ? 0 : 1;
-	}
-	auto NeededHeight = [&]()
-	{
-		float Rows = 0.0f;
-		for (int32 Index = First; Index < Last; ++Index)
-		{
-			Rows += 18.0f * PageScale + (Items[Index].Detail.IsEmpty() ? 0.0f : SmallLine) + 6.0f * U;
-		}
-		const float Logo = bTitle ? Canvas->ClipY * 0.06f + 18.0f * LogoScale + 10.0f * U : 0.0f;
-		return Logo + Rows + 2.0f * Margin + 18.0f * TextScale * 2 + (bTabs ? SmallLine + 6.0f * U : 0.0f) + 3.0f * SmallLine + 12.0f * U;
+		TArray<FString> Label;
+		TArray<FString> Detail;
+		float Height = 0.0f;
+		bool bCentered = false;
 	};
-	if (bTitle && NeededHeight() > Canvas->ClipY)
+	TArray<FRowLook> Looks;
+	Looks.SetNum(Items.Num());
+	float RowsHeight = 0.0f;
+	for (int32 Index = First; Index < Last; ++Index)
 	{
-		LogoScale = TextScale * 3;
+		const FMenuItem_AF& Item = Items[Index];
+		FRowLook& Look = Looks[Index];
+		float RightPart = 0.0f;
+		if (Item.bAdjustable)
+		{
+			RightPart = ArrowSpan + (Item.bSlider ? SliderWidth + 1.5f * Gap : 0.0f);
+		}
+		else if (!Item.Value.IsEmpty())
+		{
+			RightPart = MeasurePixelText(ValueText(Item), S);
+		}
+		// Profiles keep to the left edge, chosen or not, so their lines stand one under the other.
+		Look.bCentered = RightPart <= 0.0f && Item.Command != EMenuCommand_AF::OpenProfile;
+		const float Room = FMath::Max(Inner - (Look.bCentered ? 0.0f : RightPart + 10.0f * U), 40.0f * S);
+		const FString Label = Item.Label.ToString();
+		Look.Label = MeasurePixelText(Label, S) <= Room ? TArray<FString>{ Label } : WrapPixelText(Label, Room, S);
+		if (!Item.Detail.IsEmpty())
+		{
+			const FString Detail = Item.Detail.ToString();
+			Look.Detail = MeasurePixelText(Detail, S) <= Inner ? TArray<FString>{ Detail } : WrapPixelText(Detail, Inner, S);
+		}
+		Look.Height = Snap(FMath::Max(Look.Label.Num(), 1) * Line + Look.Detail.Num() * Line + (Look.Detail.IsEmpty() ? 6.0f : 9.0f) * U);
+		RowsHeight += Look.Height;
 	}
-	while (NeededHeight() > Canvas->ClipY && PageScale > TextScale)
-	{
-		--PageScale;
-	}
-	const float BigLine = 18.0f * PageScale;
+	// A page with tabs keeps the height of its fullest tab, so the window stands still when the tab changes.
+	const float StandardRow = Snap(Line + 6.0f * U);
+	const float RowsRoom = bTabs ? FMath::Max(RowsHeight, Menu.GetMostTabLines() * StandardRow) : RowsHeight;
+
+	const FText Title = Menu.GetTitle();
+	const FString Hint = Menu.GetHint(UsesGamepadPrompts()).ToString();
+	const TArray<FString> HintLines = MeasurePixelText(Hint, S) <= Width - 2.0f * Margin ? TArray<FString>{ Hint } : WrapPixelText(Hint, Width - 2.0f * Margin, S);
+	const float TabsHeight = bTabs ? Line + 6.0f * U : 0.0f;
+	const float TitleHeight = Title.IsEmpty() ? 0.0f : 18.0f * TitleScale + 6.0f * U + TabsHeight;
+	const float Height = Snap(Margin + TitleHeight + RowsRoom + 6.0f * U + HintLines.Num() * Line + Margin);
 
 	// The main menu and its pages stand over a pixel-art Interworld; the pause menu over the dimmed game.
-	const bool bFrontEnd = !Menu.IsInGame();
-	if (bFrontEnd)
+	if (!Menu.IsInGame())
 	{
 		DrawMenuBackground();
 	}
@@ -1455,77 +1490,58 @@ void AHUD_AF::DrawMenu()
 		DrawRect(FLinearColor(0.0f, 0.0f, 0.0f, 0.6f), 0.0f, 0.0f, Canvas->ClipX, Canvas->ClipY);
 	}
 
-	float Top = 0.0f;
+	float Top = 4.0f * U;
 	if (bTitle)
 	{
-		// The name of the game, large, over the menu.
-		const float LogoY = Snap(FMath::Min(Canvas->ClipY * 0.14f, Canvas->ClipY - NeededHeight() + Canvas->ClipY * 0.06f));
-		DrawPixelText(TEXT("AFTERFORM"), Canvas->ClipX * (Canvas->ClipX > Canvas->ClipY * 1.2f ? 0.05f + 0.23f : 0.5f), FMath::Max(LogoY, 4.0f * U), HUDStyle_AF::Gold, LogoScale, ETextAlign::Center);
-		Top = FMath::Max(LogoY, 4.0f * U) + 18.0f * LogoScale + 6.0f * U;
+		// The name of the game, large, over the menu; smaller when the screen is low.
+		int32 LogoScale = TextScale * 5;
+		if (Canvas->ClipY * 0.06f + 18.0f * LogoScale + 10.0f * U + Height > Canvas->ClipY)
+		{
+			LogoScale = TextScale * 3;
+		}
+		const float LogoY = Snap(FMath::Max(FMath::Min(Canvas->ClipY * 0.14f, Canvas->ClipY - Height - 18.0f * LogoScale - 10.0f * U), 4.0f * U));
+		DrawPixelText(TEXT("AFTERFORM"), bLeftLayout ? X + Width * 0.5f : Canvas->ClipX * 0.5f, LogoY, HUDStyle_AF::Gold, LogoScale, ETextAlign::Center);
+		Top = LogoY + 18.0f * LogoScale + 6.0f * U;
 	}
+	const float TargetTop = bTitle ? FMath::Max(Top, (Canvas->ClipY - Height) * 0.5f) : FMath::Max((Canvas->ClipY - Height) * 0.5f, 4.0f * U);
 
-	// Rows: the label and, for profiles, a detail line under it. A long list shows a window of it.
-	auto RowHeight = [&](const FMenuItem_AF& Item) { return Snap(BigLine + (Item.Detail.IsEmpty() ? 0.0f : SmallLine) + 6.0f * U); };
-	const FText Title = Menu.GetTitle();
-	const FString Hint = Menu.GetHint(UsesGamepadPrompts()).ToString();
-	// The hint keeps its wide gaps when it fits on one line; only a hint too long for the window is wrapped.
-	const TArray<FString> HintLines = MeasurePixelText(Hint, TextScale) <= Width - 2.0f * Margin ? TArray<FString>{ Hint } : WrapPixelText(Hint, Width - 2.0f * Margin, TextScale);
-	float RowsHeight = 0.0f;
-	for (int32 Index = First; Index < Last; ++Index)
+	// The window slides to the new page's size instead of jumping (owner, 2026-11-09); a new page or tab fades its lines in.
+	const double Now = FPlatformTime::Seconds();
+	const float Delta = bMenuShown ? FMath::Clamp(float(Now - LastMenuFrame), 0.0f, 0.1f) : 0.0f;
+	LastMenuFrame = Now;
+	if (!bMenuShown)
 	{
-		RowsHeight += RowHeight(Items[Index]);
+		ShownMenuTop = TargetTop;
+		ShownMenuHeight = Height;
+		bMenuShown = true;
 	}
-	// Tabs take the room their names need (owner, 2026-11-09: no cut tab names); names too long for one row go into two.
-	struct FTabPlace
+	else
 	{
-		int32 Row = 0;
-		float Left = 0.0f;
-		float Right = 0.0f;
-	};
-	TArray<FTabPlace> TabPlaces;
-	int32 TabRows = 0;
-	if (bTabs && Menu.GetTabCount() > 0)
-	{
-		const float Room = Width - 2.0f * Margin;
-		const float Gap = 10.0f * U;
-		const int32 Count = Menu.GetTabCount();
-		float Total = 0.0f;
-		for (int32 Tab = 0; Tab < Count; ++Tab)
-		{
-			Total += MeasurePixelText(Menu.GetTabName(Tab), TextScale) + Gap;
-		}
-		TabRows = Total <= Room ? 1 : 2;
-		const int32 PerRow = FMath::DivideAndRoundUp(Count, TabRows);
-		for (int32 Row = 0; Row < TabRows; ++Row)
-		{
-			const int32 From = Row * PerRow;
-			const int32 To = FMath::Min(From + PerRow, Count);
-			float RowWidth = 0.0f;
-			for (int32 Tab = From; Tab < To; ++Tab)
-			{
-				RowWidth += MeasurePixelText(Menu.GetTabName(Tab), TextScale) + Gap;
-			}
-			// The spare room of a row is shared out evenly, so the tabs fill it.
-			const float Spare = FMath::Max(Room - RowWidth, 0.0f) / FMath::Max(To - From, 1);
-			float Left = 0.0f;
-			for (int32 Tab = From; Tab < To; ++Tab)
-			{
-				FTabPlace Place;
-				Place.Row = Row;
-				Place.Left = Left;
-				Place.Right = Left + MeasurePixelText(Menu.GetTabName(Tab), TextScale) + Gap + Spare;
-				TabPlaces.Add(Place);
-				Left = Place.Right;
-			}
-		}
+		const float Blend = 1.0f - FMath::Exp(-20.0f * Delta);
+		ShownMenuTop = FMath::Abs(ShownMenuTop - TargetTop) < 0.5f ? TargetTop : FMath::Lerp(ShownMenuTop, TargetTop, Blend);
+		ShownMenuHeight = FMath::Abs(ShownMenuHeight - Height) < 0.5f ? Height : FMath::Lerp(ShownMenuHeight, Height, Blend);
 	}
-	const float TabsHeight = bTabs ? TabRows * (SmallLine + 2.0f * U) + 4.0f * U : 0.0f;
-	const float TitleHeight = Title.IsEmpty() ? 0.0f : 18.0f * TextScale * 2 + 8.0f * U + TabsHeight;
-	const float Height = Snap(Margin + TitleHeight + RowsHeight + 6.0f * U + HintLines.Num() * SmallLine + Margin);
-	const float X = Snap(PanelCenter - Width * 0.5f);
-	float Y = Snap(bTitle ? FMath::Max(Top, (Canvas->ClipY - Height) * 0.5f) : FMath::Max((Canvas->ClipY - Height) * 0.5f, 4.0f * U));
-	DrawFrame(X, Y, Width, Height, HUDStyle_AF::Gold, FLinearColor(0.03f, 0.025f, 0.045f, bTitle ? 0.85f : 0.95f));
-	Y += Margin;
+	if (ShownMenuPage != int32(Page))
+	{
+		ShownMenuPage = int32(Page);
+		ShownMenuTab = Menu.GetTab();
+		MenuPageSince = Now;
+		MenuLinesSince = Now;
+	}
+	else if (bTabs && ShownMenuTab != Menu.GetTab())
+	{
+		ShownMenuTab = Menu.GetTab();
+		MenuLinesSince = Now;
+	}
+	const float PageFade = FMath::Clamp(float(Now - MenuPageSince) / 0.14f, 0.0f, 1.0f);
+	const float LinesFade = FMath::Clamp(float(Now - MenuLinesSince) / 0.14f, 0.0f, 1.0f);
+
+	const float FrameTop = Snap(ShownMenuTop);
+	const float FrameHeight = Snap(ShownMenuHeight);
+	DrawFrame(X, FrameTop, Width, FrameHeight, HUDStyle_AF::Gold, FLinearColor(0.03f, 0.025f, 0.045f, bTitle ? 0.85f : 0.95f));
+	// The hints keep to the bottom edge, the lines to the top: a growing window shows its lines as it opens.
+	const float HintTop = Snap(FrameTop + FrameHeight - Margin - HintLines.Num() * Line);
+	float Y = FrameTop + Margin;
 
 	// The mouse picks the line under it, but only when it moves: the keys and the wheel keep their pick otherwise.
 	float MouseX = -1.0f;
@@ -1536,36 +1552,48 @@ void AHUD_AF::DrawMenu()
 	{
 		LastMenuMouse = FVector2D(MouseX, MouseY);
 	}
+	const FVector2D Mouse(MouseX, MouseY);
 
 	Menu.TabBoxes.Init(FBox2D(ForceInit), Menu.GetTabCount());
+	DrawOpacity = PageFade;
 	if (!Title.IsEmpty())
 	{
 		// A long title (a long nickname) is cut to the window.
 		FString TitleText = Title.ToString();
-		while (TitleText.Len() > 4 && MeasurePixelText(TitleText, TextScale * 2) > Width - 2.0f * Margin)
+		while (TitleText.Len() > 4 && MeasurePixelText(TitleText, TitleScale) > Width - 2.0f * Margin)
 		{
 			TitleText.LeftChopInline(1);
 		}
-		DrawPixelText(TitleText, X + Width * 0.5f, Y, HUDStyle_AF::Gold, TextScale * 2, ETextAlign::Center);
+		DrawPixelText(TitleText, X + Width * 0.5f, Y, HUDStyle_AF::Gold, TitleScale, ETextAlign::Center);
 		if (bTabs)
 		{
-			// The groups as tabs: the shown one gold and underlined; the mouse picks them too.
-			for (int32 Tab = 0; Tab < Menu.GetTabCount() && TabPlaces.IsValidIndex(Tab); ++Tab)
+			// The tabs share one row: each takes its name's width and an even share of the room left (owner, 2026-11-09).
+			const int32 Count = Menu.GetTabCount();
+			const float Room = Width - 2.0f * Margin;
+			float Names = 0.0f;
+			for (int32 Tab = 0; Tab < Count; ++Tab)
 			{
-				const FTabPlace& Place = TabPlaces[Tab];
+				Names += MeasurePixelText(Menu.GetTabName(Tab), S);
+			}
+			const float Share = FMath::Max(Room - Names, 0.0f) / Count;
+			const float TabY = Y + 18.0f * TitleScale + 4.0f * U;
+			float Left = X + Margin;
+			for (int32 Tab = 0; Tab < Count; ++Tab)
+			{
 				const FString Name = Menu.GetTabName(Tab);
-				const float TabY = Y + 18.0f * TextScale * 2 + 4.0f * U + Place.Row * (SmallLine + 2.0f * U);
-				const bool bShown = Tab == Menu.GetTab();
-				const float Center = Snap(X + Margin + (Place.Left + Place.Right) * 0.5f);
-				const FBox2D Box(FVector2D(X + Margin + Place.Left, TabY - U), FVector2D(X + Margin + Place.Right, TabY + SmallLine));
+				const float NameWidth = MeasurePixelText(Name, S);
+				const float Right = Left + NameWidth + Share;
+				const FBox2D Box(FVector2D(Left, TabY - U), FVector2D(Right, TabY + Line));
 				Menu.TabBoxes[Tab] = Box;
-				const bool bHover = bMouse && Box.IsInside(FVector2D(MouseX, MouseY));
-				DrawPixelText(Name, Center, TabY, bShown ? HUDStyle_AF::Gold : bHover ? HUDStyle_AF::Text : HUDStyle_AF::Dim, TextScale, ETextAlign::Center);
+				const bool bShown = Tab == Menu.GetTab();
+				const bool bHover = bMouse && Box.IsInside(Mouse);
+				const float Center = Snap((Left + Right) * 0.5f);
+				DrawPixelText(Name, Center, TabY, bShown ? HUDStyle_AF::Gold : bHover ? HUDStyle_AF::Text : HUDStyle_AF::Dim, S, ETextAlign::Center);
 				if (bShown)
 				{
-					const float NameWidth = MeasurePixelText(Name, TextScale);
-					DrawRect(HUDStyle_AF::Gold, Snap(Center - NameWidth * 0.5f), TabY + SmallLine - U, NameWidth, U);
+					DrawRect(HUDStyle_AF::Gold, Snap(Center - NameWidth * 0.5f), TabY + Line - U, NameWidth, U);
 				}
+				Left = Right;
 			}
 		}
 		Y += TitleHeight;
@@ -1573,14 +1601,24 @@ void AHUD_AF::DrawMenu()
 
 	Menu.ItemBoxes.Init(FBox2D(ForceInit), Items.Num());
 	Menu.SliderBoxes.Init(FBox2D(ForceInit), Items.Num());
+	Menu.LeftArrowBoxes.Init(FBox2D(ForceInit), Items.Num());
+	Menu.RightArrowBoxes.Init(FBox2D(ForceInit), Items.Num());
+	DrawOpacity = FMath::Min(PageFade, LinesFade);
+	const float RowsTop = Y;
 	for (int32 Index = First; Index < Last; ++Index)
 	{
 		const FMenuItem_AF& Item = Items[Index];
+		const FRowLook& Look = Looks[Index];
 		const float RowTop = Y;
-		const float Row = RowHeight(Item);
+		const float Row = Look.Height;
+		// A line the sliding window does not hold yet waits.
+		if (RowTop + Row > HintTop - 4.0f * U)
+		{
+			break;
+		}
 		const FBox2D Box(FVector2D(X + U, RowTop), FVector2D(X + Width - U, RowTop + Row));
 		Menu.ItemBoxes[Index] = Box;
-		if (bMouseMoved && Item.bEnabled && Box.IsInside(FVector2D(MouseX, MouseY)))
+		if (bMouseMoved && Item.bEnabled && Box.IsInside(Mouse))
 		{
 			Menu.Select(Index);
 		}
@@ -1590,65 +1628,75 @@ void AHUD_AF::DrawMenu()
 		{
 			DrawFrame(X + Margin * 0.5f, RowTop, Width - Margin, Row - 2.0f * U, HUDStyle_AF::SlotBorder, FLinearColor(0.12f, 0.1f, 0.16f, 0.95f));
 		}
-		const float TextTop = RowTop + 3.0f * U;
-		const int32 Scale = PageScale;
-		const float TextY = TextTop;
-		if (Item.Value.IsEmpty())
+		const float TextY = RowTop + 3.0f * U;
+		for (int32 Part = 0; Part < Look.Label.Num(); ++Part)
 		{
-			DrawPixelText(Item.Label.ToString(), X + Width * 0.5f, TextY, Color, Scale, ETextAlign::Center);
-		}
-		else
-		{
-			// A setting or a key: its name on the left, the value on the right. A name that would run into the value is cut
-			// short (the window never grows with the words, and every line keeps the page's one size).
-			const FLinearColor ValueColor = bPicked ? HUDStyle_AF::Gold : HUDStyle_AF::Soul;
-			FString Label = Item.Label.ToString();
-			const float Room = Inner - ValueWidth(Item, Scale) - 10.0f * U;
-			if (MeasurePixelText(Label, Scale) > Room)
+			if (Look.bCentered)
 			{
-				while (Label.Len() > 3 && MeasurePixelText(Label + TEXT(".."), Scale) > Room)
-				{
-					Label.LeftChopInline(1);
-				}
-				Label = Label.TrimEnd() + TEXT("..");
-			}
-			DrawPixelText(Label, X + Margin + 4.0f * U, TextY, Color, Scale);
-			float Right = X + Width - Margin - 4.0f * U;
-			const FString Value = ValueText(Item);
-			if (!Item.Flag.IsEmpty())
-			{
-				// "<  [flag] Language  >": the flag sits between the left arrow and the name.
-				const FString Arrow = TEXT("<  ");
-				const FString Rest = Value.RightChop(Arrow.Len());
-				DrawPixelText(Rest, Right, TextY, ValueColor, Scale, ETextAlign::Right);
-				Right -= MeasurePixelText(Rest, Scale) + 3.0f * Scale;
-				const float FlagY = Snap(TextY + (14.0f * Scale - 9.0f * Scale) * 0.5f);
-				DrawFlag(Item.Flag, Snap(Right - 15.0f * Scale), FlagY, Scale);
-				Right -= 15.0f * Scale + 3.0f * Scale;
-				DrawPixelText(Arrow.TrimEnd(), Right, TextY, ValueColor, Scale, ETextAlign::Right);
+				DrawPixelText(Look.Label[Part], X + Width * 0.5f, TextY + Part * Line, Color, S, ETextAlign::Center);
 			}
 			else
 			{
-				DrawPixelText(Value, Right, TextY, ValueColor, Scale, ETextAlign::Right);
+				DrawPixelText(Look.Label[Part], TextLeft, TextY + Part * Line, Color, S);
+			}
+		}
+
+		const FLinearColor ValueColor = bPicked ? HUDStyle_AF::Gold : HUDStyle_AF::Soul;
+		if (Item.bAdjustable)
+		{
+			// "<  value  >": the arrows change the setting (owner, 2026-11-09), the value sits in the middle of the column.
+			const float RightArrowLeft = TextRight - ArrowWidth;
+			const float LeftArrowLeft = TextRight - ArrowSpan;
+			const FBox2D RightBox(FVector2D(RightArrowLeft - Gap, RowTop), FVector2D(X + Width - U, RowTop + Row));
+			const FBox2D LeftBox(FVector2D(LeftArrowLeft - Gap, RowTop), FVector2D(LeftArrowLeft + ArrowWidth + Gap, RowTop + Row));
+			Menu.LeftArrowBoxes[Index] = LeftBox;
+			Menu.RightArrowBoxes[Index] = RightBox;
+			const bool bLeftHover = bMouse && LeftBox.IsInside(Mouse);
+			const bool bRightHover = bMouse && RightBox.IsInside(Mouse);
+			DrawPixelText(TEXT("<"), LeftArrowLeft, TextY, bLeftHover ? HUDStyle_AF::Text : ValueColor, S);
+			DrawPixelText(TEXT(">"), RightArrowLeft, TextY, bRightHover ? HUDStyle_AF::Text : ValueColor, S);
+			const FString Value = ValueText(Item);
+			const float Middle = Snap(TextRight - ArrowWidth - Gap - MostValue * 0.5f);
+			if (!Item.Flag.IsEmpty())
+			{
+				// The flag before the language's name.
+				const float Whole = 18.0f * S + MeasurePixelText(Value, S);
+				const float Start = Snap(Middle - Whole * 0.5f);
+				DrawFlag(Item.Flag, Start, Snap(TextY + (14.0f * S - 9.0f * S) * 0.5f), S);
+				DrawPixelText(Value, Start + 18.0f * S, TextY, ValueColor, S);
+			}
+			else
+			{
+				DrawPixelText(Value, Middle, TextY, ValueColor, S, ETextAlign::Center);
 			}
 			if (Item.bSlider)
 			{
-				// The bar left of the value: filled to the setting, the mouse drags it (owner, 2026-11-09).
-				const float BarWidth = SliderWidth(Scale);
-				const float BarRight = Right - MeasurePixelText(Value, Scale) - 6.0f * U;
-				const float BarHeight = Snap(FMath::Max(4.0f * U, 5.0f * Scale));
-				const float BarX = Snap(BarRight - BarWidth);
-				const float BarY = Snap(TextY + (14.0f * Scale - BarHeight) * 0.5f);
-				DrawFrame(BarX, BarY, BarWidth, BarHeight, bPicked ? HUDStyle_AF::Gold : HUDStyle_AF::SlotBorder, FLinearColor(0.02f, 0.02f, 0.03f, 1.0f));
-				const float Filled = Snap((BarWidth - 2.0f * U) * FMath::Clamp(Item.SliderFraction, 0.0f, 1.0f));
+				// The bar left of the arrows: filled to the setting, the mouse drags it by 1% (owner, 2026-11-09).
+				const float BarHeight = Snap(FMath::Max(4.0f * U, 5.0f * S));
+				const float BarX = Snap(LeftArrowLeft - 1.5f * Gap - SliderWidth);
+				const float BarY = Snap(TextY + (14.0f * S - BarHeight) * 0.5f);
+				DrawFrame(BarX, BarY, SliderWidth, BarHeight, bPicked ? HUDStyle_AF::Gold : HUDStyle_AF::SlotBorder, FLinearColor(0.02f, 0.02f, 0.03f, 1.0f));
+				const float Filled = Snap((SliderWidth - 2.0f * U) * FMath::Clamp(Item.SliderFraction, 0.0f, 1.0f));
 				DrawRect(ValueColor, BarX + U, BarY + U, Filled, BarHeight - 2.0f * U);
 				DrawRect(HUDStyle_AF::Text, BarX + U + Filled - U, BarY - U, 2.0f * U, BarHeight + 2.0f * U);
-				Menu.SliderBoxes[Index] = FBox2D(FVector2D(BarX, BarY), FVector2D(BarX + BarWidth, BarY + BarHeight));
+				Menu.SliderBoxes[Index] = FBox2D(FVector2D(BarX, BarY), FVector2D(BarX + SliderWidth, BarY + BarHeight));
 			}
 		}
-		if (!Item.Detail.IsEmpty())
+		else if (!Item.Value.IsEmpty())
 		{
-			DrawPixelText(Item.Detail.ToString(), X + Width * 0.5f, TextTop + BigLine, HUDStyle_AF::Dim, TextScale, ETextAlign::Center);
+			DrawPixelText(ValueText(Item), TextRight, TextY, ValueColor, S, ETextAlign::Right);
+		}
+		const float DetailY = TextY + FMath::Max(Look.Label.Num(), 1) * Line;
+		for (int32 Part = 0; Part < Look.Detail.Num(); ++Part)
+		{
+			if (Look.bCentered)
+			{
+				DrawPixelText(Look.Detail[Part], X + Width * 0.5f, DetailY + Part * Line, HUDStyle_AF::Dim, S, ETextAlign::Center);
+			}
+			else
+			{
+				DrawPixelText(Look.Detail[Part], TextLeft, DetailY + Part * Line, HUDStyle_AF::Dim, S);
+			}
 		}
 		Y += Row;
 	}
@@ -1658,20 +1706,22 @@ void AHUD_AF::DrawMenu()
 	{
 		if (First > 0)
 		{
-			DrawPixelText(TEXT("^"), X + Width - Margin, Y - RowsHeight, HUDStyle_AF::Dim, TextScale, ETextAlign::Right);
+			DrawPixelText(TEXT("^"), TextRight + 2.0f * U, RowsTop, HUDStyle_AF::Dim, S, ETextAlign::Right);
 		}
 		if (Last < Items.Num())
 		{
-			DrawPixelText(TEXT("v"), X + Width - Margin, Y - SmallLine, HUDStyle_AF::Dim, TextScale, ETextAlign::Right);
+			DrawPixelText(TEXT("v"), TextRight + 2.0f * U, Y - Line, HUDStyle_AF::Dim, S, ETextAlign::Right);
 		}
 	}
 
-	Y += 6.0f * U;
-	for (const FString& Line : HintLines)
+	DrawOpacity = PageFade;
+	float HintY = HintTop;
+	for (const FString& HintLine : HintLines)
 	{
-		DrawPixelText(Line, X + Width * 0.5f, Y, HUDStyle_AF::Dim, TextScale, ETextAlign::Center);
-		Y += SmallLine;
+		DrawPixelText(HintLine, X + Width * 0.5f, HintY, HUDStyle_AF::Dim, S, ETextAlign::Center);
+		HintY += Line;
 	}
+	DrawOpacity = 1.0f;
 }
 
 void AHUD_AF::DrawBuildLabel()

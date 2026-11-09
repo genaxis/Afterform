@@ -36,6 +36,9 @@ public:
 	/** The place this seed gives. */
 	const FAbyssLayout_AF& GetLayout() const { return Layout; }
 
+	/** The far blocks: the still ones (false) or the drifting ones (true); for tests. */
+	const UInstancedStaticMeshComponent* GetFarBlocks(bool bDrifting) const { return bDrifting ? DriftBlocks.Get() : DeepBlocks.Get(); }
+
 	/** Seconds the floor takes to assemble: less than the fall, so a hero always lands on a finished floor. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Abyss", meta = (ClampMin = "0.5"))
 	float AssembleTime = 5.5f;
@@ -78,7 +81,10 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Afterform|Abyss")
 	TObjectPtr<UInstancedStaticMeshComponent> DeepBlocks;
 
-	/** The far blocks that drift up and down: the only ones without collision, and they look it (they move). */
+	/**
+	 * The far blocks that drift slowly up and down. Solid too (owner, 2026-11-09, second pass: "I can still pass through the far
+	 * blocks": they drift so slowly that they look still): a hero stands on one and rides it.
+	 */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Afterform|Abyss")
 	TObjectPtr<UInstancedStaticMeshComponent> DriftBlocks;
 

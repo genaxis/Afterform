@@ -1,23 +1,27 @@
 #include "Characters/WeaponTrail_AF.h"
 
-#include "Engine/StaticMesh.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
-#include "UObject/ConstructorHelpers.h"
 
 namespace TrailLook_AF
 {
-	/** The engine cube is 100 cm wide. */
-	static constexpr float CubeUnit = 100.0f;
-
-	/** Each strip is two boxes along the blade, so the inner part (slow) is narrower than the outer (fast). */
-	static constexpr int32 PiecesPerStrip = 2;
-
-	/** The trail of the swing material, and the plain one when it is missing. */
+	/** The material of the trail (Tools/CameraLook.py). */
 	static const TCHAR* MaterialPath = TEXT("/Game/Afterform/Materials/M_Trail.M_Trail");
+
+	/** The most pieces one frame's step is bent into (a very fast blow). */
+	static constexpr int32 MaxPieces = 10;
+
+	/** A point of a Catmull-Rom curve through P1 (Alpha 0) and P2 (Alpha 1), bent by its neighbours P0 and P3. */
+	static FVector Curve(const FVector& P0, const FVector& P1, const FVector& P2, const FVector& P3, float Alpha)
+	{
+		const float Square = Alpha * Alpha;
+		const float Cube = Square * Alpha;
+		return 0.5f * ((2.0f * P1) + (P2 - P0) * Alpha + (2.0f * P0 - 5.0f * P1 + 4.0f * P2 - P3) * Square + (3.0f * P1 - P0 - 3.0f * P2 + P3) * Cube);
+	}
 }
 
-UWeaponTrail_AF::UWeaponTrail_AF()
+UWeaponTrail_AF::UWeaponTrail_AF(const FObjectInitializer& ObjectInitializer)
+	: Super(ObjectInitializer)
 {
 	PrimaryComponentTick.bCanEverTick = true;
 	SetUsingAbsoluteLocation(true);
@@ -26,23 +30,17 @@ UWeaponTrail_AF::UWeaponTrail_AF()
 	SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	SetCanEverAffectNavigation(false);
 	SetCastShadow(false);
-	NumCustomDataFloats = 1;
-	static ConstructorHelpers::FObjectFinder<UStaticMesh> CubeMesh(TEXT("/Engine/BasicShapes/Cube.Cube"));
-	if (CubeMesh.Succeeded())
-	{
-		SetStaticMesh(CubeMesh.Object);
-	}
+	bUseComplexAsSimpleCollision = false;
 }
 
 void UWeaponTrail_AF::Begin(const FLinearColor& Color)
 {
-	bHasLast = false;
+	bOpen = false;
 	if (!TrailMaterial)
 	{
 		if (UMaterialInterface* Base = LoadObject<UMaterialInterface>(nullptr, TrailLook_AF::MaterialPath))
 		{
 			TrailMaterial = UMaterialInstanceDynamic::Create(Base, this);
-			SetMaterial(0, TrailMaterial);
 		}
 	}
 	if (TrailMaterial)
@@ -53,78 +51,102 @@ void UWeaponTrail_AF::Begin(const FLinearColor& Color)
 
 void UWeaponTrail_AF::AddSample(const FVector& Base, const FVector& Tip)
 {
-	// A blade that did not move makes no strip (a still hold of a pose).
-	if (bHasLast && (FVector::DistSquared(Tip, LastTip) > FMath::Square(2.0f) || FVector::DistSquared(Base, LastBase) > FMath::Square(2.0f)))
+	// A blade that did not move adds nothing new (a still hold of a pose): the newest sample just follows it.
+	if (bOpen && Samples.Num() > 0 && FVector::DistSquared(Tip, Samples.Last().Tip) < FMath::Square(2.0f))
 	{
-		FStrip Strip;
-		Strip.BaseA = LastBase;
-		Strip.TipA = LastTip;
-		Strip.BaseB = Base;
-		Strip.TipB = Tip;
-		Strips.Add(Strip);
+		Samples.Last().Base = Base;
+		Samples.Last().Tip = Tip;
+		Samples.Last().Age = 0.0f;
+		return;
 	}
-	LastBase = Base;
-	LastTip = Tip;
-	bHasLast = true;
+	FSample Sample;
+	Sample.Base = Base;
+	Sample.Tip = Tip;
+	Sample.bStarts = !bOpen;
+	Samples.Add(Sample);
+	bOpen = true;
 }
 
 void UWeaponTrail_AF::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
-	for (FStrip& Strip : Strips)
+	for (FSample& Sample : Samples)
 	{
-		Strip.Age += DeltaTime;
+		Sample.Age += DeltaTime;
 	}
-	Strips.RemoveAll([this](const FStrip& Strip) { return Strip.Age >= Lifetime; });
+	// A sample stays while the piece after it still shows, so the oldest piece fades to nothing instead of vanishing.
+	while (Samples.Num() > 0 && Samples[0].Age >= Lifetime && (Samples.Num() < 2 || Samples[1].bStarts || Samples[1].Age >= Lifetime))
+	{
+		Samples.RemoveAt(0);
+	}
 	Rebuild();
 }
 
 void UWeaponTrail_AF::Rebuild()
 {
-	const int32 Wanted = Strips.Num() * TrailLook_AF::PiecesPerStrip;
-	if (GetInstanceCount() != Wanted)
+	TArray<FVector> Vertices;
+	TArray<int32> Triangles;
+	TArray<FVector2D> Coordinates;
+
+	// One row of the ribbon: the inner edge and the tip, with their age for the material.
+	auto AddRow = [&](const FVector& Base, const FVector& Tip, float Age)
 	{
-		ClearInstances();
-		TArray<FTransform> Empty;
-		Empty.Init(FTransform::Identity, Wanted);
-		AddInstances(Empty, false, true);
+		const float Old = FMath::Clamp(Age / Lifetime, 0.0f, 1.0f);
+		Vertices.Add(Base);
+		Vertices.Add(Tip);
+		Coordinates.Add(FVector2D(Old, 0.0f));
+		Coordinates.Add(FVector2D(Old, 1.0f));
+	};
+	// Each ribbon is a run of samples from one that starts it to the next start; between two samples the path is bent into pieces.
+	for (int32 Start = 0; Start < Samples.Num(); )
+	{
+		int32 Stop = Start + 1;
+		while (Stop < Samples.Num() && !Samples[Stop].bStarts)
+		{
+			++Stop;
+		}
+		if (Stop - Start >= 2)
+		{
+			const int32 First = Vertices.Num();
+			for (int32 Index = Start; Index + 1 < Stop; ++Index)
+			{
+				const FSample& Before = Samples[FMath::Max(Index - 1, Start)];
+				const FSample& From = Samples[Index];
+				const FSample& To = Samples[Index + 1];
+				const FSample& After = Samples[FMath::Min(Index + 2, Stop - 1)];
+				const int32 Pieces = FMath::Clamp(FMath::CeilToInt(FVector::Dist(From.Tip, To.Tip) / PieceLength), 1, TrailLook_AF::MaxPieces);
+				for (int32 Piece = 0; Piece < Pieces; ++Piece)
+				{
+					const float Alpha = float(Piece) / Pieces;
+					AddRow(TrailLook_AF::Curve(Before.Base, From.Base, To.Base, After.Base, Alpha), TrailLook_AF::Curve(Before.Tip, From.Tip, To.Tip, After.Tip, Alpha),
+						FMath::Lerp(From.Age, To.Age, Alpha));
+				}
+			}
+			AddRow(Samples[Stop - 1].Base, Samples[Stop - 1].Tip, Samples[Stop - 1].Age);
+			const int32 Rows = (Vertices.Num() - First) / 2;
+			for (int32 Row = 0; Row + 1 < Rows; ++Row)
+			{
+				const int32 Corner = First + Row * 2;
+				Triangles.Append({ Corner, Corner + 1, Corner + 3, Corner, Corner + 3, Corner + 2 });
+			}
+		}
+		Start = Stop;
 	}
-	if (Wanted == 0)
+
+	if (Triangles.Num() == 0)
 	{
+		ClearAllMeshSections();
 		return;
 	}
-	TArray<FTransform> Boxes;
-	Boxes.Reserve(Wanted);
-	for (const FStrip& Strip : Strips)
+	TArray<FVector> Normals;
+	TArray<FLinearColor> Colors;
+	TArray<FProcMeshTangent> Tangents;
+	Normals.Init(FVector::UpVector, Vertices.Num());
+	Colors.Init(FLinearColor::White, Vertices.Num());
+	Tangents.Init(FProcMeshTangent(1.0f, 0.0f, 0.0f), Vertices.Num());
+	CreateMeshSection_LinearColor(0, Vertices, Triangles, Normals, Coordinates, Colors, Tangents, false);
+	if (TrailMaterial)
 	{
-		const float Fade = 1.0f - Strip.Age / Lifetime;
-		for (int32 Piece = 0; Piece < TrailLook_AF::PiecesPerStrip; ++Piece)
-		{
-			const float From = float(Piece) / TrailLook_AF::PiecesPerStrip;
-			const float To = float(Piece + 1) / TrailLook_AF::PiecesPerStrip;
-			const FVector InA = FMath::Lerp(Strip.BaseA, Strip.TipA, From);
-			const FVector OutA = FMath::Lerp(Strip.BaseA, Strip.TipA, To);
-			const FVector InB = FMath::Lerp(Strip.BaseB, Strip.TipB, From);
-			const FVector OutB = FMath::Lerp(Strip.BaseB, Strip.TipB, To);
-			// A box from the inner edge to the outer one, across the motion between the two frames.
-			const FVector Along = ((OutA + OutB) - (InA + InB)) * 0.5f;
-			const FVector Across = ((InB + OutB) - (InA + OutA)) * 0.5f;
-			const float Length = Along.Size();
-			const float Width = Across.Size();
-			const FVector Middle = (InA + OutA + InB + OutB) * 0.25f;
-			const FRotator Turn = Length > 0.1f && Width > 0.1f ? FRotationMatrix::MakeFromXY(Along, Across).Rotator() : FRotator::ZeroRotator;
-			// Old strips shrink toward their middle as they fade.
-			const FVector Scale(FMath::Max(Length, 1.0f) / TrailLook_AF::CubeUnit, FMath::Max(Width, 1.0f) * (0.4f + 0.6f * Fade) / TrailLook_AF::CubeUnit, Thickness / TrailLook_AF::CubeUnit);
-			Boxes.Add(FTransform(Turn, Middle, Scale));
-		}
-	}
-	BatchUpdateInstancesTransforms(0, Boxes, true, false, true);
-	for (int32 Index = 0; Index < Strips.Num(); ++Index)
-	{
-		const float Fade = 1.0f - Strips[Index].Age / Lifetime;
-		for (int32 Piece = 0; Piece < TrailLook_AF::PiecesPerStrip; ++Piece)
-		{
-			SetCustomDataValue(Index * TrailLook_AF::PiecesPerStrip + Piece, 0, Fade, Index == Strips.Num() - 1 && Piece == TrailLook_AF::PiecesPerStrip - 1);
-		}
+		SetMaterial(0, TrailMaterial);
 	}
 }
