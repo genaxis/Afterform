@@ -20,18 +20,18 @@ MAP_PATH = "/Game/Afterform/Maps/L_Abyss"
 
 # A dark, silent void (2026-11-09): cold light from far above shapes the blocks, a dark haze swallows the far ones.
 LIGHT = {
-    "sun_rotation": unreal.Rotator(roll=0.0, pitch=-60.0, yaw=35.0),
-    "sun_intensity": 2.6,
-    "sun_color": unreal.Color(r=160, g=175, b=210, a=255),
+    "sun_rotation": unreal.Rotator(roll=0.0, pitch=-62.0, yaw=35.0),
+    "sun_intensity": 5.5,
+    "sun_color": unreal.Color(r=195, g=210, b=230, a=255),
     "fill_rotation": unreal.Rotator(roll=0.0, pitch=40.0, yaw=210.0),
-    "fill_intensity": 0.6,
+    "fill_intensity": 0.5,
     "fill_color": unreal.Color(r=90, g=110, b=150, a=255),
-    "sky_intensity": 6.0,
-    "fog_density": 0.006,
+    "sky_intensity": 1.5,
+    "fog_density": 0.008,
     "fog_falloff": 0.004,
-    "fog_color": unreal.LinearColor(0.006, 0.007, 0.012, 1.0),
-    "fog_start": 6000.0,
-    "exposure": 1.4,
+    "fog_color": unreal.LinearColor(0.003, 0.004, 0.007, 1.0),
+    "fog_start": 9000.0,
+    "exposure": 1.2,
 }
 
 # Threads of light from the top of the world down (GDD 8.2): (x, y, material) in meters.

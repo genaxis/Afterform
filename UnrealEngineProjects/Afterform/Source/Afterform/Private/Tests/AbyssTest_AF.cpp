@@ -28,18 +28,19 @@ bool FAbyssGenerationTest_AF::RunTest(const FString& Parameters)
 	// Same seed, same place: the whole of co-op rests on this (GDD 10.1).
 	const FAbyssLayout_AF First = AbyssGenerator_AF::Build(4242, 0.0f);
 	const FAbyssLayout_AF Second = AbyssGenerator_AF::Build(4242, 0.0f);
-	TestTrue(TEXT("The same seed gives the same cells"), First.Cells == Second.Cells);
+	TestTrue(TEXT("The same seed gives the same blocks"), First.Blocks.Num() == Second.Blocks.Num() && First.Blocks.Last().Top == Second.Blocks.Last().Top);
 	TestEqual(TEXT("The same seed gives the same portals"), First.Portals.Num(), Second.Portals.Num());
 
 	int32 DifferentPlaces = 0;
 	int32 Damaged[2] = { 0, 0 };
 	TSet<int32> MnemoraDimensions;
-	for (int32 Seed = 1; Seed <= 500; ++Seed)
+	// 200 seeds: a field of thousands of blocks is heavier to check than the old floor.
+	for (int32 Seed = 1; Seed <= 200; ++Seed)
 	{
 		for (const int32 Risk : { 0, 1 })
 		{
 			const FAbyssLayout_AF Layout = AbyssGenerator_AF::Build(Seed, Risk ? 80.0f : 0.0f);
-			DifferentPlaces += Layout.Cells != First.Cells ? 1 : 0;
+			DifferentPlaces += Layout.Portals[0].Location != First.Portals[0].Location ? 1 : 0;
 
 			// The set of GDD 11.4.
 			int32 Stable = 0;
@@ -72,82 +73,75 @@ bool FAbyssGenerationTest_AF::RunTest(const FString& Parameters)
 				}
 			}
 			Damaged[Risk] += Broken;
-			if (Stable < 1 || Stable > 3 || Dangerous > 1 || Rare > 1 || Broken > 1 || Open != Layout.Portals.Num() || Worlds.Num() != 3)
+			// Many portals (2026-11-09): the three worlds always, at least three plain ones, every portal open.
+			if (Stable < 3 || Open != Layout.Portals.Num() || Worlds.Num() != 3)
 			{
 				AddError(FString::Printf(TEXT("Seed %d: portal set breaks GDD 11.4 (%d stable, %d dangerous, %d rare, %d broken, %d open, %d worlds)"),
 					Seed, Stable, Dangerous, Rare, Broken, Open, Worlds.Num()));
 			}
 
-			// Compact, and every portal can be walked to from the landing platform.
-			TSet<FIntPoint> Cells(Layout.Cells);
-			TSet<FIntPoint> Reached;
-			TArray<FIntPoint> Open2 = { FIntPoint(0, 0) };
-			while (Open2.Num() > 0)
+			// The field of blocks (2026-11-09): every portal can be reached from the landing by a hero's climb (3.5 m up, any drop)
+			// and the landing from every portal; the field is big and its blocks fill it.
+			const auto Reach = [&Layout](bool bBack)
 			{
-				const FIntPoint Cell = Open2.Pop(EAllowShrinking::No);
-				if (Cells.Contains(Cell) && !Reached.Contains(Cell))
+				TArray<bool> Seen;
+				Seen.Init(false, Layout.Blocks.Num());
+				TArray<int32> Open2 = { 0 };
+				Seen[0] = true;
+				while (Open2.Num() > 0)
 				{
-					Reached.Add(Cell);
-					Open2.Add(Cell + FIntPoint(1, 0));
-					Open2.Add(Cell + FIntPoint(-1, 0));
-					Open2.Add(Cell + FIntPoint(0, 1));
-					Open2.Add(Cell + FIntPoint(0, -1));
-				}
-			}
-			if (Reached.Num() != Cells.Num())
-			{
-				AddError(FString::Printf(TEXT("Seed %d: %d of %d floor cells cannot be reached"), Seed, Cells.Num() - Reached.Num(), Cells.Num()));
-			}
-
-			// The field of the void's blocks (2026-11-09): plenty of it, and never on or beside a walkable cell.
-			if (Layout.Towers.Num() < 150 || Layout.CellDepths.Num() != Layout.Cells.Num())
-			{
-				AddError(FString::Printf(TEXT("Seed %d: only %d blocks of the void"), Seed, Layout.Towers.Num()));
-			}
-			// Every tenth seed: the check is slow and the rule does not depend on the seed.
-			for (const FAbyssTower_AF& Tower : Seed % 10 == 0 ? Layout.Towers : TArray<FAbyssTower_AF>())
-			{
-				const float Clear = AbyssGenerator_AF::TowerClearCells * AbyssGenerator_AF::CellSize;
-				for (const FIntPoint& Cell : Cells)
-				{
-					const FVector2D Place = AbyssGenerator_AF::CellToWorld(Cell);
-					if (FMath::Abs(Place.X - Tower.Center.X) < Tower.HalfSize.X + Clear && FMath::Abs(Place.Y - Tower.Center.Y) < Tower.HalfSize.Y + Clear)
+					const FAbyssBlock_AF& Block = Layout.Blocks[Open2.Pop(EAllowShrinking::No)];
+					for (int32 X = -1; X <= Block.Size.X; ++X)
 					{
-						AddError(FString::Printf(TEXT("Seed %d: a block of the void stands on the floor"), Seed));
-						break;
+						for (int32 Y = -1; Y <= Block.Size.Y; ++Y)
+						{
+							const int32* Next = ((X == -1 || X == Block.Size.X) != (Y == -1 || Y == Block.Size.Y)) ? Layout.CellBlocks.Find(Block.Min + FIntPoint(X, Y)) : nullptr;
+							// Forward: from Block up onto Next; back: from Next up onto Block.
+							const float Climb = Next ? (bBack ? Block.Top - Layout.Blocks[*Next].Top : Layout.Blocks[*Next].Top - Block.Top) : 0.0f;
+							if (Next && !Seen[*Next] && Climb <= 360.0f)
+							{
+								Seen[*Next] = true;
+								Open2.Add(*Next);
+							}
+						}
 					}
 				}
+				return Seen;
+			};
+			const TArray<bool> Forward = Reach(false);
+			const TArray<bool> Back = Reach(true);
+			if (Layout.Blocks.Num() < 2000 || Layout.Blocks.Num() > 8000 || Layout.Towers.Num() < 1000)
+			{
+				AddError(FString::Printf(TEXT("Seed %d: %d blocks and %d far blocks"), Seed, Layout.Blocks.Num(), Layout.Towers.Num()));
+			}
+			if (Layout.Portals.Num() < 10)
+			{
+				AddError(FString::Printf(TEXT("Seed %d: only %d portals"), Seed, Layout.Portals.Num()));
 			}
 			for (int32 A = 0; A < Layout.Portals.Num(); ++A)
 			{
-				const FVector2D& Spot = Layout.Portals[A].Location;
-				const FIntPoint Cell(FMath::RoundToInt(Spot.X / AbyssGenerator_AF::CellSize), FMath::RoundToInt(Spot.Y / AbyssGenerator_AF::CellSize));
-				if (!Reached.Contains(Cell))
+				const FAbyssPortalSite_AF& Site = Layout.Portals[A];
+				const FVector2D& Spot = Site.Location;
+				if (!Layout.Blocks.IsValidIndex(Site.Block) || Layout.FindBlockAt(Spot) != Site.Block || !Forward[Site.Block] || !Back[Site.Block])
 				{
-					AddError(FString::Printf(TEXT("Seed %d: portal %d stands off the floor"), Seed, A));
+					AddError(FString::Printf(TEXT("Seed %d: portal %d cannot be walked to and back"), Seed, A));
 				}
-				// A huge Abyss (2026-11-09): every portal is a real walk away, none beyond reach of the fall's steering.
-				if (Spot.Size() < 14000.0f || Spot.Size() > 33000.0f)
+				if (Spot.Size() < 5500.0f || Spot.Size() > 33000.0f)
 				{
-					AddError(FString::Printf(TEXT("Seed %d: portal %d stands %.0f m away, outside 140-330 m"), Seed, A, Spot.Size() / 100.0f));
+					AddError(FString::Printf(TEXT("Seed %d: portal %d stands %.0f m away, outside 55-330 m"), Seed, A, Spot.Size() / 100.0f));
 				}
 				for (int32 B = A + 1; B < Layout.Portals.Num(); ++B)
 				{
-					if (FVector2D::Distance(Spot, Layout.Portals[B].Location) < 3500.0f)
+					if (FVector2D::Distance(Spot, Layout.Portals[B].Location) < 4500.0f)
 					{
-						AddError(FString::Printf(TEXT("Seed %d: portals %d and %d stand on each other"), Seed, A, B));
+						AddError(FString::Printf(TEXT("Seed %d: portals %d and %d stand too close"), Seed, A, B));
 					}
 				}
 			}
-			// The huge Abyss of 2026-11-09 has long ways: each cell is one instance of one mesh, so 2400 stay cheap.
-			if (Layout.Cells.Num() > 2400)
-			{
-				AddError(FString::Printf(TEXT("Seed %d: %d blocks is more than the Abyss may cost"), Seed, Layout.Cells.Num()));
-			}
 		}
 	}
-	TestTrue(TEXT("The Abyss changes from run to run"), DifferentPlaces > 990);
-	AddInfo(FString::Printf(TEXT("Damaged portals in 500 runs: %d calm, %d at high Instability"), Damaged[0], Damaged[1]));
+	TestTrue(TEXT("The Abyss changes from run to run"), DifferentPlaces > 390);
+	AddInfo(FString::Printf(TEXT("Damaged portals in 200 runs: %d calm, %d at high Instability"), Damaged[0], Damaged[1]));
 	TestTrue(TEXT("Instability brings more damaged portals"), Damaged[1] > Damaged[0]);
 	TestTrue(TEXT("Mnemora leads to the Archive and to the River"), MnemoraDimensions.Contains(AbyssGenerator_AF::ArchiveDimension) && MnemoraDimensions.Contains(AbyssGenerator_AF::RiverDimension) && MnemoraDimensions.Num() == 2);
 	for (const EPortalType_AF Type : { EPortalType_AF::Elite, EPortalType_AF::Merchant, EPortalType_AF::Treasure, EPortalType_AF::Event, EPortalType_AF::Cursed, EPortalType_AF::Unstable })

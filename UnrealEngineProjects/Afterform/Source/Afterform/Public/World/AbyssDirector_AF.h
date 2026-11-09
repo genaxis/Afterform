@@ -128,9 +128,6 @@ private:
 	UPROPERTY(Replicated)
 	bool bReturning = false;
 
-	/** Walkable cells, for quick looks. */
-	TSet<FIntPoint> FloorCells;
-
 	/** Flights of the void's blocks. */
 	TArray<FBlockFlight> TowerFlights;
 

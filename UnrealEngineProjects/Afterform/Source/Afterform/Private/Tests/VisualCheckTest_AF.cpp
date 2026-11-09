@@ -1386,13 +1386,13 @@ bool FVisualAbyssTest_AF::RunTest(const FString& Parameters)
 		Spec.bSpent = true;
 		Spec.Seed = 4242;
 		Spec.Site = 1;
-		const FTransform Place(FRotator(0.0f, 180.0f, 0.0f), FVector(2200.0f, 0.0f, 0.0f));
+		const FTransform Place(FRotator(0.0f, 180.0f, 0.0f), FVector(1300.0f, 0.0f, 0.0f));
 		if (AAbyssPortal_AF* Passed = Hero->GetWorld()->SpawnActorDeferred<AAbyssPortal_AF>(AAbyssPortal_AF::StaticClass(), Place, nullptr, nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn))
 		{
 			Passed->Setup(Spec);
 			Passed->FinishSpawning(Place);
 		}
-		Hero->SetActorLocation(FVector(800.0f, 0.0f, Hero->GetSimpleCollisionHalfHeight() + 10.0f), false, nullptr, ETeleportType::TeleportPhysics);
+		Hero->SetActorLocation(FVector(-300.0f, 0.0f, Hero->GetSimpleCollisionHalfHeight() + 10.0f), false, nullptr, ETeleportType::TeleportPhysics);
 		PlayerController->SetControlRotation(FRotator(8.0f, 0.0f, 0.0f));
 	}));
 	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(1.0f));

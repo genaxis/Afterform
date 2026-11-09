@@ -4,20 +4,37 @@
 
 namespace AbyssRules_AF
 {
-	/** Nearest and farthest distance from the landing platform's middle to a portal's island, in cells (2026-11-09: a huge
-	    Abyss, 150 to 310 m between the landing and a portal). */
-	static constexpr int32 RingCells = 30;
-	static constexpr int32 RingFarCells = 62;
+	/** Radius of the walkable field of blocks, in cells (5 m each): about 320 m. */
+	static constexpr int32 FieldRadius = 64;
 
-	/** How far a stepping island on the way to a portal may stray from the straight line, in cells. */
-	static constexpr int32 PathStrayCells = 7;
+	/** Radius of the far field that only fills the horizon (no collision), in cells. */
+	static constexpr int32 FarRadius = 120;
 
-	/** Half width of a bridge in cells (a bridge is 2 x half + 1 wide). */
-	static constexpr int32 BridgeHalfCells = 1;
+	/** Half width of the landing block in cells: 7 x 7 cells, 35 m across. */
+	static constexpr int32 LandingHalf = 3;
 
-	/** Odds of the optional portals of GDD 11.4, at no Instability and the extra odds of a damaged one when it runs high. */
-	static constexpr float DangerousChance = 0.5f;
-	static constexpr float RareChance = 0.35f;
+	/** A portal stands on its own 3 x 3 block (15 m), so the 14 m portal fits it. */
+	static constexpr int32 PortalHalf = 1;
+
+	/** Portals: how many, how close to the landing and to each other (cells). */
+	static constexpr int32 MinPortals = 11;
+	static constexpr int32 MaxPortals = 15;
+	static constexpr int32 PortalNearCells = 12;
+	static constexpr int32 PortalSpacingCells = 10;
+
+	/** Height steps between a block and the one it is reached from (cm): a hero climbs 3.5 m and drops 4 m back up the same way. */
+	static constexpr float MaxStepUp = 350.0f;
+	static constexpr float MaxStepDown = 400.0f;
+
+	/** The land of the field: hills and valleys of about +-18 m over about 150 m, and each block's own jitter. */
+	static constexpr float HillHeight = 2400.0f;
+	static constexpr float HillCells = 30.0f;
+	static constexpr float BlockJitter = 320.0f;
+
+	/** Share of the field left empty: a few holes into the dark. */
+	static constexpr float HoleChance = 0.03f;
+
+	/** Odds of the scenarios of the extra portals (2026-11-09: many portals); the torn one grows with Instability. */
 	static constexpr float DamagedChance = 0.25f;
 	static constexpr float DamagedChanceRisky = 0.6f;
 
@@ -75,113 +92,47 @@ namespace AbyssRules_AF
 		return Spec;
 	}
 
-	/** The field of blocks: one candidate on every TowerStep cells, out to TowerReach cells from the middle. */
-	static constexpr int32 TowerStep = 5;
-	static constexpr int32 TowerReach = 115;
-	static constexpr float TowerChance = 0.5f;
-
-	/** Blocks that rise above the floor keep at least this many cells away from it: near the floor the void opens downward. */
-	static constexpr int32 TallTowerClearCells = 12;
-
-	/** Places the void's blocks around the floor (2026-11-09). Its own random stream: the floor and portals of a seed do not change. */
-	static void AddTowers(FAbyssLayout_AF& Layout, const TSet<FIntPoint>& Cells, int32 Seed)
+	/** Smooth value noise in -1..1 over the grid (the hills of the field); the same everywhere for one seed. */
+	static float Noise(int32 Seed, float X, float Y)
 	{
-		using namespace AbyssGenerator_AF;
-		FRandomStream Random(Seed * 7 + 1013);
-		const auto NearFloor = [&Cells](const FIntPoint& Low, const FIntPoint& High, int32 Clear)
+		const auto Corner = [Seed](int32 CX, int32 CY)
 		{
-			for (int32 Y = Low.Y - Clear; Y <= High.Y + Clear; ++Y)
-			{
-				for (int32 X = Low.X - Clear; X <= High.X + Clear; ++X)
-				{
-					if (Cells.Contains(FIntPoint(X, Y)))
-					{
-						return true;
-					}
-				}
-			}
-			return false;
+			uint32 Hash = uint32(CX) * 73856093u ^ uint32(CY) * 19349663u ^ uint32(Seed) * 83492791u;
+			Hash = (Hash ^ (Hash >> 13)) * 1274126177u;
+			return float(Hash & 0xFFFF) / 32767.5f - 1.0f;
 		};
-
-		for (int32 GridY = -TowerReach; GridY <= TowerReach; GridY += TowerStep)
+		const auto Octave = [&Corner](float PX, float PY)
 		{
-			for (int32 GridX = -TowerReach; GridX <= TowerReach; GridX += TowerStep)
-			{
-				if (GridX * GridX + GridY * GridY > TowerReach * TowerReach || Random.FRand() > TowerChance)
-				{
-					continue;
-				}
-				// Blocks of every size; a few above the floor rise like walls far off, most stand below it like a city seen from above.
-				const FIntPoint Middle(GridX + Random.RandRange(-1, 1), GridY + Random.RandRange(-1, 1));
-				const FIntPoint Half(Random.RandRange(1, 3), Random.RandRange(1, 3));
-				const float Roll = Random.FRand();
-				const float Top = Roll < 0.6f ? -Random.FRandRange(1500.0f, 9000.0f) : Roll < 0.88f ? Random.FRandRange(-1500.0f, 600.0f) : Random.FRandRange(2500.0f, 11000.0f);
-				const int32 Clear = Top > 0.0f ? TallTowerClearCells : TowerClearCells;
-				if (NearFloor(Middle - Half, Middle + Half, Clear))
-				{
-					continue;
-				}
-				FAbyssTower_AF Tower;
-				Tower.Center = CellToWorld(Middle);
-				Tower.HalfSize = (FVector2D(Half) + FVector2D(0.5f, 0.5f)) * CellSize;
-				Tower.Top = Top;
-				Tower.Bottom = Top - Random.FRandRange(6000.0f, 32000.0f);
-				Layout.Towers.Add(Tower);
-			}
-		}
-
-		// The floor stands on columns of uneven depth: from the side it is one more cluster of blocks.
-		for (int32 Index = 0; Index < Layout.Cells.Num(); ++Index)
-		{
-			Layout.CellDepths.Add(Random.FRandRange(600.0f, 4200.0f));
-		}
-	}
-
-	/** Adds a square of cells. */
-	static void AddSquare(TSet<FIntPoint>& Cells, const FIntPoint& Center, int32 Half)
-	{
-		for (int32 Y = -Half; Y <= Half; ++Y)
-		{
-			for (int32 X = -Half; X <= Half; ++X)
-			{
-				Cells.Add(Center + FIntPoint(X, Y));
-			}
-		}
-	}
-
-	/** Lays a bridge from one cell to another. Steps go along one axis at a time, so its cells always touch by a side. */
-	static void AddBridge(TSet<FIntPoint>& Cells, const FIntPoint& From, const FIntPoint& To)
-	{
-		FIntPoint Walker = From;
-		FVector2D Exact(From);
-		const FVector2D Step = (FVector2D(To) - FVector2D(From)).GetSafeNormal();
-		AddSquare(Cells, Walker, BridgeHalfCells);
-		for (int32 Guard = 0; Walker != To && Guard < 256; ++Guard)
-		{
-			Exact += Step;
-			const FIntPoint Next(FMath::RoundToInt(Exact.X), FMath::RoundToInt(Exact.Y));
-			if (Next.X != Walker.X)
-			{
-				Walker.X = Next.X;
-				AddSquare(Cells, Walker, BridgeHalfCells);
-			}
-			if (Next.Y != Walker.Y)
-			{
-				Walker.Y = Next.Y;
-				AddSquare(Cells, Walker, BridgeHalfCells);
-			}
-			if (FVector2D::Distance(FVector2D(Walker), FVector2D(To)) < 1.0)
-			{
-				break;
-			}
-		}
-		AddSquare(Cells, To, BridgeHalfCells);
+			const int32 X0 = FMath::FloorToInt(PX);
+			const int32 Y0 = FMath::FloorToInt(PY);
+			const float TX = FMath::SmoothStep(0.0f, 1.0f, PX - X0);
+			const float TY = FMath::SmoothStep(0.0f, 1.0f, PY - Y0);
+			return FMath::Lerp(FMath::Lerp(Corner(X0, Y0), Corner(X0 + 1, Y0), TX), FMath::Lerp(Corner(X0, Y0 + 1), Corner(X0 + 1, Y0 + 1), TX), TY);
+		};
+		return Octave(X / HillCells, Y / HillCells) * 0.7f + Octave(X / (HillCells * 0.4f) + 17.0f, Y / (HillCells * 0.4f) + 5.0f) * 0.3f;
 	}
 }
 
 FVector2D AbyssGenerator_AF::CellToWorld(const FIntPoint& Cell)
 {
 	return FVector2D(Cell) * CellSize;
+}
+
+FVector2D FAbyssBlock_AF::GetCenter() const
+{
+	return (FVector2D(Min) + FVector2D(Size - FIntPoint(1, 1)) * 0.5f) * AbyssGenerator_AF::CellSize;
+}
+
+FVector2D FAbyssBlock_AF::GetHalfSize() const
+{
+	return FVector2D(Size) * AbyssGenerator_AF::CellSize * 0.5f;
+}
+
+int32 FAbyssLayout_AF::FindBlockAt(const FVector2D& Where) const
+{
+	const FIntPoint Cell(FMath::RoundToInt(Where.X / AbyssGenerator_AF::CellSize), FMath::RoundToInt(Where.Y / AbyssGenerator_AF::CellSize));
+	const int32* Found = CellBlocks.Find(Cell);
+	return Found ? *Found : INDEX_NONE;
 }
 
 FAbyssLayout_AF AbyssGenerator_AF::Build(int32 Seed, float Instability)
@@ -191,101 +142,201 @@ FAbyssLayout_AF AbyssGenerator_AF::Build(int32 Seed, float Instability)
 	FRandomStream Random(Seed);
 	FAbyssLayout_AF Layout;
 
-	// The set of GDD 11.4: the three worlds stand as stable portals, the optional ones come on top.
+	// The portals (2026-11-09: many of them): the three worlds always, then a crowd of every scenario.
 	TArray<FPortalSpec_AF> Specs;
 	Specs.Add(MakeSpec(EPortalWorld_AF::Eydora, EPortalType_AF::Normal, Random));
 	Specs.Add(MakeSpec(EPortalWorld_AF::Mnemora, EPortalType_AF::Normal, Random));
 	Specs.Add(MakeSpec(EPortalWorld_AF::NarKael, EPortalType_AF::Normal, Random));
-
 	const EPortalWorld_AF AnyWorld[] = { EPortalWorld_AF::Eydora, EPortalWorld_AF::Mnemora, EPortalWorld_AF::NarKael };
-	if (Random.FRand() < DangerousChance)
+	const EPortalType_AF Kinds[] = { EPortalType_AF::Normal, EPortalType_AF::Normal, EPortalType_AF::Normal, EPortalType_AF::Elite, EPortalType_AF::Elite,
+		EPortalType_AF::Merchant, EPortalType_AF::Treasure, EPortalType_AF::Event, EPortalType_AF::Cursed };
+	const int32 Count = Random.RandRange(MinPortals, MaxPortals);
+	const float Torn = Instability >= RiskyInstability ? DamagedChanceRisky : DamagedChance;
+	while (Specs.Num() < Count)
 	{
-		Specs.Add(MakeSpec(AnyWorld[Random.RandHelper(3)], Random.FRand() < 0.6f ? EPortalType_AF::Elite : EPortalType_AF::Cursed, Random));
+		const EPortalWorld_AF World = AnyWorld[Random.RandHelper(3)];
+		const EPortalType_AF Type = Random.FRand() < Torn * 0.4f ? EPortalType_AF::Unstable : Kinds[Random.RandHelper(UE_ARRAY_COUNT(Kinds))];
+		Specs.Add(MakeSpec(World, Type, Random));
 	}
-	if (Random.FRand() < RareChance)
-	{
-		const EPortalType_AF Rare[] = { EPortalType_AF::Treasure, EPortalType_AF::Merchant, EPortalType_AF::Event };
-		Specs.Add(MakeSpec(AnyWorld[Random.RandHelper(3)], Rare[Random.RandHelper(3)], Random));
-	}
-	if (Random.FRand() < (Instability >= RiskyInstability ? DamagedChanceRisky : DamagedChance))
-	{
-		// The damaged slot is always the torn portal now: a broken one promised nothing (owner, 2026-11-08). Its old draw stays,
-		// so the seeds keep their layouts.
-		const EPortalWorld_AF DamagedWorld = AnyWorld[Random.RandHelper(3)];
-		Random.FRand();
-		Specs.Add(MakeSpec(DamagedWorld, EPortalType_AF::Unstable, Random));
-	}
-
-	// The places around the landing platform are shuffled, so the portals move from run to run (GDD 8.2).
-	const int32 Sites = Specs.Num();
-	const float Start = Random.FRandRange(0.0f, 360.0f);
-	for (int32 Index = Sites - 1; Index > 0; --Index)
+	for (int32 Index = Specs.Num() - 1; Index > 0; --Index)
 	{
 		Specs.Swap(Index, Random.RandHelper(Index + 1));
 	}
 
-	TSet<FIntPoint> Cells;
-	const FIntPoint Middle(0, 0);
-	AddSquare(Cells, Middle, LandingHalfCells);
-	for (int32 Index = 0; Index < Sites; ++Index)
+	// Where they stand: spread over the field, never close to each other, each facing the landing.
+	TArray<FIntPoint> PortalCells;
+	for (int32 Index = 0; Index < Specs.Num(); ++Index)
 	{
-		const float Angle = FMath::DegreesToRadians(Start + Index * 360.0f / Sites);
-		const FVector2D Direction(FMath::Cos(Angle), FMath::Sin(Angle));
-		const int32 Reach = Random.RandRange(RingCells, RingFarCells);
-		const FIntPoint Island(FMath::RoundToInt(Direction.X * Reach), FMath::RoundToInt(Direction.Y * Reach));
-		AddSquare(Cells, Island, IslandHalfCells);
-
-		// The way out is long and not straight: one or two stepping islands off the line, bridges between them.
-		const FVector2D Across(-Direction.Y, Direction.X);
-		FIntPoint From(FMath::RoundToInt(Direction.X * LandingHalfCells), FMath::RoundToInt(Direction.Y * LandingHalfCells));
-		const int32 Steps = Reach > (RingCells + RingFarCells) / 2 ? 2 : 1;
-		for (int32 Step = 1; Step <= Steps; ++Step)
+		for (int32 Try = 0; Try < 60; ++Try)
 		{
-			const float Along = LandingHalfCells + (Reach - LandingHalfCells) * Step / (Steps + 1.0f);
-			const FVector2D Spot = Direction * Along + Across * Random.RandRange(-PathStrayCells, PathStrayCells);
-			const FIntPoint Stepping(FMath::RoundToInt(Spot.X), FMath::RoundToInt(Spot.Y));
-			AddSquare(Cells, Stepping, IslandHalfCells + Random.RandRange(0, 1));
-			AddBridge(Cells, From, Stepping);
-			From = Stepping;
-		}
-		AddBridge(Cells, From, Island);
-
-		// The portal stands on the far side of its island, its face toward the landing platform.
-		FAbyssPortalSite_AF Site;
-		Site.Spec = Specs[Index];
-		Site.Location = CellToWorld(Island) + Direction * (IslandHalfCells * CellSize * 0.6f);
-		Site.Yaw = FMath::RadiansToDegrees(Angle) + 180.0f;
-		Layout.Portals.Add(Site);
-	}
-
-	// A few corners of the landing platform are gone: it should look assembled, not poured.
-	for (const FIntPoint Corner : { FIntPoint(1, 1), FIntPoint(1, -1), FIntPoint(-1, 1), FIntPoint(-1, -1) })
-	{
-		if (Random.FRand() < 0.6f)
-		{
-			Cells.Remove(Corner * LandingHalfCells);
-		}
-	}
-
-	// A stable order: the landing platform first, then outward. This is also the order the pieces arrive in.
-	Layout.Cells = Cells.Array();
-	Layout.Cells.Sort([](const FIntPoint& A, const FIntPoint& B)
-	{
-		const int32 DistanceA = A.X * A.X + A.Y * A.Y;
-		const int32 DistanceB = B.X * B.X + B.Y * B.Y;
-		return DistanceA != DistanceB ? DistanceA < DistanceB : (A.X != B.X ? A.X < B.X : A.Y < B.Y);
-	});
-	for (const FIntPoint& Cell : Layout.Cells)
-	{
-		for (const FIntPoint Side : { FIntPoint(1, 0), FIntPoint(-1, 0), FIntPoint(0, 1), FIntPoint(0, -1) })
-		{
-			if (!Cells.Contains(Cell + Side))
+			const float Angle = Random.FRandRange(0.0f, 2.0f * PI);
+			const float Reach = FMath::Sqrt(Random.FRandRange(float(PortalNearCells * PortalNearCells), float(FMath::Square(FieldRadius - 6))));
+			const FIntPoint Cell(FMath::RoundToInt(FMath::Cos(Angle) * Reach), FMath::RoundToInt(FMath::Sin(Angle) * Reach));
+			bool bFree = true;
+			for (const FIntPoint& Other : PortalCells)
 			{
-				Layout.RimCells.Add(Cell);
+				bFree &= (Other - Cell).Size() >= PortalSpacingCells;
+			}
+			if (bFree)
+			{
+				PortalCells.Add(Cell);
+				FAbyssPortalSite_AF Site;
+				Site.Spec = Specs[Index];
+				Site.Location = CellToWorld(Cell);
+				Site.Yaw = FMath::RadiansToDegrees(FMath::Atan2(-float(Cell.Y), -float(Cell.X)));
+				Layout.Portals.Add(Site);
+				break;
 			}
 		}
 	}
-	AddTowers(Layout, Cells, Seed);
+
+	// The field: blocks packed edge to edge, the landing first, then the portal blocks, then everything else.
+	const auto AddBlock = [&Layout](const FIntPoint& Min, const FIntPoint& Size, uint8 Kind)
+	{
+		FAbyssBlock_AF Block;
+		Block.Min = Min;
+		Block.Size = Size;
+		Block.Kind = Kind;
+		const int32 Index = Layout.Blocks.Add(Block);
+		for (int32 Y = 0; Y < Size.Y; ++Y)
+		{
+			for (int32 X = 0; X < Size.X; ++X)
+			{
+				Layout.CellBlocks.Add(Min + FIntPoint(X, Y), Index);
+			}
+		}
+		return Index;
+	};
+	const auto IsFree = [&Layout](const FIntPoint& Min, const FIntPoint& Size, const TSet<FIntPoint>& Holes)
+	{
+		for (int32 Y = 0; Y < Size.Y; ++Y)
+		{
+			for (int32 X = 0; X < Size.X; ++X)
+			{
+				const FIntPoint Cell = Min + FIntPoint(X, Y);
+				if (Layout.CellBlocks.Contains(Cell) || Holes.Contains(Cell) || Cell.X * Cell.X + Cell.Y * Cell.Y > FieldRadius * FieldRadius)
+				{
+					return false;
+				}
+			}
+		}
+		return true;
+	};
+	AddBlock(FIntPoint(-LandingHalf, -LandingHalf), FIntPoint(LandingHalf * 2 + 1, LandingHalf * 2 + 1), FAbyssBlock_AF::Landing);
+	for (int32 Index = 0; Index < Layout.Portals.Num(); ++Index)
+	{
+		Layout.Portals[Index].Block = AddBlock(PortalCells[Index] - FIntPoint(PortalHalf, PortalHalf), FIntPoint(PortalHalf * 2 + 1, PortalHalf * 2 + 1), FAbyssBlock_AF::PortalBase);
+	}
+	TArray<FIntPoint> Order;
+	for (int32 Y = -FieldRadius; Y <= FieldRadius; ++Y)
+	{
+		for (int32 X = -FieldRadius; X <= FieldRadius; ++X)
+		{
+			if (X * X + Y * Y <= FieldRadius * FieldRadius)
+			{
+				Order.Add(FIntPoint(X, Y));
+			}
+		}
+	}
+	for (int32 Index = Order.Num() - 1; Index > 0; --Index)
+	{
+		Order.Swap(Index, Random.RandHelper(Index + 1));
+	}
+	TSet<FIntPoint> Holes;
+	const int32 Sizes[] = { 1, 2, 2, 3, 3, 3 };
+	for (const FIntPoint& Cell : Order)
+	{
+		if (Layout.CellBlocks.Contains(Cell) || Holes.Contains(Cell))
+		{
+			continue;
+		}
+		if (Cell.Size() > LandingHalf + 8 && Random.FRand() < HoleChance)
+		{
+			Holes.Add(Cell);
+			continue;
+		}
+		FIntPoint Size(Sizes[Random.RandHelper(UE_ARRAY_COUNT(Sizes))], Sizes[Random.RandHelper(UE_ARRAY_COUNT(Sizes))]);
+		while (!IsFree(Cell, Size, Holes) && (Size.X > 1 || Size.Y > 1))
+		{
+			Size = Size.X >= Size.Y ? FIntPoint(Size.X - 1, Size.Y) : FIntPoint(Size.X, Size.Y - 1);
+		}
+		if (IsFree(Cell, Size, Holes))
+		{
+			AddBlock(Cell, Size, FAbyssBlock_AF::Field);
+		}
+	}
+
+	// Heights: grown out from the landing so every block is reached from the one before it within a hero's climb; the hills of
+	// the noise pull the heights, each block adds its own jitter.
+	const float Origin = Noise(Seed, 0.0f, 0.0f) * HillHeight;
+	const auto Target = [Seed, Origin](const FVector2D& Where)
+	{
+		return Noise(Seed, Where.X / AbyssGenerator_AF::CellSize, Where.Y / AbyssGenerator_AF::CellSize) * HillHeight - Origin;
+	};
+	TArray<bool> Done;
+	Done.Init(false, Layout.Blocks.Num());
+	TArray<int32> Queue = { 0 };
+	Layout.Blocks[0].Top = 0.0f;
+	Done[0] = true;
+	for (int32 Head = 0; Head < Queue.Num(); ++Head)
+	{
+		const FAbyssBlock_AF Parent = Layout.Blocks[Queue[Head]];
+		TArray<int32> Next;
+		for (int32 X = -1; X <= Parent.Size.X; ++X)
+		{
+			for (int32 Y = -1; Y <= Parent.Size.Y; ++Y)
+			{
+				const bool bEdge = (X == -1 || X == Parent.Size.X) != (Y == -1 || Y == Parent.Size.Y);
+				const int32* Found = bEdge ? Layout.CellBlocks.Find(Parent.Min + FIntPoint(X, Y)) : nullptr;
+				if (Found && !Done[*Found])
+				{
+					Next.AddUnique(*Found);
+				}
+			}
+		}
+		for (const int32 Child : Next)
+		{
+			FAbyssBlock_AF& Block = Layout.Blocks[Child];
+			const float Wanted = Target(Block.GetCenter()) + Random.FRandRange(-BlockJitter, BlockJitter);
+			Block.Top = FMath::GridSnap(FMath::Clamp(Wanted, Parent.Top - MaxStepDown, Parent.Top + MaxStepUp), 50.0f);
+			Block.Parent = Queue[Head];
+			Done[Child] = true;
+			Queue.Add(Child);
+		}
+	}
+	for (int32 Index = 0; Index < Layout.Blocks.Num(); ++Index)
+	{
+		FAbyssBlock_AF& Block = Layout.Blocks[Index];
+		if (!Done[Index])
+		{
+			Block.Top = FMath::GridSnap(Target(Block.GetCenter()), 50.0f);
+		}
+		Block.Bottom = Block.Top - Random.FRandRange(9000.0f, 30000.0f);
+	}
+	for (FAbyssPortalSite_AF& Site : Layout.Portals)
+	{
+		Site.Height = Layout.Blocks[Site.Block].Top;
+	}
+
+	// The horizon: more blocks of the same kind out to the dark, only to be seen.
+	FRandomStream Far(Seed * 7 + 1013);
+	for (int32 GridY = -FarRadius; GridY <= FarRadius; GridY += 3)
+	{
+		for (int32 GridX = -FarRadius; GridX <= FarRadius; GridX += 3)
+		{
+			const int32 Distance = GridX * GridX + GridY * GridY;
+			if (Distance <= FMath::Square(FieldRadius + 2) || Distance > FarRadius * FarRadius || Far.FRand() > 0.85f)
+			{
+				continue;
+			}
+			FAbyssTower_AF Tower;
+			Tower.Center = CellToWorld(FIntPoint(GridX, GridY));
+			Tower.HalfSize = FVector2D(Far.RandRange(1, 3), Far.RandRange(1, 3)) * CellSize * 0.5f;
+			Tower.Top = Target(Tower.Center) + Far.FRandRange(-600.0f, 900.0f);
+			Tower.Bottom = Tower.Top - Far.FRandRange(9000.0f, 30000.0f);
+			Layout.Towers.Add(Tower);
+		}
+	}
 	return Layout;
 }
 

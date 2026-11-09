@@ -3,20 +3,55 @@
 #include "CoreMinimal.h"
 #include "World/AbyssTypes_AF.h"
 
-/** Portal placed on an island of the Abyss. */
+/** Portal placed on a block of the Abyss. */
 struct FAbyssPortalSite_AF
 {
 	/** What the portal promises. */
 	FPortalSpec_AF Spec;
 
-	/** Foot of the portal in cm, on the floor (Z = 0). */
+	/** Foot of the portal in cm (the middle of its block). */
 	FVector2D Location = FVector2D::ZeroVector;
 
-	/** Yaw of the portal: it faces the landing platform. */
+	/** Height of the top of its block in cm. */
+	float Height = 0.0f;
+
+	/** Yaw of the portal: it faces the landing block. */
 	float Yaw = 0.0f;
+
+	/** Index of its block in FAbyssLayout_AF::Blocks. */
+	int32 Block = INDEX_NONE;
 };
 
-/** A block of the void around the floor (2026-11-09): a tall stone cuboid that cannot be reached; the Abyss is a field of them. */
+/** One stone block of the field (2026-11-09): a column of cells with a flat top a hero walks on. */
+struct FAbyssBlock_AF
+{
+	/** Kinds of blocks: the landing, a portal's base, the rest of the field. */
+	static constexpr uint8 Field = 0;
+	static constexpr uint8 Landing = 1;
+	static constexpr uint8 PortalBase = 2;
+
+	/** First cell (the lowest X and Y) and the size in cells. */
+	FIntPoint Min = FIntPoint::ZeroValue;
+	FIntPoint Size = FIntPoint(1, 1);
+
+	/** Heights of the top and the bottom in cm (the landing's top is 0). */
+	float Top = 0.0f;
+	float Bottom = -10000.0f;
+
+	/** One of the kinds above. */
+	uint8 Kind = Field;
+
+	/** The block it was reached from when the heights were grown (within a hero's climb); INDEX_NONE for the landing. */
+	int32 Parent = INDEX_NONE;
+
+	/** Middle in cm. */
+	AFTERFORM_API FVector2D GetCenter() const;
+
+	/** Half of its width along X and Y in cm. */
+	AFTERFORM_API FVector2D GetHalfSize() const;
+};
+
+/** A block of the far field: seen only, no collision. */
 struct FAbyssTower_AF
 {
 	/** Middle in cm. */
@@ -25,7 +60,7 @@ struct FAbyssTower_AF
 	/** Half width along X and Y in cm. */
 	FVector2D HalfSize = FVector2D::ZeroVector;
 
-	/** Height of its top in cm (the floor is at 0). */
+	/** Height of its top in cm. */
 	float Top = 0.0f;
 
 	/** Height of its bottom in cm. */
@@ -34,27 +69,28 @@ struct FAbyssTower_AF
 
 /**
  * The data step of the Abyss (GDD 10.1, 10.2): same seed, same place. No world and no actors here, so every machine in co-op
- * builds the same floor from the seed alone, and a test can check hundreds of seeds. Floors stand on one grid of cells.
+ * builds the same field from the seed alone, and a test can check hundreds of seeds. Since 2026-11-09 the Abyss is a field of
+ * stone blocks of different heights packed edge to edge, walked on from top to top, with many portals on blocks of their own.
  */
 struct FAbyssLayout_AF
 {
-	/** Walkable cells of the grid, the landing platform first. */
-	TArray<FIntPoint> Cells;
+	/** The walkable blocks, the landing first, then the portal bases. */
+	TArray<FAbyssBlock_AF> Blocks;
 
-	/** Walkable cells on the rim of a platform: they carry the seam material. */
-	TSet<FIntPoint> RimCells;
+	/** Cell -> index of the block that covers it. */
+	TMap<FIntPoint, int32> CellBlocks;
 
-	/** Portals around the landing platform. */
+	/** The portals of the field. */
 	TArray<FAbyssPortalSite_AF> Portals;
 
-	/** Middle of the landing platform in cm. */
+	/** Middle of the landing block in cm. */
 	FVector2D LandingCenter = FVector2D::ZeroVector;
 
-	/** How deep the column under each walkable cell reaches (cm, positive), in the order of Cells. */
-	TArray<float> CellDepths;
-
-	/** The field of blocks around the floor, out to the horizon; none of them touches a walkable cell. */
+	/** The far field to the horizon. */
 	TArray<FAbyssTower_AF> Towers;
+
+	/** The block under a point (cm), or INDEX_NONE over a hole or outside the field. */
+	AFTERFORM_API int32 FindBlockAt(const FVector2D& Where) const;
 };
 
 namespace AbyssGenerator_AF
@@ -62,14 +98,6 @@ namespace AbyssGenerator_AF
 	/** Size of a grid cell in cm: 50 voxels at the scale of GDD 5.6. */
 	static constexpr float CellSize = 500.0f;
 
-	/** Half width of the landing platform in cells. */
-	static constexpr int32 LandingHalfCells = 7;
-
-	/** Half width of a portal's island in cells. */
-	static constexpr int32 IslandHalfCells = 2;
-
-	/** Free cells between a walkable cell and any block of the void; a block above the floor keeps twice as far. */
-	static constexpr int32 TowerClearCells = 3;
 
 	/**
 	 * Number of dimensions an attempt can draw: 0-2 of Eydora, 3 = the Archive of the Nameless and 5 = the River of Captured

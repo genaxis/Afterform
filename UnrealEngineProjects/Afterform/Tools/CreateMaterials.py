@@ -420,15 +420,14 @@ def create_abyss_set(surface_master, glass_master, sky_master):
     The Abyss of Broken Forms (2026-11-09): a dark, silent void of stone blocks out to the horizon. Graphite stone, white-turquoise
     light only along the rims of the floor, the traces of the three worlds in the portals.
     """
-    # The floor is a little lighter than the blocks around it, so the way reads at a glance; its rims glow.
-    surface("MI_AbyssStone", surface_master, "#26252D", "#3E3C48", "#A7F6FF", PlateAmount=0.3, PatchAmount=0.3, VoxelAmount=0.2, CrackWidth=0.05, CrackDark=0.5,
-            CrackGlow=0.0, RoughnessLow=0.8, RoughnessHigh=0.95)
-    surface("MI_AbyssSeam", surface_master, "#1F1E26", "#33313C", "#A7F6FF", PlateAmount=0.2, PatchAmount=0.3, VoxelAmount=0.2, CrackWidth=0.06, CrackDark=0.0,
-            CrackGlow=0.5, PulseSpeed=1.4, RoughnessLow=0.8, RoughnessHigh=0.95)
-    # The blocks of the void: plain dark stone in big voxel steps (half-metre cells), no plates or cracks, so a tall block reads
-    # as one quiet mass.
-    surface("MI_AbyssTower", surface_master, "#121218", "#24242C", None, PlateAmount=0.0, PatchAmount=0.35, VoxelAmount=0.3, CrackWidth=0.0, CrackDark=0.0,
-            Cell=50.0, CoarseScale=0.05, RoughnessLow=0.85, RoughnessHigh=0.97)
+    # The field (2026-11-09, owner's reference picture): cold grey concrete, mottled, no cracks or seams. The landing block and
+    # the portal bases (MI_AbyssSeam) are a lighter stone of the same kind, so the places that matter read at a glance.
+    surface("MI_AbyssStone", surface_master, "#2E343B", "#59626C", None, PlateAmount=0.0, PatchAmount=0.55, VoxelAmount=0.18, CrackWidth=0.0, CrackDark=0.0,
+            Cell=25.0, CoarseScale=0.08, RoughnessLow=0.85, RoughnessHigh=0.97)
+    surface("MI_AbyssSeam", surface_master, "#5E666F", "#9AA2AA", None, PlateAmount=0.0, PatchAmount=0.45, VoxelAmount=0.15, CrackWidth=0.0, CrackDark=0.0,
+            Cell=25.0, CoarseScale=0.08, RoughnessLow=0.8, RoughnessHigh=0.95)
+    surface("MI_AbyssTower", surface_master, "#2A3037", "#505862", None, PlateAmount=0.0, PatchAmount=0.55, VoxelAmount=0.18, CrackWidth=0.0, CrackDark=0.0,
+            Cell=25.0, CoarseScale=0.08, RoughnessLow=0.85, RoughnessHigh=0.97)
     surface("MI_LightThread", surface_master, "#0E2030", "#123040", "#A7F6FF", FlatGlow=0.6, PulseSpeed=0.8)
     for key, color in (("Eydora", "#A9D653"), ("Mnemora", "#91B7E8"), ("NarKael", "#C13BFF")):
         surface("MI_Trace" + key, surface_master, "#101018", "#181820", color, FlatGlow=0.5, PulseSpeed=0.9)

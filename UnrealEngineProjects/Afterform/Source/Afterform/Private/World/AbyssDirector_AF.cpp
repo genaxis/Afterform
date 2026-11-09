@@ -18,8 +18,6 @@
 
 namespace AbyssLook_AF
 {
-	/** The engine cube is 100 cm wide: a block fills one cell; its depth comes from the layout (a column of the void). */
-	static constexpr float BlockWidth = AbyssGenerator_AF::CellSize / 100.0f;
 
 	/** How far from home a block starts (cm). */
 	static constexpr float ScatterRadius = 16000.0f;
@@ -27,8 +25,6 @@ namespace AbyssLook_AF
 	/** Seconds one block flies. */
 	static constexpr float FlightTime = 1.6f;
 
-	/** How many hanging rocks stand under each block on average. */
-	static constexpr float RubblePerBlock = 0.5f;
 
 	/** Air control while falling: 1 = full steering. */
 	static constexpr float FallAirControl = 1.0f;
@@ -42,8 +38,8 @@ namespace AbyssLook_AF
 	static constexpr float UpdraftUp = 9500.0f;
 
 	/** How far from its portal a hero back from a dimension steps out (cm), and the gap between heroes. */
-	static constexpr float ReturnStep = 1500.0f;
-	static constexpr float ReturnSpacing = 450.0f;
+	static constexpr float ReturnStep = 450.0f;
+	static constexpr float ReturnSpacing = 300.0f;
 }
 
 AAbyssDirector_AF::AAbyssDirector_AF()
@@ -111,83 +107,48 @@ void AAbyssDirector_AF::OnRepSeed()
 	if (Seed != 0 && AssembleStart < 0.0f)
 	{
 		Layout = AbyssGenerator_AF::Build(Seed, 0.0f);
-		FloorCells = TSet<FIntPoint>(Layout.Cells);
+
 		BuildBlocks();
 		AssembleStart = GetWorld()->GetTimeSeconds();
-		UE_LOG(LogAfterform, Display, TEXT("Abyss: seed %d, %d floor cells, %d blocks of the void%s"), Seed, Layout.Cells.Num(), Layout.Towers.Num(), bReturning ? TEXT(", the team is back from a dimension") : TEXT(""));
+		UE_LOG(LogAfterform, Display, TEXT("Abyss: seed %d, %d blocks, %d portals, %d far blocks%s"), Seed, Layout.Blocks.Num(), Layout.Portals.Num(), Layout.Towers.Num(), bReturning ? TEXT(", the team is back from a dimension") : TEXT(""));
 	}
 }
 
 void AAbyssDirector_AF::BuildBlocks()
 {
 	FRandomStream Random(Seed);
-	const float Spread = FMath::Max(Layout.Cells.Num() - 1, 1);
+	const float LastDeparture = FMath::Max(AssembleTime - AbyssLook_AF::FlightTime, 0.1f);
+	const float FarReach = AbyssGenerator_AF::CellSize * 120.0f;
 
-	const auto MakeFlight = [this, &Random](const FTransform& Home, float Delay)
+	// Every block rises straight up out of the depth, the near ones first: the field gathers under the falling heroes.
+	const auto MakeFlight = [&Random, LastDeparture, FarReach](const FVector2D& Center, const FVector2D& Half, float Top, float Bottom)
 	{
 		FBlockFlight Flight;
-		Flight.To = Home;
-		// Blocks come out of the depth, from all around, tumbling.
-		const FVector Offset(Random.FRandRange(-1.0f, 1.0f) * AbyssLook_AF::ScatterRadius, Random.FRandRange(-1.0f, 1.0f) * AbyssLook_AF::ScatterRadius, -Random.FRandRange(9000.0f, 26000.0f));
-		const FRotator Tumble(Random.FRandRange(-180.0f, 180.0f), Random.FRandRange(-180.0f, 180.0f), Random.FRandRange(-180.0f, 180.0f));
-		Flight.From = FTransform(Tumble, Home.GetLocation() + Offset, Home.GetScale3D());
-		Flight.Delay = Delay;
+		const FVector Middle(Center.X, Center.Y, (Top + Bottom) * 0.5f);
+		Flight.To = FTransform(FRotator::ZeroRotator, Middle, FVector(Half.X / 50.0f, Half.Y / 50.0f, (Top - Bottom) / 100.0f));
+		Flight.From = FTransform(FRotator::ZeroRotator, Middle - FVector(0.0f, 0.0f, Random.FRandRange(18000.0f, 40000.0f)), Flight.To.GetScale3D());
+		Flight.Delay = FMath::Clamp(Center.Size() / FarReach, 0.0f, 1.0f) * LastDeparture;
 		return Flight;
 	};
 
 	TArray<FTransform> StoneStart;
 	TArray<FTransform> SeamStart;
-	TArray<FTransform> RubbleStart;
-	const float LastDeparture = FMath::Max(AssembleTime - AbyssLook_AF::FlightTime, 0.1f);
-	for (int32 Index = 0; Index < Layout.Cells.Num(); ++Index)
-	{
-		const FIntPoint& Cell = Layout.Cells[Index];
-		const FVector2D Place = AbyssGenerator_AF::CellToWorld(Cell);
-		// A column of the void with its top at Z = 0.
-		const float Depth = Layout.CellDepths.IsValidIndex(Index) ? Layout.CellDepths[Index] : 300.0f;
-		const FTransform Home(FRotator::ZeroRotator, FVector(Place.X, Place.Y, -Depth * 0.5f), FVector(AbyssLook_AF::BlockWidth, AbyssLook_AF::BlockWidth, Depth / 100.0f));
-		const FBlockFlight Flight = MakeFlight(Home, Index / Spread * LastDeparture);
-		if (Layout.RimCells.Contains(Cell))
-		{
-			SeamFlights.Add(Flight);
-			SeamStart.Add(Flight.From);
-		}
-		else
-		{
-			StoneFlights.Add(Flight);
-			StoneStart.Add(Flight.From);
-		}
-
-		// Unfinished from below: rock hangs under the floor in ragged shapes (GDD 8.2).
-		if (Random.FRand() < AbyssLook_AF::RubblePerBlock)
-		{
-			const float RockDepth = Depth + Random.FRandRange(500.0f, 2200.0f);
-			const FVector Scale(Random.FRandRange(2.0f, 5.0f), Random.FRandRange(2.0f, 5.0f), Random.FRandRange(3.0f, 12.0f));
-			const FTransform Rock(FRotator(0.0f, Random.FRandRange(-20.0f, 20.0f), 0.0f), FVector(Place.X, Place.Y, -RockDepth), Scale);
-			const FBlockFlight RockFlight = MakeFlight(Rock, Index / Spread * LastDeparture);
-			RubbleFlights.Add(RockFlight);
-			RubbleStart.Add(RockFlight.From);
-		}
-	}
-	// The void's blocks rise straight up out of the depth, the far ones last: the place gathers around the falling heroes.
-	TArray<FTransform> TowerStart;
 	TArray<FTransform> DeepStart;
+	for (const FAbyssBlock_AF& Block : Layout.Blocks)
+	{
+		// The landing and the portal bases are the lighter stone: the eye finds the places that matter.
+		const FBlockFlight Flight = MakeFlight(Block.GetCenter(), Block.GetHalfSize(), Block.Top, Block.Bottom);
+		(Block.Kind == FAbyssBlock_AF::Field ? StoneFlights : SeamFlights).Add(Flight);
+		(Block.Kind == FAbyssBlock_AF::Field ? StoneStart : SeamStart).Add(Flight.From);
+	}
 	for (const FAbyssTower_AF& Tower : Layout.Towers)
 	{
-		FBlockFlight Flight;
-		const FVector Middle(Tower.Center.X, Tower.Center.Y, (Tower.Top + Tower.Bottom) * 0.5f);
-		Flight.To = FTransform(FRotator::ZeroRotator, Middle, FVector(Tower.HalfSize.X / 50.0f, Tower.HalfSize.Y / 50.0f, (Tower.Top - Tower.Bottom) / 100.0f));
-		Flight.From = FTransform(FRotator::ZeroRotator, Middle - FVector(0.0f, 0.0f, Random.FRandRange(20000.0f, 42000.0f)), Flight.To.GetScale3D());
-		Flight.Delay = FMath::Clamp(Tower.Center.Size() / (AbyssGenerator_AF::CellSize * 115.0f), 0.0f, 1.0f) * LastDeparture;
-		// A block whose top is under the floor is only seen: a hero who falls off the way passes it and is never stuck on it.
-		(Tower.Top > 0.0f ? TowerFlights : DeepFlights).Add(Flight);
-		(Tower.Top > 0.0f ? TowerStart : DeepStart).Add(Flight.From);
+		const FBlockFlight Flight = MakeFlight(Tower.Center, Tower.HalfSize, Tower.Top, Tower.Bottom);
+		DeepFlights.Add(Flight);
+		DeepStart.Add(Flight.From);
 	}
-
 	StoneBlocks->AddInstances(StoneStart, false);
 	SeamBlocks->AddInstances(SeamStart, false);
-	RubbleBlocks->AddInstances(RubbleStart, false);
-	TowerBlocks->AddInstances(TowerStart, false);
 	DeepBlocks->AddInstances(DeepStart, false);
 }
 
@@ -260,7 +221,7 @@ void AAbyssDirector_AF::OpenPortals()
 		{
 			Spec = Run->GetAbyssPortal(Spec);
 		}
-		const FTransform Spot(FRotator(0.0f, Site.Yaw, 0.0f), FVector(Site.Location.X, Site.Location.Y, 0.0f));
+		const FTransform Spot(FRotator(0.0f, Site.Yaw, 0.0f), FVector(Site.Location.X, Site.Location.Y, Site.Height));
 		if (AAbyssPortal_AF* Portal = GetWorld()->SpawnActorDeferred<AAbyssPortal_AF>(AAbyssPortal_AF::StaticClass(), Spot, this, nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn))
 		{
 			Portal->Setup(Spec);
@@ -293,22 +254,20 @@ void AAbyssDirector_AF::OpenWayHome()
 
 bool AAbyssDirector_AF::IsOverFloor(const FVector& Location) const
 {
-	const FIntPoint Cell(FMath::RoundToInt(Location.X / AbyssGenerator_AF::CellSize), FMath::RoundToInt(Location.Y / AbyssGenerator_AF::CellSize));
-	return FloorCells.Contains(Cell);
+	return Layout.FindBlockAt(FVector2D(Location)) != INDEX_NONE;
 }
 
 FVector2D AAbyssDirector_AF::FindNearestFloor(const FVector& Location) const
 {
 	FVector2D Best = Layout.LandingCenter;
 	double BestDistance = TNumericLimits<double>::Max();
-	for (const FIntPoint& Cell : Layout.Cells)
+	for (const FAbyssBlock_AF& Block : Layout.Blocks)
 	{
-		const FVector2D Place = AbyssGenerator_AF::CellToWorld(Cell);
-		const double Distance = FVector2D::DistSquared(Place, FVector2D(Location));
+		const double Distance = FVector2D::DistSquared(Block.GetCenter(), FVector2D(Location));
 		if (Distance < BestDistance)
 		{
 			BestDistance = Distance;
-			Best = Place;
+			Best = Block.GetCenter();
 		}
 	}
 	return Best;
@@ -320,19 +279,21 @@ void AAbyssDirector_AF::PlaceReturningHero(AHeroCharacter_AF* Hero)
 	const int32 SiteIndex = Run ? Run->GetRun().EnteredPortal.Site : INDEX_NONE;
 	FVector2D From = Layout.LandingCenter;
 	FVector2D Toward(1.0f, 0.0f);
+	float Ground = 0.0f;
 	if (Layout.Portals.IsValidIndex(SiteIndex))
 	{
 		// In front of the portal the team took, facing the landing platform.
 		const FAbyssPortalSite_AF& Site = Layout.Portals[SiteIndex];
 		Toward = (Layout.LandingCenter - Site.Location).GetSafeNormal();
 		From = Site.Location + Toward * AbyssLook_AF::ReturnStep;
+		Ground = Site.Height;
 	}
 	const int32 Order = LandedHeroes.Num();
 	const FVector2D Side(-Toward.Y, Toward.X);
 	const FVector2D Spot = From + Side * ((Order % 2 == 0 ? 1.0f : -1.0f) * ((Order + 1) / 2) * AbyssLook_AF::ReturnSpacing);
 	const FRotator Facing(0.0f, FMath::RadiansToDegrees(FMath::Atan2(Toward.Y, Toward.X)), 0.0f);
 	Hero->GetCharacterMovement()->StopMovementImmediately();
-	Hero->SetActorLocationAndRotation(FVector(Spot.X, Spot.Y, Hero->GetSimpleCollisionHalfHeight() + 60.0f), Facing, false, nullptr, ETeleportType::TeleportPhysics);
+	Hero->SetActorLocationAndRotation(FVector(Spot.X, Spot.Y, Ground + Hero->GetSimpleCollisionHalfHeight() + 60.0f), Facing, false, nullptr, ETeleportType::TeleportPhysics);
 	if (AController* Controller = Hero->GetController())
 	{
 		Controller->SetControlRotation(Facing);
@@ -391,7 +352,7 @@ void AAbyssDirector_AF::UpdateFallingHeroes(float DeltaSeconds)
 
 		// Low over the void and not over the floor: a soft drift toward its nearest edge, so a landing is rarely missed.
 		const FVector Where = Hero->GetActorLocation();
-		if (!FloorCells.IsEmpty() && !IsOverFloor(Where) && Where.Z < GuideHeight)
+		if (!Layout.Blocks.IsEmpty() && !IsOverFloor(Where) && Where.Z < GuideHeight)
 		{
 			const FVector2D Toward = (FindNearestFloor(Where) - FVector2D(Where)).GetSafeNormal();
 			const FVector2D Drift = FMath::Lerp(FVector2D(Movement->Velocity), Toward * AbyssLook_AF::GuideSpeed, 1.0f - FMath::Exp(-AbyssLook_AF::GuideRate * DeltaSeconds));
