@@ -32,6 +32,9 @@ public:
 	/** What this portal promises. */
 	const FPortalSpec_AF& GetSpec() const { return Spec; }
 
+	/** The color of its light: its world's, or the exit's own (the compass marks it in this color). */
+	FLinearColor GetLightColor() const;
+
 	/** Current state. */
 	EPortalState_AF GetState() const { return State; }
 

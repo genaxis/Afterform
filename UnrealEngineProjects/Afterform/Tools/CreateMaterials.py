@@ -434,6 +434,8 @@ def create_abyss_set(surface_master, glass_master, sky_master):
         # The color of the world, calm in the dark void (2026-11-09): seen from far, never a flash.
         surface("MI_Portal" + key, surface_master, "#1A1B26", "#2C2E3C", color, FlatGlow=3.2, PlateAmount=0.3, PulseSpeed=1.6, CrackWidth=0.0)
         make_instance("MI_PortalSurface" + key, glass_master, {"Glow": 0.6, "OpacityInner": 0.45, "OpacityEdge": 0.8}, {"InnerColor": linear(color), "EdgeColor": linear(color)})
+        # The thin pillar of light over a portal of the Abyss (2026-11-09).
+        surface("MI_Beam" + key, surface_master, "#101018", "#181820", color, FlatGlow=0.8, PulseSpeed=1.0)
     for key, color in (("Return", "#45D6D0"), ("Deeper", "#C86A32"), ("Heart", "#F2E6C8")):
         surface("MI_Portal" + key, surface_master, "#1A1B26", "#2C2E3C", color, FlatGlow=3.2, PlateAmount=0.3, PulseSpeed=1.6, CrackWidth=0.0)
         make_instance("MI_PortalSurface" + key, glass_master, {"Glow": 0.6, "OpacityInner": 0.45, "OpacityEdge": 0.8}, {"InnerColor": linear(color), "EdgeColor": linear(color)})

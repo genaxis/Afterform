@@ -1645,6 +1645,35 @@ void AHUD_AF::DrawCompass(const AHeroCharacter_AF* Hero)
 		}
 	}
 
+	// The Abyss (2026-11-09): the nearest open portals and the way home, in their colors; distances only for the two nearest,
+	// so the strip never fills up (owner: no clutter). In a dimension the goal marker above does this job.
+	if (!TActorIterator<ADimensionGoal_AF>(GetWorld()))
+	{
+		TArray<const AAbyssPortal_AF*> Open;
+		for (TActorIterator<AAbyssPortal_AF> It(GetWorld()); It; ++It)
+		{
+			if (It->GetSpec().bActive && (It->GetSpec().Action == EPortalAction_AF::Enter || It->GetSpec().Action == EPortalAction_AF::Return))
+			{
+				Open.Add(*It);
+			}
+		}
+		Open.Sort([&Origin](const AAbyssPortal_AF& A, const AAbyssPortal_AF& B)
+		{
+			return FVector::DistSquared2D(A.GetActorLocation(), Origin) < FVector::DistSquared2D(B.GetActorLocation(), Origin);
+		});
+		for (int32 Index = 0; Index < FMath::Min(Open.Num(), 5); ++Index)
+		{
+			bool bEdge = false;
+			const float PosX = PlaceMarker(Open[Index]->GetActorLocation(), bEdge);
+			const FLinearColor Color = Open[Index]->GetLightColor();
+			DrawDiamond(PosX, Y + Height * 0.5f, 2, Color);
+			if (Index < 2)
+			{
+				DrawMarkerLabel(FText::Format(LOCTEXT("Meters", "{0}m"), HudText_AF::Num(FMath::RoundToInt(FVector::Dist2D(Origin, Open[Index]->GetActorLocation()) / 100.0f))).ToString(), PosX, Color);
+			}
+		}
+	}
+
 	// Allies: a small diamond in the player's color with their initial (GDD 21.12).
 	if (const AGameStateBase* GameState = GetWorld()->GetGameState())
 	{

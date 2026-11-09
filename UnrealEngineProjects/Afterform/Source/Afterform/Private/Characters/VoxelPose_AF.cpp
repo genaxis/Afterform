@@ -953,6 +953,42 @@ namespace VoxelPose_AF
 		return bPole ? SpearCarryHand() : SwordCarryHand();
 	}
 
+	/**
+	 * How a hero carries itself (2026-11-09): every weapon style walks and stands its own way. Multipliers of the shared gait
+	 * (stride, knee lift, hip twist, bounce, weight shift), plus a lean of the body (degrees, minus = forward), a wider or
+	 * narrower stance (degrees of splay) and a crouch (cm).
+	 */
+	struct FGaitStyle
+	{
+		float Leg = 1.0f;
+		float Knee = 1.0f;
+		float Twist = 1.0f;
+		float Bounce = 1.0f;
+		float Roll = 1.0f;
+		float Lean = 0.0f;
+		float Splay = 0.0f;
+		float Crouch = 0.0f;
+	};
+
+	FGaitStyle GetGaitStyle(EVoxelPoseStyle_AF Style)
+	{
+		switch (Style)
+		{
+		case EVoxelPoseStyle_AF::Sword:     return { 0.9f, 1.0f, 0.7f, 1.3f, 1.4f, -3.0f, 3.0f, 6.0f };    // heavy two-handed blade: wide, planted
+		case EVoxelPoseStyle_AF::Bow:       return { 1.1f, 1.15f, 1.2f, 0.7f, 1.0f, -1.0f, -1.0f, 0.0f };  // light, quick and narrow
+		case EVoxelPoseStyle_AF::Spear:     return { 1.2f, 0.9f, 0.8f, 0.9f, 0.8f, -4.0f, 1.0f, 3.0f };    // long reaching strides
+		case EVoxelPoseStyle_AF::Hybrid:    return { 1.0f, 0.85f, 0.5f, 0.5f, 0.3f, -2.0f, 0.0f, 0.0f };   // precise, machine-even
+		case EVoxelPoseStyle_AF::Akimbo:    return { 1.05f, 1.1f, 1.5f, 1.1f, 1.6f, 2.0f, 1.0f, 0.0f };    // a swagger, chest up
+		case EVoxelPoseStyle_AF::Thrower:   return { 1.0f, 1.3f, 1.3f, 1.8f, 1.2f, -1.0f, 0.0f, 0.0f };    // springy, bouncing
+		case EVoxelPoseStyle_AF::Rifle:     return { 0.9f, 1.2f, 0.4f, 0.6f, 0.5f, -7.0f, 2.0f, 12.0f };   // low and hunched, quiet
+		case EVoxelPoseStyle_AF::Commander: return { 0.95f, 0.8f, 0.6f, 0.7f, 0.6f, 3.0f, 1.5f, 0.0f };    // upright, measured
+		case EVoxelPoseStyle_AF::Staff:     return { 0.9f, 0.9f, 0.7f, 0.8f, 0.8f, -2.0f, 0.5f, 0.0f };    // calm, even steps
+		case EVoxelPoseStyle_AF::MechArm:   return { 0.85f, 0.9f, 1.0f, 1.5f, 1.6f, -5.0f, 4.0f, 8.0f };   // heavy, lopsided
+		case EVoxelPoseStyle_AF::Censer:    return { 0.8f, 0.7f, 0.5f, 0.3f, 0.5f, 1.0f, -1.0f, 0.0f };    // a gliding walk
+		default:                            return FGaitStyle();
+		}
+	}
+
 	void Build(const FVoxelPoseInput_AF& In, FVoxelPoseResult_AF& Out)
 	{
 		using namespace Bones;
@@ -967,7 +1003,8 @@ namespace VoxelPose_AF
 		const float Stride = FMath::Clamp(In.Stride, 0.0f, 1.5f);
 		const float RunShare = Ramp(0.5f, 1.4f, Stride);
 		const float WalkShare = Stride > 0.05f ? 1.0f - Ramp(0.45f, 1.0f, Stride) : 0.0f;
-		const float LegAmplitude = (28.0f + 8.0f * RunShare) * Stride;
+		const FGaitStyle Gait = GetGaitStyle(In.Style);
+		const float LegAmplitude = (28.0f + 8.0f * RunShare) * Stride * Gait.Leg;
 		const FVector Direction = In.MoveDirection.IsNearlyZero() ? ForwardAxis : In.MoveDirection.GetSafeNormal2D();
 
 		// A leg swings toward the movement direction: the swing axis is perpendicular to it.
@@ -975,19 +1012,21 @@ namespace VoxelPose_AF
 		const FQuat LegLeft(LegAxis, FMath::DegreesToRadians(LegAmplitude * Step));
 		const FQuat LegRight(LegAxis, FMath::DegreesToRadians(-LegAmplitude * Step));
 		// The left leg travels forward while Travel > 0, the right one while Travel < 0; a standing leg stays a little soft.
-		const float SwingBend = (40.0f + 45.0f * RunShare) * Stride;
-		const float KneeLeft = 6.0f * Stride + SwingBend * FMath::Max(0.0f, Travel) * (0.6f + 0.4f * FMath::Max(0.0f, -Step));
-		const float KneeRight = 6.0f * Stride + SwingBend * FMath::Max(0.0f, -Travel) * (0.6f + 0.4f * FMath::Max(0.0f, Step));
+		const float SwingBend = (40.0f + 45.0f * RunShare) * Stride * Gait.Knee;
+		// A crouched style keeps its knees bent even standing.
+		const float CrouchKnee = Gait.Crouch * 1.6f;
+		const float KneeLeft = CrouchKnee + 6.0f * Stride + SwingBend * FMath::Max(0.0f, Travel) * (0.6f + 0.4f * FMath::Max(0.0f, -Step));
+		const float KneeRight = CrouchKnee + 6.0f * Stride + SwingBend * FMath::Max(0.0f, -Travel) * (0.6f + 0.4f * FMath::Max(0.0f, Step));
 		const float ArmSwing = -(0.55f + 0.25f * RunShare) * LegAmplitude * Step * (In.bBackward ? -1.0f : 1.0f);
 		const float Elbow = 15.0f + 10.0f * Stride + 55.0f * RunShare;
-		const float Lean = -6.0f * Stride - (Stride > 1.1f ? 8.0f * (Stride - 1.1f) / 0.4f : 0.0f);
+		const float Lean = Gait.Lean - 6.0f * Stride - (Stride > 1.1f ? 8.0f * (Stride - 1.1f) / 0.4f : 0.0f);
 		const float Breath = 1.5f * FMath::Sin(In.Time * 1.6f);
 
 		// Hips toward the leg in front, shoulders against them (the counter-twist that makes a gait read from far away).
-		const float HipTwist = 7.0f * Stride * Step * (In.bBackward ? -1.0f : 1.0f);
+		const float HipTwist = 7.0f * Stride * Step * (In.bBackward ? -1.0f : 1.0f) * Gait.Twist;
 		const float ShoulderTwist = -1.6f * HipTwist;
 		// The weight over the standing foot at a walk (the body rolls a little toward it).
-		const float WeightRoll = 3.0f * WalkShare * Step;
+		const float WeightRoll = 3.0f * WalkShare * Step * Gait.Roll;
 
 		// Standing: the weight moves slowly from foot to foot, the head looks around a little (two breaths per loop).
 		const float IdleShare = Stride <= 0.05f ? 1.0f : 0.0f;
@@ -1000,14 +1039,16 @@ namespace VoxelPose_AF
 		const FQuat Shoulders = Turn(UpAxis, HipTwist + ShoulderTwist);
 		SetArm(Out, true, Shoulders * HangingArm(true, RelaxedArmAngle - 4.0f * RunShare + 1.5f * Breath, ArmSwing), Elbow + 12.0f * RunShare * FMath::Max(0.0f, Step));
 		SetArm(Out, false, Shoulders * HangingArm(false, RelaxedArmAngle - 4.0f * RunShare + 1.5f * Breath, -ArmSwing), Elbow + 12.0f * RunShare * FMath::Max(0.0f, -Step));
-		SetLeg(Out, true, LegLeft, KneeLeft);
-		SetLeg(Out, false, LegRight, KneeRight);
+		// The stance: wider or narrower feet.
+		SetLeg(Out, true, Turn(ForwardAxis, -Gait.Splay) * LegLeft, KneeLeft);
+		SetLeg(Out, false, Turn(ForwardAxis, Gait.Splay) * LegRight, KneeRight);
 
 		// Feet stay level with the ground (a voxel foot reads best flat): the heel lands, the toes push off behind.
 		Out.Rotations.Add(FootL, Turn(LeftAxis, -14.0f * Stride * FMath::Max(0.0f, -Step) + 6.0f * Stride * FMath::Max(0.0f, Step) * FMath::Max(0.0f, -Travel)));
 		Out.Rotations.Add(FootR, Turn(LeftAxis, -14.0f * Stride * FMath::Max(0.0f, Step) + 6.0f * Stride * FMath::Max(0.0f, -Step) * FMath::Max(0.0f, Travel)));
 		// Lowest at contact, highest at passing; a run has a short flight in the middle of each step.
-		Out.PelvisOffset = FVector(5.0f * WalkShare * Step + 6.0f * IdleShift, 0.0f, -(15.0f + 10.0f * RunShare) * Stride * FMath::Abs(Step) + 8.0f * RunShare * (1.0f - FMath::Abs(Step)));
+		Out.PelvisOffset = FVector(5.0f * WalkShare * Step * Gait.Roll + 6.0f * IdleShift, 0.0f,
+			-Gait.Crouch + Gait.Bounce * (-(15.0f + 10.0f * RunShare) * Stride * FMath::Abs(Step) + 8.0f * RunShare * (1.0f - FMath::Abs(Step))));
 
 		float GripLeft = 18.0f;
 		float GripRight = 18.0f;

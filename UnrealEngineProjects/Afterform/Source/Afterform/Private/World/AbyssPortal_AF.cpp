@@ -238,12 +238,14 @@ void AAbyssPortal_AF::BuildLook()
 	Glow->SetAttenuationRadius(Spec.bActive ? 3000.0f : 1400.0f);
 	Glow->SetIntensity(Spec.bActive ? 6000.0f : Spec.bSpent ? 150.0f : 700.0f);
 
-	if (Spec.Action != EPortalAction_AF::Enter)
+	if (Spec.Action != EPortalAction_AF::Enter || (Spec.bActive && !Spec.bSpent))
 	{
-		// 400 m of light: it stands over everything in a dimension.
+		// 400 m of light over an exit: it stands over everything in a dimension. A portal of the Abyss has a thinner one of its
+		// world's color (2026-11-09), so the field of blocks can be crossed by sight; a passed portal has none.
+		const bool bAbyss = Spec.Action == EPortalAction_AF::Enter;
 		Beacon->SetVisibility(true);
-		Beacon->SetRelativeLocation(FVector(0.0f, 0.0f, 20000.0f));
-		Beacon->SetRelativeScale3D(FVector(1.6f, 1.6f, 400.0f));
+		Beacon->SetRelativeLocation(FVector(0.0f, 0.0f, bAbyss ? 12000.0f : 20000.0f));
+		Beacon->SetRelativeScale3D(bAbyss ? FVector(0.7f, 0.7f, 240.0f) : FVector(1.6f, 1.6f, 400.0f));
 		const FString BeamPath = FString::Printf(TEXT("/Game/Afterform/Materials/MI_Beam%s.MI_Beam%s"), *Key, *Key);
 		if (UMaterialInterface* BeamMaterial = LoadObject<UMaterialInterface>(nullptr, *BeamPath))
 		{
@@ -286,6 +288,11 @@ void AAbyssPortal_AF::BuildLook()
 			Surface->SetMaterial(0, Fill);
 		}
 	}
+}
+
+FLinearColor AAbyssPortal_AF::GetLightColor() const
+{
+	return PortalLook_AF::GetColor(Spec);
 }
 
 void AAbyssPortal_AF::Tick(float DeltaSeconds)

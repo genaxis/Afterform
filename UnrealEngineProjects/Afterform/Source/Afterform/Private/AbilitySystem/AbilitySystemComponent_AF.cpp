@@ -220,6 +220,17 @@ FText UAbilitySystemComponent_AF::FindRefusalReason(const FGameplayAbilitySpec& 
 	{
 		return NSLOCTEXT("Afterform", "RefusedJolted", "Jolted");
 	}
+	// A stance or a dodge of the hero's own holds the key back (found by the hero audit, 2026-11-09): say so instead of a
+	// vague "can't use that now".
+	const FGameplayTagContainer& Blocked = Ability->GetActivationBlockedTagsForHint();
+	if (Blocked.HasTagExact(GameplayTags_AF::StateBlocking) && HasMatchingGameplayTag(GameplayTags_AF::StateBlocking))
+	{
+		return NSLOCTEXT("Afterform", "RefusedGuarding", "Not while holding a stance");
+	}
+	if (Blocked.HasTagExact(GameplayTags_AF::StateDodging) && HasMatchingGameplayTag(GameplayTags_AF::StateDodging))
+	{
+		return NSLOCTEXT("Afterform", "RefusedDodging", "Not while dodging");
+	}
 	return FText::GetEmpty();
 }
 
@@ -474,7 +485,10 @@ void UAbilitySystemComponent_AF::ApplyKnockback(ACharacterBase_AF* Target, const
 
 bool UAbilitySystemComponent_AF::IsAwakened() const
 {
-	return HasMatchingGameplayTag(GameplayTags_AF::StateAwakeningChain) || HasMatchingGameplayTag(GameplayTags_AF::StateAwakeningConstellation);
+	// Any hero's Awakening: every one of them is a tag under State.Awakening (until 2026-11-09 only Hans's and Gwil's were
+	// asked here, so the other ten heroes kept gaining charge during their Awakening and the HUD called a cast Awakening a refusal).
+	static const FGameplayTag Awakening = FGameplayTag::RequestGameplayTag(TEXT("State.Awakening"));
+	return HasMatchingGameplayTag(Awakening);
 }
 
 void UAbilitySystemComponent_AF::CarryLinkedDamage(UAbilitySystemComponent* FromTarget, float Damage)

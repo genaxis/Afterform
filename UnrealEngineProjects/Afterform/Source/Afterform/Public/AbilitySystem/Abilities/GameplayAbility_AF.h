@@ -77,6 +77,9 @@ public:
 	/** What the HUD says when a press started the ability but it found nothing to do (no target...). */
 	virtual FText GetFailureHint() const { return NSLOCTEXT("Afterform", "AbilityNotNow", "Can't use that now"); }
 
+	/** The states that keep this ability from starting (the HUD names the one that holds it back). */
+	const FGameplayTagContainer& GetActivationBlockedTagsForHint() const { return ActivationBlockedTags; }
+
 	/** Name of the HUD icon (texture /Game/Afterform/UI/Icons/T_Icon_<HudIcon>). */
 	FName GetHudIcon() const { return HudIcon; }
 

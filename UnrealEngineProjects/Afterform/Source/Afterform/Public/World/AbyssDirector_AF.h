@@ -131,8 +131,11 @@ private:
 	/** Flights of the void's blocks. */
 	TArray<FBlockFlight> TowerFlights;
 
-	/** Flights of the void's blocks under the floor. */
+	/** Flights of the far field's blocks. */
 	TArray<FBlockFlight> DeepFlights;
+
+	/** Far blocks that drift up and down once the field stands (indexes into DeepFlights). */
+	TArray<int32> DriftIndices;
 
 	/** Server: heroes whose fall has been given its first speed, so the fall from the Edge goes on without a stop. */
 	TSet<TWeakObjectPtr<AHeroCharacter_AF>> StartedHeroes;

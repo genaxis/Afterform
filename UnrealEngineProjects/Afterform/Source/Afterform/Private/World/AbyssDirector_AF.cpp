@@ -144,6 +144,11 @@ void AAbyssDirector_AF::BuildBlocks()
 	for (const FAbyssTower_AF& Tower : Layout.Towers)
 	{
 		const FBlockFlight Flight = MakeFlight(Tower.Center, Tower.HalfSize, Tower.Top, Tower.Bottom);
+		// One far block in twelve drifts once the field stands.
+		if (Random.FRand() < 1.0f / 12.0f)
+		{
+			DriftIndices.Add(DeepFlights.Num());
+		}
 		DeepFlights.Add(Flight);
 		DeepStart.Add(Flight.From);
 	}
@@ -199,6 +204,20 @@ void AAbyssDirector_AF::Tick(float DeltaSeconds)
 			{
 				OpenPortals();
 			}
+		}
+	}
+
+	// The void lives (2026-11-09): some far blocks drift slowly up and down. Only the look: they have no collision, every
+	// machine moves its own.
+	if (bAssembled && DriftIndices.Num() > 0)
+	{
+		const float Time = GetWorld()->GetTimeSeconds();
+		for (int32 Index = 0; Index < DriftIndices.Num(); ++Index)
+		{
+			FTransform Moved = DeepFlights[DriftIndices[Index]].To;
+			const float Phase = Index * 1.618f;
+			Moved.AddToTranslation(FVector(0.0f, 0.0f, FMath::Sin(Time * (0.12f + 0.05f * FMath::Frac(Phase)) + Phase) * 900.0f));
+			DeepBlocks->UpdateInstanceTransform(DriftIndices[Index], Moved, false, Index == DriftIndices.Num() - 1, true);
 		}
 	}
 

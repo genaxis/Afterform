@@ -214,7 +214,23 @@ AProjectile_AF* UAbilityRangedBase_AF::FireShotAlong(const FShotParameters_AF& S
 		Settings.VisualModelRotation = FRotator(0.0f, 90.0f, 0.0f);
 	}
 
-	const FTransform SpawnTransform(Direction.Rotation(), Muzzle);
+	// Point-blank (2026-11-09, found by the hero audit): a long barrel puts the muzzle past an enemy who stands close, and a
+	// shot born inside a body never touches it. When a body stands between the chest and the muzzle, the shot leaves the chest.
+	FVector Start = Muzzle;
+	const FVector Chest(Character->GetActorLocation().X, Character->GetActorLocation().Y, Muzzle.Z);
+	const FVector Near = Chest + Direction.GetSafeNormal2D() * (Character->GetSimpleCollisionRadius() + 30.0f);
+	FCollisionQueryParams CloseParams(SCENE_QUERY_STAT(PointBlank_AF), false, Character);
+	TArray<FHitResult> CloseHits;
+	Character->GetWorld()->SweepMultiByObjectType(CloseHits, Near, Muzzle, FQuat::Identity, FCollisionObjectQueryParams(ECC_Pawn), FCollisionShape::MakeSphere(FMath::Max(Shot.Radius, 20.0f)), CloseParams);
+	for (const FHitResult& Hit : CloseHits)
+	{
+		if (const ACharacterBase_AF* Other = Cast<ACharacterBase_AF>(Hit.GetActor()); Other && Other != Character && Other->IsAlive())
+		{
+			Start = Near;
+			break;
+		}
+	}
+	const FTransform SpawnTransform(Direction.Rotation(), Start);
 	AProjectile_AF* Projectile = Character->GetWorld()->SpawnActorDeferred<AProjectile_AF>(AProjectile_AF::StaticClass(), SpawnTransform, Character, Character, ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
 	if (Projectile)
 	{
