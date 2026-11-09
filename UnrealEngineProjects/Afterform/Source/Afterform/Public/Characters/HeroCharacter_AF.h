@@ -12,6 +12,7 @@ class UInputConfig_AF;
 class UVoxelAnimator_AF;
 class UPoseableMeshComponent;
 class USceneComponent;
+class AAbyssPortal_AF;
 class USpringArmComponent;
 struct FInputActionValue;
 
@@ -318,6 +319,19 @@ protected:
 	UFUNCTION(Server, Reliable)
 	void ServerPing(FVector_NetQuantize Location, AActor* Target);
 
+	/** Server: puts or takes away this player's team mark on a portal of the Abyss. */
+	UFUNCTION(Server, Reliable)
+	void ServerMarkPortal(AAbyssPortal_AF* Portal, bool bMarked);
+
+public:
+	/**
+	 * The ping aimed at a portal (owner, 2026-11-09: players mark portals themselves, for the team or only for themselves): each
+	 * press steps the mark on, none -> for the team -> only for me -> none. Returns false when the view does not point at a portal.
+	 */
+	bool TryMarkPortal(const FVector& ViewLocation, const FVector& ViewDirection, float WorldHitDistance);
+
+protected:
+
 	/** Camera boom placing the camera behind and slightly above the right shoulder. */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Afterform|Camera")
 	TObjectPtr<USpringArmComponent> CameraBoom;
@@ -440,7 +454,7 @@ protected:
 
 	/** Camera distance while aiming (normal distance is the camera boom's arm length). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Aim", meta = (ClampMin = "50"))
-	float AimArmLength = 780.0f;
+	float AimArmLength = 700.0f;
 
 	/** Camera field of view while aiming (degrees). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Aim", meta = (ClampMin = "20", ClampMax = "120"))
@@ -517,6 +531,16 @@ private:
 
 	/** Local player: distance, height and field of view of the camera for the moment (aim, boss arena, sprint, Awakening). */
 	void UpdateCameraFraming(float DeltaSeconds);
+
+	/** The player's own view: the outline setting, and the dithering of what stands between the camera and the hero. */
+	void UpdateCameraLook(float DeltaSeconds);
+
+	/** The collection the world's materials read for the dithering (MPC_Camera). */
+	UPROPERTY(Transient)
+	TObjectPtr<class UMaterialParameterCollection> CameraCollection;
+
+	/** Strength of the dithering now, 0..1 (it comes and goes softly). */
+	float DitherAlpha = 0.0f;
 
 	/** The boss whose arena holds the hero (the camera frames it), or null. */
 	const AEnemyCharacter_AF* FindFramedBoss() const;

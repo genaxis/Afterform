@@ -215,6 +215,7 @@ void AGameMode_AF::HandleHeroOutOfHealth(AHeroCharacter_AF* Hero)
 	{
 		return;
 	}
+	URunSubsystem_AF::NoteStat(Hero->GetPlayerState(), EStat_AF::Death);
 
 	// The Broken Halo takes the blow once per dimension: 1 health, a Shock of Return, and no second chance is spent.
 	APlayerState_AF* HaloPlayer = Hero->GetPlayerState<APlayerState_AF>();

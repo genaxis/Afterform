@@ -42,7 +42,8 @@ public class Afterform : ModuleRules
 				"UnrealEd",
 				"AssetRegistry",
 				"MeshDescription",
-				"StaticMeshDescription"
+				"StaticMeshDescription",
+				"RHI"
 			});
 		}
 	}

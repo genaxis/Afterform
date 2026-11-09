@@ -8,11 +8,13 @@
 #include "Core/RunSubsystem_AF.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
 #include "Math/RandomStream.h"
 #include "Net/UnrealNetwork.h"
 #include "UObject/ConstructorHelpers.h"
+#include "World/AbyssDirector_AF.h"
 #include "World/AbyssGenerator_AF.h"
 
 namespace PortalLook_AF
@@ -238,14 +240,14 @@ void AAbyssPortal_AF::BuildLook()
 	Glow->SetAttenuationRadius(Spec.bActive ? 3000.0f : 1400.0f);
 	Glow->SetIntensity(Spec.bActive ? 6000.0f : Spec.bSpent ? 150.0f : 700.0f);
 
-	if (Spec.Action != EPortalAction_AF::Enter || (Spec.bActive && !Spec.bSpent))
+	// No pillars of light in the Abyss (owner, 2026-11-09, fourth round): its portals are found by looking, over the hills of the
+	// field, and marked by the players themselves (APlayerController_AF portal marks). An exit of a dimension keeps its 400 m pillar.
+	const bool bInAbyss = Spec.Action == EPortalAction_AF::Enter || TActorIterator<AAbyssDirector_AF>(GetWorld());
+	if (!bInAbyss)
 	{
-		// 400 m of light over an exit: it stands over everything in a dimension. A portal of the Abyss has a thinner one of its
-		// world's color (2026-11-09), so the field of blocks can be crossed by sight; a passed portal has none.
-		const bool bAbyss = Spec.Action == EPortalAction_AF::Enter;
 		Beacon->SetVisibility(true);
-		Beacon->SetRelativeLocation(FVector(0.0f, 0.0f, bAbyss ? 12000.0f : 20000.0f));
-		Beacon->SetRelativeScale3D(bAbyss ? FVector(0.7f, 0.7f, 240.0f) : FVector(1.6f, 1.6f, 400.0f));
+		Beacon->SetRelativeLocation(FVector(0.0f, 0.0f, 20000.0f));
+		Beacon->SetRelativeScale3D(FVector(1.6f, 1.6f, 400.0f));
 		const FString BeamPath = FString::Printf(TEXT("/Game/Afterform/Materials/MI_Beam%s.MI_Beam%s"), *Key, *Key);
 		if (UMaterialInterface* BeamMaterial = LoadObject<UMaterialInterface>(nullptr, *BeamPath))
 		{
@@ -399,4 +401,17 @@ void AAbyssPortal_AF::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutL
 	DOREPLIFETIME(AAbyssPortal_AF, Spec);
 	DOREPLIFETIME(AAbyssPortal_AF, State);
 	DOREPLIFETIME(AAbyssPortal_AF, Charge);
+	DOREPLIFETIME(AAbyssPortal_AF, TeamMarks);
+}
+
+void AAbyssPortal_AF::SetTeamMark(int32 PlayerId, bool bMarked)
+{
+	if (bMarked)
+	{
+		TeamMarks.AddUnique(PlayerId);
+	}
+	else
+	{
+		TeamMarks.Remove(PlayerId);
+	}
 }

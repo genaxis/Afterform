@@ -11,6 +11,7 @@
 #include "UI/ControlsReference_AF.h"
 #include "Engine/World.h"
 #include "Core/SessionSubsystem_AF.h"
+#include "Framework/Application/SlateApplication.h"
 #include "HAL/IConsoleManager.h"
 #include "HAL/PlatformApplicationMisc.h"
 #include "Kismet/GameplayStatics.h"
@@ -31,6 +32,47 @@ void APlayerController_AF::ClientShowMessage_Implementation(const FText& Message
 {
 	CenterMessage = Message;
 	CenterMessageEndTime = GetWorld() ? GetWorld()->GetTimeSeconds() + Duration : 0.0f;
+}
+
+void APlayerController_AF::ClientNoteStat_Implementation(uint8 Stat, int32 Amount)
+{
+	USaveSubsystem_AF* Save = USaveSubsystem_AF::Get(this);
+	if (!Save || Stat > uint8(EStat_AF::EchoesEarned))
+	{
+		return;
+	}
+	for (const FAchievement_AF* Earned : Save->AddStat(EStat_AF(Stat), Amount))
+	{
+		ShowLocalMessage(FText::Format(NSLOCTEXT("Afterform", "AchievementEarned", "Achievement: {0}"), Earned->Name), 4.0f);
+	}
+}
+
+void APlayerController_AF::ShareNickname()
+{
+	// The nickname of the open profile (owner, 2026-11-09): the player's name on every machine of the game.
+	const USaveSubsystem_AF* Save = USaveSubsystem_AF::Get(this);
+	if (IsLocalController() && Save && Save->IsProfileSaved())
+	{
+		SetName(Save->GetNickname());
+	}
+}
+
+void APlayerController_AF::ShowLocalMessage(const FText& Message, float Duration)
+{
+	CenterMessage = Message;
+	CenterMessageEndTime = GetWorld() ? GetWorld()->GetTimeSeconds() + Duration : 0.0f;
+}
+
+void APlayerController_AF::SetPersonalMark(AActor* Portal, bool bMarked)
+{
+	if (bMarked && Portal)
+	{
+		PersonalMarks.Add(Portal);
+	}
+	else
+	{
+		PersonalMarks.Remove(Portal);
+	}
 }
 
 void APlayerController_AF::ShareReturnTree()
@@ -165,8 +207,9 @@ void APlayerController_AF::BeginPlay()
 		SessionsHandle = Sessions->OnChanged.AddUObject(this, &APlayerController_AF::OnSessionsChanged);
 	}
 
-	// A new map has a new player state: it learns again what the player has returned.
+	// A new map has a new player state: it learns again what the player has returned, and the player's name.
 	ShareReturnTree();
+	ShareNickname();
 
 	// GDD 4.2: the hero and the attack direction stay visible - no looking from under the floor or straight down.
 	if (PlayerCameraManager)
@@ -273,19 +316,76 @@ void APlayerController_AF::RunMenuLine(int32 Index, int32 Step)
 		break;
 	}
 	case EMenuCommand_AF::NewGame:
-		if (Save)
+		// A profile is named first (owner, 2026-11-09): the offered name is this computer's user name.
+		Menu.StartName(USaveSubsystem_AF::GetSuggestedNickname(), false);
+		Menu.Open(EMenuPage_AF::NewProfile, this);
+		break;
+	case EMenuCommand_AF::Rename:
+	{
+		const UProfileSave_AF* Named = Save ? Save->PeekProfile(Menu.GetPendingSlot()) : nullptr;
+		Menu.StartName(Named ? Named->Nickname : FString(), true);
+	}
+		Menu.Open(EMenuPage_AF::NewProfile, this);
+		break;
+	case EMenuCommand_AF::CreateProfile:
+	{
+		const FString Name = USaveSubsystem_AF::CleanNickname(Menu.GetTypedName()).TrimEnd();
+		if (!Save || Name.IsEmpty())
 		{
-			if (Run && Run->IsAttemptRunning())
+			break;
+		}
+		if (Menu.IsRenaming())
+		{
+			// The profile of the page is opened to be renamed; the open game stays as it is when it is the same one.
+			const int32 Keep = Save->GetActiveSlot();
+			if (Keep != Menu.GetPendingSlot())
 			{
-				Run->LeaveAttempt();
+				Save->FlushStats();
+				Save->LoadProfile(Menu.GetPendingSlot());
 			}
-			const int32 Slot = Save->CreateProfile();
-			Save->SetTitleDone(true);
-			if (Run)
+			Save->SetNickname(Name);
+			if (Keep != Menu.GetPendingSlot())
 			{
-				Run->UseProfile(Slot);
+				Save->LoadProfile(Keep);
 			}
-			UGameplayStatics::OpenLevel(this, FName(HubMap));
+			ShareNickname();
+			Menu.Open(EMenuPage_AF::Profile, this);
+			break;
+		}
+		if (Run && Run->IsAttemptRunning())
+		{
+			Run->LeaveAttempt();
+		}
+		const int32 Slot = Save->CreateProfile(Name);
+		Save->SetTitleDone(true);
+		if (Run)
+		{
+			Run->UseProfile(Slot);
+		}
+		UGameplayStatics::OpenLevel(this, FName(HubMap));
+		break;
+	}
+	case EMenuCommand_AF::OpenProfile:
+		Menu.SetPendingSlot(Item.Slot);
+		Menu.Open(EMenuPage_AF::Profile, this);
+		break;
+	case EMenuCommand_AF::OpenAchievements:
+		Menu.Open(EMenuPage_AF::Achievements, this);
+		break;
+	case EMenuCommand_AF::OpenLeaderboard:
+		Menu.Open(EMenuPage_AF::Leaderboard, this);
+		if (USessionSubsystem_AF* Sessions = USessionSubsystem_AF::Get(this))
+		{
+			Sessions->ReadLeaderboard();
+		}
+		break;
+	case EMenuCommand_AF::InviteFriends:
+		if (USessionSubsystem_AF* Sessions = USessionSubsystem_AF::Get(this))
+		{
+			if (!Sessions->InviteFriends())
+			{
+				ShowLocalMessage(NSLOCTEXT("Afterform", "InviteNeedsSteam", "Invites need the Steam overlay: Steam must be running"), 4.0f);
+			}
 		}
 		break;
 	case EMenuCommand_AF::LoadSave:
@@ -326,6 +426,7 @@ void APlayerController_AF::RunMenuLine(int32 Index, int32 Step)
 		break;
 	}
 	case EMenuCommand_AF::Host:
+	case EMenuCommand_AF::HostLocal:
 	case EMenuCommand_AF::Join:
 	case EMenuCommand_AF::JoinFound:
 	case EMenuCommand_AF::Rejoin:
@@ -334,7 +435,7 @@ void APlayerController_AF::RunMenuLine(int32 Index, int32 Step)
 			// Each player's progress lives on their own machine (GDD 23.3): playing together needs a save here too.
 			if (!Save->IsProfileSaved())
 			{
-				Save->CreateProfile();
+				Save->CreateProfile(USaveSubsystem_AF::GetSuggestedNickname());
 			}
 			Save->SetTitleDone(true);
 			if (Run)
@@ -342,12 +443,12 @@ void APlayerController_AF::RunMenuLine(int32 Index, int32 Step)
 				Run->UseProfile(Save->GetActiveSlot());
 			}
 			USessionSubsystem_AF* Sessions = USessionSubsystem_AF::Get(this);
-			if (Item.Command == EMenuCommand_AF::Host)
+			if (Item.Command == EMenuCommand_AF::Host || Item.Command == EMenuCommand_AF::HostLocal)
 			{
-				// The hub as a listen server, announced on the network once it is loaded.
+				// The hub as a listen server, announced once it is loaded: a Steam lobby, or a game of this network.
 				if (Sessions)
 				{
-					Sessions->HostGame(HubMap);
+					Sessions->HostGame(HubMap, Item.Command == EMenuCommand_AF::HostLocal);
 				}
 				else
 				{
@@ -433,6 +534,7 @@ void APlayerController_AF::StartGame(int32 Slot)
 	// The hub around the menu was built from the open save: playing that one needs no new map.
 	if (Slot == Save->GetActiveSlot() && Save->IsProfileSaved() && !Run->IsAttemptRunning())
 	{
+		ShareNickname();
 		OpenMenu(EMenuPage_AF::None);
 		return;
 	}
@@ -465,8 +567,51 @@ void APlayerController_AF::LeaveToTitle()
 	UGameplayStatics::OpenLevel(this, FName(HubMap));
 }
 
+bool APlayerController_AF::HandleMenuChar(TCHAR Typed)
+{
+	if (!Menu.IsTypingName() || Typed < 32)
+	{
+		return false;
+	}
+	Menu.TypeName(Typed);
+	Menu.Refresh(this);
+	return true;
+}
+
 bool APlayerController_AF::HandleMenuKey(const FKey& Key)
 {
+	// The nickname page: letters arrive as characters (HandleMenuChar), so letter keys never move the pick there.
+	if (Menu.IsTypingName())
+	{
+		if (Key == EKeys::BackSpace)
+		{
+			Menu.EraseName();
+			Menu.Refresh(this);
+			return true;
+		}
+		const bool bNavigation = Key == EKeys::Up || Key == EKeys::Down || Key == EKeys::Enter || Key.IsMouseButton() || Key.IsGamepadKey();
+		if (!bNavigation)
+		{
+			return true;
+		}
+	}
+	// The wheel scrolls a long list and changes nothing (owner, 2026-11-09).
+	if (Key == EKeys::MouseScrollUp || Key == EKeys::MouseScrollDown)
+	{
+		Menu.Scroll(Key == EKeys::MouseScrollUp ? -1 : 1);
+		return true;
+	}
+	// Tabs of the settings: Q / E, Tab, the shoulder buttons.
+	if (Menu.GetPage() == EMenuPage_AF::Settings)
+	{
+		const bool bPrevious = Key == EKeys::Q || Key == EKeys::Gamepad_LeftShoulder || (Key == EKeys::Tab && IsInputKeyDown(EKeys::LeftShift));
+		const bool bNext = Key == EKeys::E || Key == EKeys::Gamepad_RightShoulder || (Key == EKeys::Tab && !IsInputKeyDown(EKeys::LeftShift));
+		if (bPrevious || bNext)
+		{
+			Menu.TurnTab(bPrevious ? -1 : 1, this);
+			return true;
+		}
+	}
 	if (Menu.GetPage() == EMenuPage_AF::Join)
 	{
 		static const FKey DigitKeys[] = { EKeys::Zero, EKeys::One, EKeys::Two, EKeys::Three, EKeys::Four, EKeys::Five, EKeys::Six, EKeys::Seven, EKeys::Eight, EKeys::Nine };
@@ -502,12 +647,12 @@ bool APlayerController_AF::HandleMenuKey(const FKey& Key)
 			return true;
 		}
 	}
-	if (Key == EKeys::Up || Key == EKeys::W || Key == EKeys::Gamepad_DPad_Up || Key == EKeys::Gamepad_LeftStick_Up || Key == EKeys::MouseScrollUp)
+	if (Key == EKeys::Up || Key == EKeys::W || Key == EKeys::Gamepad_DPad_Up || Key == EKeys::Gamepad_LeftStick_Up)
 	{
 		Menu.Move(-1);
 		return true;
 	}
-	if (Key == EKeys::Down || Key == EKeys::S || Key == EKeys::Gamepad_DPad_Down || Key == EKeys::Gamepad_LeftStick_Down || Key == EKeys::MouseScrollDown)
+	if (Key == EKeys::Down || Key == EKeys::S || Key == EKeys::Gamepad_DPad_Down || Key == EKeys::Gamepad_LeftStick_Down)
 	{
 		Menu.Move(1);
 		return true;
@@ -516,7 +661,7 @@ bool APlayerController_AF::HandleMenuKey(const FKey& Key)
 	const bool bRight = Key == EKeys::Right || Key == EKeys::D || Key == EKeys::Gamepad_DPad_Right || Key == EKeys::Gamepad_LeftStick_Right;
 	if ((bLeft || bRight) && Menu.GetPage() == EMenuPage_AF::Controls)
 	{
-		Menu.TurnControlsTab(bLeft ? -1 : 1, this);
+		Menu.TurnTab(bLeft ? -1 : 1, this);
 		return true;
 	}
 	if ((bLeft || bRight) && Menu.GetItems().IsValidIndex(Menu.GetSelected()) && Menu.GetItems()[Menu.GetSelected()].bAdjustable)
@@ -532,7 +677,7 @@ bool APlayerController_AF::HandleMenuKey(const FKey& Key)
 	if ((Key == EKeys::Delete || Key == EKeys::Gamepad_FaceButton_Top) && Menu.GetPage() == EMenuPage_AF::Saves && Menu.GetItems().IsValidIndex(Menu.GetSelected()))
 	{
 		const FMenuItem_AF& Item = Menu.GetItems()[Menu.GetSelected()];
-		if (Item.Command == EMenuCommand_AF::LoadSave)
+		if (Item.Command == EMenuCommand_AF::OpenProfile)
 		{
 			Menu.SetPendingSlot(Item.Slot);
 			Menu.Open(EMenuPage_AF::ConfirmDelete, this);
@@ -547,6 +692,26 @@ bool APlayerController_AF::HandleMenuKey(const FKey& Key)
 		{
 			return true;
 		}
+		// A tab of the page.
+		for (int32 Tab = 0; Key == EKeys::LeftMouseButton && Tab < Menu.TabBoxes.Num(); ++Tab)
+		{
+			if (Menu.TabBoxes[Tab].bIsValid && Menu.TabBoxes[Tab].IsInside(FVector2D(MouseX, MouseY)))
+			{
+				Menu.SetTab(Tab, this);
+				return true;
+			}
+		}
+		// The bar of a slider: the value goes where the mouse is, and follows it while the button is held.
+		for (int32 Index = 0; Key == EKeys::LeftMouseButton && Index < Menu.SliderBoxes.Num(); ++Index)
+		{
+			if (Menu.SliderBoxes[Index].bIsValid && Menu.SliderBoxes[Index].ExpandBy(FVector2D(4.0f, 6.0f)).IsInside(FVector2D(MouseX, MouseY)))
+			{
+				DraggedSlider = Index;
+				Menu.Select(Index);
+				DragSlider();
+				return true;
+			}
+		}
 		for (int32 Index = 0; Index < Menu.ItemBoxes.Num(); ++Index)
 		{
 			if (!Menu.ItemBoxes[Index].IsInside(FVector2D(MouseX, MouseY)))
@@ -556,7 +721,7 @@ bool APlayerController_AF::HandleMenuKey(const FKey& Key)
 			const FMenuItem_AF& Item = Menu.GetItems()[Index];
 			if (Key == EKeys::RightMouseButton)
 			{
-				if (Item.Command == EMenuCommand_AF::LoadSave)
+				if (Item.Command == EMenuCommand_AF::OpenProfile)
 				{
 					Menu.SetPendingSlot(Item.Slot);
 					Menu.Open(EMenuPage_AF::ConfirmDelete, this);
@@ -643,8 +808,13 @@ void APlayerController_AF::SetFreeCursor(bool bShow)
 	}
 	bFreeCursor = bShow;
 	bShowMouseCursor = bShow;
-	// The look input is a counter: one "ignore" while the cursor is out, taken back when it hides.
-	SetIgnoreLookInput(bShow);
+	// The look input is a counter elsewhere in the engine; here it is set outright, so no press order can leave it stuck
+	// (owner, 2026-11-09: many quick Alt presses once left the cursor out and the game without the mouse).
+	ResetIgnoreLookInput();
+	if (bShow)
+	{
+		SetIgnoreLookInput(true);
+	}
 	if (bShow)
 	{
 		// Game and UI: keys and clicks still reach the hero, and the cursor stays visible while a button is held.
@@ -656,6 +826,67 @@ void APlayerController_AF::SetFreeCursor(bool bShow)
 	else
 	{
 		SetInputMode(FInputModeGameOnly());
+	}
+}
+
+void APlayerController_AF::PlayerTick(float DeltaTime)
+{
+	Super::PlayerTick(DeltaTime);
+	if (!IsLocalController())
+	{
+		return;
+	}
+
+	// Left Alt by its real state (owner, 2026-11-09): a release lost to another window or to quick presses never leaves the
+	// cursor out; a pinned cursor (a short tap) stays until the next press, a menu keeps it out anyway.
+	const bool bAltHeld = FSlateApplication::IsInitialized() && FSlateApplication::Get().GetModifierKeys().IsLeftAltDown();
+	if (!bAltHeld && FreeCursorPressTime >= 0.0 && FPlatformTime::Seconds() - FreeCursorPressTime > FreeCursorTapTime)
+	{
+		FreeCursorPressTime = -1.0;
+	}
+	const bool bWanted = Menu.IsOpen() || bFreeCursorPinned || bAltHeld;
+	if (bWanted != bFreeCursor)
+	{
+		SetFreeCursor(bWanted);
+	}
+
+	// A slider follows the mouse while its button is held.
+	if (DraggedSlider != INDEX_NONE)
+	{
+		if (Menu.IsOpen() && IsInputKeyDown(EKeys::LeftMouseButton))
+		{
+			DragSlider();
+		}
+		else
+		{
+			DraggedSlider = INDEX_NONE;
+		}
+	}
+
+	// Time played counts for the open profile, outside the main menu.
+	if (USaveSubsystem_AF* Save = USaveSubsystem_AF::Get(this))
+	{
+		if (Save->IsTitleDone() && !IsPaused())
+		{
+			Save->AddPlayTime(DeltaTime);
+		}
+	}
+}
+
+void APlayerController_AF::DragSlider()
+{
+	if (!Menu.GetItems().IsValidIndex(DraggedSlider) || !Menu.SliderBoxes.IsValidIndex(DraggedSlider) || !Menu.SliderBoxes[DraggedSlider].bIsValid)
+	{
+		DraggedSlider = INDEX_NONE;
+		return;
+	}
+	float MouseX = 0.0f;
+	float MouseY = 0.0f;
+	if (GetMousePosition(MouseX, MouseY))
+	{
+		const FBox2D& Bar = Menu.SliderBoxes[DraggedSlider];
+		MenuSettings_AF::SetFraction(Menu.GetItems()[DraggedSlider].Command, (MouseX - Bar.Min.X) / FMath::Max(Bar.GetSize().X, 1.0f), this);
+		Menu.Refresh(this);
 	}
 }
 
@@ -704,6 +935,7 @@ bool APlayerController_AF::InputKey(const FInputKeyEventArgs& Params)
 	}
 	if (Params.Key == EKeys::LeftAlt)
 	{
+		// Presses only pin or unpin; whether the cursor is out is decided every frame from the real key (PlayerTick).
 		const double Now = FPlatformTime::Seconds();
 		if (Params.Event == IE_Pressed)
 		{
@@ -711,20 +943,18 @@ bool APlayerController_AF::InputKey(const FInputKeyEventArgs& Params)
 			{
 				bFreeCursorPinned = false;
 				FreeCursorPressTime = -1.0;
-				SetFreeCursor(false);
 			}
 			else
 			{
 				FreeCursorPressTime = Now;
-				SetFreeCursor(true);
 			}
 		}
 		else if (Params.Event == IE_Released && FreeCursorPressTime >= 0.0)
 		{
 			bFreeCursorPinned = Now - FreeCursorPressTime < FreeCursorTapTime;
 			FreeCursorPressTime = -1.0;
-			SetFreeCursor(bFreeCursorPinned);
 		}
+		SetFreeCursor(Menu.IsOpen() || bFreeCursorPinned || (Params.Event != IE_Released && FreeCursorPressTime >= 0.0));
 		return true;
 	}
 

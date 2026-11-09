@@ -12,6 +12,8 @@ Running it again re-imports everything over the existing assets.
 
 import os
 
+import sys
+
 import unreal
 
 PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -234,6 +236,10 @@ def create_voxel_material():
         raise RuntimeError("M_Voxel: the vertex color is not connected to the base color")
 
     material.set_editor_property("used_with_skeletal_mesh", True)
+    # Bodies between the camera and the hero are dithered away like walls (Tools/CameraLook.py, 2026-11-09).
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import CameraLook
+    CameraLook.add_occlusion_dither(material)
     material_library.recompile_material(material)
     asset_library.save_loaded_asset(material)
     log("Material " + path)

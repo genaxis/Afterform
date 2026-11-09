@@ -41,12 +41,14 @@ PadInput_AF::EPromptDevice PadInput_AF::GetPromptDevice(const APlayerController*
 
 float PadInput_AF::GetDeadZone()
 {
-	return FMath::Clamp(PadInputValues_AF::CVarDeadZone.GetValueOnGameThread(), 0.0f, 0.5f);
+	// 0-100% on the menu slider (owner, 2026-11-09); a full dead zone leaves only the last hair of the stick (0.98).
+	return FMath::Clamp(PadInputValues_AF::CVarDeadZone.GetValueOnGameThread(), 0.0f, 0.98f);
 }
 
 float PadInput_AF::GetLookSpeed()
 {
-	return FMath::Clamp(PadInputValues_AF::CVarLookSpeed.GetValueOnGameThread(), 0.2f, 3.0f);
+	// 0-200% on the menu slider (owner, 2026-11-09): 0 stops the stick camera.
+	return FMath::Clamp(PadInputValues_AF::CVarLookSpeed.GetValueOnGameThread(), 0.0f, 3.0f);
 }
 
 bool PadInput_AF::IsLookInverted()

@@ -42,6 +42,13 @@ public:
 	UFUNCTION(Client, Reliable)
 	void ClientNoteFinale();
 
+	/** The host: something this player did counts in the profile on this machine (EStat_AF as a byte); a new achievement is announced. */
+	UFUNCTION(Client, Reliable)
+	void ClientNoteStat(uint8 Stat, int32 Amount);
+
+	/** The player's name of this machine's profile reaches the server (the other players see it). */
+	void ShareNickname();
+
 	/**
 	 * The host moves the team to another map: the view sinks into the dark of the void over Seconds and stays so through
 	 * the load; the next map clears it (owner, 2026-11-09: the fall into the Abyss and every portal are one motion, never a cut).
@@ -54,6 +61,23 @@ public:
 
 	/** Server: a leaving player's hero is written down as it is before it goes (GDD 22.13: a rejoin brings it back so, never fresher). */
 	virtual void PawnLeavingGame() override;
+
+	/** A typed character (UGameViewport_AF): the nickname page writes it; true when it was used. */
+	bool HandleMenuChar(TCHAR Typed);
+
+	virtual void PlayerTick(float DeltaTime) override;
+
+	/** Shows a message on this machine only (no network): the same place as ClientShowMessage. */
+	void ShowLocalMessage(const FText& Message, float Duration);
+
+	/** True when the player at this machine marked a portal only for themselves (nobody else sees it). */
+	bool HasPersonalMark(const AActor* Portal) const { return Portal && PersonalMarks.Contains(Portal); }
+
+	/** Puts or takes away a mark only this player sees. */
+	void SetPersonalMark(AActor* Portal, bool bMarked);
+
+	/** The portals this player marked for themselves (dead ones are skipped by the HUD). */
+	const TSet<TWeakObjectPtr<AActor>>& GetPersonalMarks() const { return PersonalMarks; }
 
 	/** Text of the current center-screen message. */
 	const FText& GetCenterMessage() const { return CenterMessage; }
@@ -226,6 +250,12 @@ private:
 	/** Keys of the open menu; true if the key was used by it. */
 	bool HandleMenuKey(const FKey& Key);
 
+	/** The line of the slider the mouse drags (INDEX_NONE = none). */
+	int32 DraggedSlider = INDEX_NONE;
+
+	/** Puts the dragged slider where the mouse is. */
+	void DragSlider();
+
 	/** Plays a save: opens it and starts the Interworld (or just closes the menu when that save is already in play). */
 	void StartGame(int32 Slot);
 
@@ -234,4 +264,7 @@ private:
 
 	/** The map of the Interworld, where every game starts. */
 	static const TCHAR* HubMap;
+
+	/** Portals the player at this machine marked only for themselves (local, never sent). */
+	TSet<TWeakObjectPtr<AActor>> PersonalMarks;
 };

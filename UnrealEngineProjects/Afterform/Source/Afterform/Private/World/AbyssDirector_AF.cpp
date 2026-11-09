@@ -69,6 +69,7 @@ AAbyssDirector_AF::AAbyssDirector_AF()
 	RubbleBlocks = MakeBlocks(TEXT("RubbleBlocks"));
 	TowerBlocks = MakeBlocks(TEXT("TowerBlocks"));
 	DeepBlocks = MakeBlocks(TEXT("DeepBlocks"));
+	DriftBlocks = MakeBlocks(TEXT("DriftBlocks"));
 }
 
 void AAbyssDirector_AF::BeginPlay()
@@ -87,6 +88,7 @@ void AAbyssDirector_AF::BeginPlay()
 	Paint(RubbleBlocks, TEXT("/Game/Afterform/Materials/MI_BetweenStone.MI_BetweenStone"));
 	Paint(TowerBlocks, TEXT("/Game/Afterform/Materials/MI_AbyssTower.MI_AbyssTower"));
 	Paint(DeepBlocks, TEXT("/Game/Afterform/Materials/MI_AbyssTower.MI_AbyssTower"));
+	Paint(DriftBlocks, TEXT("/Game/Afterform/Materials/MI_AbyssTower.MI_AbyssTower"));
 
 	if (HasAuthority())
 	{
@@ -134,6 +136,7 @@ void AAbyssDirector_AF::BuildBlocks()
 	TArray<FTransform> StoneStart;
 	TArray<FTransform> SeamStart;
 	TArray<FTransform> DeepStart;
+	TArray<FTransform> DriftStart;
 	for (const FAbyssBlock_AF& Block : Layout.Blocks)
 	{
 		// The landing and the portal bases are the lighter stone: the eye finds the places that matter.
@@ -144,17 +147,15 @@ void AAbyssDirector_AF::BuildBlocks()
 	for (const FAbyssTower_AF& Tower : Layout.Towers)
 	{
 		const FBlockFlight Flight = MakeFlight(Tower.Center, Tower.HalfSize, Tower.Top, Tower.Bottom);
-		// One far block in twelve drifts once the field stands.
-		if (Random.FRand() < 1.0f / 12.0f)
-		{
-			DriftIndices.Add(DeepFlights.Num());
-		}
-		DeepFlights.Add(Flight);
-		DeepStart.Add(Flight.From);
+		// One far block in twelve drifts once the field stands; it has no collision (it moves), every other block is solid.
+		const bool bDrifts = Random.FRand() < 1.0f / 12.0f;
+		(bDrifts ? DriftFlights : DeepFlights).Add(Flight);
+		(bDrifts ? DriftStart : DeepStart).Add(Flight.From);
 	}
 	StoneBlocks->AddInstances(StoneStart, false);
 	SeamBlocks->AddInstances(SeamStart, false);
 	DeepBlocks->AddInstances(DeepStart, false);
+	DriftBlocks->AddInstances(DriftStart, false);
 }
 
 void AAbyssDirector_AF::MoveBlocks(UInstancedStaticMeshComponent* Blocks, const TArray<FBlockFlight>& Flights, float Time)
@@ -190,11 +191,12 @@ void AAbyssDirector_AF::Tick(float DeltaSeconds)
 		MoveBlocks(RubbleBlocks, RubbleFlights, Shown);
 		MoveBlocks(TowerBlocks, TowerFlights, Shown);
 		MoveBlocks(DeepBlocks, DeepFlights, Shown);
+		MoveBlocks(DriftBlocks, DriftFlights, Shown);
 		if (bDone)
 		{
 			// Activation: the floor becomes solid only now, moving blocks never carry bodies.
 			bAssembled = true;
-			for (UInstancedStaticMeshComponent* Blocks : { StoneBlocks.Get(), SeamBlocks.Get(), TowerBlocks.Get() })
+			for (UInstancedStaticMeshComponent* Blocks : { StoneBlocks.Get(), SeamBlocks.Get(), TowerBlocks.Get(), DeepBlocks.Get() })
 			{
 				Blocks->SetCollisionProfileName(TEXT("BlockAll"));
 				Blocks->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
@@ -209,15 +211,15 @@ void AAbyssDirector_AF::Tick(float DeltaSeconds)
 
 	// The void lives (2026-11-09): some far blocks drift slowly up and down. Only the look: they have no collision, every
 	// machine moves its own.
-	if (bAssembled && DriftIndices.Num() > 0)
+	if (bAssembled && DriftFlights.Num() > 0)
 	{
 		const float Time = GetWorld()->GetTimeSeconds();
-		for (int32 Index = 0; Index < DriftIndices.Num(); ++Index)
+		for (int32 Index = 0; Index < DriftFlights.Num(); ++Index)
 		{
-			FTransform Moved = DeepFlights[DriftIndices[Index]].To;
+			FTransform Moved = DriftFlights[Index].To;
 			const float Phase = Index * 1.618f;
 			Moved.AddToTranslation(FVector(0.0f, 0.0f, FMath::Sin(Time * (0.12f + 0.05f * FMath::Frac(Phase)) + Phase) * 900.0f));
-			DeepBlocks->UpdateInstanceTransform(DriftIndices[Index], Moved, false, Index == DriftIndices.Num() - 1, true);
+			DriftBlocks->UpdateInstanceTransform(Index, Moved, false, Index == DriftFlights.Num() - 1, true);
 		}
 	}
 

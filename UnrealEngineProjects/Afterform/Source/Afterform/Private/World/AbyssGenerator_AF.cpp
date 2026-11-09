@@ -22,14 +22,36 @@ namespace AbyssRules_AF
 	static constexpr int32 PortalNearCells = 12;
 	static constexpr int32 PortalSpacingCells = 10;
 
-	/** Height steps between a block and the one it is reached from (cm): a hero climbs 3.5 m and drops 4 m back up the same way. */
+	/** Height steps between a block and the one it is reached from (cm): a hero climbs 3.5 m, and the same 3.5 m back up (the hills are higher since 2026-11-09). */
 	static constexpr float MaxStepUp = 350.0f;
-	static constexpr float MaxStepDown = 400.0f;
+	static constexpr float MaxStepDown = 350.0f;
 
-	/** The land of the field: hills and valleys of about +-18 m over about 150 m, and each block's own jitter. */
-	static constexpr float HillHeight = 2400.0f;
+	/**
+	 * The land of the field: hills and valleys of about +-30 m over about 150 m, and each block's own jitter. Raised tables (mesas,
+	 * MesaHeight more where the second noise is high) stand between the landing and the portals (owner, 2026-11-09, fourth round:
+	 * heights, so the player really looks for the portals). The growth from the landing still keeps every step within a climb.
+	 */
+	static constexpr float HillHeight = 3000.0f;
 	static constexpr float HillCells = 30.0f;
 	static constexpr float BlockJitter = 320.0f;
+	static constexpr float MesaHeight = 3200.0f;
+	static constexpr float MesaCells = 22.0f;
+
+	/**
+	 * A block is a stone, not a column (owner, 2026-11-09, fourth round): its height is about its width (ThicknessPerWidth of the
+	 * larger side, jittered by ThicknessJitter), never under MinThickness or over MaxThickness (cm). Its sides differ at most x2.
+	 */
+	static constexpr float ThicknessPerWidth = 1.1f;
+	static constexpr float ThicknessJitter = 0.35f;
+	static constexpr float MinThickness = 700.0f;
+	static constexpr float MaxThickness = 2600.0f;
+
+	/** Thickness of a block whose larger side is Cells long. */
+	static float MakeThickness(int32 Cells, FRandomStream& Random)
+	{
+		const float Width = Cells * 500.0f * ThicknessPerWidth;
+		return FMath::Clamp(Width * (1.0f + Random.FRandRange(-ThicknessJitter, ThicknessJitter)), MinThickness, MaxThickness);
+	}
 
 	/** Share of the field left empty: a few holes into the dark. */
 	static constexpr float HoleChance = 0.03f;
@@ -243,7 +265,7 @@ FAbyssLayout_AF AbyssGenerator_AF::Build(int32 Seed, float Instability)
 		Order.Swap(Index, Random.RandHelper(Index + 1));
 	}
 	TSet<FIntPoint> Holes;
-	const int32 Sizes[] = { 1, 2, 2, 3, 3, 3 };
+	const int32 Sizes[] = { 1, 2, 2, 2, 3, 3 };
 	for (const FIntPoint& Cell : Order)
 	{
 		if (Layout.CellBlocks.Contains(Cell) || Holes.Contains(Cell))
@@ -255,7 +277,13 @@ FAbyssLayout_AF AbyssGenerator_AF::Build(int32 Seed, float Instability)
 			Holes.Add(Cell);
 			continue;
 		}
-		FIntPoint Size(Sizes[Random.RandHelper(UE_ARRAY_COUNT(Sizes))], Sizes[Random.RandHelper(UE_ARRAY_COUNT(Sizes))]);
+		// One side drawn, the other within one cell of it: squares and short slabs, no long bars.
+		const int32 Side = Sizes[Random.RandHelper(UE_ARRAY_COUNT(Sizes))];
+		FIntPoint Size(Side, FMath::Clamp(Side + Random.RandRange(-1, 1), 1, 3));
+		if (Random.FRand() < 0.5f)
+		{
+			Size = FIntPoint(Size.Y, Size.X);
+		}
 		while (!IsFree(Cell, Size, Holes) && (Size.X > 1 || Size.Y > 1))
 		{
 			Size = Size.X >= Size.Y ? FIntPoint(Size.X - 1, Size.Y) : FIntPoint(Size.X, Size.Y - 1);
@@ -268,10 +296,16 @@ FAbyssLayout_AF AbyssGenerator_AF::Build(int32 Seed, float Instability)
 
 	// Heights: grown out from the landing so every block is reached from the one before it within a hero's climb; the hills of
 	// the noise pull the heights, each block adds its own jitter.
-	const float Origin = Noise(Seed, 0.0f, 0.0f) * HillHeight;
-	const auto Target = [Seed, Origin](const FVector2D& Where)
+	const auto Land = [Seed](float X, float Y)
 	{
-		return Noise(Seed, Where.X / AbyssGenerator_AF::CellSize, Where.Y / AbyssGenerator_AF::CellSize) * HillHeight - Origin;
+		// A mesa rises where the second noise is high, with steep but climbable sides (the growth below turns them into stairs).
+		const float Mesa = FMath::SmoothStep(0.15f, 0.4f, Noise(Seed * 31 + 7, X * HillCells / MesaCells, Y * HillCells / MesaCells));
+		return Noise(Seed, X, Y) * HillHeight + Mesa * MesaHeight;
+	};
+	const float Origin = Land(0.0f, 0.0f);
+	const auto Target = [&Land, Origin](const FVector2D& Where)
+	{
+		return Land(Where.X / AbyssGenerator_AF::CellSize, Where.Y / AbyssGenerator_AF::CellSize) - Origin;
 	};
 	TArray<bool> Done;
 	Done.Init(false, Layout.Blocks.Num());
@@ -311,7 +345,7 @@ FAbyssLayout_AF AbyssGenerator_AF::Build(int32 Seed, float Instability)
 		{
 			Block.Top = FMath::GridSnap(Target(Block.GetCenter()), 50.0f);
 		}
-		Block.Bottom = Block.Top - Random.FRandRange(9000.0f, 30000.0f);
+		Block.Bottom = Block.Top - MakeThickness(FMath::Max(Block.Size.X, Block.Size.Y), Random);
 	}
 	for (FAbyssPortalSite_AF& Site : Layout.Portals)
 	{
@@ -331,9 +365,11 @@ FAbyssLayout_AF AbyssGenerator_AF::Build(int32 Seed, float Instability)
 			}
 			FAbyssTower_AF Tower;
 			Tower.Center = CellToWorld(FIntPoint(GridX, GridY));
-			Tower.HalfSize = FVector2D(Far.RandRange(1, 3), Far.RandRange(1, 3)) * CellSize * 0.5f;
+			const int32 Side = Far.RandRange(1, 3);
+			const int32 Other = FMath::Clamp(Side + Far.RandRange(-1, 1), 1, 3);
+			Tower.HalfSize = FVector2D(Side, Other) * CellSize * 0.5f;
 			Tower.Top = Target(Tower.Center) + Far.FRandRange(-600.0f, 900.0f);
-			Tower.Bottom = Tower.Top - Far.FRandRange(9000.0f, 30000.0f);
+			Tower.Bottom = Tower.Top - MakeThickness(FMath::Max(Side, Other), Far);
 			Layout.Towers.Add(Tower);
 		}
 	}

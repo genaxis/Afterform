@@ -152,6 +152,25 @@ protected:
 	/** Ping markers in the world, clamped to the screen edge when off-screen (GDD 21.8). */
 	void DrawWorldPings(const AHeroCharacter_AF* Hero);
 
+	/** A portal of the Abyss a player marked: where, in which color, and whose (owner, 2026-11-09). */
+	struct FPortalMark_AF
+	{
+		/** Middle of the portal. */
+		FVector Location = FVector::ZeroVector;
+
+		/** Color of the player who marked it for the team, or white for a personal mark. */
+		FLinearColor Color = FLinearColor::White;
+
+		/** Who marked it ("mine" for a personal mark). */
+		FString Label;
+	};
+
+	/** The marked portals the player at this machine sees: personal marks and every team mark. */
+	TArray<FPortalMark_AF> GatherPortalMarks() const;
+
+	/** Marked portals in the world: a diamond over the portal with the name and distance, or on the screen edge. */
+	void DrawPortalMarks(const AHeroCharacter_AF* Hero);
+
 	/** Boss bar under the compass while a mini-boss or boss is engaged: health with phase marks, phase, anchors. */
 	void DrawBossBar(const AHeroCharacter_AF* Hero);
 
@@ -264,6 +283,9 @@ protected:
 
 	/** Framed panel: dark outline with cut corners, colored bevel, translucent fill. Sizes in screen pixels. */
 	void DrawFrame(float X, float Y, float Width, float Height, const FLinearColor& Border, const FLinearColor& Fill);
+
+	/** A 15 x 9 pixel flag of a language ("en", "ru") at X, Y with Pixel screen pixels per flag pixel. */
+	void DrawFlag(const FString& Code, float X, float Y, int32 Pixel);
 
 	/** Pixel bar with outline, highlight, an optional "recent loss" ghost part and segment ticks. */
 	void DrawPixelBar(float X, float Y, float Width, float Height, float Fraction, const FLinearColor& Color, float GhostFraction = 0.0f, float SegmentFraction = 0.0f);

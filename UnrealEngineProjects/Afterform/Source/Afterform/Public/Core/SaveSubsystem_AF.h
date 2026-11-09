@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Core/Achievements_AF.h"
 #include "Core/SaveData_AF.h"
 #include "Engine/EngineBaseTypes.h"
 #include "Subsystems/GameInstanceSubsystem.h"
@@ -37,8 +38,42 @@ public:
 	/** Opens a profile and remembers it as the one the next launch continues. */
 	void OpenProfile(int32 Slot);
 
-	/** Starts a new save in the next free slot (there is no limit), writes it and opens it; returns its slot. */
-	int32 CreateProfile();
+	/** Starts a new profile in the next free slot (there is no limit), named Nickname, writes it and opens it; returns its slot. */
+	int32 CreateProfile(const FString& Nickname = FString());
+
+	/** A profile to read (the profile page): the open one, or its file read once; null when there is none. */
+	const UProfileSave_AF* PeekProfile(int32 Slot);
+
+	/** The name of the open profile as players see it: its nickname, or "Profile N" for a profile never named. */
+	FString GetNickname() const;
+
+	/** The name of a profile line of the list. */
+	static FString GetEntryName(const FProfileEntry_AF& Entry);
+
+	/** A name offered for a new profile: this computer's user name (the player changes it). */
+	static FString GetSuggestedNickname();
+
+	/** Cleans a typed name: letters, digits, single spaces and - _ . only, at most MaxNicknameLength. */
+	static FString CleanNickname(const FString& Typed);
+
+	/** The longest nickname. */
+	static constexpr int32 MaxNicknameLength = 20;
+
+	/** Renames the open profile and writes it. */
+	void SetNickname(const FString& Nickname);
+
+	/**
+	 * Counts an event in the open profile's statistics and gives the achievements it reached (owner, 2026-11-09). The file is
+	 * written later (FlushStats): at a map change, at the end of an attempt, when the game closes, or a minute later.
+	 * Returns the achievements earned by it.
+	 */
+	TArray<const FAchievement_AF*> AddStat(EStat_AF Stat, int32 Amount = 1);
+
+	/** Adds playing time to the open profile. */
+	void AddPlayTime(float Seconds);
+
+	/** Writes the open profile when its statistics changed since the last write. */
+	void FlushStats();
 
 	/** Removes a save and its unfinished attempt for good; when it was the open one, the newest other save opens. */
 	void DeleteProfile(int32 Slot);
@@ -118,6 +153,25 @@ private:
 
 	/** True once the main menu was passed in this launch. */
 	bool bTitleDone = false;
+
+	/** True when the statistics changed and the profile has not been written since. */
+	bool bStatsDirty = false;
+
+	/** Real time of the last write of the statistics. */
+	double LastStatsWrite = 0.0;
+
+	/** A map is about to load: the statistics are written first. */
+	void HandlePreLoadMap(const FString& MapName);
+
+	/** Handle of the map delegate. */
+	FDelegateHandle PreLoadMapHandle;
+
+	/** The last profile read by PeekProfile that is not the open one. */
+	UPROPERTY(Transient)
+	TObjectPtr<UProfileSave_AF> Peeked;
+
+	/** Its slot. */
+	int32 PeekedSlot = 0;
 
 	/** The list of profiles. */
 	UPROPERTY(Transient)

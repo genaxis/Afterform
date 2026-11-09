@@ -129,18 +129,67 @@ bool FMenuTest_AF::RunTest(const FString& Parameters)
 		TestTrue(TEXT("Continue is open when saves exist"), Controller->GetMenu().GetItems()[0].bEnabled);
 		TestTrue(TEXT("The menu pauses single player"), Controller->IsPaused());
 		Controller->RunMenuLine(2);
-		TestTrue(TEXT("Load game opens the list of saves"), Controller->GetMenu().GetPage() == EMenuPage_AF::Saves);
-		TestEqual(TEXT("The list shows four saves and Back"), Controller->GetMenu().GetItems().Num(), 5);
+		TestTrue(TEXT("Profiles opens the list of profiles"), Controller->GetMenu().GetPage() == EMenuPage_AF::Saves);
+		TestEqual(TEXT("The list shows four profiles and Back"), Controller->GetMenu().GetItems().Num(), 5);
+		// A profile's page: play, statistics, achievements, rename, remove (owner, 2026-11-09).
+		Controller->RunMenuLine(0);
+		TestTrue(TEXT("A profile line opens its page"), Controller->GetMenu().GetPage() == EMenuPage_AF::Profile);
+		TestTrue(TEXT("The page plays the profile first"), Controller->GetMenu().GetItems()[0].Command == EMenuCommand_AF::LoadSave);
+		TestTrue(TEXT("The page lists statistics"), Controller->GetMenu().GetItems().Num() > 10);
+		Controller->OpenMenu(Controller->GetMenu().GetParentPage());
 		Controller->OpenMenu(Controller->GetMenu().GetParentPage());
 		TestTrue(TEXT("Back returns to the main menu"), Controller->GetMenu().GetPage() == EMenuPage_AF::Title);
 		Controller->RunMenuLine(4);
 		TestTrue(TEXT("Settings open"), Controller->GetMenu().GetPage() == EMenuPage_AF::Settings);
+		TestEqual(TEXT("Settings have five tabs"), Controller->GetMenu().GetTabCount(), 5);
+		Controller->GetMenu().SetTab(2, Controller);
 		IConsoleVariable* Numbers = IConsoleManager::Get().FindConsoleVariable(TEXT("Afterform.DamageNumbers"));
 		const int32 Before = Numbers->GetInt();
-		Controller->RunMenuLine(6, 1);
-		TestNotEqual(TEXT("A setting changes with the arrows"), Numbers->GetInt(), Before);
-		Controller->RunMenuLine(6, 1);
+		Controller->RunMenuLine(2, 1);
+		TestNotEqual(TEXT("A setting of the Interface tab changes with the arrows"), Numbers->GetInt(), Before);
+		Controller->RunMenuLine(2, 1);
 		TestEqual(TEXT("And back"), Numbers->GetInt(), Before);
+		TestFalse(TEXT("The language line carries a flag"), Controller->GetMenu().GetItems()[0].Flag.IsEmpty());
+
+		// Sliders: the dead zone runs 0-100%, the stick camera speed 0-200% (owner, 2026-11-09).
+		Controller->GetMenu().SetTab(1, Controller);
+		IConsoleVariable* DeadZone = IConsoleManager::Get().FindConsoleVariable(TEXT("Afterform.Pad.DeadZone"));
+		IConsoleVariable* LookSpeed = IConsoleManager::Get().FindConsoleVariable(TEXT("Afterform.Pad.LookSpeed"));
+		const float DeadZoneBefore = DeadZone->GetFloat();
+		const float LookBefore = LookSpeed->GetFloat();
+		TestTrue(TEXT("The dead zone is a slider"), Controller->GetMenu().GetItems()[1].bSlider && Controller->GetMenu().GetItems()[2].bSlider);
+		MenuSettings_AF::SetFraction(EMenuCommand_AF::PadDeadZone, 1.0f, Controller);
+		TestEqual(TEXT("The dead zone reaches 100%"), DeadZone->GetFloat(), 1.0f);
+		MenuSettings_AF::SetFraction(EMenuCommand_AF::PadDeadZone, 0.0f, Controller);
+		TestEqual(TEXT("...and 0%"), DeadZone->GetFloat(), 0.0f);
+		MenuSettings_AF::SetFraction(EMenuCommand_AF::PadLookSpeed, 1.0f, Controller);
+		TestEqual(TEXT("The stick camera speed reaches 200%"), LookSpeed->GetFloat(), 2.0f);
+		DeadZone->Set(DeadZoneBefore, ECVF_SetByConsole);
+		LookSpeed->Set(LookBefore, ECVF_SetByConsole);
+
+		// The wheel never changes the pick of a short page (it fought the mouse).
+		const int32 Picked = Controller->GetMenu().GetSelected();
+		Controller->GetMenu().Scroll(1);
+		TestEqual(TEXT("The wheel leaves the pick of a short page"), Controller->GetMenu().GetSelected(), Picked);
+
+		// A new profile is named; the nickname is what the others see; statistics and achievements count.
+		Controller->OpenMenu(EMenuPage_AF::Title);
+		Controller->RunMenuLine(1);
+		TestTrue(TEXT("New profile asks for a nickname"), Controller->GetMenu().GetPage() == EMenuPage_AF::NewProfile);
+		Controller->GetMenu().StartName(TEXT(""), false);
+		for (const TCHAR Letter : FString(TEXT("Hans 01")))
+		{
+			Controller->HandleMenuChar(Letter);
+		}
+		TestEqual(TEXT("The typed nickname"), Controller->GetMenu().GetTypedName(), FString(TEXT("Hans 01")));
+		TestEqual(TEXT("A nickname is cleaned"), USaveSubsystem_AF::CleanNickname(TEXT("  <Ab>  c!")), FString(TEXT("Ab c")));
+		const int32 Named = Save->CreateProfile(TEXT("Hans 01"));
+		TestEqual(TEXT("The new profile carries its nickname"), Save->GetNickname(), FString(TEXT("Hans 01")));
+		TestTrue(TEXT("The first defeated enemy gives an achievement"), Save->AddStat(EStat_AF::EnemyDefeated).Num() == 1);
+		Save->AddStat(EStat_AF::BossDefeated);
+		TestEqual(TEXT("A boss counts as an enemy too"), Save->GetProfile()->Stats.EnemiesDefeated, 2);
+		Save->FlushStats();
+		Save->DeleteProfile(Named);
 
 		// Playing the save already open only closes the menu.
 		Controller->OpenMenu(EMenuPage_AF::Title);

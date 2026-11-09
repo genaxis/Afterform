@@ -6,6 +6,7 @@
 #include "Characters/EnemyCharacter_AF.h"
 #include "Characters/HeroCharacter_AF.h"
 #include "Core/PlayerController_AF.h"
+#include "Core/SessionSubsystem_AF.h"
 #include "Core/PlayerState_AF.h"
 #include "Core/SaveSubsystem_AF.h"
 #include "Engine/GameInstance.h"
@@ -164,6 +165,7 @@ bool URunSubsystem_AF::ResumeAttempt()
 
 void URunSubsystem_AF::EnterPortal(const FPortalSpec_AF& Portal)
 {
+	NoteStatForEveryone(GetGameInstance()->GetWorld(), EStat_AF::PortalEntered);
 	Run.EnteredPortal = Portal;
 	Run.VisitedDimensions.AddUnique(Portal.Dimension);
 	++Run.RouteDepth;
@@ -231,6 +233,7 @@ void URunSubsystem_AF::AddTempo(int32 Amount)
 
 void URunSubsystem_AF::NoteGoalDone(float Seconds)
 {
+	NoteStatForEveryone(GetGameInstance()->GetWorld(), EStat_AF::DimensionCleared);
 	bool bSecondChanceSpent = false;
 	for (const TPair<FString, FPlayerRun_AF>& Entry : Run.Players)
 	{
@@ -395,6 +398,11 @@ void URunSubsystem_AF::WriteBank(const FString& RunId, int32 Depth, EAttemptOutc
 	++Profile->AttemptsTotal;
 	Save->SaveProfileAtomic();
 	Save->ClearRunSave();
+	// The deepest route of this profile goes to Steam's leaderboard (nothing without Steam).
+	if (USessionSubsystem_AF* Sessions = GetGameInstance()->GetSubsystem<USessionSubsystem_AF>())
+	{
+		Sessions->WriteBestDepth(Profile->BestDepth);
+	}
 }
 
 bool URunSubsystem_AF::IsFinaleOpen() const
@@ -527,6 +535,7 @@ void URunSubsystem_AF::Earn(APlayerState_AF* Player, const FWallet_AF& Reward)
 		FPlayerRun_AF& Record = Run.Players.FindOrAdd(MakePlayerKey(Player));
 		Record.Wallet += Reward;
 		Player->SetRunRecord(Record.Wallet, Record.Artifacts);
+		NoteStat(Player, EStat_AF::EchoesEarned, Reward.Echoes);
 	}
 }
 
@@ -567,11 +576,42 @@ void URunSubsystem_AF::AddArtifact(APlayerState_AF* Player, EArtifact_AF Artifac
 		FPlayerRun_AF& Record = Run.Players.FindOrAdd(MakePlayerKey(Player));
 		Record.Artifacts.AddUnique(Artifact);
 		Player->SetRunRecord(Record.Wallet, Record.Artifacts);
+		NoteStat(Player, EStat_AF::ArtifactTaken);
+	}
+}
+
+void URunSubsystem_AF::NoteStat(const APlayerState* Player, EStat_AF Stat, int32 Amount)
+{
+	if (APlayerController_AF* Controller = Player ? Cast<APlayerController_AF>(Player->GetOwningController()) : nullptr)
+	{
+		Controller->ClientNoteStat(uint8(Stat), Amount);
+	}
+}
+
+void URunSubsystem_AF::NoteStatForEveryone(const UWorld* World, EStat_AF Stat, int32 Amount)
+{
+	if (const AGameStateBase* GameState = World ? World->GetGameState() : nullptr)
+	{
+		for (const APlayerState* Player : GameState->PlayerArray)
+		{
+			NoteStat(Player, Stat, Amount);
+		}
 	}
 }
 
 void URunSubsystem_AF::NoteEnemyDefeated(AEnemyCharacter_AF* Enemy, AActor* Killer)
 {
+	// The profile of the player who finished it counts it, in an attempt or not (owner, 2026-11-09: statistics of everything);
+	// a decoy or a copy is not an enemy of its own.
+	if (Enemy && !Enemy->IsDecoy())
+	{
+		const APlayerState* KillerPlayer = Cast<APlayerState>(Killer);
+		if (const APawn* KillerPawn = KillerPlayer ? nullptr : Cast<APawn>(Killer))
+		{
+			KillerPlayer = KillerPawn->GetPlayerState();
+		}
+		NoteStat(KillerPlayer, Enemy->IsBoss() ? EStat_AF::BossDefeated : Enemy->IsElite() ? EStat_AF::EliteDefeated : EStat_AF::EnemyDefeated);
+	}
 	if (!Enemy || !IsAttemptRunning())
 	{
 		return;

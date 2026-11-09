@@ -5,6 +5,7 @@
 #include "Animation/Skeleton.h"
 #include "Characters/CharacterBase_AF.h"
 #include "Characters/VoxelPose_AF.h"
+#include "Characters/WeaponTrail_AF.h"
 #include "Components/PoseableMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Core/GameplayTags_AF.h"
@@ -288,6 +289,69 @@ void UVoxelAnimator_AF::PlaySwing(float Duration, float ArcDegrees, bool bHeavy)
 	}
 	SwingArc = ArcDegrees;
 	bSwingHeavy = bHeavy;
+
+	// A melee blow leaves the light of its blade; a shot (no arc, not heavy) does not.
+	bTrailing = (ArcDegrees > 1.0f || bHeavy) && GetNetMode() != NM_DedicatedServer && GetOwner();
+	if (bTrailing)
+	{
+		if (!Trail)
+		{
+			Trail = NewObject<UWeaponTrail_AF>(GetOwner(), TEXT("WeaponTrail"));
+			Trail->RegisterComponent();
+			GetOwner()->AddInstanceComponent(Trail);
+		}
+		// Pale steel for a plain blow, gold for a heavy one (the colors of the old trail).
+		Trail->Begin(bHeavy ? FLinearColor(1.0f, 0.78f, 0.38f) : FLinearColor(0.8f, 0.88f, 1.0f));
+	}
+}
+
+void UVoxelAnimator_AF::UpdateTrail()
+{
+	if (!Trail)
+	{
+		return;
+	}
+	if (!bTrailing || SwingDuration <= 0.0f || SwingElapsed > SwingDuration)
+	{
+		bTrailing = false;
+		Trail->End();
+		return;
+	}
+	// The weapons in the hands: from a third of the way out to the far end of the mesh along its length.
+	bool bAny = false;
+	for (int32 Index = 0; Index < WeaponComponents.Num() && Index < WeaponModels.Num(); ++Index)
+	{
+		const UStaticMeshComponent* Weapon = WeaponComponents[Index];
+		if (!Weapon || !Weapon->IsVisible() || !Weapon->GetStaticMesh() || !WeaponModels[Index].Bone.ToString().StartsWith(TEXT("hand")))
+		{
+			continue;
+		}
+		const FBox Bounds = Weapon->GetStaticMesh()->GetBoundingBox();
+		const EWeaponAxis_AF Axis = WeaponModels[Index].LongAxis;
+		const FVector Direction = Axis == EWeaponAxis_AF::PlusX ? FVector::ForwardVector : Axis == EWeaponAxis_AF::MinusY ? -FVector::RightVector : FVector::UpVector;
+		// The far end is the side of the mesh farther from the grip (the origin) along its length.
+		const float High = FVector::DotProduct(Bounds.Max, Direction.GetAbs());
+		const float Low = FVector::DotProduct(Bounds.Min, Direction.GetAbs());
+		const float Reach = FMath::Abs(High) >= FMath::Abs(Low) ? High : Low;
+		const FVector Out = Direction.GetAbs() * Reach;
+		const FTransform& Place = Weapon->GetComponentTransform();
+		Trail->AddSample(Place.TransformPosition(Out * 0.3f), Place.TransformPosition(Out));
+		bAny = true;
+		// One trail per character: the first weapon in a hand is the one that strikes.
+		break;
+	}
+	if (!bAny && Body)
+	{
+		// No weapon: the fist and the forearm leave it (claws, punches, slams of the unarmed).
+		const FName Hand(TEXT("hand_r"));
+		const FName Forearm(TEXT("lowerarm_r"));
+		if (Body->GetBoneIndex(Hand) != INDEX_NONE && Body->GetBoneIndex(Forearm) != INDEX_NONE)
+		{
+			const FVector HandAt = Body->GetBoneLocation(Hand);
+			const FVector ForearmAt = Body->GetBoneLocation(Forearm);
+			Trail->AddSample(FMath::Lerp(ForearmAt, HandAt, 0.5f), HandAt + (HandAt - ForearmAt) * 0.45f);
+		}
+	}
 }
 
 void UVoxelAnimator_AF::PlayPing()
@@ -790,6 +854,7 @@ void UVoxelAnimator_AF::TickComponent(float DeltaTime, ELevelTick TickType, FAct
 	Body->MarkRefreshTransformDirty();
 	Body->RefreshBoneTransforms();
 	UpdateWeaponOrientation();
+	UpdateTrail();
 }
 
 void UVoxelAnimator_AF::UpdateWeaponOrientation()

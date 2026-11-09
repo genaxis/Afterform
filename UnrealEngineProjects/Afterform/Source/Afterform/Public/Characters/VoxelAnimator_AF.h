@@ -405,6 +405,16 @@ private:
 	/** The character's weapons are shown at all (false in Soul Form). */
 	bool bWeaponsShown = true;
 
+	/** The light of the swing (created at the first swing on machines that draw; null on a dedicated server). */
+	UPROPERTY(Transient)
+	TObjectPtr<class UWeaponTrail_AF> Trail;
+
+	/** True while the swing running now leaves a trail (a melee blow; shots and pings do not). */
+	bool bTrailing = false;
+
+	/** Feeds the trail the real blade of this frame (owner, 2026-11-09: the trail follows the weapon in any animation). */
+	void UpdateTrail();
+
 	/** Ping gesture progress (negative = none). */
 	float PingElapsed = -1.0f;
 

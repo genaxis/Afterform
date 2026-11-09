@@ -8,6 +8,7 @@
 #include "HAL/IConsoleManager.h"
 #include "Misc/CoreMisc.h"
 #include "Misc/Guid.h"
+#include "UObject/UObjectGlobals.h"
 
 namespace SaveKinds_AF
 {
@@ -19,7 +20,11 @@ namespace SaveKinds_AF
 
 	/** Settings of this machine that exist so far: all are console values. */
 	static const TCHAR* const SettingNames[] = { TEXT("Afterform.CameraShake"), TEXT("Afterform.DamageNumbers"), TEXT("Afterform.HUDScale"),
-		TEXT("Afterform.Prompts"), TEXT("Afterform.Pad.DeadZone"), TEXT("Afterform.Pad.LookSpeed"), TEXT("Afterform.Pad.InvertY") };
+		TEXT("Afterform.Prompts"), TEXT("Afterform.Pad.DeadZone"), TEXT("Afterform.Pad.LookSpeed"), TEXT("Afterform.Pad.InvertY"),
+		TEXT("Afterform.Camera.FOV"), TEXT("Afterform.Outline"), TEXT("Afterform.Camera.Dither"), TEXT("Afterform.HitStop") };
+
+	/** Seconds between two writes of changed statistics while nothing else writes the profile. */
+	static constexpr double StatsWriteInterval = 60.0;
 }
 
 USaveSubsystem_AF* USaveSubsystem_AF::Get(const UObject* WorldContext)
@@ -46,6 +51,117 @@ void USaveSubsystem_AF::Initialize(FSubsystemCollectionBase& Collection)
 	LoadSettings();
 	LoadSaveIndex();
 	LoadProfile(GetActiveSlot());
+	PreLoadMapHandle = FCoreUObjectDelegates::PreLoadMap.AddUObject(this, &USaveSubsystem_AF::HandlePreLoadMap);
+}
+
+void USaveSubsystem_AF::HandlePreLoadMap(const FString& MapName)
+{
+	FlushStats();
+}
+
+const UProfileSave_AF* USaveSubsystem_AF::PeekProfile(int32 Slot)
+{
+	if (Slot == GetActiveSlot())
+	{
+		return Profile;
+	}
+	if (PeekedSlot != Slot || !Peeked)
+	{
+		PeekedSlot = Slot;
+		Peeked = nullptr;
+		if (IsEnabled())
+		{
+			const FSaveRead_AF Read = SaveFiles_AF::ReadBest(SaveFiles_AF::GetProfileName(Slot), SaveKinds_AF::Profile);
+			Peeked = Cast<UProfileSave_AF>(Read.Data);
+		}
+	}
+	return Peeked;
+}
+
+FString USaveSubsystem_AF::GetNickname() const
+{
+	if (Profile && !Profile->Nickname.IsEmpty())
+	{
+		return Profile->Nickname;
+	}
+	return FText::Format(NSLOCTEXT("Afterform", "ProfileUnnamed", "Profile {0}"), FText::AsNumber(GetActiveSlot(), &FNumberFormattingOptions::DefaultNoGrouping())).ToString();
+}
+
+FString USaveSubsystem_AF::GetEntryName(const FProfileEntry_AF& Entry)
+{
+	return !Entry.Nickname.IsEmpty() ? Entry.Nickname
+		: FText::Format(NSLOCTEXT("Afterform", "ProfileUnnamed", "Profile {0}"), FText::AsNumber(Entry.Slot, &FNumberFormattingOptions::DefaultNoGrouping())).ToString();
+}
+
+FString USaveSubsystem_AF::GetSuggestedNickname()
+{
+	const FString Name = CleanNickname(FPlatformProcess::UserName(false)).TrimEnd();
+	return Name.IsEmpty() ? FString(TEXT("Player")) : Name;
+}
+
+FString USaveSubsystem_AF::CleanNickname(const FString& Typed)
+{
+	FString Clean;
+	for (const TCHAR Character : Typed)
+	{
+		// Letters of the alphabets the pixel font has (Latin and Cyrillic), digits, single spaces and a few marks.
+		const bool bLetter = FChar::IsAlpha(Character) || (Character >= 0x0400 && Character <= 0x04FF);
+		const bool bMark = Character == TEXT('-') || Character == TEXT('_') || Character == TEXT('.');
+		const bool bSpace = Character == TEXT(' ') && !Clean.IsEmpty() && !Clean.EndsWith(TEXT(" "));
+		if ((bLetter || FChar::IsDigit(Character) || bMark || bSpace) && Clean.Len() < MaxNicknameLength)
+		{
+			Clean.AppendChar(Character);
+		}
+	}
+	return Clean;
+}
+
+void USaveSubsystem_AF::SetNickname(const FString& Nickname)
+{
+	if (Profile)
+	{
+		Profile->Nickname = CleanNickname(Nickname).TrimEnd();
+		SaveProfileAtomic();
+	}
+}
+
+TArray<const FAchievement_AF*> USaveSubsystem_AF::AddStat(EStat_AF Stat, int32 Amount)
+{
+	if (!Profile || Amount <= 0)
+	{
+		return {};
+	}
+	Achievements_AF::AddStat(Profile, Stat, Amount);
+	bStatsDirty = true;
+	TArray<const FAchievement_AF*> New = Achievements_AF::Update(Profile);
+	if (New.Num() > 0 || FPlatformTime::Seconds() - LastStatsWrite > SaveKinds_AF::StatsWriteInterval)
+	{
+		FlushStats();
+	}
+	return New;
+}
+
+void USaveSubsystem_AF::AddPlayTime(float Seconds)
+{
+	if (Profile && Seconds > 0.0f)
+	{
+		Profile->Stats.SecondsPlayed += Seconds;
+		bStatsDirty = true;
+		if (FPlatformTime::Seconds() - LastStatsWrite > SaveKinds_AF::StatsWriteInterval)
+		{
+			FlushStats();
+		}
+	}
+}
+
+void USaveSubsystem_AF::FlushStats()
+{
+	LastStatsWrite = FPlatformTime::Seconds();
+	// A profile never written (the hub around the main menu before a choice) waits for the player to pick it.
+	if (bStatsDirty && IsProfileSaved())
+	{
+		SaveProfileAtomic();
+	}
 }
 
 void USaveSubsystem_AF::HandleNetworkFailure(UWorld* World, UNetDriver* NetDriver, ENetworkFailure::Type Failure, const FString& Error)
@@ -91,6 +207,8 @@ void USaveSubsystem_AF::Deinitialize()
 		GEngine->OnTravelFailure().RemoveAll(this);
 	}
 	SaveSettings();
+	FlushStats();
+	FCoreUObjectDelegates::PreLoadMap.Remove(PreLoadMapHandle);
 	Super::Deinitialize();
 }
 
@@ -138,6 +256,8 @@ void USaveSubsystem_AF::RescanProfiles()
 			Entry.HeroPath = Found->HeroPath;
 			Entry.AttemptsTotal = Found->AttemptsTotal;
 			Entry.Echoes = Found->Banked.Echoes;
+			Entry.Nickname = Found->Nickname;
+			Entry.EnemiesDefeated = Found->Stats.EnemiesDefeated;
 		}
 		bChanged = true;
 	}
@@ -172,7 +292,7 @@ void USaveSubsystem_AF::OpenProfile(int32 Slot)
 	}
 }
 
-int32 USaveSubsystem_AF::CreateProfile()
+int32 USaveSubsystem_AF::CreateProfile(const FString& Nickname)
 {
 	// The next number after every save there is or was in the list: a removed save's number is not reused at once.
 	int32 Slot = 1;
@@ -191,12 +311,15 @@ int32 USaveSubsystem_AF::CreateProfile()
 		SaveFiles_AF::DeleteAll(SaveFiles_AF::GetRunName(Slot));
 	}
 	LoadProfile(Slot);
+	Profile->Nickname = CleanNickname(Nickname).TrimEnd();
 	SaveProfileAtomic();
 	return Slot;
 }
 
 void USaveSubsystem_AF::DeleteProfile(int32 Slot)
 {
+	Peeked = nullptr;
+	PeekedSlot = 0;
 	if (IsEnabled())
 	{
 		SaveFiles_AF::DeleteAll(SaveFiles_AF::GetProfileName(Slot));
@@ -255,6 +378,10 @@ void USaveSubsystem_AF::LoadProfile(int32 Slot)
 
 bool USaveSubsystem_AF::SaveProfileAtomic()
 {
+	// A profile read for its page may be the one written now: it is read again when shown.
+	Peeked = nullptr;
+	PeekedSlot = 0;
+	Achievements_AF::Update(Profile);
 	if (!IsEnabled() || bProfileLocked)
 	{
 		return false;
@@ -278,7 +405,10 @@ bool USaveSubsystem_AF::SaveProfileAtomic()
 	Entry->HeroPath = Profile->HeroPath;
 	Entry->AttemptsTotal = Profile->AttemptsTotal;
 	Entry->Echoes = Profile->Banked.Echoes;
+	Entry->Nickname = Profile->Nickname;
+	Entry->EnemiesDefeated = Profile->Stats.EnemiesDefeated;
 	SaveIndex();
+	bStatsDirty = false;
 	return true;
 }
 

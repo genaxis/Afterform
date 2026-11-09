@@ -10,13 +10,13 @@ enum class EMenuPage_AF : uint8
 	/** Closed: the game is played. */
 	None,
 
-	/** The main menu at the start of the game: over the Interworld, before a save is chosen. */
+	/** The main menu at the start of the game: over the Interworld, before a profile is chosen. */
 	Title,
 
 	/** The menu of a running game (Esc). */
 	Pause,
 
-	/** The list of saves: load or remove one. */
+	/** The list of profiles (owner, 2026-11-09: profiles named by a nickname instead of numbered saves). */
 	Saves,
 
 	/** Playing together: host or join. */
@@ -25,20 +25,32 @@ enum class EMenuPage_AF : uint8
 	/** Typing the host's address. */
 	Join,
 
-	/** Games found on the local network. */
+	/** Games found on the local network and in the store's lobbies. */
 	Browse,
 
-	/** Settings of this machine. */
+	/** Settings of this machine, in five tabs (Graphics, Controls, Interface, Gameplay, Accessibility). */
 	Settings,
 
-	/** Asks before a save is removed for good. */
+	/** Asks before a profile is removed for good. */
 	ConfirmDelete,
 
 	/** Asks before a running game goes back to the main menu. */
 	ConfirmLeave,
 
 	/** The keys of the game, in the menu's own look, a tab per group (movement, combat...). */
-	Controls
+	Controls,
+
+	/** Typing the nickname of a new profile, or a new nickname for the open one. */
+	NewProfile,
+
+	/** One profile: play it, its statistics, achievements, rename, remove. */
+	Profile,
+
+	/** The achievements of a profile. */
+	Achievements,
+
+	/** The store's leaderboards (only with the store's online service). */
+	Leaderboard
 };
 
 /** What a menu line does. */
@@ -47,19 +59,19 @@ enum class EMenuCommand_AF : uint8
 	/** Nothing: a line that only tells something. */
 	None,
 
-	/** Plays the save played last. */
+	/** Plays the profile played last. */
 	Continue,
 
-	/** Starts a new save. */
+	/** Opens the page that names a new profile. */
 	NewGame,
 
-	/** Opens the list of saves. */
+	/** Opens the list of profiles. */
 	OpenSaves,
 
-	/** Plays the save of the line. */
+	/** Plays the profile of the line. */
 	LoadSave,
 
-	/** Asks to remove the save of the line. */
+	/** Asks to remove the profile of the line. */
 	DeleteSave,
 
 	/** Opens the co-op page. */
@@ -71,10 +83,10 @@ enum class EMenuCommand_AF : uint8
 	/** Opens the address page. */
 	OpenJoin,
 
-	/** Opens the list of games nearby and starts a search. */
+	/** Opens the list of games and starts a search. */
 	OpenBrowse,
 
-	/** Looks for games nearby again. */
+	/** Looks for games again. */
 	SearchAgain,
 
 	/** Joins the found game of the line (its place in the list is the line's Slot). */
@@ -116,10 +128,10 @@ enum class EMenuCommand_AF : uint8
 	/** Setting: which buttons the interface shows (the device used last, keyboard and mouse, Xbox gamepad). */
 	Prompts,
 
-	/** Setting: dead zone of the gamepad sticks. */
+	/** Setting (slider 0-100%): dead zone of the gamepad sticks. */
 	PadDeadZone,
 
-	/** Setting: camera speed of the right stick. */
+	/** Setting (slider 0-200%): camera speed of the right stick. */
 	PadLookSpeed,
 
 	/** Setting: inverted up and down of the right stick. */
@@ -141,7 +153,43 @@ enum class EMenuCommand_AF : uint8
 	Yes,
 
 	/** Goes one page back. */
-	Back
+	Back,
+
+	/** Setting (slider): field of view of the camera. */
+	FieldOfView,
+
+	/** Setting: the outline of objects. */
+	Outline,
+
+	/** Setting: walls between the camera and the hero are dithered away. */
+	SeeThrough,
+
+	/** Setting: the short freeze of a blow (hit stop). */
+	HitStop,
+
+	/** Setting: the overall quality of the picture. */
+	GraphicsQuality,
+
+	/** The typed nickname: Enter creates the profile (or renames the open one). */
+	CreateProfile,
+
+	/** Opens the page of the profile of the line. */
+	OpenProfile,
+
+	/** Opens the page that renames the profile of the page. */
+	Rename,
+
+	/** Opens the achievements of the profile of the page. */
+	OpenAchievements,
+
+	/** Opens the store's leaderboards. */
+	OpenLeaderboard,
+
+	/** Opens the store's overlay to invite friends into this game. */
+	InviteFriends,
+
+	/** Hosts a game of this network only (no Steam lobby). */
+	HostLocal
 };
 
 /** One line of a menu page. */
@@ -153,13 +201,13 @@ struct FMenuItem_AF
 	/** The value of a setting, drawn on the right between arrows; empty for a plain line. */
 	FText Value;
 
-	/** A second, smaller line under the label (a save's details). */
+	/** A second, smaller line under the label (a profile's details). */
 	FText Detail;
 
 	/** What choosing the line does. */
 	EMenuCommand_AF Command = EMenuCommand_AF::None;
 
-	/** The save slot of a save line. */
+	/** The profile slot of a profile line. */
 	int32 Slot = 0;
 
 	/** False draws the line dim and ignores it. */
@@ -170,6 +218,18 @@ struct FMenuItem_AF
 
 	/** True when Value is a key (drawn as the player's key names). */
 	bool bKeyValue = false;
+
+	/** True when the setting is a slider (owner, 2026-11-09): a bar the mouse drags, SliderFraction full. */
+	bool bSlider = false;
+
+	/** How full the slider is, 0..1. */
+	float SliderFraction = 0.0f;
+
+	/** Two-letter code of a language whose flag is drawn before the value ("en", "ru"); empty = none. */
+	FString Flag;
+
+	/** True for the line the keyboard types into (the nickname). */
+	bool bTextEntry = false;
 };
 
 /**
@@ -207,7 +267,13 @@ public:
 	/** Moves the pick up (-1) or down (+1). */
 	void Move(int32 Direction);
 
-	/** First line shown in a long list (the saves): the pick always stays in view. */
+	/**
+	 * The mouse wheel (owner, 2026-11-09: the wheel fought the line under the mouse): it scrolls a long list by Lines and never
+	 * changes a setting; the pick follows only when it would leave the window. A page that fits shows no scroll.
+	 */
+	void Scroll(int32 Lines);
+
+	/** First line shown in a long list: the pick always stays in view. */
 	int32 GetFirstVisible() const { return FirstVisible; }
 
 	/** Lines a long page shows at once. */
@@ -225,25 +291,52 @@ public:
 	/** Replaces the address (a paste from the clipboard: only digits, dots and a colon are kept). */
 	void SetAddress(const FString& Text);
 
-	/** The tab of the Controls page (a group of keys). */
-	int32 GetControlsTab() const { return ControlsTab; }
+	/** True while the open page types a nickname (letter keys write, they do not move the pick). */
+	bool IsTypingName() const { return Page == EMenuPage_AF::NewProfile; }
 
-	/** Number of tabs of the Controls page. */
-	int32 GetControlsTabCount() const { return ControlsTabNames.Num(); }
+	/** The nickname typed so far. */
+	const FString& GetTypedName() const { return TypedName; }
 
-	/** Name of a tab of the Controls page. */
-	FString GetControlsTabName(int32 Tab) const { return ControlsTabNames.IsValidIndex(Tab) ? ControlsTabNames[Tab] : FString(); }
+	/** Adds a typed character to the nickname (letters of any alphabet the font has, digits, a space, - _ .). */
+	void TypeName(TCHAR Character);
 
-	/** Turns the Controls page to another tab (wraps around). */
-	void TurnControlsTab(int32 Step, const APlayerController* Owner);
+	/** Removes the last character of the nickname. */
+	void EraseName();
+
+	/** Starts typing a nickname: for a new profile (bRename false) or for the open one. */
+	void StartName(const FString& Initial, bool bRename);
+
+	/** True when the nickname page renames the open profile instead of making a new one. */
+	bool IsRenaming() const { return bRenaming; }
+
+	/** True on pages with tabs (Controls, Settings). */
+	bool HasTabs() const { return Page == EMenuPage_AF::Controls || Page == EMenuPage_AF::Settings; }
+
+	/** The tab shown on the open page. */
+	int32 GetTab() const { return Page == EMenuPage_AF::Settings ? SettingsTab : ControlsTab; }
+
+	/** Number of tabs of the open page. */
+	int32 GetTabCount() const;
+
+	/** Name of a tab of the open page. */
+	FString GetTabName(int32 Tab) const;
+
+	/** Turns the open page to another tab (wraps around). */
+	void TurnTab(int32 Step, const APlayerController* Owner);
+
+	/** Shows one tab of the open page. */
+	void SetTab(int32 Tab, const APlayerController* Owner);
+
+	/** Screen boxes of the tabs as the HUD drew them last (for the mouse). */
+	TArray<FBox2D> TabBoxes;
 
 	/** True on pages with many small lines (Controls): smaller text, the label left and the value right. */
 	bool IsCompact() const { return Page == EMenuPage_AF::Controls; }
 
-	/** The save a confirmation is about. */
+	/** The profile a confirmation or the profile page is about. */
 	int32 GetPendingSlot() const { return PendingSlot; }
 
-	/** Remembers the save a confirmation is about. */
+	/** Remembers the profile a confirmation or the profile page is about. */
 	void SetPendingSlot(int32 Slot) { PendingSlot = Slot; }
 
 	/** The page Back returns to from the open one. */
@@ -258,12 +351,21 @@ public:
 	/** Screen boxes of the lines as the HUD drew them last (for the mouse). */
 	TArray<FBox2D> ItemBoxes;
 
+	/** Screen boxes of the slider bars as the HUD drew them last (empty boxes for other lines). */
+	TArray<FBox2D> SliderBoxes;
+
 	/** Rebuilds the lines of the open page (after a setting changed). */
 	void Refresh(const APlayerController* Owner);
 
 private:
 	/** Fills Items for the open page. */
 	void Build(const APlayerController* Owner);
+
+	/** The lines of the open settings tab. */
+	void BuildSettings();
+
+	/** The lines of the profile page. */
+	void BuildProfile(const APlayerController* Owner);
 
 	/** Page open now. */
 	EMenuPage_AF Page = EMenuPage_AF::None;
@@ -280,11 +382,23 @@ private:
 	/** Address typed on the Join page. */
 	FString Address = TEXT("127.0.0.1");
 
-	/** Save slot a confirmation is about. */
+	/** Nickname typed on the NewProfile page. */
+	FString TypedName;
+
+	/** True when the NewProfile page renames the open profile. */
+	bool bRenaming = false;
+
+	/** Profile slot a confirmation or the profile page is about. */
 	int32 PendingSlot = 0;
+
+	/** The name of that profile, for the title of its page. */
+	FString PendingName;
 
 	/** Tab shown on the Controls page. */
 	int32 ControlsTab = 0;
+
+	/** Tab shown on the Settings page. */
+	int32 SettingsTab = 0;
 
 	/** Names of the Controls tabs, filled when the page is built. */
 	TArray<FString> ControlsTabNames;
@@ -301,4 +415,13 @@ namespace MenuSettings_AF
 
 	/** The value of a setting as the menu shows it. */
 	AFTERFORM_API FText Describe(EMenuCommand_AF Setting);
+
+	/** True for the settings drawn as sliders. */
+	AFTERFORM_API bool IsSlider(EMenuCommand_AF Setting);
+
+	/** How full a slider is, 0..1. */
+	AFTERFORM_API float GetFraction(EMenuCommand_AF Setting);
+
+	/** Sets a slider from 0..1 (the mouse on its bar) and saves it. */
+	AFTERFORM_API void SetFraction(EMenuCommand_AF Setting, float Fraction, const APlayerController* Owner);
 }

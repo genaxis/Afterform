@@ -15,6 +15,8 @@ Running it again rebuilds the graphs and overwrites the values.
 
 import os
 
+import sys
+
 import unreal
 
 MATERIALS = "/Game/Afterform/Materials"
@@ -220,6 +222,10 @@ def create_surface(texture):
     graph.connect_material_property(scalar(material, "Specular", 0.4, -200, 160), "", unreal.MaterialProperty.MP_SPECULAR)
 
     material.set_editor_property("used_with_static_lighting", False)
+    # Walls and pillars between the camera and the hero are dithered away (Tools/CameraLook.py, 2026-11-09).
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import CameraLook
+    CameraLook.add_occlusion_dither(material)
     graph.recompile_material(material)
     asset_library.save_loaded_asset(material)
     log("Material M_Surface")

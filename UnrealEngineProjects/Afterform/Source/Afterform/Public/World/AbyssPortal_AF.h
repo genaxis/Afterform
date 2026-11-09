@@ -44,6 +44,15 @@ public:
 	/** Distance (cm) within which a hero can use the portal and reads its card. */
 	float GetUseRadius() const { return UseRadius; }
 
+	/** Middle of the outline in world space (marks and the ping aim at it). */
+	FVector GetMiddle() const { return GetActorLocation() + FVector(0.0f, 0.0f, OutlineRadius + 150.0f); }
+
+	/** Player ids of the players who marked this portal for the team (owner, 2026-11-09: players mark portals themselves). */
+	const TArray<int32>& GetTeamMarks() const { return TeamMarks; }
+
+	/** Server: puts or takes away the team mark of one player. */
+	void SetTeamMark(int32 PlayerId, bool bMarked);
+
 	/** Seconds of holding F that open it. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Portal", meta = (ClampMin = "0.1"))
 	float ChargeTime = 2.5f;
@@ -102,6 +111,10 @@ private:
 	/** Charge, 0..1. */
 	UPROPERTY(Replicated)
 	float Charge = 0.0f;
+
+	/** Player ids of the players who marked this portal for the team. */
+	UPROPERTY(Replicated)
+	TArray<int32> TeamMarks;
 
 	/** True once the outline exists. */
 	bool bBuilt = false;

@@ -74,9 +74,13 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Afterform|Abyss")
 	TObjectPtr<UInstancedStaticMeshComponent> TowerBlocks;
 
-	/** The void's blocks whose tops are under the floor: seen only, no collision. */
+	/** The far field to the horizon: solid once home, like the floor (owner, 2026-11-09: every block that stands still can be stood on). */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Afterform|Abyss")
 	TObjectPtr<UInstancedStaticMeshComponent> DeepBlocks;
+
+	/** The far blocks that drift up and down: the only ones without collision, and they look it (they move). */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Afterform|Abyss")
+	TObjectPtr<UInstancedStaticMeshComponent> DriftBlocks;
 
 private:
 	/** One block on its way home. */
@@ -134,8 +138,8 @@ private:
 	/** Flights of the far field's blocks. */
 	TArray<FBlockFlight> DeepFlights;
 
-	/** Far blocks that drift up and down once the field stands (indexes into DeepFlights). */
-	TArray<int32> DriftIndices;
+	/** Flights of the far blocks that drift up and down once the field stands (DriftBlocks). */
+	TArray<FBlockFlight> DriftFlights;
 
 	/** Server: heroes whose fall has been given its first speed, so the fall from the Edge goes on without a stop. */
 	TSet<TWeakObjectPtr<AHeroCharacter_AF>> StartedHeroes;

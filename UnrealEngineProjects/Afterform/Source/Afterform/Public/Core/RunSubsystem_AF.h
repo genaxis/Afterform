@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Core/Achievements_AF.h"
 #include "Core/Artifacts_AF.h"
 #include "Core/ReturnTree_AF.h"
 #include "Core/SaveData_AF.h"
@@ -205,6 +206,12 @@ public:
 
 	/** Server: an enemy fell: pays the team and runs the artifacts that listen for kills. */
 	void NoteEnemyDefeated(AEnemyCharacter_AF* Enemy, AActor* Killer);
+
+	/** Server: counts an event in the profile of one player, on that player's own machine (APlayerController_AF::ClientNoteStat). */
+	static void NoteStat(const APlayerState* Player, EStat_AF Stat, int32 Amount = 1);
+
+	/** Server: counts an event in the profile of every player of the world. */
+	static void NoteStatForEveryone(const UWorld* World, EStat_AF Stat, int32 Amount = 1);
 
 	/** Server: remembers what the heroes carry before a change of map. */
 	void StoreHeroes(const TArray<AHeroCharacter_AF*>& Heroes);

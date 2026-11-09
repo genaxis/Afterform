@@ -8,9 +8,13 @@
 #include "AbilitySystem/Attributes/ResourceSet_AF.h"
 #include "AbilitySystem/AbilitySystemComponent_AF.h"
 #include "Camera/CameraComponent.h"
+#include "Characters/CameraArm_AF.h"
+#include "Kismet/KismetMaterialLibrary.h"
+#include "Materials/MaterialParameterCollection.h"
 #include "Characters/CharacterData_AF.h"
 #include "Characters/VoxelAnimator_AF.h"
 #include "GameFramework/PlayerState.h"
+#include "World/AbyssPortal_AF.h"
 #include "World/PingMarker_AF.h"
 #include "Components/PoseableMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
@@ -43,6 +47,29 @@ namespace HeroVisuals_AF
 {
 	/** Weapon rest pose: held low on the right side, pointing forward and down. */
 	static const FRotator WeaponRestRotation(-35.0f, 55.0f, 0.0f);
+}
+
+namespace CameraLook_AF
+{
+	/** Field of view of the camera (owner, 2026-11-09: the player sets it; Settings - Graphics). */
+	static TAutoConsoleVariable<float> CVarFieldOfView(TEXT("Afterform.Camera.FOV"), 90.0f,
+		TEXT("Horizontal field of view of the hero's camera, degrees (70-110)."));
+
+	/** The colored outline of objects (post process M_Outline): 1 on, 0 off. */
+	static TAutoConsoleVariable<int32> CVarOutline(TEXT("Afterform.Outline"), 1,
+		TEXT("Outline of objects in a darker shade of their own color (1 on, 0 off)."));
+
+	/** Dithering of things that stand between the camera and the hero: 1 on, 0 off. */
+	static TAutoConsoleVariable<int32> CVarDither(TEXT("Afterform.Camera.Dither"), 1,
+		TEXT("Dither away walls and pillars between the camera and the hero (1 on, 0 off)."));
+
+	/** Radius of the see-through circle around the hero (cm) and how fast it comes and goes (1/s). */
+	static constexpr float DitherRadius = 230.0f;
+	static constexpr float DitherSpeed = 8.0f;
+
+	/** The material parameter collection the world's materials read, and the outline material (Tools/CameraLook.py). */
+	static const TCHAR* CollectionPath = TEXT("/Game/Afterform/Materials/MPC_Camera.MPC_Camera");
+	static const TCHAR* OutlinePath = TEXT("/Game/Afterform/Materials/M_Outline.M_Outline");
 }
 
 AHeroCharacter_AF::AHeroCharacter_AF()
@@ -98,15 +125,14 @@ AHeroCharacter_AF::AHeroCharacter_AF()
 	AddDefault(UAbilityHansSunder_AF::StaticClass(), GameplayTags_AF::InputTagSpecial);
 	AddDefault(UAbilityHansGraceOfTheFall_AF::StaticClass(), GameplayTags_AF::InputTagUltimate);
 
-	// Camera behind the right shoulder.
-	CameraBoom = CreateDefaultSubobject<USpringArmComponent>(TEXT("CameraBoom"));
+	// Camera behind the right shoulder, a little closer since 2026-11-09 (owner: the camera nearer to the hero). The arm is our
+	// own (UCameraArm_AF): soft follow, its own clock through hit stops, only the still world pulls it in, thin things are dithered.
+	CameraBoom = CreateDefaultSubobject<UCameraArm_AF>(TEXT("CameraBoom"));
 	CameraBoom->SetupAttachment(RootComponent);
-	CameraBoom->TargetArmLength = 1440.0f;
-	CameraBoom->SocketOffset = FVector(0.0f, 165.0f, 225.0f);
+	CameraBoom->TargetArmLength = 1250.0f;
+	CameraBoom->SocketOffset = FVector(0.0f, 150.0f, 210.0f);
 	CameraBoom->bUsePawnControlRotation = true;
 	CameraBoom->bEnableCameraLag = true;
-	CameraBoom->CameraLagSpeed = 14.0f;
-	// Walls and pillars pull the camera in smoothly; a thicker probe (the world is x3) keeps it out of thin geometry.
 	CameraBoom->bDoCollisionTest = true;
 	CameraBoom->ProbeSize = 36.0f;
 	// Allies' bodies never pull the camera in (enemies ignore it too: AEnemyCharacter_AF).
@@ -324,19 +350,7 @@ UVoxelAnimator_AF* AHeroCharacter_AF::GetVoxelAnimator() const
 
 void AHeroCharacter_AF::PlayWeaponSwing(float Duration, float ArcDegrees, bool bHeavy)
 {
-	// The trail of the blade: pale bits along the arc of the swing (gold for a heavy one), gone in a moment.
-	if (UWorld* World = GetWorld(); World && World->GetNetMode() != NM_DedicatedServer && ArcDegrees > 1.0f)
-	{
-		const FVector Forward = GetActorForwardVector().GetSafeNormal2D();
-		const int32 Bits = bHeavy ? 9 : 6;
-		for (int32 Bit = 0; Bit < Bits; ++Bit)
-		{
-			const float Yaw = -ArcDegrees * 0.5f + ArcDegrees * Bit / FMath::Max(Bits - 1, 1);
-			const FVector Along = Forward.RotateAngleAxis(Yaw, FVector::UpVector);
-			AImpactBurst_AF::Spawn(World, GetActorLocation() + Along * 480.0f + FVector(0.0f, 0.0f, 60.0f + Bit * (bHeavy ? -25.0f : 0.0f)), Along,
-				bHeavy ? FLinearColor(1.0f, 0.8f, 0.4f) : FLinearColor(0.85f, 0.9f, 1.0f), 1, bHeavy ? 55.0f : 40.0f, 200.0f);
-		}
-	}
+	// The trail of the blade follows the real weapon (UVoxelAnimator_AF::UpdateTrail, 2026-11-09), for heroes and enemies alike.
 	if (HasVoxelModel())
 	{
 		VoxelAnimator->PlaySwing(Duration, ArcDegrees, bHeavy);
@@ -785,6 +799,12 @@ void AHeroCharacter_AF::BeginPlay()
 	DefaultArmLength = CameraBoom->TargetArmLength;
 	DefaultFieldOfView = FollowCamera->FieldOfView;
 	DefaultSocketOffset = CameraBoom->SocketOffset;
+	// The look of the player's own view: the outline of objects and the collection the dithering reads.
+	CameraCollection = LoadObject<UMaterialParameterCollection>(nullptr, CameraLook_AF::CollectionPath);
+	if (UMaterialInterface* Outline = LoadObject<UMaterialInterface>(nullptr, CameraLook_AF::OutlinePath))
+	{
+		FollowCamera->PostProcessSettings.WeightedBlendables.Array.Add(FWeightedBlendable(CameraLook_AF::CVarOutline.GetValueOnGameThread() != 0 ? 1.0f : 0.0f, Outline));
+	}
 	SetupVoxelModel();
 }
 
@@ -957,6 +977,7 @@ void AHeroCharacter_AF::UpdateCameraFraming(float DeltaSeconds)
 
 	// GDD 4.2: a boss must fit in the frame - in its arena the camera pulls back and rises (a Guardian is bigger still).
 	// The framing comes slowly so the player does not feel the camera jump; aiming always wins.
+	UpdateCameraLook(DeltaSeconds);
 	const AEnemyCharacter_AF* Boss = FindFramedBoss();
 	const float WantedScale = !Boss ? 1.0f : Boss->IsGuardian() ? GuardianArmScale : BossArmScale;
 	FramingScale = FMath::FInterpTo(FramingScale, WantedScale, DeltaSeconds, FramingSpeed);
@@ -974,8 +995,32 @@ void AHeroCharacter_AF::UpdateCameraFraming(float DeltaSeconds)
 	bWasAwakened = bAwakened;
 	const float SincePulse = GetWorld()->GetTimeSeconds() - AwakeningPulseTime;
 	const float Pulse = SincePulse < 0.8f ? FMath::Sin(SincePulse / 0.8f * PI) : 0.0f;
-	const float TargetFieldOfView = bAiming ? AimFieldOfView : DefaultFieldOfView + (IsSprinting() ? SprintFieldOfView : 0.0f) + AwakeningFieldOfView * Pulse;
+	// The player's own field of view (Settings - Graphics); aiming narrows it by the same share as before.
+	const float PlayerFieldOfView = FMath::Clamp(CameraLook_AF::CVarFieldOfView.GetValueOnGameThread(), 70.0f, 110.0f);
+	const float TargetFieldOfView = bAiming ? AimFieldOfView * PlayerFieldOfView / 90.0f : PlayerFieldOfView + (IsSprinting() ? SprintFieldOfView : 0.0f) + AwakeningFieldOfView * Pulse;
 	FollowCamera->SetFieldOfView(FMath::FInterpTo(FollowCamera->FieldOfView, TargetFieldOfView, DeltaSeconds, Pulse > 0.0f ? 20.0f : AimCameraSpeed * 0.5f));
+}
+
+void AHeroCharacter_AF::UpdateCameraLook(float DeltaSeconds)
+{
+	// The outline follows its setting.
+	const float OutlineWeight = CameraLook_AF::CVarOutline.GetValueOnGameThread() != 0 ? 1.0f : 0.0f;
+	for (FWeightedBlendable& Blendable : FollowCamera->PostProcessSettings.WeightedBlendables.Array)
+	{
+		Blendable.Weight = OutlineWeight;
+	}
+
+	// The dithering: the materials hide what stands between the camera and the hero's chest (owner, 2026-11-09).
+	const UCameraArm_AF* Arm = Cast<UCameraArm_AF>(CameraBoom);
+	const bool bBlocked = Arm && Arm->IsViewBlocked() && CameraLook_AF::CVarDither.GetValueOnGameThread() != 0;
+	DitherAlpha = FMath::FInterpConstantTo(DitherAlpha, bBlocked ? 1.0f : 0.0f, DeltaSeconds, CameraLook_AF::DitherSpeed);
+	if (CameraCollection)
+	{
+		const FVector Focus = Arm ? Arm->GetFocusPoint() : GetActorLocation();
+		UKismetMaterialLibrary::SetVectorParameterValue(this, CameraCollection, TEXT("HeroPosition"), FLinearColor(float(Focus.X), float(Focus.Y), float(Focus.Z), 1.0f));
+		UKismetMaterialLibrary::SetScalarParameterValue(this, CameraCollection, TEXT("DitherRadius"), CameraLook_AF::DitherRadius);
+		UKismetMaterialLibrary::SetScalarParameterValue(this, CameraCollection, TEXT("DitherOn"), DitherAlpha);
+	}
 }
 
 bool AHeroCharacter_AF::IsEnemyNearby(float Distance) const
@@ -1267,6 +1312,12 @@ void AHeroCharacter_AF::InputPing()
 	GetWorld()->LineTraceMultiByObjectType(Hits, Start, End, ObjectParams, QueryParams);
 	Hits.Sort([](const FHitResult& A, const FHitResult& B) { return A.Distance < B.Distance; });
 
+	// A portal of the Abyss under the crosshair (in front of the first wall) takes a mark instead of a ping.
+	if (TryMarkPortal(Start, ViewRotation.Vector(), Hits.Num() > 0 ? Hits[0].Distance : PingRange))
+	{
+		return;
+	}
+
 	for (const FHitResult& Hit : Hits)
 	{
 		const ACharacterBase_AF* Other = Cast<ACharacterBase_AF>(Hit.GetActor());
@@ -1303,6 +1354,64 @@ void AHeroCharacter_AF::ServerPing_Implementation(FVector_NetQuantize Location, 
 		CurrentPing = Marker;
 	}
 	MulticastPlayPing();
+}
+
+bool AHeroCharacter_AF::TryMarkPortal(const FVector& ViewLocation, const FVector& ViewDirection, float WorldHitDistance)
+{
+	// The portal whose outline the view ray passes through, the nearest one; a wall in front of it hides it.
+	AAbyssPortal_AF* Best = nullptr;
+	float BestAlong = TNumericLimits<float>::Max();
+	for (TActorIterator<AAbyssPortal_AF> It(GetWorld()); It; ++It)
+	{
+		const FVector Middle = It->GetMiddle();
+		const float Along = FVector::DotProduct(Middle - ViewLocation, ViewDirection);
+		const float Off = FVector::Dist(ViewLocation + ViewDirection * Along, Middle);
+		if (Along > 0.0f && Along < PingRange && Along < WorldHitDistance + It->OutlineRadius && Off < It->OutlineRadius * 1.15f && Along < BestAlong)
+		{
+			Best = *It;
+			BestAlong = Along;
+		}
+	}
+	APlayerController_AF* PlayerController = Cast<APlayerController_AF>(Controller);
+	const APlayerState* State = GetPlayerState();
+	if (!Best || !PlayerController || !State)
+	{
+		return false;
+	}
+
+	// One key steps the mark: none -> for the team -> only for me -> none.
+	const bool bTeam = Best->GetTeamMarks().Contains(State->GetPlayerId());
+	const bool bMine = PlayerController->HasPersonalMark(Best);
+	if (!bTeam && !bMine)
+	{
+		ServerMarkPortal(Best, true);
+		PlayerController->ShowLocalMessage(NSLOCTEXT("Afterform", "PortalMarkTeam", "Portal marked for the team (press again: only for you)"), 2.5f);
+	}
+	else if (bTeam)
+	{
+		ServerMarkPortal(Best, false);
+		PlayerController->SetPersonalMark(Best, true);
+		PlayerController->ShowLocalMessage(NSLOCTEXT("Afterform", "PortalMarkMine", "Portal marked only for you (press again: remove)"), 2.5f);
+	}
+	else
+	{
+		PlayerController->SetPersonalMark(Best, false);
+		PlayerController->ShowLocalMessage(NSLOCTEXT("Afterform", "PortalMarkNone", "Portal mark removed"), 2.0f);
+	}
+	if (VoxelAnimator)
+	{
+		VoxelAnimator->PlayPing();
+	}
+	return true;
+}
+
+void AHeroCharacter_AF::ServerMarkPortal_Implementation(AAbyssPortal_AF* Portal, bool bMarked)
+{
+	const APlayerState* State = GetPlayerState();
+	if (Portal && State)
+	{
+		Portal->SetTeamMark(State->GetPlayerId(), bMarked);
+	}
 }
 
 void AHeroCharacter_AF::MulticastPlayPing_Implementation()

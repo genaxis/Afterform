@@ -346,6 +346,7 @@ void AHUD_AF::DrawHUD()
 		DrawOffscreenThreats(Hero);
 		DrawDamageNumbers();
 		DrawWorldPings(Hero);
+		DrawPortalMarks(Hero);
 		DrawCrosshair(Hero);
 		DrawStamina(Hero);
 		if (!bRedacted)
@@ -1322,6 +1323,44 @@ void AHUD_AF::DrawMenuBackground()
 	}
 }
 
+void AHUD_AF::DrawFlag(const FString& Code, float X, float Y, int32 Pixel)
+{
+	// 15 x 9 pixel flags beside the language (owner, 2026-11-09), on the font's own pixel grid.
+	const FLinearColor White(0.95f, 0.95f, 0.95f);
+	const FLinearColor Red(0.78f, 0.06f, 0.12f);
+	const FLinearColor Blue(0.0f, 0.14f, 0.5f);
+	const FLinearColor RussianBlue(0.0f, 0.22f, 0.65f);
+	for (int32 Row = 0; Row < 9; ++Row)
+	{
+		for (int32 Column = 0; Column < 15; ++Column)
+		{
+			FLinearColor Color = White;
+			if (Code == TEXT("ru"))
+			{
+				// White, blue, red.
+				Color = Row < 3 ? White : Row < 6 ? RussianBlue : Red;
+			}
+			else
+			{
+				// The flag of the United Kingdom for English: blue field, white and red diagonals, white cross with a red one.
+				const float U = (Column + 0.5f) / 15.0f;
+				const float V = (Row + 0.5f) / 9.0f;
+				const float Diagonal = FMath::Min(FMath::Abs(V - U), FMath::Abs(V - (1.0f - U)));
+				Color = Diagonal < 0.05f ? Red : Diagonal < 0.12f ? White : Blue;
+				if (FMath::Abs(Column - 7) <= 1 || FMath::Abs(Row - 4) <= 1)
+				{
+					Color = White;
+				}
+				if (Column == 7 || Row == 4)
+				{
+					Color = Red;
+				}
+			}
+			DrawRect(Color, X + Column * Pixel, Y + Row * Pixel, Pixel, Pixel);
+		}
+	}
+}
+
 void AHUD_AF::DrawMenu()
 {
 	APlayerController_AF* PlayerController = Cast<APlayerController_AF>(GetOwningPlayerController());
@@ -1340,30 +1379,70 @@ void AHUD_AF::DrawMenu()
 	const bool bScroll = !bCompact && Items.Num() > FMenu_AF::VisibleLines;
 	const int32 First = bScroll ? Menu.GetFirstVisible() : 0;
 	const int32 Last = bScroll ? FMath::Min(First + FMenu_AF::VisibleLines, Items.Num()) : Items.Num();
+	const bool bTabs = Menu.HasTabs();
 
-	// Large lines and a large name when the screen has room; on a small screen (or a small window) both shrink so the
-	// whole menu always fits: the name of the game first, then the lines.
+	// One width for every page and every language: it follows the screen only, never the words, so nothing jumps.
+	// In the main menu the window stands on the left, so the island of the picture stays in sight.
+	const bool bLeftLayout = !Menu.IsInGame() && Canvas->ClipX > Canvas->ClipY * 1.2f;
+	const float Width = Snap(FMath::Clamp(Canvas->ClipX * (bLeftLayout ? 0.46f : 0.6f), FMath::Min(320.0f * U, Canvas->ClipX - 16.0f * U), Canvas->ClipX - 16.0f * U));
+	const float PanelCenter = bLeftLayout ? Canvas->ClipX * 0.05f + Width * 0.5f : Canvas->ClipX * 0.5f;
+	const float Inner = Width - 2.0f * Margin - 8.0f * U;
+
+	// The right side of a line at a scale: the value between arrows, a flag before a language, a bar before a slider's number.
+	const auto ValueText = [](const FMenuItem_AF& Item)
+	{
+		const FString Value = Item.bKeyValue ? HudText_AF::KeyCap(Item.Value.ToString()) : Item.Value.ToString();
+		return Item.bAdjustable ? FString::Printf(TEXT("<  %s  >"), *Value) : Value;
+	};
+	const auto SliderWidth = [this](int32 Scale) { return Snap(56.0f * Scale); };
+	const auto ValueWidth = [&](const FMenuItem_AF& Item, int32 Scale)
+	{
+		if (Item.Value.IsEmpty())
+		{
+			return 0.0f;
+		}
+		float Wide = MeasurePixelText(ValueText(Item), Scale);
+		Wide += Item.Flag.IsEmpty() ? 0.0f : 18.0f * Scale;
+		Wide += Item.bSlider ? SliderWidth(Scale) + 6.0f * U : 0.0f;
+		return Wide;
+	};
+	const auto LineWidth = [&](const FMenuItem_AF& Item, int32 Scale)
+	{
+		return MeasurePixelText(Item.Label.ToString(), Scale) + (Item.Value.IsEmpty() ? 0.0f : ValueWidth(Item, Scale) + 12.0f * U);
+	};
+
+	// One size for the whole page (owner, 2026-11-09: lines too long were written smaller and the page looked broken): the
+	// largest whole scale at which every line fits the window, never smaller than the small text.
 	int32 LogoScale = bTitle ? TextScale * 5 : 0;
-	int32 BigScale = TextScale * 2;
+	int32 PageScale = bCompact ? TextScale : TextScale * 2;
+	for (bool bFits = false; !bFits && PageScale > TextScale; )
+	{
+		bFits = true;
+		for (const FMenuItem_AF& Item : Items)
+		{
+			bFits &= LineWidth(Item, PageScale) <= Inner;
+		}
+		PageScale -= bFits ? 0 : 1;
+	}
 	auto NeededHeight = [&]()
 	{
 		float Rows = 0.0f;
 		for (int32 Index = First; Index < Last; ++Index)
 		{
-			Rows += 18.0f * BigScale + (Items[Index].Detail.IsEmpty() ? 0.0f : SmallLine) + 6.0f * U;
+			Rows += 18.0f * PageScale + (Items[Index].Detail.IsEmpty() ? 0.0f : SmallLine) + 6.0f * U;
 		}
 		const float Logo = bTitle ? Canvas->ClipY * 0.06f + 18.0f * LogoScale + 10.0f * U : 0.0f;
-		return Logo + Rows + 2.0f * Margin + 18.0f * BigScale + 3.0f * SmallLine + 12.0f * U;
+		return Logo + Rows + 2.0f * Margin + 18.0f * TextScale * 2 + (bTabs ? SmallLine + 6.0f * U : 0.0f) + 3.0f * SmallLine + 12.0f * U;
 	};
 	if (bTitle && NeededHeight() > Canvas->ClipY)
 	{
 		LogoScale = TextScale * 3;
 	}
-	if (NeededHeight() > Canvas->ClipY || bCompact)
+	while (NeededHeight() > Canvas->ClipY && PageScale > TextScale)
 	{
-		BigScale = TextScale;
+		--PageScale;
 	}
-	const float BigLine = 18.0f * BigScale;
+	const float BigLine = 18.0f * PageScale;
 
 	// The main menu and its pages stand over a pixel-art Interworld; the pause menu over the dimmed game.
 	const bool bFrontEnd = !Menu.IsInGame();
@@ -1385,25 +1464,8 @@ void AHUD_AF::DrawMenu()
 		Top = FMath::Max(LogoY, 4.0f * U) + 18.0f * LogoScale + 6.0f * U;
 	}
 
-	// Rows: the label (large) and, for saves, a detail line under it. A long list shows a window of it.
+	// Rows: the label and, for profiles, a detail line under it. A long list shows a window of it.
 	auto RowHeight = [&](const FMenuItem_AF& Item) { return Snap(BigLine + (Item.Detail.IsEmpty() ? 0.0f : SmallLine) + 6.0f * U); };
-
-	// One width for every page and every language: it follows the screen only, never the words, so nothing jumps.
-	// In the main menu the window stands on the left, so the island of the picture stays in sight.
-	const bool bLeftLayout = !Menu.IsInGame() && Canvas->ClipX > Canvas->ClipY * 1.2f;
-	const float Width = Snap(FMath::Clamp(Canvas->ClipX * (bLeftLayout ? 0.46f : 0.6f), FMath::Min(320.0f * U, Canvas->ClipX - 16.0f * U), Canvas->ClipX - 16.0f * U));
-	const float PanelCenter = bLeftLayout ? Canvas->ClipX * 0.05f + Width * 0.5f : Canvas->ClipX * 0.5f;
-	auto ValueText = [](const FMenuItem_AF& Item)
-	{
-		const FString Value = Item.bKeyValue ? HudText_AF::KeyCap(Item.Value.ToString()) : Item.Value.ToString();
-		return Item.bAdjustable ? FString::Printf(TEXT("<  %s  >"), *Value) : Value;
-	};
-	// A line too long for the window at the large size is written smaller (only that line).
-	auto LineScale = [&](const FMenuItem_AF& Item)
-	{
-		const float Needed = MeasurePixelText(Item.Label.ToString(), BigScale) + (Item.Value.IsEmpty() ? 0.0f : MeasurePixelText(ValueText(Item), BigScale) + 12.0f * U);
-		return Needed > Width - 2.0f * Margin - 8.0f * U ? TextScale : BigScale;
-	};
 	const FText Title = Menu.GetTitle();
 	const FString Hint = Menu.GetHint(UsesGamepadPrompts()).ToString();
 	// The hint keeps its wide gaps when it fits on one line; only a hint too long for the window is wrapped.
@@ -1413,28 +1475,92 @@ void AHUD_AF::DrawMenu()
 	{
 		RowsHeight += RowHeight(Items[Index]);
 	}
-	const float TabsHeight = Page == EMenuPage_AF::Controls ? SmallLine + 6.0f * U : 0.0f;
+	// Tabs take the room their names need (owner, 2026-11-09: no cut tab names); names too long for one row go into two.
+	struct FTabPlace
+	{
+		int32 Row = 0;
+		float Left = 0.0f;
+		float Right = 0.0f;
+	};
+	TArray<FTabPlace> TabPlaces;
+	int32 TabRows = 0;
+	if (bTabs && Menu.GetTabCount() > 0)
+	{
+		const float Room = Width - 2.0f * Margin;
+		const float Gap = 10.0f * U;
+		const int32 Count = Menu.GetTabCount();
+		float Total = 0.0f;
+		for (int32 Tab = 0; Tab < Count; ++Tab)
+		{
+			Total += MeasurePixelText(Menu.GetTabName(Tab), TextScale) + Gap;
+		}
+		TabRows = Total <= Room ? 1 : 2;
+		const int32 PerRow = FMath::DivideAndRoundUp(Count, TabRows);
+		for (int32 Row = 0; Row < TabRows; ++Row)
+		{
+			const int32 From = Row * PerRow;
+			const int32 To = FMath::Min(From + PerRow, Count);
+			float RowWidth = 0.0f;
+			for (int32 Tab = From; Tab < To; ++Tab)
+			{
+				RowWidth += MeasurePixelText(Menu.GetTabName(Tab), TextScale) + Gap;
+			}
+			// The spare room of a row is shared out evenly, so the tabs fill it.
+			const float Spare = FMath::Max(Room - RowWidth, 0.0f) / FMath::Max(To - From, 1);
+			float Left = 0.0f;
+			for (int32 Tab = From; Tab < To; ++Tab)
+			{
+				FTabPlace Place;
+				Place.Row = Row;
+				Place.Left = Left;
+				Place.Right = Left + MeasurePixelText(Menu.GetTabName(Tab), TextScale) + Gap + Spare;
+				TabPlaces.Add(Place);
+				Left = Place.Right;
+			}
+		}
+	}
+	const float TabsHeight = bTabs ? TabRows * (SmallLine + 2.0f * U) + 4.0f * U : 0.0f;
 	const float TitleHeight = Title.IsEmpty() ? 0.0f : 18.0f * TextScale * 2 + 8.0f * U + TabsHeight;
 	const float Height = Snap(Margin + TitleHeight + RowsHeight + 6.0f * U + HintLines.Num() * SmallLine + Margin);
 	const float X = Snap(PanelCenter - Width * 0.5f);
 	float Y = Snap(bTitle ? FMath::Max(Top, (Canvas->ClipY - Height) * 0.5f) : FMath::Max((Canvas->ClipY - Height) * 0.5f, 4.0f * U));
 	DrawFrame(X, Y, Width, Height, HUDStyle_AF::Gold, FLinearColor(0.03f, 0.025f, 0.045f, bTitle ? 0.85f : 0.95f));
 	Y += Margin;
+
+	// The mouse picks the line under it, but only when it moves: the keys and the wheel keep their pick otherwise.
+	float MouseX = -1.0f;
+	float MouseY = -1.0f;
+	const bool bMouse = PlayerController->GetMousePosition(MouseX, MouseY);
+	const bool bMouseMoved = bMouse && !FVector2D(MouseX, MouseY).Equals(LastMenuMouse, 2.0f);
+	if (bMouseMoved || !bMouse)
+	{
+		LastMenuMouse = FVector2D(MouseX, MouseY);
+	}
+
+	Menu.TabBoxes.Init(FBox2D(ForceInit), Menu.GetTabCount());
 	if (!Title.IsEmpty())
 	{
-		DrawPixelText(Title.ToString(), X + Width * 0.5f, Y, HUDStyle_AF::Gold, TextScale * 2, ETextAlign::Center);
-		if (Page == EMenuPage_AF::Controls)
+		// A long title (a long nickname) is cut to the window.
+		FString TitleText = Title.ToString();
+		while (TitleText.Len() > 4 && MeasurePixelText(TitleText, TextScale * 2) > Width - 2.0f * Margin)
 		{
-			// The groups of keys as tabs: the shown one gold and underlined.
-			const int32 Tabs = FMath::Max(Menu.GetControlsTabCount(), 1);
-			const float TabWidth = (Width - 2.0f * Margin) / Tabs;
-			const float TabY = Y + 18.0f * TextScale * 2 + 4.0f * U;
-			for (int32 Tab = 0; Tab < Menu.GetControlsTabCount(); ++Tab)
+			TitleText.LeftChopInline(1);
+		}
+		DrawPixelText(TitleText, X + Width * 0.5f, Y, HUDStyle_AF::Gold, TextScale * 2, ETextAlign::Center);
+		if (bTabs)
+		{
+			// The groups as tabs: the shown one gold and underlined; the mouse picks them too.
+			for (int32 Tab = 0; Tab < Menu.GetTabCount() && TabPlaces.IsValidIndex(Tab); ++Tab)
 			{
-				const FString Name = Menu.GetControlsTabName(Tab);
-				const bool bShown = Tab == Menu.GetControlsTab();
-				const float Center = Snap(X + Margin + TabWidth * (Tab + 0.5f));
-				DrawPixelText(Name, Center, TabY, bShown ? HUDStyle_AF::Gold : HUDStyle_AF::Dim, TextScale, ETextAlign::Center);
+				const FTabPlace& Place = TabPlaces[Tab];
+				const FString Name = Menu.GetTabName(Tab);
+				const float TabY = Y + 18.0f * TextScale * 2 + 4.0f * U + Place.Row * (SmallLine + 2.0f * U);
+				const bool bShown = Tab == Menu.GetTab();
+				const float Center = Snap(X + Margin + (Place.Left + Place.Right) * 0.5f);
+				const FBox2D Box(FVector2D(X + Margin + Place.Left, TabY - U), FVector2D(X + Margin + Place.Right, TabY + SmallLine));
+				Menu.TabBoxes[Tab] = Box;
+				const bool bHover = bMouse && Box.IsInside(FVector2D(MouseX, MouseY));
+				DrawPixelText(Name, Center, TabY, bShown ? HUDStyle_AF::Gold : bHover ? HUDStyle_AF::Text : HUDStyle_AF::Dim, TextScale, ETextAlign::Center);
 				if (bShown)
 				{
 					const float NameWidth = MeasurePixelText(Name, TextScale);
@@ -1445,14 +1571,8 @@ void AHUD_AF::DrawMenu()
 		Y += TitleHeight;
 	}
 
-	// The mouse picks the line under it, but only when it moves: the keys keep their pick otherwise.
-	float MouseX = -1.0f;
-	float MouseY = -1.0f;
-	const bool bMouse = PlayerController->GetMousePosition(MouseX, MouseY);
-	const bool bMouseMoved = bMouse && !FVector2D(MouseX, MouseY).Equals(LastMenuMouse, 0.5f);
-	LastMenuMouse = FVector2D(MouseX, MouseY);
-
 	Menu.ItemBoxes.Init(FBox2D(ForceInit), Items.Num());
+	Menu.SliderBoxes.Init(FBox2D(ForceInit), Items.Num());
 	for (int32 Index = First; Index < Last; ++Index)
 	{
 		const FMenuItem_AF& Item = Items[Index];
@@ -1471,18 +1591,19 @@ void AHUD_AF::DrawMenu()
 			DrawFrame(X + Margin * 0.5f, RowTop, Width - Margin, Row - 2.0f * U, HUDStyle_AF::SlotBorder, FLinearColor(0.12f, 0.1f, 0.16f, 0.95f));
 		}
 		const float TextTop = RowTop + 3.0f * U;
-		const int32 Scale = LineScale(Item);
-		const float TextY = TextTop + (BigLine - 18.0f * Scale) * 0.5f;
+		const int32 Scale = PageScale;
+		const float TextY = TextTop;
 		if (Item.Value.IsEmpty())
 		{
 			DrawPixelText(Item.Label.ToString(), X + Width * 0.5f, TextY, Color, Scale, ETextAlign::Center);
 		}
 		else
 		{
-			// A setting or a key: its name on the left, the value (between arrows for a setting) on the right. A name that would
-			// run into the value is cut short (the window never grows with the words).
+			// A setting or a key: its name on the left, the value on the right. A name that would run into the value is cut
+			// short (the window never grows with the words, and every line keeps the page's one size).
+			const FLinearColor ValueColor = bPicked ? HUDStyle_AF::Gold : HUDStyle_AF::Soul;
 			FString Label = Item.Label.ToString();
-			const float Room = Width - 2.0f * Margin - 8.0f * U - MeasurePixelText(ValueText(Item), Scale) - 10.0f * U;
+			const float Room = Inner - ValueWidth(Item, Scale) - 10.0f * U;
 			if (MeasurePixelText(Label, Scale) > Room)
 			{
 				while (Label.Len() > 3 && MeasurePixelText(Label + TEXT(".."), Scale) > Room)
@@ -1492,7 +1613,38 @@ void AHUD_AF::DrawMenu()
 				Label = Label.TrimEnd() + TEXT("..");
 			}
 			DrawPixelText(Label, X + Margin + 4.0f * U, TextY, Color, Scale);
-			DrawPixelText(ValueText(Item), X + Width - Margin - 4.0f * U, TextY, bPicked ? HUDStyle_AF::Gold : HUDStyle_AF::Soul, Scale, ETextAlign::Right);
+			float Right = X + Width - Margin - 4.0f * U;
+			const FString Value = ValueText(Item);
+			if (!Item.Flag.IsEmpty())
+			{
+				// "<  [flag] Language  >": the flag sits between the left arrow and the name.
+				const FString Arrow = TEXT("<  ");
+				const FString Rest = Value.RightChop(Arrow.Len());
+				DrawPixelText(Rest, Right, TextY, ValueColor, Scale, ETextAlign::Right);
+				Right -= MeasurePixelText(Rest, Scale) + 3.0f * Scale;
+				const float FlagY = Snap(TextY + (14.0f * Scale - 9.0f * Scale) * 0.5f);
+				DrawFlag(Item.Flag, Snap(Right - 15.0f * Scale), FlagY, Scale);
+				Right -= 15.0f * Scale + 3.0f * Scale;
+				DrawPixelText(Arrow.TrimEnd(), Right, TextY, ValueColor, Scale, ETextAlign::Right);
+			}
+			else
+			{
+				DrawPixelText(Value, Right, TextY, ValueColor, Scale, ETextAlign::Right);
+			}
+			if (Item.bSlider)
+			{
+				// The bar left of the value: filled to the setting, the mouse drags it (owner, 2026-11-09).
+				const float BarWidth = SliderWidth(Scale);
+				const float BarRight = Right - MeasurePixelText(Value, Scale) - 6.0f * U;
+				const float BarHeight = Snap(FMath::Max(4.0f * U, 5.0f * Scale));
+				const float BarX = Snap(BarRight - BarWidth);
+				const float BarY = Snap(TextY + (14.0f * Scale - BarHeight) * 0.5f);
+				DrawFrame(BarX, BarY, BarWidth, BarHeight, bPicked ? HUDStyle_AF::Gold : HUDStyle_AF::SlotBorder, FLinearColor(0.02f, 0.02f, 0.03f, 1.0f));
+				const float Filled = Snap((BarWidth - 2.0f * U) * FMath::Clamp(Item.SliderFraction, 0.0f, 1.0f));
+				DrawRect(ValueColor, BarX + U, BarY + U, Filled, BarHeight - 2.0f * U);
+				DrawRect(HUDStyle_AF::Text, BarX + U + Filled - U, BarY - U, 2.0f * U, BarHeight + 2.0f * U);
+				Menu.SliderBoxes[Index] = FBox2D(FVector2D(BarX, BarY), FVector2D(BarX + BarWidth, BarY + BarHeight));
+			}
 		}
 		if (!Item.Detail.IsEmpty())
 		{
@@ -1501,7 +1653,7 @@ void AHUD_AF::DrawMenu()
 		Y += Row;
 	}
 
-	// More saves above or below the window.
+	// More lines above or below the window.
 	if (bScroll)
 	{
 		if (First > 0)
@@ -1645,33 +1797,18 @@ void AHUD_AF::DrawCompass(const AHeroCharacter_AF* Hero)
 		}
 	}
 
-	// The Abyss (2026-11-09): the nearest open portals and the way home, in their colors; distances only for the two nearest,
-	// so the strip never fills up (owner: no clutter). In a dimension the goal marker above does this job.
-	if (!TActorIterator<ADimensionGoal_AF>(GetWorld()))
+	// The Abyss: no automatic portal markers (owner, 2026-11-09, fourth round: the portals are searched for). Only the portals the
+	// players marked themselves: a team mark in the color of the player who set it, a personal one in white.
+	for (const FPortalMark_AF& Mark : GatherPortalMarks())
 	{
-		TArray<const AAbyssPortal_AF*> Open;
-		for (TActorIterator<AAbyssPortal_AF> It(GetWorld()); It; ++It)
+		bool bEdge = false;
+		const float PosX = PlaceMarker(Mark.Location, bEdge);
+		DrawDiamond(PosX, Y + Height * 0.5f, 3, Mark.Color);
+		if (bEdge)
 		{
-			if (It->GetSpec().bActive && (It->GetSpec().Action == EPortalAction_AF::Enter || It->GetSpec().Action == EPortalAction_AF::Return))
-			{
-				Open.Add(*It);
-			}
+			DrawEdgeArrow(PosX, PosX > CenterX, Mark.Color);
 		}
-		Open.Sort([&Origin](const AAbyssPortal_AF& A, const AAbyssPortal_AF& B)
-		{
-			return FVector::DistSquared2D(A.GetActorLocation(), Origin) < FVector::DistSquared2D(B.GetActorLocation(), Origin);
-		});
-		for (int32 Index = 0; Index < FMath::Min(Open.Num(), 5); ++Index)
-		{
-			bool bEdge = false;
-			const float PosX = PlaceMarker(Open[Index]->GetActorLocation(), bEdge);
-			const FLinearColor Color = Open[Index]->GetLightColor();
-			DrawDiamond(PosX, Y + Height * 0.5f, 2, Color);
-			if (Index < 2)
-			{
-				DrawMarkerLabel(FText::Format(LOCTEXT("Meters", "{0}m"), HudText_AF::Num(FMath::RoundToInt(FVector::Dist2D(Origin, Open[Index]->GetActorLocation()) / 100.0f))).ToString(), PosX, Color);
-			}
-		}
+		DrawMarkerLabel(FText::Format(LOCTEXT("Meters", "{0}m"), HudText_AF::Num(FMath::RoundToInt(FVector::Dist2D(Origin, Mark.Location) / 100.0f))).ToString(), PosX, Mark.Color);
 	}
 
 	// Allies: a small diamond in the player's color with their initial (GDD 21.12).
@@ -1969,6 +2106,82 @@ void AHUD_AF::DrawBossBar(const AHeroCharacter_AF* Hero)
 	{
 		Y += LineHeight + 2.0f * U;
 		DrawPixelText(LOCTEXT("ChainWeightPostureRecoversSlowly", "CHAIN WEIGHT: POSTURE RECOVERS SLOWLY").ToString(), Canvas->ClipX * 0.5f, Y, HUDStyle_AF::Shaded(Chain, 0.8f), TextScale, ETextAlign::Center);
+	}
+}
+
+TArray<AHUD_AF::FPortalMark_AF> AHUD_AF::GatherPortalMarks() const
+{
+	TArray<FPortalMark_AF> Marks;
+	const APlayerController_AF* PlayerController = Cast<APlayerController_AF>(GetOwningPlayerController());
+	for (TActorIterator<AAbyssPortal_AF> It(GetWorld()); It; ++It)
+	{
+		FPortalMark_AF Mark;
+		Mark.Location = It->GetMiddle();
+		if (PlayerController && PlayerController->HasPersonalMark(*It))
+		{
+			Mark.Color = FLinearColor(0.95f, 0.95f, 0.9f);
+			Mark.Label = LOCTEXT("PortalMarkLabelMine", "mine").ToString();
+			Marks.Add(Mark);
+		}
+		else if (It->GetTeamMarks().Num() > 0)
+		{
+			const int32 Marker = It->GetTeamMarks()[0];
+			Mark.Color = APingMarker_AF::GetPlayerColor(Marker);
+			// The name of the player who marked it first (one initial is too little on a portal).
+			if (const AGameStateBase* GameState = GetWorld()->GetGameState())
+			{
+				for (const APlayerState* Other : GameState->PlayerArray)
+				{
+					if (Other && Other->GetPlayerId() == Marker)
+					{
+						Mark.Label = Other->GetPlayerName();
+					}
+				}
+			}
+			Marks.Add(Mark);
+		}
+	}
+	return Marks;
+}
+
+void AHUD_AF::DrawPortalMarks(const AHeroCharacter_AF* Hero)
+{
+	const APlayerController* PlayerController = GetOwningPlayerController();
+	if (!PlayerController || !PlayerController->PlayerCameraManager)
+	{
+		return;
+	}
+	const float U = Unit;
+	const FVector CameraLocation = PlayerController->PlayerCameraManager->GetCameraLocation();
+	const FRotator CameraRotation = PlayerController->PlayerCameraManager->GetCameraRotation();
+	const float Margin = 24.0f * U;
+	for (const FPortalMark_AF& Mark : GatherPortalMarks())
+	{
+		const FString DistanceText = FText::Format(LOCTEXT("Meters", "{0}m"), HudText_AF::Num(FMath::RoundToInt(FVector::Dist(Hero->GetActorLocation(), Mark.Location) / 100.0f))).ToString();
+		const FVector Local = CameraRotation.UnrotateVector(Mark.Location - CameraLocation);
+		const FVector Screen = Project(Mark.Location);
+		FVector2D Spot(Screen.X, Screen.Y);
+		FVector2D Direction = FVector2D::ZeroVector;
+		if (!(Local.X > 0.0f && Screen.X > Margin && Screen.X < Canvas->ClipX - Margin && Screen.Y > Margin && Screen.Y < Canvas->ClipY - Margin))
+		{
+			// Off-screen: on the edge in its direction, like a ping.
+			Direction = Local.X <= 0.0f ? FVector2D(Local.Y >= 0.0f ? 1.0f : -1.0f, 0.0f) : FVector2D(Local.Y, -Local.Z);
+			Direction = Direction.IsNearlyZero() ? FVector2D(1.0f, 0.0f) : Direction.GetSafeNormal();
+			const float EdgeScale = FMath::Min((Canvas->ClipX * 0.5f - Margin) / FMath::Max(FMath::Abs(Direction.X), 0.001f), (Canvas->ClipY * 0.5f - Margin) / FMath::Max(FMath::Abs(Direction.Y), 0.001f));
+			Spot = FVector2D(Canvas->ClipX * 0.5f + Direction.X * EdgeScale, FMath::Clamp(Canvas->ClipY * 0.5f + Direction.Y * EdgeScale, 40.0f * U, Canvas->ClipY - 60.0f * U));
+		}
+		const float CenterX = Snap(Spot.X);
+		const float CenterY = Snap(Spot.Y);
+		DrawDiamond(CenterX, CenterY, 5, Mark.Color);
+		if (!Direction.IsNearlyZero())
+		{
+			DrawRect(Mark.Color, Snap(CenterX + Direction.X * 9.0f * U), Snap(CenterY + Direction.Y * 9.0f * U), 2.0f * U, 2.0f * U);
+		}
+		else if (!Mark.Label.IsEmpty())
+		{
+			DrawPixelText(Mark.Label, CenterX, CenterY - 8.0f * U - 14.0f * TextScale, Mark.Color, TextScale, ETextAlign::Center);
+		}
+		DrawPixelText(DistanceText, CenterX, CenterY + 8.0f * U, Mark.Color, TextScale, ETextAlign::Center);
 	}
 }
 

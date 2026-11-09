@@ -1,6 +1,6 @@
 """
 The lower layer of the Interworld, the Abyss of Broken Forms (GDD 8.2, ArtData PALETTES 5.3.3), on L_Abyss: what does not depend on
-the seed. Light, sky, the threads of light that join top and bottom and the debris a hero falls past. Since 2026-11-09 the Abyss is a
+the seed. Light, sky and the debris a hero falls past (no threads of light since 2026-11-09). Since 2026-11-09 the Abyss is a
 dark void of stone blocks out to the horizon; the blocks come from the seed (AAbyssDirector_AF).
 The floor and the portals are built from the seed at run time (AAbyssDirector_AF).
 Tools/CreateTestContent.py calls dress_abyss() when it builds the map. Run alone it replaces only what it placed before:
@@ -34,9 +34,9 @@ LIGHT = {
     "exposure": 1.2,
 }
 
-# Threads of light from the top of the world down (GDD 8.2): (x, y, material) in meters.
-THREADS = ((-90.0, 40.0, "MI_LightThread"), (110.0, -60.0, "MI_LightThread"), (40.0, 130.0, "MI_TraceEydora"), (-130.0, -80.0, "MI_TraceMnemora"),
-           (140.0, 70.0, "MI_TraceNarKael"), (-30.0, -140.0, "MI_LightThread"), (60.0, -115.0, "MI_TraceEydora"), (-150.0, 20.0, "MI_TraceNarKael"))
+# Threads of light from the top of the world down (GDD 8.2): (x, y, material) in meters. None since 2026-11-09 (owner: no pillars of
+# light in the Abyss; the portals are found by looking).
+THREADS = ()
 # Echo islands far away: (x, y, z, size) in meters. Since 2026-11-09 the field of blocks of AAbyssDirector_AF fills the distance instead.
 ECHOES = ()
 # Debris along the fall: pieces that flash past a falling hero.

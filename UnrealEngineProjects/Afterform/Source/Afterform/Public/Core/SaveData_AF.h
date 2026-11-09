@@ -136,6 +136,53 @@ struct FRunState_AF
 	TMap<FString, FPlayerRun_AF> Players;
 };
 
+/**
+ * What a profile has done, counted for good (owner, 2026-11-09: profiles collect statistics of everything). The server tells
+ * each player's own machine through APlayerController_AF::ClientNoteStat, so a guest's numbers land in the guest's profile.
+ * Added in schema 4; older profiles start from zero.
+ */
+USTRUCT(BlueprintType)
+struct FProfileStats_AF
+{
+	GENERATED_BODY()
+
+	/** Enemies this player finished, of every kind. */
+	UPROPERTY(BlueprintReadOnly, Category = "Afterform|Profile")
+	int32 EnemiesDefeated = 0;
+
+	/** Elites among them. */
+	UPROPERTY(BlueprintReadOnly, Category = "Afterform|Profile")
+	int32 ElitesDefeated = 0;
+
+	/** Bosses among them (mini-bosses, dimension bosses, Guardians). */
+	UPROPERTY(BlueprintReadOnly, Category = "Afterform|Profile")
+	int32 BossesDefeated = 0;
+
+	/** Times the hero's health ran out. */
+	UPROPERTY(BlueprintReadOnly, Category = "Afterform|Profile")
+	int32 Deaths = 0;
+
+	/** Goals of dimensions reached with this player in the team. */
+	UPROPERTY(BlueprintReadOnly, Category = "Afterform|Profile")
+	int32 DimensionsCleared = 0;
+
+	/** Portals of the Abyss passed. */
+	UPROPERTY(BlueprintReadOnly, Category = "Afterform|Profile")
+	int32 PortalsEntered = 0;
+
+	/** Artifacts taken. */
+	UPROPERTY(BlueprintReadOnly, Category = "Afterform|Profile")
+	int32 ArtifactsTaken = 0;
+
+	/** Echoes earned in attempts (before any loss). */
+	UPROPERTY(BlueprintReadOnly, Category = "Afterform|Profile")
+	int32 EchoesEarned = 0;
+
+	/** Seconds played with this profile open. */
+	UPROPERTY(BlueprintReadOnly, Category = "Afterform|Profile")
+	float SecondsPlayed = 0.0f;
+};
+
 /** One line of the save index. */
 USTRUCT()
 struct FProfileEntry_AF
@@ -169,6 +216,14 @@ struct FProfileEntry_AF
 	/** Banked Echoes, for the list of saves. */
 	UPROPERTY()
 	int32 Echoes = 0;
+
+	/** The player's name of the profile (schema 4), for the list of profiles. */
+	UPROPERTY()
+	FString Nickname;
+
+	/** Enemies defeated, for the list of profiles. */
+	UPROPERTY()
+	int32 EnemiesDefeated = 0;
 };
 
 /** The list of profiles (AfterformSaveIndex.sav). */
@@ -245,6 +300,18 @@ public:
 	/** True when the player agreed to cloud saves; nothing is sent without it (GDD 23.26). */
 	UPROPERTY()
 	bool bCloudConsent = false;
+
+	/** The player's name (owner, 2026-11-09: a profile is named by its nickname; the other players see it); schema 4. */
+	UPROPERTY()
+	FString Nickname;
+
+	/** Everything this profile has done (schema 4). */
+	UPROPERTY()
+	FProfileStats_AF Stats;
+
+	/** Ids of the achievements earned (Achievements_AF), schema 4. */
+	UPROPERTY()
+	TArray<FName> Achievements;
 };
 
 /** The running attempt (AfterformRunSlot01.sav). */
@@ -375,7 +442,7 @@ struct FSaveRead_AF
 namespace SaveFiles_AF
 {
 	/** Schema of the data this build writes. */
-	inline constexpr int32 SchemaVersion = 3;
+	inline constexpr int32 SchemaVersion = 4;
 
 	/** Saves are not limited (decision of 2026-11-02); this only guards the file names against nonsense numbers. */
 	inline constexpr int32 MaxProfileSlot = 9999;

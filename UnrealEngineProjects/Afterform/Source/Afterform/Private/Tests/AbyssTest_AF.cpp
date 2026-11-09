@@ -17,6 +17,8 @@
 #include "Tests/AutomationCommon.h"
 #include "Tests/AutomationEditorCommon.h"
 #include "World/AbyssDirector_AF.h"
+#include "Core/PlayerController_AF.h"
+#include "Components/StaticMeshComponent.h"
 #include "World/AbyssGenerator_AF.h"
 #include "World/AbyssPortal_AF.h"
 
@@ -113,6 +115,25 @@ bool FAbyssGenerationTest_AF::RunTest(const FString& Parameters)
 			if (Layout.Blocks.Num() < 2000 || Layout.Blocks.Num() > 8000 || Layout.Towers.Num() < 1000)
 			{
 				AddError(FString::Printf(TEXT("Seed %d: %d blocks and %d far blocks"), Seed, Layout.Blocks.Num(), Layout.Towers.Num()));
+			}
+			// Stones, not columns (owner, 2026-11-09, fourth round): no block much taller than it is wide, no long bars; and real
+			// heights over the field, so portals hide behind hills.
+			float Lowest = 0.0f;
+			float Highest = 0.0f;
+			for (const FAbyssBlock_AF& Block : Layout.Blocks)
+			{
+				const int32 Wide = FMath::Max(Block.Size.X, Block.Size.Y);
+				if (Block.Top - Block.Bottom > 2600.0f + 1.0f || Wide > FMath::Min(Block.Size.X, Block.Size.Y) * 2 + (Block.Kind == FAbyssBlock_AF::Field ? 0 : 99))
+				{
+					AddError(FString::Printf(TEXT("Seed %d: a block %dx%d cells and %.0f m tall"), Seed, Block.Size.X, Block.Size.Y, (Block.Top - Block.Bottom) / 100.0f));
+					break;
+				}
+				Lowest = FMath::Min(Lowest, Block.Top);
+				Highest = FMath::Max(Highest, Block.Top);
+			}
+			if (Highest - Lowest < 3000.0f)
+			{
+				AddError(FString::Printf(TEXT("Seed %d: the field is too flat (%.0f m from the lowest to the highest top)"), Seed, (Highest - Lowest) / 100.0f));
 			}
 			if (Layout.Portals.Num() < 10)
 			{
@@ -322,6 +343,46 @@ bool FAbyssMapTest_AF::RunTest(const FString& Parameters)
 		TestEqual(TEXT("All portals of the layout stand"), Portals, Director->GetLayout().Portals.Num());
 		// Since 2026-11-08 every world has a dimension (Nar-Kael: the Entropy Engine): no portal stays a silhouette.
 		TestNull(TEXT("No portal stays a silhouette"), Closed);
+
+		// Fourth round of 2026-11-09: no pillars of light in the Abyss, every still block can be stood on, players mark portals.
+		for (TActorIterator<AAbyssPortal_AF> It(World); It; ++It)
+		{
+			for (const UActorComponent* Component : It->GetComponents())
+			{
+				const UStaticMeshComponent* Mesh = Cast<UStaticMeshComponent>(Component);
+				if (Mesh && Mesh->GetFName() == TEXT("Beacon") && Mesh->IsVisible())
+				{
+					AddError(TEXT("A portal of the Abyss has a pillar of light"));
+				}
+			}
+		}
+		const FAbyssTower_AF* Far = Director->GetLayout().Towers.Num() > 0 ? &Director->GetLayout().Towers[0] : nullptr;
+		if (Far)
+		{
+			// A far block of the field (drifting ones excepted) holds a hero: a trace down onto it meets it.
+			int32 Solid = 0;
+			for (int32 Index = 0; Index < FMath::Min(Director->GetLayout().Towers.Num(), 40); ++Index)
+			{
+				const FAbyssTower_AF& Tower = Director->GetLayout().Towers[Index];
+				FHitResult Hit;
+				const FVector Above(Tower.Center.X, Tower.Center.Y, Tower.Top + 3000.0f);
+				Solid += World->LineTraceSingleByChannel(Hit, Above, Above - FVector(0.0f, 0.0f, 3100.0f), ECC_Visibility) ? 1 : 0;
+			}
+			TestTrue(FString::Printf(TEXT("Far blocks are solid (%d of the first 40)"), Solid), Solid >= 30);
+		}
+		if (Open && Hero->GetController())
+		{
+			// Marking: each ping on a portal steps the mark (for the team, only for me, none).
+			APlayerController_AF* Player = Cast<APlayerController_AF>(Hero->GetController());
+			const FVector Eye = Open->GetMiddle() + Open->GetActorForwardVector() * 2000.0f;
+			const FVector Look = (Open->GetMiddle() - Eye).GetSafeNormal();
+			Hero->TryMarkPortal(Eye, Look, 100000.0f);
+			TestEqual(TEXT("The first ping marks the portal for the team"), Open->GetTeamMarks().Num(), 1);
+			Hero->TryMarkPortal(Eye, Look, 100000.0f);
+			TestTrue(TEXT("The second makes it a personal mark"), Open->GetTeamMarks().Num() == 0 && Player && Player->HasPersonalMark(Open));
+			Hero->TryMarkPortal(Eye, Look, 100000.0f);
+			TestTrue(TEXT("The third takes it away"), Player && !Player->HasPersonalMark(Open));
+		}
 		if (TestNotNull(TEXT("An open portal"), Open))
 		{
 			Open->bHeldByTest = true;

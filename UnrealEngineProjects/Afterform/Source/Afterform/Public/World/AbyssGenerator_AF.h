@@ -51,7 +51,7 @@ struct FAbyssBlock_AF
 	AFTERFORM_API FVector2D GetHalfSize() const;
 };
 
-/** A block of the far field: seen only, no collision. */
+/** A block of the far field: walkable like the field (owner, 2026-11-09: every block that stands still can be stood on), only farther from the portals. */
 struct FAbyssTower_AF
 {
 	/** Middle in cm. */

@@ -1,4 +1,5 @@
 #include "Characters/CharacterBase_AF.h"
+#include "HAL/IConsoleManager.h"
 
 #include "AbilitySystem/Attributes/CombatSet_AF.h"
 #include "AbilitySystem/Attributes/HealthSet_AF.h"
@@ -434,9 +435,12 @@ void ACharacterBase_AF::PlayHitImpact(const FVector& Point, const FVector& Direc
 	}
 }
 
+/** The short freeze of a blow can be turned off (Settings - Gameplay, owner 2026-11-09). */
+static TAutoConsoleVariable<int32> CVarHitStop_AF(TEXT("Afterform.HitStop"), 1, TEXT("The short freeze of a blow (hit stop): 1 on, 0 off."));
+
 void ACharacterBase_AF::BeginHitStop(float Seconds)
 {
-	if (Seconds <= 0.0f || !GetWorld())
+	if (Seconds <= 0.0f || !GetWorld() || CVarHitStop_AF.GetValueOnGameThread() == 0)
 	{
 		return;
 	}

@@ -299,6 +299,13 @@ bool SaveFiles_AF::MigrateProfile(const FString& Name, FSaveRead_AF& Read)
 			Profile->GuardiansDefeated.Reset();
 			Profile->FinalesWon = 0;
 		}
+		else if (Version == 3)
+		{
+			// v3 to v4: profiles get a nickname (empty = "Profile N" until the player names it), statistics and achievements.
+			Profile->Nickname.Reset();
+			Profile->Stats = FProfileStats_AF();
+			Profile->Achievements.Reset();
+		}
 	}
 
 	Read.Header.SaveSchemaVersion = SchemaVersion;

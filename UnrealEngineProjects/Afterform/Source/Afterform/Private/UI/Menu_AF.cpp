@@ -2,6 +2,7 @@
 
 #include "Characters/CharacterData_AF.h"
 #include "Characters/HeroCharacter_AF.h"
+#include "Core/Achievements_AF.h"
 #include "Core/Language_AF.h"
 #include "Core/SaveSubsystem_AF.h"
 #include "Engine/Engine.h"
@@ -31,13 +32,14 @@ namespace MenuText_AF
 		return bOn ? LOCTEXT("On", "On") : LOCTEXT("Off", "Off");
 	}
 
-	/** The name of a save: saves have numbers, not names. */
-	static FText SaveName(int32 Slot)
+	/** Hours and minutes played. */
+	static FText PlayTime(float Seconds)
 	{
-		return FText::Format(LOCTEXT("SaveName", "Save {0}"), Num(Slot));
+		const int32 Minutes = FMath::FloorToInt(Seconds / 60.0f);
+		return FText::Format(LOCTEXT("PlayTimeValue", "{0} h {1} min"), Num(Minutes / 60), Num(Minutes % 60));
 	}
 
-	/** One line about a save: when, which hero, how deep, how much banked. */
+	/** One line about a profile: when, which hero, how much it has done. */
 	static FText SaveDetail(const FProfileEntry_AF& Entry)
 	{
 		FString When;
@@ -53,8 +55,8 @@ namespace MenuText_AF
 			const UHeroData_AF* Data = GetDefault<AHeroCharacter_AF>(const_cast<UClass*>(HeroClass))->GetHeroData();
 			Hero = Data ? Data->DisplayName : Hero;
 		}
-		return FText::Format(LOCTEXT("SaveDetail", "{0}   {1}   attempts {2}   depth {3}   Echoes {4}"),
-			FText::FromString(When), Hero, Num(Entry.AttemptsTotal), Num(Entry.BestDepth), Num(Entry.Echoes));
+		return FText::Format(LOCTEXT("ProfileDetail", "{0}   {1}   attempts {2}   enemies {3}   depth {4}"),
+			FText::FromString(When), Hero, Num(Entry.AttemptsTotal), Num(Entry.EnemiesDefeated), Num(Entry.BestDepth));
 	}
 
 	/** A plain line. */
@@ -67,14 +69,50 @@ namespace MenuText_AF
 		return Item;
 	}
 
-	/** A setting line: its value comes from MenuSettings_AF. */
+	/** A line that only shows a value on its right (statistics). */
+	static FMenuItem_AF Info(const FText& Label, const FText& Value)
+	{
+		FMenuItem_AF Item = Line(Label, EMenuCommand_AF::None);
+		Item.Value = Value;
+		return Item;
+	}
+
+	/** A setting line: its value comes from MenuSettings_AF; a slider gets its bar. */
 	static FMenuItem_AF Setting(const FText& Label, EMenuCommand_AF Command)
 	{
 		FMenuItem_AF Item = Line(Label, Command);
 		Item.Value = MenuSettings_AF::Describe(Command);
 		Item.bAdjustable = true;
+		Item.bSlider = MenuSettings_AF::IsSlider(Command);
+		Item.SliderFraction = Item.bSlider ? MenuSettings_AF::GetFraction(Command) : 0.0f;
+		if (Command == EMenuCommand_AF::Language)
+		{
+			// A flag beside the language (owner, 2026-11-09): which language it is, at a glance.
+			Item.Flag = Language_AF::GetLanguage();
+		}
 		return Item;
 	}
+
+	/** Names of the settings tabs, in their order (owner, 2026-11-09). */
+	static FText SettingsTabName(int32 Tab)
+	{
+		switch (Tab)
+		{
+		case 0:
+			return LOCTEXT("TabGraphics", "Graphics");
+		case 1:
+			return LOCTEXT("TabControls", "Controls");
+		case 2:
+			return LOCTEXT("TabInterface", "Interface");
+		case 3:
+			return LOCTEXT("TabGameplay", "Gameplay");
+		default:
+			return LOCTEXT("TabAccessibility", "Accessibility");
+		}
+	}
+
+	/** Number of settings tabs. */
+	static constexpr int32 SettingsTabs = 5;
 }
 
 void FMenu_AF::Open(EMenuPage_AF NewPage, const APlayerController* Owner)
@@ -83,6 +121,8 @@ void FMenu_AF::Open(EMenuPage_AF NewPage, const APlayerController* Owner)
 	Selected = 0;
 	FirstVisible = 0;
 	ItemBoxes.Reset();
+	SliderBoxes.Reset();
+	TabBoxes.Reset();
 	Build(Owner);
 	Select(0);
 }
@@ -92,6 +132,78 @@ void FMenu_AF::Refresh(const APlayerController* Owner)
 	const int32 Keep = Selected;
 	Build(Owner);
 	Selected = FMath::Clamp(Keep, 0, FMath::Max(Items.Num() - 1, 0));
+}
+
+void FMenu_AF::BuildSettings()
+{
+	using namespace MenuText_AF;
+	switch (SettingsTab)
+	{
+	case 0:
+		Items.Add(Setting(LOCTEXT("WindowMode", "Screen"), EMenuCommand_AF::WindowMode));
+		Items.Add(Setting(LOCTEXT("Resolution", "Resolution"), EMenuCommand_AF::Resolution));
+		Items.Add(Setting(LOCTEXT("VSync", "Vertical sync"), EMenuCommand_AF::VSync));
+		Items.Add(Setting(LOCTEXT("GraphicsQuality", "Quality"), EMenuCommand_AF::GraphicsQuality));
+		Items.Add(Setting(LOCTEXT("FieldOfView", "Field of view"), EMenuCommand_AF::FieldOfView));
+		Items.Add(Setting(LOCTEXT("Outline", "Outline of objects"), EMenuCommand_AF::Outline));
+		break;
+	case 1:
+		Items.Add(Setting(LOCTEXT("Prompts", "Button prompts"), EMenuCommand_AF::Prompts));
+		Items.Add(Setting(LOCTEXT("PadDeadZone", "Stick dead zone"), EMenuCommand_AF::PadDeadZone));
+		Items.Add(Setting(LOCTEXT("PadLookSpeed", "Stick camera speed"), EMenuCommand_AF::PadLookSpeed));
+		Items.Add(Setting(LOCTEXT("PadInvertY", "Invert stick up / down"), EMenuCommand_AF::PadInvertY));
+		break;
+	case 2:
+		Items.Add(Setting(LOCTEXT("Language", "Language"), EMenuCommand_AF::Language));
+		Items.Add(Setting(LOCTEXT("HudScale", "Interface size"), EMenuCommand_AF::HudScale));
+		Items.Add(Setting(LOCTEXT("DamageNumbers", "Damage numbers"), EMenuCommand_AF::DamageNumbers));
+		break;
+	case 3:
+		Items.Add(Setting(LOCTEXT("SeeThrough", "See through walls"), EMenuCommand_AF::SeeThrough));
+		Items.Add(Setting(LOCTEXT("HitStop", "Freeze on hit"), EMenuCommand_AF::HitStop));
+		break;
+	default:
+		Items.Add(Setting(LOCTEXT("CameraShake", "Camera shake"), EMenuCommand_AF::CameraShake));
+		break;
+	}
+	Items.Add(Line(LOCTEXT("Back", "Back"), EMenuCommand_AF::Back));
+}
+
+void FMenu_AF::BuildProfile(const APlayerController* Owner)
+{
+	using namespace MenuText_AF;
+	const USaveSubsystem_AF* Save = USaveSubsystem_AF::Get(Owner);
+	const UProfileSave_AF* Profile = Save ? USaveSubsystem_AF::Get(Owner)->PeekProfile(PendingSlot) : nullptr;
+	FMenuItem_AF Play = Line(LOCTEXT("PlayProfile", "Play"), EMenuCommand_AF::LoadSave);
+	Play.Slot = PendingSlot;
+	Items.Add(Play);
+	if (Profile)
+	{
+		// Statistics of everything (owner, 2026-11-09).
+		const FProfileStats_AF& Stats = Profile->Stats;
+		Items.Add(Info(LOCTEXT("StatEnemies", "Enemies defeated"), Num(Stats.EnemiesDefeated)));
+		Items.Add(Info(LOCTEXT("StatElites", "Elites defeated"), Num(Stats.ElitesDefeated)));
+		Items.Add(Info(LOCTEXT("StatBosses", "Bosses defeated"), Num(Stats.BossesDefeated)));
+		Items.Add(Info(LOCTEXT("StatGuardians", "Guardians defeated"), Num(Profile->GuardiansDefeated.Num())));
+		Items.Add(Info(LOCTEXT("StatDeaths", "Deaths"), Num(Stats.Deaths)));
+		Items.Add(Info(LOCTEXT("StatAttempts", "Attempts"), Num(Profile->AttemptsTotal)));
+		Items.Add(Info(LOCTEXT("StatReturns", "Safe returns"), Num(Profile->Returns + Profile->Victories)));
+		Items.Add(Info(LOCTEXT("StatDimensions", "Dimensions cleared"), Num(Stats.DimensionsCleared)));
+		Items.Add(Info(LOCTEXT("StatPortals", "Portals passed"), Num(Stats.PortalsEntered)));
+		Items.Add(Info(LOCTEXT("StatDepth", "Deepest route"), Num(Profile->BestDepth)));
+		Items.Add(Info(LOCTEXT("StatArtifacts", "Artifacts taken"), Num(Stats.ArtifactsTaken)));
+		Items.Add(Info(LOCTEXT("StatEchoes", "Echoes earned"), Num(Stats.EchoesEarned)));
+		Items.Add(Info(LOCTEXT("StatTime", "Time played"), PlayTime(Stats.SecondsPlayed)));
+		FMenuItem_AF Earned = Line(LOCTEXT("OpenAchievements", "Achievements"), EMenuCommand_AF::OpenAchievements);
+		Earned.Value = FText::Format(LOCTEXT("AchievementCount", "{0} / {1}"), Num(Profile->Achievements.Num()), Num(Achievements_AF::GetAll().Num()));
+		Items.Add(Earned);
+	}
+	Items.Add(Line(LOCTEXT("OpenLeaderboard", "Leaderboard"), EMenuCommand_AF::OpenLeaderboard));
+	Items.Add(Line(LOCTEXT("RenameProfile", "Change the nickname"), EMenuCommand_AF::Rename));
+	FMenuItem_AF Remove = Line(LOCTEXT("RemoveProfile", "Remove the profile"), EMenuCommand_AF::DeleteSave);
+	Remove.Slot = PendingSlot;
+	Items.Add(Remove);
+	Items.Add(Line(LOCTEXT("Back", "Back"), EMenuCommand_AF::Back));
 }
 
 void FMenu_AF::Build(const APlayerController* Owner)
@@ -108,15 +220,15 @@ void FMenu_AF::Build(const APlayerController* Owner)
 		FMenuItem_AF Continue = Line(LOCTEXT("Continue", "Continue"), EMenuCommand_AF::Continue, bHasSaves);
 		if (bHasSaves)
 		{
-			// The save Continue opens: the one played last.
+			// The profile Continue opens: the one played last.
 			const TArray<FProfileEntry_AF> Profiles = Save->GetProfiles();
 			const FProfileEntry_AF* Last = Profiles.FindByPredicate([Save](const FProfileEntry_AF& Entry) { return Entry.Slot == Save->GetActiveSlot(); });
 			Last = Last ? Last : &Profiles[0];
-			Continue.Detail = FText::Format(LOCTEXT("ContinueDetail", "{0}   {1}"), SaveName(Last->Slot), SaveDetail(*Last));
+			Continue.Detail = FText::Format(LOCTEXT("ContinueDetail", "{0}   {1}"), FText::FromString(USaveSubsystem_AF::GetEntryName(*Last)), SaveDetail(*Last));
 		}
 		Items.Add(Continue);
-		Items.Add(Line(LOCTEXT("NewGame", "New game"), EMenuCommand_AF::NewGame));
-		Items.Add(Line(LOCTEXT("LoadGame", "Load game"), EMenuCommand_AF::OpenSaves, bHasSaves));
+		Items.Add(Line(LOCTEXT("NewProfile", "New profile"), EMenuCommand_AF::NewGame));
+		Items.Add(Line(LOCTEXT("Profiles", "Profiles"), EMenuCommand_AF::OpenSaves, bHasSaves));
 		Items.Add(Line(LOCTEXT("Coop", "Co-op"), EMenuCommand_AF::OpenCoop));
 		Items.Add(Line(LOCTEXT("Settings", "Settings"), EMenuCommand_AF::OpenSettings));
 		Items.Add(Line(LOCTEXT("Controls", "Controls"), EMenuCommand_AF::OpenControls));
@@ -124,9 +236,11 @@ void FMenu_AF::Build(const APlayerController* Owner)
 		break;
 	}
 	case EMenuPage_AF::Pause:
+	{
 		Items.Add(Line(LOCTEXT("Resume", "Resume"), EMenuCommand_AF::Resume));
-		// A host sees how friends reach it (the game is announced as a game nearby; the address is for the internet).
-		if (Owner && Owner->GetWorld() && Owner->GetWorld()->GetNetMode() == NM_ListenServer)
+		// A host sees how friends reach it (the game is announced nearby and, with the store's service, in its lobbies).
+		const bool bHosting = Owner && Owner->GetWorld() && Owner->GetWorld()->GetNetMode() == NM_ListenServer;
+		if (bHosting)
 		{
 			const TArray<FString> Addresses = USessionSubsystem_AF::GetLocalAddresses();
 			FMenuItem_AF Hosting = Line(LOCTEXT("Hosting", "You host this game"), EMenuCommand_AF::None, false);
@@ -134,31 +248,102 @@ void FMenu_AF::Build(const APlayerController* Owner)
 				: LOCTEXT("HostingDetailNoNet", "Friends: Co-op - Games nearby");
 			Items.Add(Hosting);
 		}
+		const USessionSubsystem_AF* Sessions = USessionSubsystem_AF::Get(Owner);
+		if (bHosting && Sessions && Sessions->HasStoreService())
+		{
+			Items.Add(Line(LOCTEXT("InviteFriends", "Invite friends (Steam)"), EMenuCommand_AF::InviteFriends));
+		}
 		Items.Add(Line(LOCTEXT("Controls", "Controls"), EMenuCommand_AF::OpenControls));
 		Items.Add(Line(LOCTEXT("Settings", "Settings"), EMenuCommand_AF::OpenSettings));
 		Items.Add(Line(LOCTEXT("MainMenu", "Main menu"), EMenuCommand_AF::LeaveToTitle));
 		Items.Add(Line(LOCTEXT("Quit", "Quit"), EMenuCommand_AF::Quit));
 		break;
+	}
 	case EMenuPage_AF::Saves:
+		// Profiles, each named by its nickname (owner, 2026-11-09); a line opens the profile's page.
 		for (const FProfileEntry_AF& Entry : Save ? Save->GetProfiles() : TArray<FProfileEntry_AF>())
 		{
-			FMenuItem_AF Item = Line(SaveName(Entry.Slot), EMenuCommand_AF::LoadSave);
+			FMenuItem_AF Item = Line(FText::FromString(USaveSubsystem_AF::GetEntryName(Entry)), EMenuCommand_AF::OpenProfile);
 			Item.Detail = SaveDetail(Entry);
 			Item.Slot = Entry.Slot;
 			Items.Add(Item);
 		}
 		Items.Add(Line(LOCTEXT("Back", "Back"), EMenuCommand_AF::Back));
 		break;
+	case EMenuPage_AF::Profile:
+		BuildProfile(Owner);
+		break;
+	case EMenuPage_AF::Achievements:
+	{
+		const UProfileSave_AF* Profile = Save ? USaveSubsystem_AF::Get(Owner)->PeekProfile(PendingSlot) : nullptr;
+		for (const FAchievement_AF& Each : Achievements_AF::GetAll())
+		{
+			const bool bEarned = Profile && Profile->Achievements.Contains(Each.Id);
+			FMenuItem_AF Item = Info(Each.Name, bEarned ? LOCTEXT("AchievementDone", "earned")
+				: FText::Format(LOCTEXT("AchievementProgress", "{0} / {1}"), Num(FMath::Min(Achievements_AF::GetProgress(Profile, Each.Id), Each.Goal)), Num(Each.Goal)));
+			Item.Detail = Each.Description;
+			Items.Add(Item);
+		}
+		Items.Add(Line(LOCTEXT("Back", "Back"), EMenuCommand_AF::Back));
+		break;
+	}
+	case EMenuPage_AF::Leaderboard:
+	{
+		// Steam's leaderboard of the deepest route among friends (USessionSubsystem_AF reads it).
+		const USessionSubsystem_AF* Sessions = USessionSubsystem_AF::Get(Owner);
+		if (Sessions && !Sessions->GetLeaderboardState().IsEmpty())
+		{
+			Items.Add(Line(Sessions->GetLeaderboardState(), EMenuCommand_AF::None, false));
+		}
+		for (const FString& Row : Sessions ? Sessions->GetLeaderboardRows() : TArray<FString>())
+		{
+			FString Name;
+			FString Score;
+			if (!Row.Split(TEXT("\t"), &Name, &Score))
+			{
+				Name = Row;
+			}
+			Items.Add(Info(FText::FromString(Name), FText::FromString(Score)));
+		}
+		Items.Add(Line(LOCTEXT("Back", "Back"), EMenuCommand_AF::Back));
+		break;
+	}
+	case EMenuPage_AF::NewProfile:
+	{
+		// The nickname is typed with the keyboard (any language); a gamepad keeps the offered one.
+		FMenuItem_AF NameLine = Line(LOCTEXT("Nickname", "Nickname"), EMenuCommand_AF::CreateProfile);
+		NameLine.Value = FText::FromString(TypedName + TEXT("_"));
+		NameLine.Detail = LOCTEXT("NicknameDetail", "Other players see this name");
+		NameLine.bTextEntry = true;
+		Items.Add(NameLine);
+		Items.Add(Line(bRenaming ? LOCTEXT("ApplyNickname", "Save the nickname") : LOCTEXT("CreateProfile", "Create and play"), EMenuCommand_AF::CreateProfile,
+			!USaveSubsystem_AF::CleanNickname(TypedName).TrimEnd().IsEmpty()));
+		Items.Add(Line(LOCTEXT("Back", "Back"), EMenuCommand_AF::Back));
+		break;
+	}
 	case EMenuPage_AF::Coop:
 	{
-		// Playing together without the console (owner, 2026-11-07): host, find a game nearby, or type an address.
+		// Playing together without the console (owner, 2026-11-07): host, find a game, or type an address. With the store's
+		// online service running (Steam, 2026-11-09) the game is also a lobby friends can be invited to; nearby always works.
+		const USessionSubsystem_AF* Sessions = USessionSubsystem_AF::Get(Owner);
+		const bool bStore = Sessions && Sessions->HasStoreService();
 		FMenuItem_AF HostLine = Line(LOCTEXT("Host", "Host a game"), EMenuCommand_AF::Host);
 		const TArray<FString> Addresses = USessionSubsystem_AF::GetLocalAddresses();
-		HostLine.Detail = Addresses.Num() > 0 ? FText::Format(LOCTEXT("HostDetail", "Friends see it under Games nearby; by address: {0}"), FText::FromString(FString::Join(Addresses, TEXT(", "))))
+		HostLine.Detail = bStore ? LOCTEXT("HostDetailStore", "A Steam lobby: invite friends from the pause menu; nearby players see it too")
+			: Addresses.Num() > 0 ? FText::Format(LOCTEXT("HostDetail", "Friends see it under Games nearby; by address: {0}"), FText::FromString(FString::Join(Addresses, TEXT(", "))))
 			: LOCTEXT("HostDetailNoNet", "Friends see it under Games nearby");
 		Items.Add(HostLine);
-		FMenuItem_AF BrowseLine = Line(LOCTEXT("Browse", "Games nearby"), EMenuCommand_AF::OpenBrowse);
-		BrowseLine.Detail = LOCTEXT("BrowseDetail", "The same network, or a virtual one (Radmin VPN, ZeroTier) over the internet");
+		if (bStore)
+		{
+			// LAN stays (owner, 2026-11-09): a game of this network only, joined from "Find a game" or by address.
+			FMenuItem_AF LocalLine = Line(LOCTEXT("HostLocal", "Host on this network"), EMenuCommand_AF::HostLocal);
+			LocalLine.Detail = Addresses.Num() > 0 ? FText::Format(LOCTEXT("HostDetail", "Friends see it under Games nearby; by address: {0}"), FText::FromString(FString::Join(Addresses, TEXT(", "))))
+				: LOCTEXT("HostDetailNoNet", "Friends see it under Games nearby");
+			Items.Add(LocalLine);
+		}
+		FMenuItem_AF BrowseLine = Line(bStore ? LOCTEXT("BrowseStore", "Find a game") : LOCTEXT("Browse", "Games nearby"), EMenuCommand_AF::OpenBrowse);
+		BrowseLine.Detail = bStore ? LOCTEXT("BrowseDetailStore", "Steam lobbies of your friends and games on this network")
+			: LOCTEXT("BrowseDetail", "The same network, or a virtual one (Radmin VPN, ZeroTier) over the internet");
 		Items.Add(BrowseLine);
 		Items.Add(Line(LOCTEXT("JoinGame", "Join by address"), EMenuCommand_AF::OpenJoin));
 		// GDD 22.13: back into the game whose thread was severed.
@@ -185,7 +370,8 @@ void FMenu_AF::Build(const APlayerController* Owner)
 			for (int32 Index = 0; Index < Games.Num(); ++Index)
 			{
 				FMenuItem_AF Game = Line(FText::FromString(Games[Index].HostName), EMenuCommand_AF::JoinFound, Games[Index].Players < Games[Index].MaxPlayers);
-				Game.Detail = FText::Format(LOCTEXT("FoundDetail", "Players: {0} of {1}   ping {2} ms"), MenuText_AF::Num(Games[Index].Players), MenuText_AF::Num(Games[Index].MaxPlayers), MenuText_AF::Num(Games[Index].Ping));
+				Game.Detail = FText::Format(Games[Index].bLobby ? LOCTEXT("FoundDetailLobby", "Steam lobby   players: {0} of {1}") : LOCTEXT("FoundDetail", "Players: {0} of {1}   ping {2} ms"),
+					MenuText_AF::Num(Games[Index].Players), MenuText_AF::Num(Games[Index].MaxPlayers), MenuText_AF::Num(Games[Index].Ping));
 				Game.Slot = Index;
 				Items.Add(Game);
 			}
@@ -216,18 +402,7 @@ void FMenu_AF::Build(const APlayerController* Owner)
 		break;
 	}
 	case EMenuPage_AF::Settings:
-		Items.Add(Setting(LOCTEXT("Language", "Language"), EMenuCommand_AF::Language));
-		Items.Add(Setting(LOCTEXT("WindowMode", "Screen"), EMenuCommand_AF::WindowMode));
-		Items.Add(Setting(LOCTEXT("Resolution", "Resolution"), EMenuCommand_AF::Resolution));
-		Items.Add(Setting(LOCTEXT("VSync", "Vertical sync"), EMenuCommand_AF::VSync));
-		Items.Add(Setting(LOCTEXT("HudScale", "Interface size"), EMenuCommand_AF::HudScale));
-		Items.Add(Setting(LOCTEXT("CameraShake", "Camera shake"), EMenuCommand_AF::CameraShake));
-		Items.Add(Setting(LOCTEXT("DamageNumbers", "Damage numbers"), EMenuCommand_AF::DamageNumbers));
-		Items.Add(Setting(LOCTEXT("Prompts", "Button prompts"), EMenuCommand_AF::Prompts));
-		Items.Add(Setting(LOCTEXT("PadDeadZone", "Stick dead zone"), EMenuCommand_AF::PadDeadZone));
-		Items.Add(Setting(LOCTEXT("PadLookSpeed", "Stick camera speed"), EMenuCommand_AF::PadLookSpeed));
-		Items.Add(Setting(LOCTEXT("PadInvertY", "Invert stick up / down"), EMenuCommand_AF::PadInvertY));
-		Items.Add(Line(LOCTEXT("Back", "Back"), EMenuCommand_AF::Back));
+		BuildSettings();
 		break;
 	case EMenuPage_AF::ConfirmDelete:
 		Items.Add(Line(LOCTEXT("DeleteYes", "Remove"), EMenuCommand_AF::Yes));
@@ -263,6 +438,17 @@ void FMenu_AF::Build(const APlayerController* Owner)
 	default:
 		break;
 	}
+
+	// The names a title or a question needs (the profile of the page).
+	if (Save && (Page == EMenuPage_AF::Profile || Page == EMenuPage_AF::ConfirmDelete || Page == EMenuPage_AF::Achievements))
+	{
+		PendingName.Reset();
+		for (const FProfileEntry_AF& Entry : Save->GetProfiles())
+		{
+			PendingName = Entry.Slot == PendingSlot ? USaveSubsystem_AF::GetEntryName(Entry) : PendingName;
+		}
+		PendingName = PendingName.IsEmpty() && PendingSlot == Save->GetActiveSlot() ? Save->GetNickname() : PendingName;
+	}
 }
 
 FText FMenu_AF::GetTitle() const
@@ -272,7 +458,15 @@ FText FMenu_AF::GetTitle() const
 	case EMenuPage_AF::Pause:
 		return LOCTEXT("PauseTitle", "Pause");
 	case EMenuPage_AF::Saves:
-		return LOCTEXT("SavesTitle", "Saves");
+		return LOCTEXT("ProfilesTitle", "Profiles");
+	case EMenuPage_AF::Profile:
+		return FText::FromString(PendingName);
+	case EMenuPage_AF::Achievements:
+		return FText::Format(LOCTEXT("AchievementsTitle", "Achievements: {0}"), FText::FromString(PendingName));
+	case EMenuPage_AF::Leaderboard:
+		return LOCTEXT("LeaderboardTitle", "Leaderboard: deepest route");
+	case EMenuPage_AF::NewProfile:
+		return bRenaming ? LOCTEXT("RenameTitle", "New nickname") : LOCTEXT("NewProfileTitle", "New profile");
 	case EMenuPage_AF::Coop:
 		return LOCTEXT("CoopTitle", "Co-op");
 	case EMenuPage_AF::Join:
@@ -282,7 +476,7 @@ FText FMenu_AF::GetTitle() const
 	case EMenuPage_AF::Settings:
 		return LOCTEXT("SettingsTitle", "Settings");
 	case EMenuPage_AF::ConfirmDelete:
-		return FText::Format(LOCTEXT("DeleteTitle", "Remove {0} for good?"), MenuText_AF::SaveName(PendingSlot));
+		return FText::Format(LOCTEXT("DeleteProfileTitle", "Remove the profile {0} for good?"), FText::FromString(PendingName));
 	case EMenuPage_AF::ConfirmLeave:
 		return LOCTEXT("LeaveTitle", "Leave for the main menu?");
 	case EMenuPage_AF::Controls:
@@ -299,11 +493,13 @@ FText FMenu_AF::GetHint(bool bGamepad) const
 		switch (Page)
 		{
 		case EMenuPage_AF::Saves:
-			return LOCTEXT("PadHintSaves", "A: load   Y: remove   B: back");
+			return LOCTEXT("PadHintProfiles", "A: open   Y: remove   B: back");
 		case EMenuPage_AF::Join:
 			return LOCTEXT("PadHintJoin", "A: join   B: back");
 		case EMenuPage_AF::Settings:
-			return LOCTEXT("PadHintSettings", "D-pad up / down: choose   left / right: change   B: back");
+			return LOCTEXT("PadHintSettingsTabs", "LB RB: tab   up / down: choose   left / right: change   B: back");
+		case EMenuPage_AF::NewProfile:
+			return LOCTEXT("PadHintNewProfile", "A: confirm   B: back");
 		case EMenuPage_AF::ConfirmLeave:
 			return LOCTEXT("HintLeave", "The attempt waits at its last checkpoint: continue it from the Interworld");
 		case EMenuPage_AF::Title:
@@ -317,13 +513,15 @@ FText FMenu_AF::GetHint(bool bGamepad) const
 	switch (Page)
 	{
 	case EMenuPage_AF::Saves:
-		return LOCTEXT("HintSaves", "Enter: load   Delete or RMB: remove   Esc: back");
+		return LOCTEXT("HintProfiles", "Enter: open   Delete or RMB: remove   Esc: back");
 	case EMenuPage_AF::Join:
 		return LOCTEXT("HintJoinPaste", "Digits and dots: address   Ctrl + V: paste   Enter: join   Esc: back");
 	case EMenuPage_AF::Browse:
 		return LOCTEXT("HintBrowse", "W S: choose   Enter: join   Esc: back");
 	case EMenuPage_AF::Settings:
-		return LOCTEXT("HintSettings", "W S: choose   A D: change   Esc: back");
+		return LOCTEXT("HintSettingsTabs", "Q E: tab   W S: choose   A D: change   Esc: back");
+	case EMenuPage_AF::NewProfile:
+		return LOCTEXT("HintNewProfile", "Type the nickname   Enter: confirm   Esc: back");
 	case EMenuPage_AF::ConfirmLeave:
 		return LOCTEXT("HintLeave", "The attempt waits at its last checkpoint: continue it from the Interworld");
 	case EMenuPage_AF::Title:
@@ -342,11 +540,17 @@ EMenuPage_AF FMenu_AF::GetParentPage() const
 	case EMenuPage_AF::Saves:
 	case EMenuPage_AF::Coop:
 		return EMenuPage_AF::Title;
+	case EMenuPage_AF::NewProfile:
+		return bRenaming ? EMenuPage_AF::Profile : EMenuPage_AF::Title;
+	case EMenuPage_AF::Profile:
+	case EMenuPage_AF::ConfirmDelete:
+		return EMenuPage_AF::Saves;
+	case EMenuPage_AF::Achievements:
+	case EMenuPage_AF::Leaderboard:
+		return EMenuPage_AF::Profile;
 	case EMenuPage_AF::Join:
 	case EMenuPage_AF::Browse:
 		return EMenuPage_AF::Coop;
-	case EMenuPage_AF::ConfirmDelete:
-		return EMenuPage_AF::Saves;
 	case EMenuPage_AF::Settings:
 	case EMenuPage_AF::Controls:
 		return bInGame ? EMenuPage_AF::Pause : EMenuPage_AF::Title;
@@ -384,10 +588,47 @@ void FMenu_AF::Move(int32 Direction)
 	}
 }
 
-void FMenu_AF::TurnControlsTab(int32 Step, const APlayerController* Owner)
+void FMenu_AF::Scroll(int32 Lines)
 {
-	const int32 Count = FMath::Max(ControlsTabNames.Num(), 1);
-	ControlsTab = ((ControlsTab + Step) % Count + Count) % Count;
+	if (IsCompact() || Items.Num() <= VisibleLines)
+	{
+		return;
+	}
+	FirstVisible = FMath::Clamp(FirstVisible + Lines, 0, Items.Num() - VisibleLines);
+	// The pick stays inside the window, on the nearest line that can be picked.
+	if (Selected < FirstVisible || Selected >= FirstVisible + VisibleLines)
+	{
+		const int32 Edge = Selected < FirstVisible ? FirstVisible : FirstVisible + VisibleLines - 1;
+		const int32 Keep = FirstVisible;
+		Select(Edge, Selected < FirstVisible ? 1 : -1);
+		FirstVisible = Keep;
+	}
+}
+
+int32 FMenu_AF::GetTabCount() const
+{
+	return Page == EMenuPage_AF::Settings ? MenuText_AF::SettingsTabs : Page == EMenuPage_AF::Controls ? ControlsTabNames.Num() : 0;
+}
+
+FString FMenu_AF::GetTabName(int32 Tab) const
+{
+	if (Page == EMenuPage_AF::Settings)
+	{
+		return MenuText_AF::SettingsTabName(Tab).ToString();
+	}
+	return ControlsTabNames.IsValidIndex(Tab) ? ControlsTabNames[Tab] : FString();
+}
+
+void FMenu_AF::TurnTab(int32 Step, const APlayerController* Owner)
+{
+	const int32 Count = FMath::Max(GetTabCount(), 1);
+	SetTab(((GetTab() + Step) % Count + Count) % Count, Owner);
+}
+
+void FMenu_AF::SetTab(int32 Tab, const APlayerController* Owner)
+{
+	(Page == EMenuPage_AF::Settings ? SettingsTab : ControlsTab) = FMath::Clamp(Tab, 0, FMath::Max(GetTabCount() - 1, 0));
+	FirstVisible = 0;
 	Build(Owner);
 	Select(0);
 }
@@ -414,6 +655,22 @@ void FMenu_AF::EraseAddress()
 	Address.LeftChopInline(1);
 }
 
+void FMenu_AF::TypeName(TCHAR Character)
+{
+	TypedName = USaveSubsystem_AF::CleanNickname(TypedName + Character);
+}
+
+void FMenu_AF::EraseName()
+{
+	TypedName.LeftChopInline(1);
+}
+
+void FMenu_AF::StartName(const FString& Initial, bool bRename)
+{
+	TypedName = USaveSubsystem_AF::CleanNickname(Initial);
+	bRenaming = bRename;
+}
+
 // ---------------------------------------------------------------------------------------------------------------------
 // Settings
 // ---------------------------------------------------------------------------------------------------------------------
@@ -426,15 +683,38 @@ namespace MenuSettings_AF
 	/** Camera shake strengths in the order the arrows go. */
 	static const float ShakeSteps[] = { 0.0f, 0.5f, 1.0f };
 
-	/** Dead zones of the sticks in the order the arrows go. */
-	static const float DeadZoneSteps[] = { 0.1f, 0.15f, 0.2f, 0.25f, 0.3f, 0.35f };
+	/** A slider: its console value, the values of its ends, one arrow step, and how its number reads. */
+	struct FSlider
+	{
+		EMenuCommand_AF Setting;
+		const TCHAR* Name;
+		float Min;
+		float Max;
+		float Step;
+		float Default;
+		/** The menu shows Value x Shown (100 = percent). */
+		float Shown;
+	};
 
-	/** Camera speeds of the right stick in the order the arrows go. */
-	static const float LookSpeedSteps[] = { 0.5f, 0.75f, 1.0f, 1.25f, 1.5f, 2.0f };
+	/** The sliders (owner, 2026-11-09: dead zone 0-100%, stick camera speed 0-200%; the field of view in degrees). */
+	static const FSlider Sliders[] = {
+		{ EMenuCommand_AF::PadDeadZone, TEXT("Afterform.Pad.DeadZone"), 0.0f, 1.0f, 0.05f, 0.2f, 100.0f },
+		{ EMenuCommand_AF::PadLookSpeed, TEXT("Afterform.Pad.LookSpeed"), 0.0f, 2.0f, 0.1f, 1.0f, 100.0f },
+		{ EMenuCommand_AF::FieldOfView, TEXT("Afterform.Camera.FOV"), 70.0f, 110.0f, 5.0f, 90.0f, 1.0f },
+	};
 
-	/** Moves a console value one step along a list (no wrap: a speed stops at its ends). */
-	template <int32 Count>
-	static bool StepValue(const TCHAR* Name, const float (&Steps)[Count], int32 Step);
+	/** The slider of a setting, or null. */
+	static const FSlider* FindSlider(EMenuCommand_AF Setting)
+	{
+		for (const FSlider& Each : Sliders)
+		{
+			if (Each.Setting == Setting)
+			{
+				return &Each;
+			}
+		}
+		return nullptr;
+	}
 
 	/** A console value (settings of the game live there and the save subsystem keeps them). */
 	static IConsoleVariable* FindValue(const TCHAR* Name)
@@ -475,23 +755,82 @@ namespace MenuSettings_AF
 		return Resolutions;
 	}
 
-	template <int32 Count>
-	static bool StepValue(const TCHAR* Name, const float (&Steps)[Count], int32 Step)
+	/** Turns a console value on or off. */
+	static bool Toggle(const TCHAR* Name, int32 Default)
 	{
-		IConsoleVariable* Value = FindValue(Name);
+		if (IConsoleVariable* Value = FindValue(Name))
+		{
+			Value->Set(Value->GetInt() != 0 ? 0 : 1, ECVF_SetByConsole);
+			return true;
+		}
+		return false;
+	}
+
+	/** True when a console value is on. */
+	static bool IsOn(const TCHAR* Name, bool bDefault)
+	{
+		const IConsoleVariable* Value = FindValue(Name);
+		return Value ? Value->GetInt() != 0 : bDefault;
+	}
+
+	/** Writes the settings of this machine. */
+	static void SaveConsoleSettings(const APlayerController* Owner)
+	{
+		if (USaveSubsystem_AF* Save = USaveSubsystem_AF::Get(Owner))
+		{
+			Save->SaveSettings();
+		}
+	}
+
+	bool IsSlider(EMenuCommand_AF Setting)
+	{
+		return FindSlider(Setting) != nullptr;
+	}
+
+	float GetFraction(EMenuCommand_AF Setting)
+	{
+		const FSlider* Slider = FindSlider(Setting);
+		const IConsoleVariable* Value = Slider ? FindValue(Slider->Name) : nullptr;
+		if (!Slider)
+		{
+			return 0.0f;
+		}
+		return FMath::Clamp(((Value ? Value->GetFloat() : Slider->Default) - Slider->Min) / (Slider->Max - Slider->Min), 0.0f, 1.0f);
+	}
+
+	void SetFraction(EMenuCommand_AF Setting, float Fraction, const APlayerController* Owner)
+	{
+		const FSlider* Slider = FindSlider(Setting);
+		IConsoleVariable* Value = Slider ? FindValue(Slider->Name) : nullptr;
 		if (!Value)
 		{
-			return false;
+			return;
 		}
-		const int32 Index = FMath::Clamp(NearestStep(Steps, Value->GetFloat()) + Step, 0, Count - 1);
-		Value->Set(Steps[Index], ECVF_SetByConsole);
-		return true;
+		// The mouse lands on whole steps, so the number under the bar is always a round one.
+		const float Raw = FMath::Lerp(Slider->Min, Slider->Max, FMath::Clamp(Fraction, 0.0f, 1.0f));
+		const float Snapped = FMath::Clamp(FMath::GridSnap(Raw - Slider->Min, Slider->Step) + Slider->Min, Slider->Min, Slider->Max);
+		if (!FMath::IsNearlyEqual(Value->GetFloat(), Snapped))
+		{
+			Value->Set(Snapped, ECVF_SetByConsole);
+			SaveConsoleSettings(Owner);
+		}
 	}
 
 	bool Change(EMenuCommand_AF Setting, int32 Step, const APlayerController* Owner)
 	{
 		UGameUserSettings* Screen = GEngine ? GEngine->GetGameUserSettings() : nullptr;
 		bool bConsoleValue = false;
+		if (const FSlider* Slider = FindSlider(Setting))
+		{
+			if (IConsoleVariable* Value = FindValue(Slider->Name))
+			{
+				const float Next = FMath::Clamp(FMath::GridSnap(Value->GetFloat() - Slider->Min, Slider->Step) + Slider->Min + Step * Slider->Step, Slider->Min, Slider->Max);
+				Value->Set(Next, ECVF_SetByConsole);
+				SaveConsoleSettings(Owner);
+				return true;
+			}
+			return false;
+		}
 		switch (Setting)
 		{
 		case EMenuCommand_AF::Language:
@@ -535,6 +874,15 @@ namespace MenuSettings_AF
 			Screen->SetVSyncEnabled(!Screen->IsVSyncEnabled());
 			ApplyScreen(Screen);
 			break;
+		case EMenuCommand_AF::GraphicsQuality:
+			if (!Screen)
+			{
+				return false;
+			}
+			// Low, Medium, High, Epic: the engine's scalability groups all at once.
+			Screen->SetOverallScalabilityLevel(FMath::Clamp(FMath::Max(Screen->GetOverallScalabilityLevel(), 0) + Step, 0, 3));
+			ApplyScreen(Screen);
+			break;
 		case EMenuCommand_AF::HudScale:
 			if (IConsoleVariable* Value = FindValue(TEXT("Afterform.HUDScale")))
 			{
@@ -553,11 +901,16 @@ namespace MenuSettings_AF
 			}
 			break;
 		case EMenuCommand_AF::DamageNumbers:
-			if (IConsoleVariable* Value = FindValue(TEXT("Afterform.DamageNumbers")))
-			{
-				Value->Set(Value->GetInt() != 0 ? 0 : 1, ECVF_SetByConsole);
-				bConsoleValue = true;
-			}
+			bConsoleValue = Toggle(TEXT("Afterform.DamageNumbers"), 1);
+			break;
+		case EMenuCommand_AF::Outline:
+			bConsoleValue = Toggle(TEXT("Afterform.Outline"), 1);
+			break;
+		case EMenuCommand_AF::SeeThrough:
+			bConsoleValue = Toggle(TEXT("Afterform.Camera.Dither"), 1);
+			break;
+		case EMenuCommand_AF::HitStop:
+			bConsoleValue = Toggle(TEXT("Afterform.HitStop"), 1);
 			break;
 		case EMenuCommand_AF::Prompts:
 			if (IConsoleVariable* Value = FindValue(TEXT("Afterform.Prompts")))
@@ -566,28 +919,15 @@ namespace MenuSettings_AF
 				bConsoleValue = true;
 			}
 			break;
-		case EMenuCommand_AF::PadDeadZone:
-			bConsoleValue = StepValue(TEXT("Afterform.Pad.DeadZone"), DeadZoneSteps, Step);
-			break;
-		case EMenuCommand_AF::PadLookSpeed:
-			bConsoleValue = StepValue(TEXT("Afterform.Pad.LookSpeed"), LookSpeedSteps, Step);
-			break;
 		case EMenuCommand_AF::PadInvertY:
-			if (IConsoleVariable* Value = FindValue(TEXT("Afterform.Pad.InvertY")))
-			{
-				Value->Set(Value->GetInt() != 0 ? 0 : 1, ECVF_SetByConsole);
-				bConsoleValue = true;
-			}
+			bConsoleValue = Toggle(TEXT("Afterform.Pad.InvertY"), 0);
 			break;
 		default:
 			return false;
 		}
 		if (bConsoleValue)
 		{
-			if (USaveSubsystem_AF* Save = USaveSubsystem_AF::Get(Owner))
-			{
-				Save->SaveSettings();
-			}
+			SaveConsoleSettings(Owner);
 		}
 		else if (Screen && Setting != EMenuCommand_AF::Language && !GIsEditor)
 		{
@@ -599,6 +939,12 @@ namespace MenuSettings_AF
 	FText Describe(EMenuCommand_AF Setting)
 	{
 		const UGameUserSettings* Screen = GEngine ? GEngine->GetGameUserSettings() : nullptr;
+		if (const FSlider* Slider = FindSlider(Setting))
+		{
+			const IConsoleVariable* Value = FindValue(Slider->Name);
+			const int32 Number = FMath::RoundToInt((Value ? Value->GetFloat() : Slider->Default) * Slider->Shown);
+			return Slider->Shown == 100.0f ? FText::Format(LOCTEXT("PercentValue", "{0}%"), MenuText_AF::Num(Number)) : MenuText_AF::Num(Number);
+		}
 		switch (Setting)
 		{
 		case EMenuCommand_AF::Language:
@@ -620,6 +966,12 @@ namespace MenuSettings_AF
 		}
 		case EMenuCommand_AF::VSync:
 			return MenuText_AF::OnOff(Screen && Screen->IsVSyncEnabled());
+		case EMenuCommand_AF::GraphicsQuality:
+		{
+			const int32 Level = Screen ? Screen->GetOverallScalabilityLevel() : 3;
+			return Level == 0 ? LOCTEXT("QualityLow", "Low") : Level == 1 ? LOCTEXT("QualityMedium", "Medium") : Level == 2 ? LOCTEXT("QualityHigh", "High")
+				: Level == 3 ? LOCTEXT("QualityEpic", "Epic") : LOCTEXT("QualityCustom", "Custom");
+		}
 		case EMenuCommand_AF::HudScale:
 		{
 			const IConsoleVariable* Value = FindValue(TEXT("Afterform.HUDScale"));
@@ -633,31 +985,21 @@ namespace MenuSettings_AF
 			return Index == 0 ? LOCTEXT("ShakeOff", "Off") : Index == 1 ? LOCTEXT("ShakeHalf", "Half") : LOCTEXT("ShakeFull", "Full");
 		}
 		case EMenuCommand_AF::DamageNumbers:
-		{
-			const IConsoleVariable* Value = FindValue(TEXT("Afterform.DamageNumbers"));
-			return MenuText_AF::OnOff(!Value || Value->GetInt() != 0);
-		}
+			return MenuText_AF::OnOff(IsOn(TEXT("Afterform.DamageNumbers"), true));
+		case EMenuCommand_AF::Outline:
+			return MenuText_AF::OnOff(IsOn(TEXT("Afterform.Outline"), true));
+		case EMenuCommand_AF::SeeThrough:
+			return MenuText_AF::OnOff(IsOn(TEXT("Afterform.Camera.Dither"), true));
+		case EMenuCommand_AF::HitStop:
+			return MenuText_AF::OnOff(IsOn(TEXT("Afterform.HitStop"), true));
 		case EMenuCommand_AF::Prompts:
 		{
 			const IConsoleVariable* Value = FindValue(TEXT("Afterform.Prompts"));
 			const int32 Mode = Value ? Value->GetInt() : 0;
 			return Mode == 1 ? LOCTEXT("PromptsKeyboard", "Keyboard and mouse") : Mode == 2 ? LOCTEXT("PromptsXbox", "Xbox gamepad") : LOCTEXT("PromptsAuto", "Device used last");
 		}
-		case EMenuCommand_AF::PadDeadZone:
-		{
-			const IConsoleVariable* Value = FindValue(TEXT("Afterform.Pad.DeadZone"));
-			return FText::Format(LOCTEXT("PercentValue", "{0}%"), MenuText_AF::Num(FMath::RoundToInt((Value ? Value->GetFloat() : 0.2f) * 100.0f)));
-		}
-		case EMenuCommand_AF::PadLookSpeed:
-		{
-			const IConsoleVariable* Value = FindValue(TEXT("Afterform.Pad.LookSpeed"));
-			return FText::Format(LOCTEXT("SpeedValue", "x{0}"), FText::AsNumber(Value ? Value->GetFloat() : 1.0f));
-		}
 		case EMenuCommand_AF::PadInvertY:
-		{
-			const IConsoleVariable* Value = FindValue(TEXT("Afterform.Pad.InvertY"));
-			return MenuText_AF::OnOff(Value && Value->GetInt() != 0);
-		}
+			return MenuText_AF::OnOff(IsOn(TEXT("Afterform.Pad.InvertY"), false));
 		default:
 			return FText::GetEmpty();
 		}
