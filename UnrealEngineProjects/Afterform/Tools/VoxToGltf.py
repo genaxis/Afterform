@@ -22,6 +22,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from VoxReader import read_vox  # noqa: E402
+import QubicleFiles as qubicle  # noqa: E402
 
 PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ASSET_ROOT = r"D:\Gamedev\Assets\Source\MagicaVoxel"
@@ -662,6 +663,27 @@ def face_corners(position, direction):
     return corners
 
 
+def bones_after_edit(edited, part_of, bone_of, joint_index):
+    """
+    The bone of every voxel of a model edited in Qubicle: the bone its matrix is named after (Head -> head). A matrix
+    with another name keeps the bone the .vox had at that place, or takes the bone of the nearest voxel that has one.
+    """
+    result = {}
+    loose = []
+    for position in edited.voxels:
+        bone = part_of(position).lower()
+        if bone not in joint_index:
+            bone = bone_of.get(position)
+        if bone in joint_index:
+            result[position] = bone
+        else:
+            loose.append(position)
+    known = list(result.items())
+    for position in loose:
+        result[position] = min(known, key=lambda item: sum((item[0][i] - position[i]) ** 2 for i in range(3)))[1] if known else "root"
+    return result
+
+
 def build_mesh(model, bone_of, glowing, origin, joint_index):
     """Exposed faces of every voxel. A face between two different bones is kept, so joints never show holes."""
     positions, normals, colors, joints, indices = [], [], [], [], []
@@ -853,6 +875,16 @@ def convert(name, folder, base, kind):
         positions = [to_gltf(_sub(skeleton[bone][0], origin)) for bone in names]
         axes = [tuple(axis_to_gltf(axis) for axis in skeleton[bone][1]) for bone in names]
         joint_index = {bone: i for i, bone in enumerate(names)}
+        # The owner's Qubicle edits (Assets/Source/Qubicle, see Tools/VoxToFbx.py): the look changes, the joints above
+        # stay those of the .vox.
+        short = name[3:] if name[:3] in ("SK_", "SM_") else name
+        vox_bones = bone_of
+        edited, part_of, lit = qubicle.with_edits(short, merged, lambda p: qubicle.part_label(vox_bones.get(p, "root")), glowing)
+        if edited is not merged:
+            bone_of = bones_after_edit(edited, part_of, vox_bones, joint_index)
+            merged, glowing = edited, lit
+            info["voxels"] = len(merged.voxels)
+            info["edited_in_qubicle"] = [os.path.basename(path) for path in qubicle.edits(short)]
         mesh = build_mesh(merged, bone_of, glowing, origin, joint_index)
         write_glb(os.path.join(OUTPUT, name + ".glb"), mesh, names, positions, parents, axes)
         info["bones"] = {bone: [round(c * 100.0, 1) for c in positions[i]] for i, bone in enumerate(names)}

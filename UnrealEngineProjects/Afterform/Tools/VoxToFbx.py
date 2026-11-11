@@ -11,10 +11,16 @@ For each model it writes, under D:\\Gamedev\\Assets\\Export:
                          so in Unreal a single part can be selected (by material slot or polygroup) to paint weights;
   Fbx\\<Name>.json       sockets for a character: the rest position and axes of every joint, weapons attach to them.
 
-Qubicle (2026-11-09): open Export\\Qubicle\\<Name>.qb in Qubicle, edit, save as D:\\Gamedev\\Assets\\Source\\Qubicle\\<Name>.qbcl
-and run this script again: the .qbcl (or a .qb saved there) replaces the .vox voxels, its matrix names are the parts,
-the joints still come from the .vox. A .fbx exported by hand from Qubicle into Source\\Qubicle\\<Name>.fbx is imported
-instead of the generated one (Tools/ImportVoxelModels.py), but then the parts are whatever Qubicle wrote.
+Qubicle (2026-11-09): open Export\\Qubicle\\<Name>.qb in Qubicle, edit, save into D:\\Gamedev\\Assets\\Source\\Qubicle
+and run this script again; the joints still come from the .vox, matrix names are the parts.
+  <Name>.qbcl  a saved project = the whole model: it replaces all the .vox voxels;
+  <Name>.qb    an export; Qubicle exports only the selected matrices, so it replaces the parts it names and the other
+               parts stay as they were (2026-11-11, the owner's first round trip: a Head alone, compressed).
+With both there the older one is laid first. Tools/VoxToGltf.py lays the same files over the moving body (SK_<Name>),
+so run this script first, then VoxToGltf, then the import. A .qb saved from Qubicle over Export\\Qubicle\\<Name>.qb itself is not
+lost: the next run sees it is not its own file and keeps it in Source\\Qubicle\\<Name>.qb before writing a new export.
+A .fbx exported by hand from Qubicle into Source\\Qubicle\\<Name>.fbx is imported instead of the generated one
+(Tools/ImportVoxelModels.py), but then the parts are whatever Qubicle wrote.
 
 Rules: 1 voxel = 10 cm; Unreal axes: X forward (the model's front, -Y in MagicaVoxel), Y right, Z up. A character's
 origin is on the ground between the feet; a weapon's origin is its grip; any other model's origin is its middle.
@@ -30,10 +36,10 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import VoxToGltf as gltf  # noqa: E402
 import QubicleFiles as qubicle  # noqa: E402
-from VoxReader import VoxModel, read_vox  # noqa: E402
+from VoxReader import read_vox  # noqa: E402
 
 EXPORT = r"D:\Gamedev\Assets\Export"
-QUBICLE_SOURCE = r"D:\Gamedev\Assets\Source\Qubicle"
+QUBICLE_SOURCE = qubicle.SOURCE
 CM = 10.0  # one voxel in centimeters
 
 
@@ -45,11 +51,7 @@ def asset_name(name):
     return name
 
 
-def part_label(text):
-    """hand_r -> Hand_R, index_01_l -> Index_01_L, BodyGlow_0 -> BodyGlow."""
-    if text.endswith("_0") and text[:-2]:
-        text = text[:-2]
-    return "_".join(piece[:1].upper() + piece[1:] for piece in text.split("_"))
+part_label = qubicle.part_label
 
 
 def to_fbx(p):
@@ -139,43 +141,41 @@ def write_fbx(path, parts):
         file.write("\n".join(lines))
 
 
-def write_qb(path, model, part_of):
-    """Qubicle Binary 1.1: one matrix per part, named after it (Tools/QubicleFiles.py keeps the axes)."""
+def parts_by_name(model, part_of):
+    """Part name -> {position: (r, g, b)}: one Qubicle matrix per part (Tools/QubicleFiles.py keeps the axes)."""
     parts = {}
     for position, color_index in model.voxels.items():
         parts.setdefault(part_of(position), {})[position] = model.palette[color_index][:3]
-    qubicle.write_qb(path, parts)
+    return parts
 
 
-def edited_in_qubicle(short):
-    """The owner's Qubicle file of this model (Assets/Source/Qubicle/<Name>.qbcl or .qb), or None."""
-    for extension in (".qbcl", ".qb"):
-        path = os.path.join(QUBICLE_SOURCE, short + extension)
-        if os.path.exists(path):
-            return path
-    return None
-
-
-def model_from_qubicle(path, glow_colors):
+def keep_saved_export(short, model, part_of):
     """
-    A Qubicle file as a model: voxels with their own palette, the part of every voxel (its matrix name) and the glowing
-    voxels (a matrix whose name has "Glow", or a color the .vox uses only on glow parts).
+    The owner saved from Qubicle over Export/Qubicle/<Name>.qb instead of into Source/Qubicle, and this run is about to
+    write over it. This script writes the .qb and the .json together, so a .qb that is younger than its .json and is
+    not what this run would write is the owner's: its parts go into Source/Qubicle/<Name>.qb (on top of the parts
+    already kept there, unless a younger .qbcl has replaced those). True when it kept something.
     """
-    model = VoxModel()
-    model.palette = [(0, 0, 0, 0)]
-    colors = {}
-    part = {}
-    glowing = set()
-    for name, voxels in qubicle.read_any(path).items():
-        for position, color in voxels.items():
-            if color not in colors:
-                colors[color] = len(model.palette)
-                model.palette.append(color + (255,))
-            model.voxels[position] = colors[color]
-            part[position] = part_label(name)
-            if "glow" in name.lower() or color in glow_colors:
-                glowing.add(position)
-    return model, part, glowing
+    export = os.path.join(EXPORT, "Qubicle", short + ".qb")
+    written = os.path.join(EXPORT, "Fbx", short + ".json")
+    if not (os.path.exists(export) and os.path.exists(written)):
+        return False
+    if os.path.getmtime(export) - os.path.getmtime(written) < 60:
+        return False
+    with open(export, "rb") as file:
+        if file.read() == qubicle.qb_bytes(parts_by_name(model, part_of)):
+            return False
+    saved = qubicle.read_any(export)
+    kept_path = os.path.join(QUBICLE_SOURCE, short + ".qb")
+    project = os.path.join(QUBICLE_SOURCE, short + ".qbcl")
+    kept = {}
+    if os.path.exists(kept_path) and not (os.path.exists(project) and os.path.getmtime(project) > os.path.getmtime(kept_path)):
+        kept = qubicle.read_any(kept_path)
+    kept.update(saved)
+    os.makedirs(QUBICLE_SOURCE, exist_ok=True)
+    qubicle.write_qb(kept_path, kept)
+    print("%s: the .qb saved over the export is kept as %s (%s)" % (short, kept_path, ", ".join(sorted(saved))))
+    return True
 
 
 def _quaternion(axes):
@@ -232,19 +232,16 @@ def convert(name, folder, base, kind):
             return part_label(path[-1]) if path else "Body"
 
     # A model edited in Qubicle wins: its matrices are the parts, the joints still come from the .vox (same space).
-    edited = edited_in_qubicle(short)
-    if edited:
-        glow_colors = {merged.palette[c][:3] for p, c in merged.voxels.items() if p in glowing}
-        merged, part_by_position, glowing = model_from_qubicle(edited, glow_colors)
-
-        def part_of(position):
-            return part_by_position[position]
+    edited = qubicle.with_edits(short, merged, part_of, glowing)
+    if keep_saved_export(short, edited[0], edited[1]):
+        edited = qubicle.with_edits(short, merged, part_of, glowing)
+    merged, part_of, glowing = edited
 
     parts = build_parts(merged, part_of, glowing, origin)
     os.makedirs(os.path.join(EXPORT, "Fbx"), exist_ok=True)
     os.makedirs(os.path.join(EXPORT, "Qubicle"), exist_ok=True)
     write_fbx(os.path.join(EXPORT, "Fbx", short + ".fbx"), parts)
-    write_qb(os.path.join(EXPORT, "Qubicle", short + ".qb"), merged, part_of)
+    qubicle.write_qb(os.path.join(EXPORT, "Qubicle", short + ".qb"), parts_by_name(merged, part_of))
     with open(os.path.join(EXPORT, "Fbx", short + ".json"), "w", encoding="utf-8") as file:
         json.dump({"kind": kind, "parts": sorted(parts), "sockets": sockets}, file, indent=1)
     return short, len(parts), sum(len(d["quads"]) for d in parts.values())

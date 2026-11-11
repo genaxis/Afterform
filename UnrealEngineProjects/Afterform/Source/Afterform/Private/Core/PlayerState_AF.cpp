@@ -31,22 +31,6 @@ UAbilitySystemComponent* APlayerState_AF::GetAbilitySystemComponent() const
 	return AbilitySystem;
 }
 
-void APlayerState_AF::ConsumeSecondChance(FActiveGameplayEffectHandle ScarHandle)
-{
-	bSecondChanceUsed = true;
-	ReturnScarHandle = ScarHandle;
-}
-
-void APlayerState_AF::ResetSecondChance()
-{
-	bSecondChanceUsed = false;
-	if (AbilitySystem && ReturnScarHandle.IsValid())
-	{
-		AbilitySystem->RemoveActiveGameplayEffect(ReturnScarHandle);
-	}
-	ReturnScarHandle.Invalidate();
-}
-
 void APlayerState_AF::ResetHeroKit()
 {
 	if (!AbilitySystem || !HasAuthority())

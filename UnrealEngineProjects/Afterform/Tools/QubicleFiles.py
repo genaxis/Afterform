@@ -1,7 +1,8 @@
 """
 Qubicle files for the voxel pipeline (2026-11-09): writes .qb for editing in Qubicle and reads back what Qubicle saves.
 
-  .qb    Qubicle Binary 1.1: a list of named matrices. Written by Tools/VoxToFbx.py, one matrix per part.
+  .qb    Qubicle Binary 1.1: a list of named matrices. Written by Tools/VoxToFbx.py, one matrix per part (uncompressed);
+         read back uncompressed or compressed (Qubicle's own export compresses and writes a visibility mask in alpha).
   .qbcl  Qubicle 3 project: a tree of nodes (model, matrix, compound), each matrix zlib-packed in columns.
          Saved by Qubicle; Tools/VoxToFbx.py reads Assets/Source/Qubicle/<Name>.qbcl instead of the .vox when it exists.
 
@@ -13,12 +14,23 @@ the same in both editors, and a .qb written left-handed opens in that space with
 Run alone for a self-check:  python -I Tools/QubicleFiles.py <file.qb|file.qbcl>  (prints the matrices and voxel counts).
 """
 
+import os
 import struct
 import sys
 import zlib
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from VoxReader import VoxModel  # noqa: E402
+
+# The owner's Qubicle files: <Name>.qbcl (a saved project, the whole model) and <Name>.qb (an export of some matrices).
+SOURCE = r"D:\Gamedev\Assets\Source\Qubicle"
+
 # Bit 0 of a .qbcl voxel's fourth byte = solid; the value 2 there marks a run (repeat count in the first byte).
 QBCL_RUN = 2
+
+# A compressed .qb: these two values stand in the place of a voxel.
+QB_RUN = 2
+QB_NEXT_SLICE = 6
 
 
 def to_qubicle(position):
@@ -33,11 +45,12 @@ def from_qubicle(position):
     return (x, -z - 1, y)
 
 
-def write_qb(path, parts):
+def qb_bytes(parts):
     """
     parts: part name -> {MagicaVoxel position: (r, g, b)}. One matrix per part, left-handed, uncompressed, RGBA,
-    alpha 255 = solid, 0 = empty.
+    alpha 255 = solid, 0 = empty. A part without voxels is left out.
     """
+    parts = {name: voxels for name, voxels in parts.items() if voxels}
     out = bytearray(struct.pack("<4BIIIII", 1, 1, 0, 0, 0, 0, 0, 0, len(parts)))
     for name, voxels in sorted(parts.items()):
         cells = {to_qubicle(p): color for p, color in voxels.items()}
@@ -50,16 +63,18 @@ def write_qb(path, parts):
                 for x in range(size[0]):
                     color = cells.get((low[0] + x, low[1] + y, low[2] + z))
                     out += b"\x00\x00\x00\x00" if color is None else struct.pack("4B", color[0], color[1], color[2], 255)
+    return bytes(out)
+
+
+def write_qb(path, parts):
     with open(path, "wb") as file:
-        file.write(out)
+        file.write(qb_bytes(parts))
 
 
 def read_qb(path):
     """A .qb file -> part name -> {MagicaVoxel position: (r, g, b)}."""
     data = open(path, "rb").read()
     _version, color_format, z_axis, compressed, _mask, count = struct.unpack("<IIIIII", data[:24])
-    if compressed:
-        raise ValueError("%s: compressed .qb is not supported, save it uncompressed or as .qbcl" % path)
     offset = 24
     parts = {}
     for _ in range(count):
@@ -68,19 +83,55 @@ def read_qb(path):
         offset += 1 + length
         sx, sy, sz, px, py, pz = struct.unpack("<IIIiii", data[offset:offset + 24])
         offset += 24
+        if compressed:
+            cells, offset = _packed_slices(data, offset, sx, sy, sz, path)
+        else:
+            cells = data[offset:offset + sx * sy * sz * 4]
+            offset += len(cells)
         voxels = {}
         for z in range(sz):
             for y in range(sy):
                 for x in range(sx):
-                    a, b, c, alpha = data[offset:offset + 4]
-                    offset += 4
+                    at = (x + y * sx + z * sx * sy) * 4
+                    a, b, c, alpha = cells[at:at + 4]
+                    # Alpha is 255 or, with the visibility mask on (Qubicle's own export), the mask of open sides.
                     if alpha:
                         color = (c, b, a) if color_format == 1 else (a, b, c)
                         # A right-handed file stores z mirrored.
                         qz = pz + z if z_axis == 0 else -(pz + z) - 1
                         voxels[from_qubicle((px + x, py + y, qz))] = color
-        parts[name] = voxels
+        # Two matrices with one name (Qubicle allows it) become one part.
+        parts.setdefault(name, {}).update(voxels)
     return parts
+
+
+def _packed_slices(data, offset, sx, sy, sz, path):
+    """
+    A compressed .qb matrix (what Qubicle's own export writes by default) -> its cells as in an uncompressed one.
+    Slice by slice along z: a voxel, or QB_RUN + count + voxel, until QB_NEXT_SLICE.
+    """
+    cells = bytearray(sx * sy * sz * 4)
+    for z in range(sz):
+        index = 0
+        while True:
+            entry = data[offset:offset + 4]
+            offset += 4
+            if len(entry) < 4:
+                raise ValueError("%s: the file ends inside a matrix" % path)
+            code = struct.unpack("<I", entry)[0]
+            if code == QB_NEXT_SLICE:
+                break
+            repeat = 1
+            if code == QB_RUN:
+                repeat = struct.unpack("<I", data[offset:offset + 4])[0]
+                entry = data[offset + 4:offset + 8]
+                offset += 8
+            if index + repeat > sx * sy:
+                raise ValueError("%s: a slice holds more voxels than its matrix" % path)
+            at = (z * sx * sy + index) * 4
+            cells[at:at + repeat * 4] = entry * repeat
+            index += repeat
+    return cells, offset
 
 
 def _string(data, offset):
@@ -160,6 +211,68 @@ def read_qbcl(path):
 
 def read_any(path):
     return read_qbcl(path) if path.lower().endswith(".qbcl") else read_qb(path)
+
+
+def part_label(text):
+    """hand_r -> Hand_R, index_01_l -> Index_01_L, BodyGlow_0 -> BodyGlow."""
+    if text.endswith("_0") and text[:-2]:
+        text = text[:-2]
+    return "_".join(piece[:1].upper() + piece[1:] for piece in text.split("_"))
+
+
+def edits(short):
+    """The owner's Qubicle files of a model (SOURCE/<Name>.qbcl and .qb), the older one first."""
+    found = [os.path.join(SOURCE, short + extension) for extension in (".qbcl", ".qb")]
+    return sorted((path for path in found if os.path.exists(path)), key=os.path.getmtime)
+
+
+def apply_edit(path, model, part_of, glowing, glow_colors):
+    """
+    A model with a Qubicle file laid over it: voxels with their own palette, the part of every voxel and the glowing
+    voxels (a matrix whose name has "Glow", or a color the .vox uses only on glow parts).
+    A .qbcl is a whole project and replaces everything. A .qb is an export of the selected matrices: the parts it names
+    are replaced (a named matrix without voxels removes its part), the other parts stay.
+    """
+    result = VoxModel()
+    result.palette = [(0, 0, 0, 0)]
+    colors = {}
+    part = {}
+    glow = set()
+
+    def put(position, color, name, lit):
+        if color not in colors:
+            colors[color] = len(result.palette)
+            result.palette.append(color + (255,))
+        result.voxels[position] = colors[color]
+        part[position] = name
+        if lit:
+            glow.add(position)
+
+    loaded = {}
+    for name, voxels in read_any(path).items():
+        loaded.setdefault(part_label(name), {}).update(voxels)
+    if not path.lower().endswith(".qbcl"):
+        for position, color_index in model.voxels.items():
+            name = part_of(position)
+            if name not in loaded:
+                put(position, model.palette[color_index][:3], name, position in glowing)
+    for name, voxels in loaded.items():
+        for position, color in voxels.items():
+            put(position, color, name, "glow" in name.lower() or color in glow_colors)
+    return result, part, glow
+
+
+def with_edits(short, model, part_of, glowing):
+    """
+    A .vox model (its voxels, the part name of a voxel, its glowing voxels) with the owner's Qubicle files laid over it.
+    Without such files the same three come back untouched. Tools/VoxToFbx.py (the Static Mesh) and Tools/VoxToGltf.py
+    (the moving body) both go through here, so an edit shows in both.
+    """
+    glow_colors = {model.palette[c][:3] for p, c in model.voxels.items() if p in glowing}
+    for path in edits(short):
+        model, by_position, glowing = apply_edit(path, model, part_of, glowing, glow_colors)
+        part_of = by_position.__getitem__
+    return model, part_of, glowing
 
 
 if __name__ == "__main__":

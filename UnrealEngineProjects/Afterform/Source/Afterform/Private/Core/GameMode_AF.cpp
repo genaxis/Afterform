@@ -339,14 +339,14 @@ void AGameMode_AF::SpendSecondChance(AHeroCharacter_AF* Hero)
 		return;
 	}
 
-	// Minor scar until the end of the dimension.
+	// Minor scar until the end of the dimension: it lives on this map's player state and is not brought to the next
+	// map once the dimension is left (URunSubsystem_AF::NoteBackInAbyss).
 	FGameplayEffectSpecHandle ScarSpec = AbilitySystem->MakeOutgoingSpec(UReturnScarEffect_AF::StaticClass(), 1.0f, AbilitySystem->MakeEffectContext());
-	FActiveGameplayEffectHandle ScarHandle;
 	if (ScarSpec.IsValid())
 	{
-		ScarHandle = AbilitySystem->ApplyGameplayEffectSpecToSelf(*ScarSpec.Data.Get());
+		AbilitySystem->ApplyGameplayEffectSpecToSelf(*ScarSpec.Data.Get());
 	}
-	PlayerState_AF->ConsumeSecondChance(ScarHandle);
+	PlayerState_AF->ConsumeSecondChance();
 }
 
 void AGameMode_AF::StartSoulForm(AHeroCharacter_AF* Hero)

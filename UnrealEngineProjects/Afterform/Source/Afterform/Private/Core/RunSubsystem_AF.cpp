@@ -178,6 +178,19 @@ void URunSubsystem_AF::EnterPortal(const FPortalSpec_AF& Portal)
 	// A new dimension: nothing of the last one counts here, and a new second chance waits (GDD 23.15).
 	Run.Dimension = FDimensionProgress_AF();
 	ChangeInstability(Run, Portal.InstabilityDelta);
+	ForgetFalls();
+}
+
+void URunSubsystem_AF::NoteBackInAbyss()
+{
+	Run.bInAbyss = true;
+	ForgetFalls();
+}
+
+void URunSubsystem_AF::ForgetFalls()
+{
+	// The hero's state is made anew on every map and reads these marks (AGameMode_AF::HandleStartingNewPlayer):
+	// a mark left standing would bring the scar of the last dimension along.
 	for (TPair<FString, FPlayerRun_AF>& Entry : Run.Players)
 	{
 		Entry.Value.bSecondChanceUsed = false;

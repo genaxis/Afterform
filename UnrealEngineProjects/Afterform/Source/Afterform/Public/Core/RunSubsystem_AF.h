@@ -174,8 +174,11 @@ public:
 	/** The next dimension of this attempt: one it has not played, drawn from its seed. */
 	int32 PickNextDimension() const;
 
-	/** Server: the team leaves a finished dimension for the Abyss (owner, 2026-11-09); a resumed attempt starts there too. */
-	void NoteBackInAbyss() { Run.bInAbyss = true; }
+	/**
+	 * Server: the team leaves a finished dimension for the Abyss (owner, 2026-11-09); a resumed attempt starts there too.
+	 * The dimension has ended, so its falls end with it: the scar goes and the second chance is whole again (GDD 14.16).
+	 */
+	void NoteBackInAbyss();
 
 	/** True while the team stands in the Abyss between two dimensions. */
 	bool IsBackInAbyss() const { return IsAttemptRunning() && Run.bInAbyss; }
@@ -264,6 +267,9 @@ private:
 
 	/** Moves the Tempo of one state of the attempt. */
 	static void ChangeTempo(FRunState_AF& State, int32 Amount);
+
+	/** A dimension is left or entered: every player's second chance and Halo are whole again, the scar ends. */
+	void ForgetFalls();
 
 	/** The running attempt. */
 	UPROPERTY(Transient)

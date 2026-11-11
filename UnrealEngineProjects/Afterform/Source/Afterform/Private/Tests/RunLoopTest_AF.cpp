@@ -8,6 +8,7 @@
 #include "Characters/HeroCharacter_AF.h"
 #include "Core/DebugSubsystem_AF.h"
 #include "Core/GameMode_AF.h"
+#include "Core/PlayerState_AF.h"
 #include "Core/RunSubsystem_AF.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
@@ -244,32 +245,97 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRunDefeatTest_AF, "Afterform.Map.RunDefeat",
 
 bool FRunDefeatTest_AF::RunTest(const FString& Parameters)
 {
+	// The hero's full health in the Abyss and in the first dimension, before any fall.
+	TSharedRef<float> AbyssHealth = MakeShared<float>(0.0f);
+	TSharedRef<float> WholeHealth = MakeShared<float>(0.0f);
+	const auto Fall = []()
+	{
+		AHeroCharacter_AF* Hero = GetHero();
+		AGameMode_AF* GameMode = Hero ? Hero->GetWorld()->GetAuthGameMode<AGameMode_AF>() : nullptr;
+		if (GameMode)
+		{
+			GameMode->HandleHeroOutOfHealth(Hero);
+		}
+	};
+	const auto IsChanceSpent = []()
+	{
+		const AHeroCharacter_AF* Hero = GetHero();
+		const APlayerState_AF* Player = Hero ? Hero->GetPlayerState<APlayerState_AF>() : nullptr;
+		return Player && Player->IsSecondChanceUsed();
+	};
+
 	ADD_LATENT_AUTOMATION_COMMAND(FEditorLoadMap(TEXT("/Game/Afterform/Maps/L_Abyss")));
 	ADD_LATENT_AUTOMATION_COMMAND(FStartPIECommand(false));
 	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(1.0f));
 	ADD_LATENT_AUTOMATION_COMMAND(FLoopWait_AF(this, TEXT("the portals of the Abyss"), []() { return FindPortal(EPortalAction_AF::Enter) != nullptr; }, 0.0));
-	ADD_LATENT_AUTOMATION_COMMAND(FLoopStep_AF([]() { Use(FindPortal(EPortalAction_AF::Enter)); }));
+	ADD_LATENT_AUTOMATION_COMMAND(FLoopStep_AF([AbyssHealth]()
+	{
+		*AbyssHealth = GetHero() ? GetHero()->GetMaxHealth() : 0.0f;
+		Use(FindPortal(EPortalAction_AF::Enter));
+	}));
 	ADD_LATENT_AUTOMATION_COMMAND(FLoopWait_AF(this, TEXT("a dimension"), []() { return InDimension(); }, 0.0));
 
-	// The first fall spends the second chance, the second ends the attempt.
-	ADD_LATENT_AUTOMATION_COMMAND(FLoopStep_AF([]()
+	// GDD 14.16: the first fall of a dimension spends the second chance and leaves a scar until the dimension ends.
+	ADD_LATENT_AUTOMATION_COMMAND(FLoopStep_AF([this, WholeHealth, Fall, IsChanceSpent]()
 	{
-		AHeroCharacter_AF* Hero = GetHero();
-		AGameMode_AF* GameMode = Hero ? Hero->GetWorld()->GetAuthGameMode<AGameMode_AF>() : nullptr;
-		if (GameMode)
+		*WholeHealth = GetHero() ? GetHero()->GetMaxHealth() : 0.0f;
+		TestFalse(TEXT("A dimension starts with the second chance whole"), IsChanceSpent());
+		if (ADimensionGoal_AF* Goal = GetGoal())
 		{
-			GameMode->HandleHeroOutOfHealth(Hero);
+			Goal->ExitGatherTime = 0.5f;
 		}
+		Fall();
 	}));
 	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(2.5f));
-	ADD_LATENT_AUTOMATION_COMMAND(FLoopStep_AF([]()
+	ADD_LATENT_AUTOMATION_COMMAND(FLoopStep_AF([this, WholeHealth, IsChanceSpent]()
 	{
-		AHeroCharacter_AF* Hero = GetHero();
-		AGameMode_AF* GameMode = Hero ? Hero->GetWorld()->GetAuthGameMode<AGameMode_AF>() : nullptr;
-		if (GameMode)
+		const AHeroCharacter_AF* Hero = GetHero();
+		if (!TestTrue(TEXT("The Return Protocol brought the hero back"), Hero && Hero->IsAlive()))
 		{
-			GameMode->HandleHeroOutOfHealth(Hero);
+			return;
 		}
+		TestTrue(TEXT("The first fall spends the second chance"), IsChanceSpent());
+		TestTrue(TEXT("The fall leaves a scar on the health"), *WholeHealth > 0.0f && Hero->GetMaxHealth() < *WholeHealth * 0.95f);
+		if (UDebugSubsystem_AF* Debug = UDebugSubsystem_AF::Get(GetPlayWorld()))
+		{
+			Debug->KillAllEnemies();
+		}
+	}));
+
+	// The dimension ends at its exit: back in the Abyss the scar is gone, and the next dimension has its own second chance.
+	ADD_LATENT_AUTOMATION_COMMAND(FLoopWait_AF(this, TEXT("the exit"), []() { return FindPortal(EPortalAction_AF::ToAbyss) != nullptr; }, 0.0));
+	ADD_LATENT_AUTOMATION_COMMAND(FLoopStep_AF([]() { Use(FindPortal(EPortalAction_AF::ToAbyss)); }));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(4.5f));
+	ADD_LATENT_AUTOMATION_COMMAND(FLoopWait_AF(this, TEXT("back in the Abyss"), []() { return GetPlayWorld() && GetPlayWorld()->GetMapName().Contains(TEXT("L_Abyss")) && FindPortal(EPortalAction_AF::Enter) != nullptr; }, 0.0));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.5f));
+	ADD_LATENT_AUTOMATION_COMMAND(FLoopStep_AF([this, AbyssHealth, IsChanceSpent]()
+	{
+		const AHeroCharacter_AF* Hero = GetHero();
+		const URunSubsystem_AF* Run = URunSubsystem_AF::Get(Hero);
+		if (!TestTrue(TEXT("The hero is back in the Abyss"), Hero && Run))
+		{
+			return;
+		}
+		TestFalse(TEXT("The Abyss holds no fall against the hero"), IsChanceSpent());
+		TestFalse(TEXT("The run's record forgot the fall"), Run->IsSecondChanceSpent(Hero->GetPlayerState()));
+		TestTrue(TEXT("The scar ended with the dimension"), FMath::IsNearlyEqual(Hero->GetMaxHealth(), *AbyssHealth, 0.5f));
+		Use(FindPortal(EPortalAction_AF::Enter));
+	}));
+	// The world changes after the portal: the old goal must be gone before the next wait starts.
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(4.5f));
+	ADD_LATENT_AUTOMATION_COMMAND(FLoopWait_AF(this, TEXT("the next dimension"), []() { return InDimension(); }, 0.0));
+
+	// There the first fall spends the new second chance, the second ends the attempt.
+	ADD_LATENT_AUTOMATION_COMMAND(FLoopStep_AF([this, Fall, IsChanceSpent]()
+	{
+		TestFalse(TEXT("The next dimension gives a new second chance"), IsChanceSpent());
+		Fall();
+	}));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(2.5f));
+	ADD_LATENT_AUTOMATION_COMMAND(FLoopStep_AF([this, Fall, IsChanceSpent]()
+	{
+		TestTrue(TEXT("The new second chance is spent in its turn"), IsChanceSpent());
+		Fall();
 	}));
 	ADD_LATENT_AUTOMATION_COMMAND(FLoopWait_AF(this, TEXT("the Interworld after the defeat"), OnMap(TEXT("L_Interworld")), 0.0));
 	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.5f));

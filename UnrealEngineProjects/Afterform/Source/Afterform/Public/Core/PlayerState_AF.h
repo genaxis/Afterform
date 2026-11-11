@@ -53,11 +53,12 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Afterform|Player")
 	bool IsSecondChanceUsed() const { return bSecondChanceUsed; }
 
-	/** Spends the second chance and remembers the scar effect so it can be removed when the dimension ends (server only). */
-	void ConsumeSecondChance(FActiveGameplayEffectHandle ScarHandle);
-
-	/** Restores the second chance and removes the scar (server only). Called when the hero enters a new dimension (GDD 17.2). */
-	void ResetSecondChance();
+	/**
+	 * Spends the second chance (server only). Nothing gives it back on this map: the player state and its scar live for
+	 * one map, and the next map asks the run's record (URunSubsystem_AF::IsSecondChanceSpent), which a finished
+	 * dimension clears.
+	 */
+	void ConsumeSecondChance() { bSecondChanceUsed = true; }
 
 	/** Currencies of this attempt (a copy of the run's record, for the HUD on every machine). */
 	const FWallet_AF& GetWallet() const { return Wallet; }
@@ -120,9 +121,6 @@ private:
 
 	/** Server-only record of the current hero's granted abilities, effects and tags. */
 	FAbilitySetGrantedHandles_AF HeroKitHandles;
-
-	/** Server-only handle of the Return Protocol scar effect. */
-	FActiveGameplayEffectHandle ReturnScarHandle;
 
 	/** Server: the Halo's save of this map is spent. */
 	bool bHaloUsed = false;
