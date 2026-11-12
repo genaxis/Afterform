@@ -100,6 +100,14 @@ def place_lights(light):
     fill.light_component.set_editor_property("light_color", light["fill_color"])
     fill.light_component.set_editor_property("cast_shadows", False)
 
+    # A map may ask for one more light without shadows (the Abyss, 2026-11-12: the sides of its blocks that face away from
+    # the sun were black from some angles).
+    if "rim_rotation" in light:
+        rim = place(unreal.DirectionalLight, unreal.Vector(0.0, 0.0, 6000.0), light["rim_rotation"])
+        rim.light_component.set_editor_property("intensity", light["rim_intensity"])
+        rim.light_component.set_editor_property("light_color", light["rim_color"])
+        rim.light_component.set_editor_property("cast_shadows", False)
+
     sky_light = place(unreal.SkyLight, unreal.Vector(0.0, 0.0, 1000.0))
     sky_light.light_component.set_editor_property("real_time_capture", True)
     sky_light.light_component.set_editor_property("intensity", light["sky_intensity"])

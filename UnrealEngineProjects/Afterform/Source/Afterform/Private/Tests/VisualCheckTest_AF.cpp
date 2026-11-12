@@ -1342,6 +1342,16 @@ bool FVisualAbyssTest_AF::RunTest(const FString& Parameters)
 	}));
 	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.2f));
 	ADD_LATENT_AUTOMATION_COMMAND(FGrayShot_AF(TEXT("A01_Falling")));
+	// The free fall from the side: the body flat on the wind, arms and legs spread (owner, 2026-11-12).
+	ADD_LATENT_AUTOMATION_COMMAND(FVisualStep_AF([]()
+	{
+		if (AHeroCharacter_AF* Hero = GetHero())
+		{
+			Hero->GetController()->SetControlRotation(FRotator(-8.0f, 150.0f, 0.0f));
+		}
+	}));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.6f));
+	ADD_LATENT_AUTOMATION_COMMAND(FVisualShot_AF(TEXT("A01b_FreeFall")));
 
 	// Everything from high above once it stands.
 	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(6.5f));

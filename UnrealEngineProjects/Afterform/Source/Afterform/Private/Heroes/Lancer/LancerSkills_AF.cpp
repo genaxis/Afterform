@@ -4,6 +4,7 @@
 #include "Abilities/Tasks/AbilityTask_WaitDelay.h"
 #include "Characters/CharacterBase_AF.h"
 #include "Characters/VoxelAnimator_AF.h"
+#include "Components/CapsuleComponent.h"
 #include "Core/GameplayTags_AF.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
@@ -92,6 +93,10 @@ void UAbilityLancerLunge_AF::ActivateAbility(const FGameplayAbilitySpecHandle Ha
 		return;
 	}
 
+	// Through every enemy on the way (its description): for the rush the body does not collide with other characters.
+	// Without this a body met head-on stopped the rush after a few meters (2026-11-11).
+	Lancer->GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);
+
 	// Straight where the player looks: the rush does not turn (GDD 18.8: longer, but turns worse).
 	Lancer->FaceActionDirection();
 	bFinished = false;
@@ -135,6 +140,16 @@ void UAbilityLancerLunge_AF::OnLungeFinished()
 		bFinished = true;
 		EndAbility(CurrentSpecHandle, CurrentActorInfo, CurrentActivationInfo, true, false);
 	}
+}
+
+void UAbilityLancerLunge_AF::EndAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo, bool bReplicateEndAbility, bool bWasCancelled)
+{
+	// The body is solid again.
+	if (ACharacterBase_AF* Lancer = GetELCharacter())
+	{
+		Lancer->GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Pawn, ECR_Block);
+	}
+	Super::EndAbility(Handle, ActorInfo, ActivationInfo, bReplicateEndAbility, bWasCancelled);
 }
 
 // ------------------------------------------------------------------------------------------------

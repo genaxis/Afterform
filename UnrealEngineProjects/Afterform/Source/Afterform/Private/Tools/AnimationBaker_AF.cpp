@@ -52,6 +52,8 @@ namespace AnimationBaker_AF
 			// The arc of a jump, scrubbed by the vertical speed (VoxelPoseInput_AF::AirAlpha), and the second jump.
 			{ VoxelClips_AF::Fall, 1.0f, [](float Alpha, float Time, FVoxelPoseInput_AF& In) { In.bFalling = true; In.AirAlpha = Alpha; In.Time = Time; } },
 			{ VoxelClips_AF::AirJump, VoxelPose_AF::AirJumpLength, [](float Alpha, float, FVoxelPoseInput_AF& In) { In.bFalling = true; In.AirJumpAlpha = Alpha; } },
+			// A long fall: spread on the wind, one loop of its shake.
+			{ VoxelClips_AF::FreeFall, 2.0f * UE_PI / 1.1f, [](float, float Time, FVoxelPoseInput_AF& In) { In.bFalling = true; In.bFreeFall = true; In.Time = Time; } },
 			{ VoxelClips_AF::Dodge, 0.3f, [](float Alpha, float, FVoxelPoseInput_AF& In) { In.DodgeAlpha = Alpha; } },
 			{ VoxelClips_AF::Mantle, 0.65f, [](float Alpha, float, FVoxelPoseInput_AF& In) { In.MantleAlpha = Alpha; } },
 			{ VoxelClips_AF::Stunned, 2.0f * UE_PI / 5.0f, [](float, float Time, FVoxelPoseInput_AF& In) { In.bStunned = true; In.Time = Time; } },
@@ -69,6 +71,12 @@ namespace AnimationBaker_AF
 		{
 			return [Name](float Alpha, float Time, FVoxelPoseInput_AF& In) { In.Motion = Name; In.MotionAlpha = Alpha; In.Time = Time; };
 		};
+
+		// Resting in the Interworld: every character can (only the heroes do).
+		for (const FName& Rest : { VoxelClips_AF::HubSit, VoxelClips_AF::HubKneel, VoxelClips_AF::HubLean, VoxelClips_AF::HubWatch })
+		{
+			Clips.Add({ Rest, 0.6f, Motion(Rest) });
+		}
 
 		auto Swing = [](float Arc, bool bHeavy)
 		{

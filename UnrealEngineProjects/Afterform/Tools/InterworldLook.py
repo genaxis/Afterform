@@ -35,26 +35,27 @@ LIGHT = {
     "exposure": 1.5,
 }
 
-# Memory fires along the way (GDD 8.1: gold fires of memory).
+# The Abode of Echoes since 2026-11-12 (owner: the old place was plain disks, cones and chains): one island of stone slabs.
+# In its middle the Well, the way down into the Abyss; around the Well a wide ring to walk; four grounds on its sides:
+# the Arrival in the south (the player wakes there), the Grove of Return in the east (the Return Tree), the Trial Ground in
+# the west (echo dummies), the Camp in the north (a fire, heroes at rest). Everything is slabs of one grid, so the island
+# reads as one broken piece of a world, thick in the middle and thin at its rim. Distances in meters.
+CELL = 6.0
+WELL = 18.0
+RING = 62.0
+# Grounds: (x, y, radius, material, label).
+GROUNDS = ((0.0, -100.0, 28.0, "MI_InterworldRune", "Arrival"), (104.0, 0.0, 34.0, "MI_InterworldPath", "Grove"),
+           (-104.0, 0.0, 32.0, "MI_InterworldFloor", "TrialGround"), (0.0, 100.0, 28.0, "MI_InterworldPath", "Camp"))
+# Half width of the ways from the ring to the grounds.
+WAY = 9.0
+# Memory fires (GDD 8.1: gold fires of memory): (x, y) in meters. The large one burns in the middle of the Camp.
+FIRES = ((-12.0, -70.0), (12.0, -70.0), (70.0, -12.0), (70.0, 12.0), (-70.0, -12.0), (-70.0, 12.0), (-12.0, 70.0), (12.0, 70.0))
+CAMP_FIRE = (0.0, 100.0)
 FIRE_LIGHT_INTENSITY = 1400.0
 FIRE_LIGHT_RADIUS = 2600.0
 FIRE_LIGHT_COLOR = unreal.Color(r=241, g=223, b=163, a=255)
-# Fires: (x, y) in meters.
-FIRES = ((-14.0, -48.0), (14.0, -48.0), (-14.0, 34.0), (14.0, 34.0), (-11.0, 70.0), (11.0, 70.0), (-11.0, 108.0), (11.0, 108.0), (84.0, -10.0), (84.0, 10.0))
-# Thickness of the floor pieces in meters; their tops are at Z = 0.
-FLOOR_THICKNESS = 8.0
-
-# Disks: (x, y, radius, material, label).
-DISKS = ((0.0, -95.0, 42.0, "MI_InterworldRune", "CircleOfEmbodiment"), (0.0, 0.0, 38.0, "MI_InterworldFloor", "LinkOfConnection"),
-         (-95.0, 0.0, 30.0, "MI_InterworldFloor", "TrialGround"), (95.0, 0.0, 26.0, "MI_InterworldPath", "ObeliskGround"))
-# Bridges: (x, y, length along X, length along Y, label).
-BRIDGES = ((0.0, -46.0, 18.0, 24.0, "BridgeSouth"), (-52.0, 0.0, 34.0, 16.0, "BridgeWest"), (52.0, 0.0, 34.0, 16.0, "BridgeEast"),
-           (0.0, 75.0, 26.0, 80.0, "BridgeToTheEdge"))
-# Arches over the bridge to the Edge: y of each, in meters.
-ARCHES = (58.0, 84.0, 110.0)
-# Chains that hold the platform to nothing: (x, y) in meters.
-CHAINS = ((-48.0, -112.0), (48.0, -112.0), (-120.0, -18.0), (-74.0, 22.0), (118.0, 20.0), (72.0, -18.0), (-30.0, 36.0), (30.0, -32.0))
-CHAIN_LINKS = 12
+# The Well's light from below.
+WELL_LIGHT_COLOR = unreal.Color(r=110, g=242, b=230, a=255)
 
 
 def m(x, y, z=0.0):
@@ -62,28 +63,145 @@ def m(x, y, z=0.0):
     return unreal.Vector(x * 100.0, y * 100.0, z * 100.0)
 
 
-def place_floor(cube, cylinder, cone):
-    """The walkable pieces, and the rock that hangs under each disk."""
-    for x, y, radius, material, label in DISKS:
-        look.block(cylinder, look.load(material), m(x, y, -FLOOR_THICKNESS / 2.0), unreal.Vector(radius * 2.0, radius * 2.0, FLOOR_THICKNESS), label)
-        look.block(cone, look.load("MI_BetweenStone"), m(x, y, -FLOOR_THICKNESS - radius * 0.55), unreal.Vector(radius * 1.9, radius * 1.9, radius * 1.1),
-                   label + "Rock", unreal.Rotator(roll=180.0, pitch=0.0, yaw=0.0), solid=False)
-    for x, y, length_x, length_y, label in BRIDGES:
-        look.block(cube, look.load("MI_InterworldPath"), m(x, y, -3.0), unreal.Vector(length_x, length_y, 6.0), label)
+def block_mesh():
+    """The cube Nanite draws (Tools/WorldLook.py); the engine's cube when it is not made yet."""
+    return unreal.load_asset("/Game/Afterform/Art/Shapes/SM_Block") or unreal.load_asset("/Engine/BasicShapes/Cube.Cube")
+
+
+def ground_of(x, y):
+    """The material of the island at a point, or None over the void. The Well is void."""
+    reach = math.hypot(x, y)
+    if reach < WELL:
+        return None
+    if reach <= RING:
+        return "MI_InterworldFloor"
+    for gx, gy, radius, material, _label in GROUNDS:
+        if math.hypot(x - gx, y - gy) <= radius:
+            return material
+    # The four ways: straight from the ring to each ground.
+    if (abs(x) <= WAY and abs(y) <= 100.0) or (abs(y) <= WAY and abs(x) <= 104.0):
+        return "MI_InterworldPath"
+    return None
+
+
+def inland(x, y):
+    """How far a point of the island is from its rim, in cells (0 at the rim): the island is thick where this is large."""
+    for step in range(1, 7):
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, 1), (1, -1), (-1, -1)):
+            if ground_of(x + dx * step * CELL, y + dy * step * CELL) is None:
+                return step - 1
+    return 6
+
+
+def place_island(cube):
+    """
+    The slabs. Every slab's top is the floor (Z = 0); its depth grows inland, so from the side and from below the island is
+    a stepped root of stone. At the rim broken slabs hang a little lower: the edge is not a cut line.
+    """
+    count = 0
+    cells = int(150.0 / CELL)
+    for iy in range(-cells, cells + 1):
+        for ix in range(-cells, cells + 1):
+            x, y = ix * CELL, iy * CELL
+            material = ground_of(x, y)
+            noise = (ix * 73 + iy * 151 + ix * iy * 7) % 17
+            if material is not None:
+                depth = 5.0 + inland(x, y) * 6.5 + noise * 0.35
+                look.block(cube, look.load(material), m(x, y, -depth / 2.0), unreal.Vector(CELL, CELL, depth), "Slab%d_%d" % (ix, iy))
+                count += 1
+            elif noise < 6 and any(ground_of(x + dx * CELL, y + dy * CELL) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))) and math.hypot(x, y) > WELL + CELL:
+                drop = 1.0 + noise * 0.8
+                depth = 4.0 + noise * 0.5
+                look.block(cube, look.load("MI_BetweenStone"), m(x, y, -drop - depth / 2.0), unreal.Vector(CELL * 0.9, CELL * 0.9, depth), "Rim%d_%d" % (ix, iy),
+                           unreal.Rotator(roll=noise - 3.0, pitch=3.0 - noise * 0.5, yaw=noise * 5.0))
+                count += 1
+    return count
+
+
+def place_well(cube):
+    """
+    The Well in the middle (owner, 2026-11-12: the way down into the Abyss is in the middle of the place): a low curb of
+    stones with four gaps, the light of the Rift rising out of it, and stones of the Abyss hanging in its throat.
+    """
+    curb = look.load("MI_RunicSeam")
+    for index in range(36):
+        angle = math.radians(index * 10.0)
+        if index % 9 in (0, 1):
+            continue  # a gap toward each of the four ways
+        look.block(cube, curb, m(math.cos(angle) * (WELL + 1.2), math.sin(angle) * (WELL + 1.2), 0.9), unreal.Vector(3.2, 2.4, 1.8 + (index % 3) * 0.5), "WellCurb" + str(index),
+                   unreal.Rotator(roll=0.0, pitch=0.0, yaw=index * 10.0))
+    tower = look.load("MI_AbyssTower")
+    for index in range(34):
+        angle = math.radians(index * 47.0)
+        radius = 5.0 + (index * 13 % 11)
+        size = 2.0 + (index * 7 % 5)
+        look.block(cube, tower, m(math.cos(angle) * radius, math.sin(angle) * radius, -8.0 - index * 3.2), unreal.Vector(size, size * 0.8, size * 0.7), "WellStone" + str(index),
+                   unreal.Rotator(roll=index * 23.0, pitch=index * 31.0, yaw=index * 17.0), solid=False)
+    glow = look.load("MI_RiftGlow")
+    for index in range(10):
+        angle = math.radians(index * 36.0)
+        look.block(cube, glow, m(math.cos(angle) * 9.0, math.sin(angle) * 9.0, -70.0 - index * 4.0), unreal.Vector(7.0, 7.0, 1.0), "WellGlow" + str(index),
+                   unreal.Rotator(roll=0.0, pitch=0.0, yaw=index * 36.0), solid=False)
+    light = look.place(unreal.PointLight, m(0.0, 0.0, -9.0))
+    light.point_light_component.set_editor_property("mobility", unreal.ComponentMobility.MOVABLE)
+    light.point_light_component.set_editor_property("intensity", 60000.0)
+    light.point_light_component.set_editor_property("attenuation_radius", 6500.0)
+    light.point_light_component.set_editor_property("light_color", WELL_LIGHT_COLOR)
+    light.point_light_component.set_editor_property("cast_shadows", False)
+
+
+def place_fire(cube, index, x, y, size=1.0):
+    """A bowl of stone on a short post, and the gold fire of memory over it."""
+    iron = look.load("MI_ChainIron")
+    look.block(cube, iron, m(x, y, 1.6 * size), unreal.Vector(1.0 * size, 1.0 * size, 3.2 * size), "FirePost" + str(index))
+    look.block(cube, look.load("MI_BetweenStone"), m(x, y, 3.5 * size), unreal.Vector(2.6 * size, 2.6 * size, 0.8 * size), "FireBowl" + str(index), unreal.Rotator(roll=0.0, pitch=0.0, yaw=45.0))
+    look.block(cube, look.load("MI_MemoryFire"), m(x, y, 4.9 * size), unreal.Vector(1.4 * size, 1.4 * size, 1.4 * size), "MemoryFire" + str(index),
+               unreal.Rotator(roll=45.0, pitch=35.0, yaw=0.0), solid=False)
+    light = look.place(unreal.PointLight, m(x, y, 6.0 * size))
+    light.point_light_component.set_editor_property("mobility", unreal.ComponentMobility.MOVABLE)
+    light.point_light_component.set_editor_property("intensity", FIRE_LIGHT_INTENSITY * size * size)
+    light.point_light_component.set_editor_property("attenuation_radius", FIRE_LIGHT_RADIUS * size)
+    light.point_light_component.set_editor_property("light_color", FIRE_LIGHT_COLOR)
+    light.point_light_component.set_editor_property("cast_shadows", False)
+
+
+def place_grounds(cube):
+    """What stands on the four grounds: nothing here is taken from another world's set."""
+    stone = look.load("MI_BetweenStone")
+    seam = look.load("MI_RunicSeam")
+    # Gates where the ways reach the grounds: two leaning stones and a broken lintel.
+    for index, (x, y, turn) in enumerate(((0.0, -70.0, 0.0), (70.0, 0.0, 90.0), (-70.0, 0.0, 90.0), (0.0, 70.0, 0.0))):
+        side = unreal.Vector(math.cos(math.radians(turn)), math.sin(math.radians(turn)), 0.0)
+        for sign in (-1.0, 1.0):
+            look.block(cube, stone, m(x, y, 7.0) + side * (sign * 1250.0), unreal.Vector(3.0, 3.6, 14.0), "GatePost%d_%d" % (index, sign > 0.0),
+                       unreal.Rotator(roll=sign * 4.0, pitch=0.0, yaw=turn))
+        look.block(cube, seam, m(x, y, 15.2) + side * -350.0, unreal.Vector(17.0, 3.2, 2.4), "GateLintel" + str(index), unreal.Rotator(roll=0.0, pitch=3.0, yaw=turn))
+    # The Grove of Return: standing stones in a ring around the Tree (the Tree itself is AObelisk_AF).
+    for index in range(9):
+        angle = math.radians(index * 40.0 + 20.0)
+        height = 6.0 + (index * 5 % 7)
+        look.block(cube, look.load("MI_ObeliskStone"), m(104.0 + math.cos(angle) * 30.0, math.sin(angle) * 30.0, height / 2.0), unreal.Vector(2.6, 3.4, height), "GroveStone" + str(index),
+                   unreal.Rotator(roll=(index % 3 - 1) * 3.0, pitch=0.0, yaw=index * 40.0 + 20.0))
+    # The Trial Ground: a low wall around its far side and a line the dummies stand behind.
+    for index in range(11):
+        angle = math.radians(120.0 + index * 12.0)
+        look.block(cube, stone, m(-104.0 + math.cos(angle) * 29.0, math.sin(angle) * 29.0, 1.3), unreal.Vector(5.6, 1.6, 2.6 + (index % 2) * 0.8), "TrialWall" + str(index),
+                   unreal.Rotator(roll=0.0, pitch=0.0, yaw=120.0 + index * 12.0 + 90.0))
+    look.block(cube, seam, m(-108.0, 0.0, 0.02), unreal.Vector(0.5, 36.0, 0.04), "TrialLine", solid=False)
+    # The Camp: stones to sit on around the large fire.
+    for index in range(7):
+        angle = math.radians(index * 51.0 + 10.0)
+        look.block(cube, stone, m(CAMP_FIRE[0] + math.cos(angle) * 11.0, CAMP_FIRE[1] + math.sin(angle) * 11.0, 0.5), unreal.Vector(2.4, 1.6, 1.0), "CampSeat" + str(index),
+                   unreal.Rotator(roll=0.0, pitch=0.0, yaw=index * 51.0 + 100.0))
 
 
 def place_soul_trace(cube):
-    """
-    Turquoise traces of souls in the floor, from the Circle to the Edge (2026-11-02: no longer a dashed line, which read
-    as a road marking). Small, uneven glints wander along a winding way, thick in some places and thin in others, the way
-    footprints of light would; souls drifting above them come from AHubAmbience_AF.
-    """
+    """Turquoise traces of souls in the floor, from the Arrival to the Well: small uneven glints along a winding way."""
     trace = look.load("MI_SoulTrace")
-    y = -50.0
+    y = -92.0
     index = 0
-    while y < 114.0:
-        # A winding way, with a glint now on one side of it, now on the other, of different sizes and turns.
-        wander = math.sin(y * 0.07) * 3.5 + math.sin(y * 0.19 + 1.3) * 1.2
+    while y < -WELL - 3.0:
+        wander = math.sin(y * 0.09) * 3.0 + math.sin(y * 0.23 + 1.3) * 1.1
         side = ((index * 37) % 7 - 3) * 0.45
         size = 0.35 + ((index * 53) % 9) * 0.09
         look.block(cube, trace, m(wander + side, y, 0.015), unreal.Vector(size, size * (1.0 + (index % 3) * 0.4), 0.03), "SoulTrace" + str(index),
@@ -92,100 +210,33 @@ def place_soul_trace(cube):
         index += 1
 
 
-def place_fires(cylinder, cube):
-    iron = look.load("MI_ChainIron")
-    gold = look.load("MI_MemoryFire")
-    for index, (x, y) in enumerate(FIRES):
-        look.block(cylinder, iron, m(x, y, 3.0), unreal.Vector(1.2, 1.2, 6.0), "FirePost" + str(index))
-        look.block(cube, gold, m(x, y, 7.0), unreal.Vector(1.6, 1.6, 1.6), "MemoryFire" + str(index), unreal.Rotator(roll=45.0, pitch=35.0, yaw=0.0), solid=False)
-        light = look.place(unreal.PointLight, m(x, y, 8.0))
-        light.point_light_component.set_editor_property("mobility", unreal.ComponentMobility.MOVABLE)
-        light.point_light_component.set_editor_property("intensity", FIRE_LIGHT_INTENSITY)
-        light.point_light_component.set_editor_property("attenuation_radius", FIRE_LIGHT_RADIUS)
-        light.point_light_component.set_editor_property("light_color", FIRE_LIGHT_COLOR)
-        light.point_light_component.set_editor_property("cast_shadows", False)
-
-
-def place_arches(cube):
-    stone = look.load("MI_BetweenStone")
-    seam = look.load("MI_RunicSeam")
-    for index, y in enumerate(ARCHES):
-        for side in (-1.0, 1.0):
-            look.block(cube, stone, m(side * 15.0, y, 13.0), unreal.Vector(4.0, 5.0, 26.0), "ArchPost%d_%d" % (index, side > 0.0))
-        look.block(cube, seam, m(0.0, y, 28.0), unreal.Vector(36.0, 6.0, 4.0), "ArchTop" + str(index))
-
-
-def place_rift(cube, cylinder):
-    """The Immersion Edge: broken bridge ends, a far ring over the rift and the void of the Abyss below. Nothing here can be stood on."""
-    stone = look.load("MI_InterworldPath")
-    # Pieces of the bridge that fell and hang in the rift.
-    for index, (x, y, z, turn) in enumerate(((-34.0, 128.0, -9.0, 12.0), (30.0, 140.0, -16.0, -18.0), (-20.0, 165.0, -24.0, 28.0), (38.0, 182.0, -30.0, -8.0))):
-        look.block(cube, stone, m(x, y, z), unreal.Vector(18.0, 12.0, 3.0), "BrokenBridge" + str(index), unreal.Rotator(roll=index * 6.0 - 8.0, pitch=8.0, yaw=turn), solid=False)
-    # A giant ring of stone segments: the mark of the Edge, seen from the Link of Connection (GDD 4.6: far landmarks).
-    seam = look.load("MI_RunicSeam")
-    center = m(0.0, 260.0, 30.0)
-    for index in range(20):
-        angle = math.radians(index * 18.0)
-        location = center + unreal.Vector(math.cos(angle) * 9000.0, 0.0, math.sin(angle) * 9000.0)
-        look.block(cube, seam, location, unreal.Vector(30.0, 12.0, 26.0), "EdgeRing" + str(index), unreal.Rotator(roll=0.0, pitch=-index * 18.0, yaw=0.0), solid=False)
-    # Below the Edge (2026-11-09) the void of the Abyss already begins: dark stone blocks of every height going down into the dark,
-    # the same blocks the heroes fall among in the Abyss, so the jump and the Abyss are one fall. Threads of light lead down.
-    tower = look.load("MI_AbyssTower")
-    for index in range(150):
-        x = -260.0 + (index * 37 % 53) * 10.0 + (index * 13 % 7)
-        y = 150.0 + (index * 29 % 47) * 10.0
-        if abs(x) < 40.0 and y < 220.0:
-            continue  # the shaft right under the Edge stays open: the jump falls clear
-        top = -40.0 - (index * 71 % 360)
-        depth = 120.0 + (index * 53 % 260)
-        width = 8.0 + (index * 17 % 22)
-        look.block(cube, tower, m(x, y, top - depth * 0.5), unreal.Vector(width, width * (0.6 + (index % 5) * 0.15), depth), "VoidBlock" + str(index), solid=False)
-    for index, (x, y) in enumerate(((-30.0, 200.0), (45.0, 260.0), (-80.0, 320.0), (20.0, 380.0))):
-        look.block(cube, look.load("MI_LightThread"), m(x, y, -300.0), unreal.Vector(0.4, 0.4, 600.0), "VoidThread" + str(index), solid=False)
-
-
-def place_chains(cube):
-    iron = look.load("MI_ChainIron")
-    for chain, (x, y) in enumerate(CHAINS):
-        for link in range(CHAIN_LINKS):
-            look.block(cube, iron, m(x, y, -6.0 + link * 13.0), unreal.Vector(3.0, 7.0, 12.0), "HubChain%dLink%d" % (chain, link),
-                       unreal.Rotator(roll=0.0, pitch=0.0, yaw=(link % 2) * 90.0 + chain * 23.0), solid=False)
-
-
-def place_obelisk(cube):
-    """Obelisk of Return: the tallest thing on the platform. The Return Tree is not built yet: for now it only marks the place."""
-    look.block(cube, look.load("MI_ObeliskStone"), m(95.0, 0.0, 30.0), unreal.Vector(9.0, 9.0, 60.0), "ObeliskOfReturn")
-    look.block(cube, look.load("MI_MemoryGold"), m(95.0, 0.0, 66.0), unreal.Vector(5.0, 5.0, 5.0), "ObeliskCrystal", unreal.Rotator(roll=45.0, pitch=35.0, yaw=0.0), solid=False)
-
-
 def place_shards(cube):
-    """Debris of different worlds hanging around the platform; it stands apart so that it never stops a hero."""
+    """Debris of different worlds hanging around the island; it stands apart so that it never stops a hero."""
     materials = ("MI_BetweenStone", "MI_AshBone", "MI_LivingRoot", "MI_ChaosFracture")
-    for index in range(26):
+    for index in range(30):
         angle = math.radians(index * 137.5)
-        radius = 150.0 + (index * 37 % 90)
-        x, y = math.cos(angle) * radius, math.sin(angle) * radius - 20.0
+        radius = 175.0 + (index * 37 % 110)
+        x, y = math.cos(angle) * radius, math.sin(angle) * radius
         size = 6.0 + (index * 13 % 15)
-        look.block(cube, look.load(materials[index % 4]), m(x, y, -30.0 + (index * 29 % 70)), unreal.Vector(size, size * 0.7, size * 0.5), "Shard" + str(index),
+        look.block(cube, look.load(materials[index % 4]), m(x, y, -20.0 + (index * 29 % 80)), unreal.Vector(size, size * 0.7, size * 0.5), "Shard" + str(index),
                    unreal.Rotator(roll=index * 31.0, pitch=index * 17.0, yaw=index * 53.0), solid=False)
 
 
 def dress_interworld():
-    """Places the platform, the light and the sky on the open map."""
-    cube = unreal.load_asset("/Engine/BasicShapes/Cube.Cube")
-    cylinder = unreal.load_asset("/Engine/BasicShapes/Cylinder.Cylinder")
-    cone = unreal.load_asset("/Engine/BasicShapes/Cone.Cone")
+    """Places the island, the light and the sky on the open map."""
+    cube = block_mesh()
     sphere = unreal.load_asset("/Engine/BasicShapes/Sphere.Sphere")
     look.place_lights(LIGHT)
     look.place_sky(sphere, "MI_SkyInterworld")
-    place_floor(cube, cylinder, cone)
+    slabs = place_island(cube)
+    place_well(cube)
+    place_grounds(cube)
     place_soul_trace(cube)
-    place_fires(cylinder, cube)
-    place_arches(cube)
-    place_obelisk(cube)
-    place_rift(cube, cylinder)
-    place_chains(cube)
+    for index, (x, y) in enumerate(FIRES):
+        place_fire(cube, index, x, y)
+    place_fire(cube, len(FIRES), CAMP_FIRE[0], CAMP_FIRE[1], 2.2)
     place_shards(cube)
+    unreal.log("[AfterformInterworld] %d slabs" % slabs)
 
 
 def main():

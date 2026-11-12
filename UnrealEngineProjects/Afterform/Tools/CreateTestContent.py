@@ -1080,7 +1080,7 @@ def create_hans():
     # Voxel model (Tools/VoxToGltf.py + Tools/ImportVoxelModels.py) and the greatsword Nesk in the right hand,
     # carried forward and up (blade = mesh +Z, Roll 60).
     set_model(hans, "Hans/SM_Hans", unreal.VoxelPoseStyle_AF.SWORD, [
-        weapon("Hans/SM_Nesk", "hand_r", unreal.Vector(-20.0, 0.0, -5.0), unreal.Rotator(roll=60.0, pitch=0.0, yaw=0.0), False),
+        weapon("Hans/SM_Nesk", "hand_r", unreal.Vector(-20.0, 0.0, -5.0), unreal.Rotator(roll=60.0, pitch=0.0, yaw=0.0), False, long_axis=unreal.WeaponAxis_AF.PLUS_X),
     ])
     asset_library.save_loaded_asset(hans)
     log("Hero Hans")
@@ -1110,7 +1110,7 @@ def create_gwil():
     # Bow Kasken stays upright in the left hand with the string toward Gwil (Yaw 180);
     # quiver Dexo hangs diagonally on the back of the chest.
     set_model(gwil, "Gwil/SM_Gwil", unreal.VoxelPoseStyle_AF.BOW, [
-        weapon("Gwil/SM_Kasken", "hand_l", unreal.Vector(20.0, 0.0, 0.0), unreal.Rotator(roll=0.0, pitch=0.0, yaw=180.0), True),
+        weapon("Gwil/SM_Kasken", "hand_l", unreal.Vector(20.0, 0.0, 0.0), unreal.Rotator(roll=0.0, pitch=0.0, yaw=0.0), True),
         weapon("Gwil/SM_Dexo", "spine_02", unreal.Vector(0.0, -90.0, 50.0), unreal.Rotator(roll=0.0, pitch=35.0, yaw=0.0), False),
     ])
     gwil.set_editor_property("projectile_model", load_art("Gwil/SM_KaskenArrow"))
@@ -1137,7 +1137,7 @@ def create_gark():
     })
     # The great poleaxe Trion in the right hand, carried like Nesk: forward and up (Roll 60), held at the middle.
     set_model(gark, "Gark/SM_Gark", unreal.VoxelPoseStyle_AF.SWORD, [
-        weapon("Gark/SM_Trion", "hand_r", unreal.Vector(-20.0, 0.0, -5.0), unreal.Rotator(roll=60.0, pitch=0.0, yaw=0.0), False),
+        weapon("Gark/SM_Trion", "hand_r", unreal.Vector(-20.0, 0.0, -5.0), unreal.Rotator(roll=60.0, pitch=0.0, yaw=0.0), False, long_axis=unreal.WeaponAxis_AF.PLUS_X),
     ])
     asset_library.save_loaded_asset(gark)
     log("Hero Gark")
@@ -1158,7 +1158,7 @@ def create_lancer():
     })
     # The spear Raito upright at the right side, leaning a little forward (Roll 20).
     set_model(lancer, "Lancer/SM_Lancer", unreal.VoxelPoseStyle_AF.SPEAR, [
-        weapon("Lancer/SM_Raito", "hand_r", unreal.Vector(-15.0, 0.0, 0.0), unreal.Rotator(roll=20.0, pitch=0.0, yaw=0.0), False),
+        weapon("Lancer/SM_Raito", "hand_r", unreal.Vector(-15.0, 0.0, 0.0), unreal.Rotator(roll=20.0, pitch=0.0, yaw=0.0), False, long_axis=unreal.WeaponAxis_AF.PLUS_X),
     ])
     asset_library.save_loaded_asset(lancer)
     log("Hero Lancer")
@@ -1209,10 +1209,10 @@ def create_rice():
     # Lexon in the right hand, Dikon in the left: the barrels (mesh -Y) continue the forearms. The jetpack Sessil sits
     # on the back of the chest.
     set_model(rice, "Rice/SM_Rice", unreal.VoxelPoseStyle_AF.AKIMBO, [
-        weapon("Rice/SM_Lexon", "hand_r", unreal.Vector(-12.0, 0.0, 0.0), unreal.Rotator(roll=0.0, pitch=0.0, yaw=0.0), False,
-               unreal.WeaponAxis_AF.MINUS_Y, True),
-        weapon("Rice/SM_Deacon", "hand_l", unreal.Vector(12.0, 0.0, 0.0), unreal.Rotator(roll=0.0, pitch=0.0, yaw=0.0), False,
-               unreal.WeaponAxis_AF.MINUS_Y, True),
+        weapon("Rice/SM_Lexon", "hand_r", unreal.Vector(-12.0, 0.0, 0.0), unreal.Rotator(roll=0.0, pitch=0.0, yaw=-90.0), False,
+               unreal.WeaponAxis_AF.PLUS_X, True),
+        weapon("Rice/SM_Deacon", "hand_l", unreal.Vector(12.0, 0.0, 0.0), unreal.Rotator(roll=0.0, pitch=0.0, yaw=-90.0), False,
+               unreal.WeaponAxis_AF.PLUS_X, True),
         weapon("Rice/SM_Cessil", "spine_02", unreal.Vector(0.0, -70.0, 10.0), unreal.Rotator(roll=0.0, pitch=0.0, yaw=0.0), False),
     ])
     asset_library.save_loaded_asset(rice)
@@ -1293,11 +1293,11 @@ def create_callisto():
     # between the two at his neck. For the heavy blow Jata moves to the right hand in place of Lasta.
     set_model(callisto, "Callisto/SM_Callisto", unreal.VoxelPoseStyle_AF.COMMANDER, [
         weapon("Callisto/SM_Lasta", "hand_r", unreal.Vector(-15.0, 0.0, 0.0), unreal.Rotator(roll=20.0, pitch=0.0, yaw=0.0), False,
-               swap=unreal.WeaponSwap_AF.HIDDEN_IN_HEAVY),
-        weapon("Callisto/SM_Dirp", "hand_l", unreal.Vector(25.0, 0.0, 0.0), unreal.Rotator(roll=0.0, pitch=0.0, yaw=180.0), True),
+               unreal.WeaponAxis_AF.PLUS_X, swap=unreal.WeaponSwap_AF.HIDDEN_IN_HEAVY),
+        weapon("Callisto/SM_Dirp", "hand_l", unreal.Vector(25.0, 0.0, 0.0), unreal.Rotator(roll=0.0, pitch=0.0, yaw=0.0), True),
         weapon("Callisto/SM_Jata", "float_r1", unreal.Vector(0.0, 0.0, 0.0), no_turn, False,
-               swap=unreal.WeaponSwap_AF.HIDDEN_IN_HEAVY),
-        weapon("Callisto/SM_Jata", "hand_r", unreal.Vector(-15.0, 0.0, 0.0), no_turn, False, along_arm=True,
+               unreal.WeaponAxis_AF.PLUS_X, swap=unreal.WeaponSwap_AF.HIDDEN_IN_HEAVY),
+        weapon("Callisto/SM_Jata", "hand_r", unreal.Vector(-15.0, 0.0, 0.0), no_turn, False, unreal.WeaponAxis_AF.PLUS_X, along_arm=True,
                swap=unreal.WeaponSwap_AF.ONLY_IN_HEAVY),
         weapon("Callisto/SM_Morf", "float_l2", unreal.Vector(-25.0, 0.0, 0.0), no_turn, False),
         weapon("Callisto/SM_Firo", "float_l1", unreal.Vector(0.0, 0.0, 35.0), no_turn, True),
@@ -1525,35 +1525,54 @@ def create_interworld_map(dummy, hero_blueprints, enemy_blueprint, mode_blueprin
     def M(x, y, z=0.0):
         return unreal.Vector(x * 100.0, y * 100.0, z * 100.0)
 
-    # The player wakes up in the middle of the Circle of Embodiment, looking at the way north.
-    start = spawn(unreal.PlayerStart, M(0.0, -95.0, 3.2), unreal.Rotator(roll=0.0, pitch=0.0, yaw=90.0))
+    # The player wakes on the Arrival ground in the south, looking north at the Well.
+    start = spawn(unreal.PlayerStart, M(0.0, -100.0, 3.2), unreal.Rotator(roll=0.0, pitch=0.0, yaw=90.0))
     start.set_actor_label("PlayerStart")
 
-    # Twelve shells in a ring, facing its middle; the way north runs between two of them.
+    # The heroes rest about the place (owner, 2026-11-12: no pedestals): each at a spot of its own, in a pose of its own,
+    # turned to what it watches. A player who comes up and presses Interact goes into the hero.
     names = ("Hans", "Gwil", "Gark", "Lancer", "Nemo", "Rice", "Spite", "Umas", "Callisto", "Zart", "Okin", "Frida")
     colors = ((1.0, 0.55, 0.15), (0.25, 1.0, 0.75), (0.86, 0.18, 0.38), (0.45, 0.8, 1.0), (1.0, 0.18, 0.12), (1.0, 0.62, 0.15),
               (0.8, 0.45, 1.0), (0.55, 0.9, 0.85), (0.95, 0.72, 0.28), (0.85, 0.8, 0.5), (0.9, 0.3, 0.2), (0.95, 0.85, 0.55))
+    # (x, y, pose, what it looks at)
+    places = ((-13.0, -84.0, "HubKneel", (0.0, -100.0)), (14.0, -82.0, "HubWatch", (0.0, 0.0)),
+              (-36.0, -24.0, "HubSit", (0.0, 0.0)), (36.0, -26.0, "HubLean", (0.0, -60.0)),
+              (-42.0, 20.0, "", (-104.0, 0.0)), (40.0, 24.0, "HubSit", (0.0, 0.0)),
+              (-13.0, 91.0, "HubLean", (0.0, 100.0)), (12.0, 90.0, "HubKneel", (0.0, 100.0)),
+              (-11.0, 112.0, "HubWatch", (0.0, 200.0)), (12.0, 110.0, "HubSit", (0.0, 100.0)),
+              (-80.0, 13.0, "", (-104.0, 0.0)), (80.0, -13.0, "HubKneel", (104.0, 0.0)))
     for index, name in enumerate(names):
-        angle = math.radians(index * 30.0 + 105.0)
-        location = M(math.cos(angle) * 30.0, -95.0 + math.sin(angle) * 30.0)
-        rotation = unreal.Rotator(roll=0.0, pitch=0.0, yaw=index * 30.0 + 285.0)
+        x, y, pose, (look_x, look_y) = places[index]
+        yaw = math.degrees(math.atan2(look_y - y, look_x - x))
         color = unreal.LinearColor(colors[index][0], colors[index][1], colors[index][2], 1.0)
-        make_hero_pedestal(location, hero_blueprints[index], name, color, rotation, True)
+        resident = make_hero_pedestal(M(x, y), hero_blueprints[index], name, color, unreal.Rotator(roll=0.0, pitch=0.0, yaw=yaw))
+        resident.set_editor_property("resident", True)
+        resident.set_editor_property("rest_pose", pose)
+        resident.set_editor_property("use_radius", 520.0)
+        resident.set_actor_label("Resident" + name)
 
-    for x, y, text in ((0.0, -48.0, "Circle of Embodiment: stand at a shell"), (0.0, 34.0, "Link of Connection"), (-70.0, 0.0, "Trial Ground: echo dummies"),
-                       (70.0, 0.0, "Obelisk of Return: walk to a crystal"), (0.0, 112.0, "Immersion Edge: jump to begin the attempt")):
+    for x, y, text in ((104.0, -24.0, "Return Tree: press the use key at the trunk"), (-104.0, -22.0, "Trial Ground: echo dummies"),
+                       (0.0, -26.0, "The Well: jump in to begin the attempt")):
         label = spawn(unreal.HubLabel_AF, M(x, y, 7.0))
         label.set_editor_property("label_text", text)
         label.set_actor_label("Label" + str(int(x)) + "_" + str(int(y)))
 
     # Echo dummies in a line on the Trial Ground; nobody fights here unless they want to.
     for index in range(3):
-        make_spawner(M(-95.0, -14.0 + index * 14.0), [(dummy, 1)], 0.0, "SpawnerEchoDummy" + str(index), enemy_blueprint.generated_class())
+        make_spawner(M(-116.0, -12.0 + index * 12.0), [(dummy, 1)], 0.0, "SpawnerEchoDummy" + str(index), enemy_blueprint.generated_class())
 
-    # The rift beyond the end of the bridge: falling in here starts the run. Everywhere else the hub only gives the hero back.
-    edge = spawn(unreal.ImmersionEdge_AF, M(0.0, 180.0, -15.0))
+    # The Well in the middle: falling into it starts the run (in co-op, once everyone stands by it). Everywhere else the
+    # place only gives the hero back; the fall zone lies close under the island, so the mist under it is in sight.
+    edge = spawn(unreal.ImmersionEdge_AF, M(0.0, 0.0, -22.0))
+    edge.set_editor_property("extent", unreal.Vector(1700.0, 1700.0, 700.0))
+    edge.set_editor_property("ready_spot", unreal.Vector(0.0, 0.0, 600.0))
+    edge.set_editor_property("ready_extent", unreal.Vector(3400.0, 3400.0, 1600.0))
+    edge.set_editor_property("wait_spot", unreal.Vector(0.0, -2700.0, 400.0))
+    edge.set_editor_property("obelisk_spot", unreal.Vector(10400.0, 0.0, 0.0))
+    edge.set_editor_property("resume_spot", unreal.Vector(-3000.0, 4000.0, 0.0))
+    edge.set_editor_property("finale_spot", unreal.Vector(3000.0, 4000.0, 0.0))
     edge.set_actor_label("ImmersionEdge")
-    abyss = spawn(unreal.FallZone_AF, M(0.0, 0.0, -80.0))
+    abyss = spawn(unreal.FallZone_AF, M(0.0, 0.0, -68.0))
     abyss.set_editor_property("extent", unreal.Vector(60000.0, 60000.0, 2000.0))
     abyss.set_editor_property("harmless", True)
     abyss.set_actor_label("HarmlessAbyss")

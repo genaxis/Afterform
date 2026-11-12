@@ -165,6 +165,23 @@ public:
 	/** True while the cursor is out (Left Alt held, or tapped to keep it out). */
 	bool IsFreeCursor() const { return bFreeCursor; }
 
+	/**
+	 * Every frame of an open menu (the HUD calls it, so it works in a paused game too): the slider under a held mouse button
+	 * follows the mouse. The press itself is eaten by the menu, so the button is read from the system, not from the game's keys.
+	 */
+	void UpdateSliderDrag();
+
+	/** The line of the slider the mouse drags now, or INDEX_NONE. */
+	int32 GetDraggedSlider() const { return DraggedSlider; }
+
+	/** True while the player asks what a setting does: Left Alt held, or LT on a gamepad. */
+	bool IsDescribeHeld() const;
+
+#if WITH_DEV_AUTOMATION_TESTS
+	/** A test presses the mouse on a slider's bar at FromX and drags it to ToX (screen pixels); false if the drag died on the way. */
+	bool TestDragSlider(int32 Line, const FBox2D& Bar, float FromX, float ToX);
+#endif
+
 	/** True when this player touched a gamepad last (the interface then shows its buttons, unless the setting says otherwise). */
 	bool IsUsingGamepad() const { return bUsingGamepad; }
 
@@ -250,11 +267,18 @@ private:
 	/** Keys of the open menu; true if the key was used by it. */
 	bool HandleMenuKey(const FKey& Key);
 
-	/** The line of the slider the mouse drags (INDEX_NONE = none). */
+	/** The line of the slider the mouse drags (INDEX_NONE = none), and its bar on the screen as it was at the press. */
 	int32 DraggedSlider = INDEX_NONE;
+	FBox2D DraggedBar = FBox2D(ForceInit);
 
 	/** Puts the dragged slider where the mouse is. */
 	void DragSlider();
+
+	/** Puts the dragged slider where a mouse at MouseX (screen pixels) points. */
+	void DragSliderTo(float MouseX);
+
+	/** True while LT is held in a menu: the gamepad's "what does this setting do" (Left Alt on a keyboard). */
+	bool bPadDescribe = false;
 
 	/** Plays a save: opens it and starts the Interworld (or just closes the menu when that save is already in play). */
 	void StartGame(int32 Slot);

@@ -41,8 +41,11 @@ namespace GarkLancerTestUtils_AF
 		float OtherHealthBefore = 0.0f;
 	};
 
-	/** Free ground in the south-east of the arena where every check happens. */
-	static const FVector Spot(6000.0f, -6000.0f, 0.0f);
+	/**
+	 * Free ground south of the start (nothing stands within 22 m) where every check happens. Not (6000, -6000): a stone of
+	 * the arena lies ahead of that spot on the left, the crosshair lands on it, and Raito flies at the stone past the enemy.
+	 */
+	static const FVector Spot(0.0f, -5000.0f, 0.0f);
 
 	static UWorld* GetPlayWorld()
 	{

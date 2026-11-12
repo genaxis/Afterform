@@ -588,13 +588,21 @@ void AHeroCharacter_AF::UpdateBodyPose(float DeltaSeconds)
 	}
 	BodyLean = FMath::FInterpTo(BodyLean, WantedLean, DeltaSeconds, 14.0f);
 	VoxelBody->SetHiddenInGame(bBodyGone, true);
+	// A long fall: the whole body lies flat on the wind, belly down, the head where the hero looks (VoxelAnimator gives how far).
+	if (!bDodging && VoxelAnimator && VoxelAnimator->GetFreeFallWeight() > 0.0f)
+	{
+		const float Flat = FMath::InterpEaseInOut(0.0f, 1.0f, VoxelAnimator->GetFreeFallWeight(), 2.0f);
+		Turn = FQuat(FVector::RightVector, FMath::DegreesToRadians(78.0f * Flat));
+	}
 
 	// The lean turns around the feet (BodyBaseLocation), a dodge's turn around the middle of the capsule (the origin).
 	static const FQuat ModelFacing = FRotator(0.0f, -90.0f, 0.0f).Quaternion();
 	const FQuat Lean(FVector::RightVector, FMath::DegreesToRadians(BodyLean));
 	const FVector LeanedFeet = BodyBaseLocation;
 	const FQuat Whole = Turn * Lean;
-	VoxelBody->SetRelativeLocationAndRotation(Turn.RotateVector(LeanedFeet), Whole * ModelFacing);
+	// The model turns at its own speed: a blow struck behind the hero swings the body round, it does not flip it in a frame.
+	const FQuat Lag(FVector::UpVector, FMath::DegreesToRadians(UpdateModelTurn(DeltaSeconds)));
+	VoxelBody->SetRelativeLocationAndRotation(Lag.RotateVector(Turn.RotateVector(LeanedFeet)), Lag * Whole * ModelFacing);
 }
 
 void AHeroCharacter_AF::UpdateMovementFx(float DeltaSeconds)

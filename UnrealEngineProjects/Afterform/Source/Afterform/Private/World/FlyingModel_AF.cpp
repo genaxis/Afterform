@@ -51,7 +51,11 @@ void AFlyingModel_AF::PlaceAt(float Alpha)
 	const FVector Direction = (PointAt(FMath::Min(Alpha + 0.02f, 1.0f)) - PointAt(FMath::Max(Alpha - 0.02f, 0.0f))).GetSafeNormal();
 	// The model's front is -Y: turn it a quarter so -Y lies along the flight.
 	const FRotator Facing = (Direction.IsNearlyZero() ? (End - Start).GetSafeNormal() : Direction).Rotation();
-	SetActorLocationAndRotation(Here, Facing + FRotator(0.0f, 90.0f, 0.0f));
+	// Gear with a length has it along +X since 2026-11-12 (the rule of Tools/VoxToFbx.py): such a model flies point first as it is.
+	const UStaticMeshComponent* Shown = FindComponentByClass<UStaticMeshComponent>();
+	const FVector Size = Shown && Shown->GetStaticMesh() ? Shown->GetStaticMesh()->GetBoundingBox().GetSize() : FVector::ZeroVector;
+	const bool bLongAlongX = Size.X > Size.Y * 1.5f && Size.X > Size.Z * 1.5f;
+	SetActorLocationAndRotation(Here, Facing + FRotator(0.0f, bLongAlongX ? 0.0f : 90.0f, 0.0f));
 }
 
 void AFlyingModel_AF::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const

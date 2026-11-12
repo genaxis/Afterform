@@ -186,6 +186,59 @@ namespace VoxelPose_AF
 			const float A = FMath::Clamp(In.MotionAlpha, 0.0f, 1.0f);
 			const FName& Motion = In.Motion;
 
+			// Resting in the Interworld (owner, 2026-11-12): the same four poses for every weapon style.
+			if (Motion == VoxelClips_AF::HubSit)
+			{
+				// On a stone: the thighs level, the shins down, the hands on the knees, the back a little bent.
+				const float Sit = Ramp(0.0f, 1.0f, A);
+				SetLeg(Out, true, Turn(ForwardAxis, 7.0f * Sit) * Turn(LeftAxis, 86.0f * Sit), 86.0f * Sit);
+				SetLeg(Out, false, Turn(ForwardAxis, -7.0f * Sit) * Turn(LeftAxis, 86.0f * Sit), 86.0f * Sit);
+				SetArm(Out, true, HangingArm(true, 10.0f, 34.0f * Sit), 46.0f * Sit);
+				SetArm(Out, false, HangingArm(false, 10.0f, 34.0f * Sit), 46.0f * Sit);
+				Out.Rotations.Add(Spine01, Turn(LeftAxis, -9.0f * Sit));
+				Out.Rotations.Add(Spine02, Turn(LeftAxis, -7.0f * Sit));
+				Out.Rotations.Add(Head, Turn(LeftAxis, -6.0f * Sit));
+				Out.PelvisOffset = FVector(0.0f, 0.0f, -VoxelPose_AF::SitDrop * Sit);
+				return;
+			}
+			if (Motion == VoxelClips_AF::HubKneel)
+			{
+				// On the right knee, the left foot ahead, the head bowed, the left forearm on the raised knee.
+				const float Kneel = Ramp(0.0f, 1.0f, A);
+				SetLeg(Out, true, Turn(LeftAxis, 84.0f * Kneel), 88.0f * Kneel);
+				SetLeg(Out, false, Turn(LeftAxis, -4.0f * Kneel), 92.0f * Kneel);
+				SetArm(Out, true, HangingArm(true, 12.0f, 46.0f * Kneel), 62.0f * Kneel);
+				SetArm(Out, false, HangingArm(false, 8.0f, 6.0f * Kneel), 12.0f * Kneel);
+				Out.Rotations.Add(Spine01, Turn(LeftAxis, -10.0f * Kneel));
+				Out.Rotations.Add(Spine02, Turn(LeftAxis, -8.0f * Kneel));
+				Out.Rotations.Add(Head, Turn(LeftAxis, -20.0f * Kneel));
+				Out.PelvisOffset = FVector(0.0f, 0.0f, -VoxelPose_AF::KneelDrop * Kneel);
+				return;
+			}
+			if (Motion == VoxelClips_AF::HubLean)
+			{
+				// The weight on one leg, the other crossed over it, the arms folded on the chest, the head turned aside.
+				const float Lean = Ramp(0.0f, 1.0f, A);
+				SetLeg(Out, true, Turn(ForwardAxis, -9.0f * Lean) * Turn(LeftAxis, 10.0f * Lean), 14.0f * Lean);
+				SetLeg(Out, false, Turn(ForwardAxis, -3.0f * Lean), 0.0f);
+				SetArm(Out, true, Turn(UpAxis, -52.0f * Lean) * ForwardArm(true, -34.0f), 96.0f * Lean);
+				SetArm(Out, false, Turn(UpAxis, 52.0f * Lean) * ForwardArm(false, -40.0f), 96.0f * Lean);
+				Out.Rotations.Add(Spine01, Turn(ForwardAxis, 4.0f * Lean) * Turn(LeftAxis, 5.0f * Lean));
+				Out.Rotations.Add(Head, Turn(UpAxis, 28.0f * Lean) * Turn(LeftAxis, -4.0f * Lean));
+				return;
+			}
+			if (Motion == VoxelClips_AF::HubWatch)
+			{
+				// Standing watch: the feet apart, the left hand over the eyes, the look far ahead and up.
+				const float Watch = Ramp(0.0f, 1.0f, A);
+				SetLeg(Out, true, Turn(ForwardAxis, 8.0f * Watch), 0.0f);
+				SetLeg(Out, false, Turn(ForwardAxis, -8.0f * Watch), 0.0f);
+				SetArm(Out, true, Turn(UpAxis, -30.0f * Watch) * ForwardArm(true, 62.0f * Watch), 118.0f * Watch);
+				Out.Rotations.Add(Spine02, Turn(LeftAxis, 5.0f * Watch));
+				Out.Rotations.Add(Head, Turn(LeftAxis, 12.0f * Watch));
+				return;
+			}
+
 			if (In.Style == EVoxelPoseStyle_AF::Sword)
 			{
 				GripLeft = GripRight = 85.0f;
@@ -1146,6 +1199,30 @@ namespace VoxelPose_AF
 			Out.Rotations.Add(Spine02, Turn(LeftAxis, -10.0f * Tuck));
 			Out.Rotations.Add(Head, Turn(LeftAxis, 8.0f * Tuck));
 			Out.PelvisOffset = FVector(0.0f, 0.0f, 25.0f * Tuck);
+		}
+		else if (In.bFreeFall)
+		{
+			// Free fall: spread on the wind (the hero lays the whole body flat, belly down). The upper arms out to the sides and
+			// a little toward the back, the forearms turned toward the head; the legs apart and trailing, the shins lifted; the
+			// back arched and the head raised to look where the fall goes. The wind shakes every limb a little, each at its own pace.
+			const float Wind = In.Time * 11.0f;
+			const float ArmL = 92.0f + 5.0f * FMath::Sin(Wind);
+			const float ArmR = 92.0f + 5.0f * FMath::Sin(Wind + 2.1f);
+			const float BendL = 58.0f + 6.0f * FMath::Sin(Wind * 0.7f + 1.0f);
+			const float BendR = 58.0f + 6.0f * FMath::Sin(Wind * 0.8f + 2.0f);
+			SetArm(Out, true, Turn(UpAxis, -12.0f) * HangingArm(true, ArmL, 0.0f));
+			SetArm(Out, false, Turn(UpAxis, 12.0f) * HangingArm(false, ArmR, 0.0f));
+			// The forearm of a raised arm bends toward the head (the elbow of SetArm bends a hanging arm forward).
+			Out.Rotations.Add(LowerArmL, Turn(UpAxis, -12.0f) * HangingArm(true, ArmL + BendL, 0.0f));
+			Out.Rotations.Add(LowerArmR, Turn(UpAxis, 12.0f) * HangingArm(false, ArmR + BendR, 0.0f));
+			SetLeg(Out, true, Turn(ForwardAxis, 24.0f) * Turn(LeftAxis, -14.0f + 3.0f * FMath::Sin(Wind * 0.6f)), 52.0f + 7.0f * FMath::Sin(Wind * 0.9f + 0.5f));
+			SetLeg(Out, false, Turn(ForwardAxis, -24.0f) * Turn(LeftAxis, -14.0f + 3.0f * FMath::Sin(Wind * 0.6f + 1.7f)), 52.0f + 7.0f * FMath::Sin(Wind * 0.9f + 2.6f));
+			Out.Rotations.Add(Spine01, Turn(LeftAxis, 9.0f));
+			Out.Rotations.Add(Spine02, Turn(LeftAxis, 11.0f));
+			Out.Rotations.Add(Head, Turn(LeftAxis, 30.0f));
+			Out.PelvisOffset = FVector::ZeroVector;
+			// Both arms belong to the wind: no weapon carry over them.
+			bBodyBusy = true;
 		}
 		else if (In.bFalling)
 		{

@@ -138,6 +138,17 @@ namespace VoxelClips_AF
 	AFTERFORM_API extern const FName Run;
 	AFTERFORM_API extern const FName Fall;
 	AFTERFORM_API extern const FName AirJump;
+	/**
+	 * How a hero rests in the Interworld while nobody is inside (owner, 2026-11-12: no pedestals, the heroes sit and stand
+	 * about): sitting on a stone, kneeling on one knee, leaning with the arms crossed, standing watch with a hand over the eyes.
+	 * Held poses: the clip ends in the pose and the animator keeps it.
+	 */
+	AFTERFORM_API extern const FName HubSit;
+	AFTERFORM_API extern const FName HubKneel;
+	AFTERFORM_API extern const FName HubLean;
+	AFTERFORM_API extern const FName HubWatch;
+	/** A long fall through the open air: spread flat on the wind (2026-11-12). */
+	AFTERFORM_API extern const FName FreeFall;
 	AFTERFORM_API extern const FName Dodge;
 	AFTERFORM_API extern const FName Mantle;
 	AFTERFORM_API extern const FName Stunned;
@@ -451,4 +462,17 @@ private:
 	/** Vertical speed of the last frame (cm/s): a sudden rise in the air is the second jump. */
 	float LastVerticalSpeed = 0.0f;
 	bool bWasFalling = false;
+
+	/** Seconds the body has been falling, and how far it lies flat on the wind now (0..1). */
+	float FallElapsed = 0.0f;
+	float FreeFallWeight = 0.0f;
+
+public:
+	/** How far the body lies flat in a long fall, 0..1: the owner turns the whole model by it. */
+	float GetFreeFallWeight() const { return FreeFallWeight; }
+
+	/** A fall becomes a free fall after this many seconds, at this speed down (cm/s), with this much air under the feet (cm). */
+	static constexpr float FreeFallAfter = 0.9f;
+	static constexpr float FreeFallSpeed = 2200.0f;
+	static constexpr float FreeFallRoom = 2600.0f;
 };

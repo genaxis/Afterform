@@ -1387,6 +1387,10 @@ void AHUD_AF::DrawMenu()
 		bMenuShown = false;
 		return;
 	}
+	// A slider under a held mouse button follows the mouse (here, not in the controller's tick: the pause menu stops that one).
+	PlayerController->UpdateSliderDrag();
+	// The menu has its own window under the cursor (what a setting does); the game's one was drawn under the menu already.
+	PendingTooltip = FHudTooltip_AF();
 	FMenu_AF& Menu = PlayerController->GetMenu();
 	const EMenuPage_AF Page = Menu.GetPage();
 	const bool bTitle = Page == EMenuPage_AF::Title;
@@ -1414,7 +1418,6 @@ void AHUD_AF::DrawMenu()
 	const float Gap = 7.0f * S;
 	const int32 TitleScale = TextScale * 2;
 	const float ArrowWidth = MeasurePixelText(TEXT("<"), S);
-	const float SliderWidth = Snap(56.0f * S);
 
 	// The value of a line as written: a key gets the player's key names.
 	const auto ValueText = [](const FMenuItem_AF& Item)
@@ -1425,7 +1428,7 @@ void AHUD_AF::DrawMenu()
 	float MostValue = 0.0f;
 	for (const FMenuItem_AF& Item : Items)
 	{
-		if (Item.bAdjustable)
+		if (Item.bAdjustable && !Item.bSlider)
 		{
 			MostValue = FMath::Max(MostValue, MeasurePixelText(ValueText(Item), S) + (Item.Flag.IsEmpty() ? 0.0f : 18.0f * S));
 		}
@@ -1448,9 +1451,14 @@ void AHUD_AF::DrawMenu()
 		const FMenuItem_AF& Item = Items[Index];
 		FRowLook& Look = Looks[Index];
 		float RightPart = 0.0f;
-		if (Item.bAdjustable)
+		if (Item.bSlider)
 		{
-			RightPart = ArrowSpan + (Item.bSlider ? SliderWidth + 1.5f * Gap : 0.0f);
+			// The whole line is the bar: its name on the left, its value on the right, both inside.
+			RightPart = MeasurePixelText(ValueText(Item), S) + 2.0f * Gap;
+		}
+		else if (Item.bAdjustable)
+		{
+			RightPart = ArrowSpan;
 		}
 		else if (!Item.Value.IsEmpty())
 		{
@@ -1466,7 +1474,7 @@ void AHUD_AF::DrawMenu()
 			const FString Detail = Item.Detail.ToString();
 			Look.Detail = MeasurePixelText(Detail, S) <= Inner ? TArray<FString>{ Detail } : WrapPixelText(Detail, Inner, S);
 		}
-		Look.Height = Snap(FMath::Max(Look.Label.Num(), 1) * Line + Look.Detail.Num() * Line + (Look.Detail.IsEmpty() ? 6.0f : 9.0f) * U);
+		Look.Height = Snap(FMath::Max(Look.Label.Num(), 1) * Line + Look.Detail.Num() * Line + (Look.Detail.IsEmpty() ? 6.0f : 9.0f) * U + (Item.bSlider ? 4.0f * U : 0.0f));
 		RowsHeight += Look.Height;
 	}
 	// A page with tabs keeps the height of its fullest tab, so the window stands still when the tab changes.
@@ -1624,11 +1632,30 @@ void AHUD_AF::DrawMenu()
 		}
 		const bool bPicked = Index == Menu.GetSelected();
 		const FLinearColor Color = !Item.bEnabled ? HUDStyle_AF::Shaded(HUDStyle_AF::Dim, 0.7f) : bPicked ? HUDStyle_AF::Gold : HUDStyle_AF::Text;
-		if (bPicked && Item.bEnabled)
+		if (bPicked && Item.bEnabled && !Item.bSlider)
 		{
 			DrawFrame(X + Margin * 0.5f, RowTop, Width - Margin, Row - 2.0f * U, HUDStyle_AF::SlotBorder, FLinearColor(0.12f, 0.1f, 0.16f, 0.95f));
 		}
-		const float TextY = RowTop + 3.0f * U;
+		const float TextY = RowTop + (Item.bSlider ? 5.0f : 3.0f) * U;
+		if (Item.bSlider)
+		{
+			// The slider is the line itself (owner, 2026-11-12): one bar across it, filled to the setting, the name and the value
+			// written on it. A press anywhere on the bar puts the value there, and it follows the mouse while the button is held.
+			const float BarX = Snap(X + Margin * 0.5f);
+			const float BarWidth = Snap(Width - Margin);
+			const float BarHeight = Snap(Row - 3.0f * U);
+			const bool bDragged = PlayerController->GetDraggedSlider() == Index;
+			const FLinearColor Edge = bPicked || bDragged ? HUDStyle_AF::Gold : HUDStyle_AF::SlotBorder;
+			DrawFrame(BarX, RowTop, BarWidth, BarHeight, Edge, FLinearColor(0.045f, 0.04f, 0.065f, 0.98f));
+			const float Room = BarWidth - 4.0f * U;
+			const float Filled = Snap(Room * FMath::Clamp(Item.SliderFraction, 0.0f, 1.0f));
+			const FLinearColor Fill = bPicked || bDragged ? FLinearColor(0.42f, 0.3f, 0.1f, 1.0f) : FLinearColor(0.16f, 0.3f, 0.32f, 1.0f);
+			DrawRect(Fill, BarX + 2.0f * U, RowTop + 2.0f * U, Filled, BarHeight - 4.0f * U);
+			// The handle: a bright bar at the end of the fill, a little taller than it.
+			const float HandleX = Snap(FMath::Clamp(BarX + 2.0f * U + Filled - U, BarX + 2.0f * U, BarX + BarWidth - 4.0f * U));
+			DrawRect(bPicked || bDragged ? HUDStyle_AF::Text : HUDStyle_AF::Soul, HandleX, RowTop + U, 2.0f * U, BarHeight - 2.0f * U);
+			Menu.SliderBoxes[Index] = FBox2D(FVector2D(BarX + 2.0f * U, RowTop), FVector2D(BarX + BarWidth - 2.0f * U, RowTop + BarHeight));
+		}
 		for (int32 Part = 0; Part < Look.Label.Num(); ++Part)
 		{
 			if (Look.bCentered)
@@ -1642,7 +1669,11 @@ void AHUD_AF::DrawMenu()
 		}
 
 		const FLinearColor ValueColor = bPicked ? HUDStyle_AF::Gold : HUDStyle_AF::Soul;
-		if (Item.bAdjustable)
+		if (Item.bSlider)
+		{
+			DrawPixelText(ValueText(Item), TextRight, TextY, bPicked ? HUDStyle_AF::Text : ValueColor, S, ETextAlign::Right);
+		}
+		else if (Item.bAdjustable)
 		{
 			// "<  value  >": the arrows change the setting (owner, 2026-11-09), the value sits in the middle of the column.
 			const float RightArrowLeft = TextRight - ArrowWidth;
@@ -1669,18 +1700,6 @@ void AHUD_AF::DrawMenu()
 			{
 				DrawPixelText(Value, Middle, TextY, ValueColor, S, ETextAlign::Center);
 			}
-			if (Item.bSlider)
-			{
-				// The bar left of the arrows: filled to the setting, the mouse drags it by 1% (owner, 2026-11-09).
-				const float BarHeight = Snap(FMath::Max(4.0f * U, 5.0f * S));
-				const float BarX = Snap(LeftArrowLeft - 1.5f * Gap - SliderWidth);
-				const float BarY = Snap(TextY + (14.0f * S - BarHeight) * 0.5f);
-				DrawFrame(BarX, BarY, SliderWidth, BarHeight, bPicked ? HUDStyle_AF::Gold : HUDStyle_AF::SlotBorder, FLinearColor(0.02f, 0.02f, 0.03f, 1.0f));
-				const float Filled = Snap((SliderWidth - 2.0f * U) * FMath::Clamp(Item.SliderFraction, 0.0f, 1.0f));
-				DrawRect(ValueColor, BarX + U, BarY + U, Filled, BarHeight - 2.0f * U);
-				DrawRect(HUDStyle_AF::Text, BarX + U + Filled - U, BarY - U, 2.0f * U, BarHeight + 2.0f * U);
-				Menu.SliderBoxes[Index] = FBox2D(FVector2D(BarX, BarY), FVector2D(BarX + SliderWidth, BarY + BarHeight));
-			}
 		}
 		else if (!Item.Value.IsEmpty())
 		{
@@ -1697,6 +1716,17 @@ void AHUD_AF::DrawMenu()
 			{
 				DrawPixelText(Look.Detail[Part], TextLeft, DetailY + Part * Line, HUDStyle_AF::Dim, S);
 			}
+		}
+		// What the setting does (owner, 2026-11-12): Left Alt held and the mouse on the line, or LT held on a gamepad for the
+		// picked line. The window opens above the line.
+		if (!Item.Help.IsEmpty() && PlayerController->IsDescribeHeld() && (UsesGamepadPrompts() ? bPicked : (bMouse && Box.IsInside(Mouse))))
+		{
+			PendingTooltip = FHudTooltip_AF();
+			PendingTooltip.Title = Item.Label.ToString();
+			PendingTooltip.TitleColor = HUDStyle_AF::Gold;
+			PendingTooltip.Body = Item.Help.ToString();
+			PendingTooltip.Anchor = FVector2D(X + Margin, RowTop);
+			PendingTooltip.bValid = true;
 		}
 		Y += Row;
 	}
@@ -1722,6 +1752,11 @@ void AHUD_AF::DrawMenu()
 		HintY += Line;
 	}
 	DrawOpacity = 1.0f;
+	if (PendingTooltip.bValid)
+	{
+		DrawTooltip();
+		LastTooltip = PendingTooltip;
+	}
 }
 
 void AHUD_AF::DrawBuildLabel()
@@ -3219,7 +3254,7 @@ void AHUD_AF::DrawWorldMarkers(const AHeroCharacter_AF* Hero)
 	for (TActorIterator<AHeroSwitchPoint_AF> It(World); It; ++It)
 	{
 		const AHeroSwitchPoint_AF* Point = *It;
-		if (!Point || FVector::Dist(Point->GetActorLocation(), ViewOrigin) > 6000.0f)
+		if (!Point || FVector::Dist(Point->GetActorLocation(), ViewOrigin) > 6000.0f || (Point->IsResident() && Point->IsTaken()))
 		{
 			continue;
 		}
@@ -3299,7 +3334,7 @@ void AHUD_AF::DrawHeroCard(const AHeroCharacter_AF* Hero)
 	for (TActorIterator<AHeroSwitchPoint_AF> It(GetWorld()); It; ++It)
 	{
 		const float Distance = FVector::Dist2D(It->GetActorLocation(), Hero->GetActorLocation());
-		if (It->ShowsShell() && It->GetHeroClass() && Distance <= It->GetUseRadius() && Distance < NearestDistance)
+		if (It->ShowsShell() && !It->IsTaken() && It->GetHeroClass() && Distance <= It->GetUseRadius() && Distance < NearestDistance)
 		{
 			Nearest = *It;
 			NearestDistance = Distance;
@@ -3647,6 +3682,21 @@ void AHUD_AF::DrawTreeCard(const AHeroCharacter_AF* Hero)
 	}
 	const FTreeNode_AF* Node = Obelisk ? Obelisk->GetFocus() : nullptr;
 	const URunSubsystem_AF* Run = URunSubsystem_AF::Get(this);
+	// What the keys do at the Tree (owner, 2026-11-12: the tree is looked at through its own camera).
+	if (Obelisk && (Obelisk->IsViewing() || (Obelisk->IsNear() && !Node)))
+	{
+		const bool bPad = UsesGamepadPrompts();
+		const FText Hint = !Obelisk->IsViewing()
+			? FText::Format(LOCTEXT("TreeEnter", "{0}: look at the Return Tree"), InteractKeyText(Hero))
+			: bPad ? FText::Format(LOCTEXT("TreeViewPad", "LB RB: another hero   D-pad down / up: the whole tree / closer   hold {0} on a crystal: return it   {0} away from them: leave"), InteractKeyText(Hero))
+			: FText::Format(LOCTEXT("TreeViewKeys", "A D: another hero   S / W: the whole tree / closer   hold {0} on a crystal: return it   {0} away from them: leave"), InteractKeyText(Hero));
+		float HintY = Canvas->ClipY * 0.8f;
+		for (const FString& Line : WrapPixelText(Hint.ToString(), Canvas->ClipX * 0.7f, TextScale))
+		{
+			DrawPixelText(Line, Canvas->ClipX * 0.5f, HintY, HUDStyle_AF::Soul, TextScale, ETextAlign::Center);
+			HintY += 18.0f * TextScale;
+		}
+	}
 	if (!Node || !Run)
 	{
 		return;

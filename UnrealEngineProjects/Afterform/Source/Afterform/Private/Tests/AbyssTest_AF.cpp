@@ -113,9 +113,50 @@ bool FAbyssGenerationTest_AF::RunTest(const FString& Parameters)
 			};
 			const TArray<bool> Forward = Reach(false);
 			const TArray<bool> Back = Reach(true);
-			if (Layout.Blocks.Num() < 2000 || Layout.Blocks.Num() > 8000 || Layout.Towers.Num() < 1000)
+			if (Layout.Blocks.Num() < 2000 || Layout.Blocks.Num() > 8000)
 			{
-				AddError(FString::Printf(TEXT("Seed %d: %d blocks and %d far blocks"), Seed, Layout.Blocks.Num(), Layout.Towers.Num()));
+				AddError(FString::Printf(TEXT("Seed %d: %d blocks"), Seed, Layout.Blocks.Num()));
+			}
+			// The far field has no end (owner, 2026-11-12): any square of it, near or a hundred kilometers away, comes from the
+			// seed alone, the same every time; its blocks are stones like the field's and leave the field's ground alone; the
+			// cubes in its air fly above everything under them and never meet each other.
+			for (const FIntPoint& Coordinates : { FIntPoint(0, 0), FIntPoint(2, -1), FIntPoint(4, 3), FIntPoint(-6, 5), FIntPoint(900, -1200) })
+			{
+				const FAbyssChunk_AF Chunk = AbyssGenerator_AF::BuildChunk(Layout, Coordinates);
+				const FAbyssChunk_AF Again = AbyssGenerator_AF::BuildChunk(Layout, Coordinates);
+				bool bFine = Chunk.Blocks.Num() == Again.Blocks.Num() && Chunk.Floaters.Num() == Again.Floaters.Num() && Chunk.Floaters.Num() >= 1;
+				const bool bInField = FMath::Max(FMath::Abs(Coordinates.X), FMath::Abs(Coordinates.Y)) == 0;
+				bFine &= bInField ? Chunk.Blocks.Num() == 0 : Chunk.Blocks.Num() >= (FMath::Abs(Coordinates.X) > 3 ? 40 : 1);
+				for (int32 Index = 0; bFine && Index < Chunk.Blocks.Num(); ++Index)
+				{
+					const FAbyssTower_AF& Tower = Chunk.Blocks[Index];
+					bFine &= Tower.Center.Equals(Again.Blocks[Index].Center) && Tower.Top == Again.Blocks[Index].Top;
+					bFine &= Tower.Top - Tower.Bottom >= 700.0f - 1.0f && Tower.Top - Tower.Bottom <= 2600.0f + 1.0f;
+					bFine &= Layout.FindBlockAt(Tower.Center) == INDEX_NONE;
+				}
+				for (int32 Index = 0; bFine && Index < Chunk.Floaters.Num(); ++Index)
+				{
+					const FAbyssFloater_AF& Floater = Chunk.Floaters[Index];
+					const float Lowest = Floater.Home.Z - Floater.Bob - Floater.HalfSize.Z;
+					for (const FAbyssTower_AF& Tower : Chunk.Blocks)
+					{
+						const bool bUnder = FMath::Abs(Tower.Center.X - Floater.Home.X) <= Floater.GetReach() + Tower.HalfSize.X && FMath::Abs(Tower.Center.Y - Floater.Home.Y) <= Floater.GetReach() + Tower.HalfSize.Y;
+						bFine &= !bUnder || Lowest >= Tower.Top + Tower.Drift + 800.0f;
+					}
+					const int32 Under = Layout.FindBlockAt(FVector2D(Floater.Home));
+					bFine &= Under == INDEX_NONE || Lowest >= Layout.Blocks[Under].Top + 800.0f;
+					for (int32 Other = Index + 1; Other < Chunk.Floaters.Num(); ++Other)
+					{
+						bFine &= FVector2D::Distance(FVector2D(Floater.Home), FVector2D(Chunk.Floaters[Other].Home)) > Floater.GetReach() + Chunk.Floaters[Other].GetReach();
+					}
+					// It moves, and slower than a walk.
+					const FVector Step = Floater.GetTransform(11.0f).GetLocation() - Floater.GetTransform(10.0f).GetLocation();
+					bFine &= Step.Size() > 1.0f && Step.Size() < 150.0f;
+				}
+				if (!bFine)
+				{
+					AddError(FString::Printf(TEXT("Seed %d: the square %d, %d of the far field (%d blocks, %d cubes) breaks a rule"), Seed, Coordinates.X, Coordinates.Y, Chunk.Blocks.Num(), Chunk.Floaters.Num()));
+				}
 			}
 			// Stones, not columns (owner, 2026-11-09, fourth round): no block much taller than it is wide, no long bars; and real
 			// heights over the field, so portals hide behind hills.
@@ -251,7 +292,7 @@ bool FAbyssFall_AF::Update()
 			return true;
 		}
 	}
-	if (Fallen > 25.0)
+	if (Fallen > 45.0)
 	{
 		Test->AddError(TEXT("The hero never landed"));
 		return true;
@@ -302,8 +343,16 @@ bool FAbyssMapTest_AF::RunTest(const FString& Parameters)
 		AAbyssDirector_AF* Director = GetDirector();
 		if (TestNotNull(TEXT("Hero in the Abyss"), Hero) && TestNotNull(TEXT("Director of the Abyss"), Director))
 		{
-			TestTrue(TEXT("The hero starts high above the floor"), Hero->GetActorLocation().Z > 15000.0f);
-			TestFalse(TEXT("The floor is still assembling"), Director->IsAssembled());
+			// Owner, 2026-11-12: the fall starts higher, and the place already stands - nothing flies together under the heroes.
+			TestTrue(FString::Printf(TEXT("The hero starts high above the floor (%.0f m)"), Hero->GetActorLocation().Z / 100.0f), Hero->GetActorLocation().Z > 55000.0f);
+			TestTrue(TEXT("The place stands from the start"), Director->IsAssembled());
+			TestTrue(FString::Printf(TEXT("The far field stands around the heroes (%d squares)"), Director->GetChunkCount()), Director->GetChunkCount() >= 200);
+			int32 PortalsAtStart = 0;
+			for (TActorIterator<AAbyssPortal_AF> It(GetPlayWorld()); It; ++It)
+			{
+				++PortalsAtStart;
+			}
+			TestEqual(TEXT("The portals stand from the start"), PortalsAtStart, Director->GetLayout().Portals.Num());
 			const URunSubsystem_AF* Run = URunSubsystem_AF::Get(Hero);
 			TestEqual(TEXT("The run took the fixed seed"), Run ? Run->GetRun().Seed : 0, PlaySeed);
 			TestEqual(TEXT("The Abyss seed comes from the run"), Director->GetSeed(), RunSeeds_AF::ForAbyss(PlaySeed));
@@ -312,42 +361,85 @@ bool FAbyssMapTest_AF::RunTest(const FString& Parameters)
 		}
 	}));
 
+	// The bug of 2026-11-12: a hero who went past the floor into the depth was thrown up, fell again, and so on without end.
+	// Three seconds into the fall the hero is put deep under the place: the void must set them down on a block.
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(3.0f));
+	ADD_LATENT_AUTOMATION_COMMAND(FAbyssStep_AF([this]()
+	{
+		AHeroCharacter_AF* Hero = GetHero();
+		if (Hero)
+		{
+			TestTrue(TEXT("Three seconds on the hero still falls from high"), Hero->GetActorLocation().Z > 30000.0f && Hero->GetCharacterMovement()->IsFalling());
+			Hero->SetActorLocation(FVector(40000.0f, 9000.0f, -12000.0f), false, nullptr, ETeleportType::TeleportPhysics);
+		}
+	}));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.3f));
+	ADD_LATENT_AUTOMATION_COMMAND(FAbyssStep_AF([this]()
+	{
+		const AHeroCharacter_AF* Hero = GetHero();
+		const AAbyssDirector_AF* Director = GetDirector();
+		if (Hero && Director)
+		{
+			const float Land = AbyssGenerator_AF::GetLandHeight(Director->GetSeed(), FVector2D(Hero->GetActorLocation()));
+			TestTrue(FString::Printf(TEXT("A hero under the place is set back on a block (%.0f m over the land)"), (Hero->GetActorLocation().Z - Land) / 100.0f),
+				Hero->GetActorLocation().Z > Land - 1500.0f);
+		}
+	}));
 	ADD_LATENT_AUTOMATION_COMMAND(FAbyssFall_AF(this, 0.0, 0.0));
 	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.5f));
 
 	// The far blocks hold a walking hero, the still ones and the drifting ones (owner, 2026-11-09, second pass: "I can still pass
-	// through the far blocks"): the hero is put over one, falls onto it and must stand on its top.
+	// through the far blocks"): the hero is put over one, falls onto it and must stand on its top. Since 2026-11-12 the far field
+	// is made square by square, and only the squares around a hero are solid: the square becomes solid as the hero arrives.
 	for (const bool bDrifting : { false, true })
 	{
-		ADD_LATENT_AUTOMATION_COMMAND(FAbyssStep_AF([this, bDrifting]()
+		TSharedRef<FAbyssTower_AF> Chosen = MakeShared<FAbyssTower_AF>();
+		ADD_LATENT_AUTOMATION_COMMAND(FAbyssStep_AF([this, bDrifting, Chosen]()
 		{
 			AHeroCharacter_AF* Hero = GetHero();
 			AAbyssDirector_AF* Director = GetDirector();
-			const UInstancedStaticMeshComponent* Far = Director ? Director->GetFarBlocks(bDrifting) : nullptr;
-			FTransform Block;
-			if (Hero && Far && Far->GetInstanceCount() > 0 && Far->GetInstanceTransform(0, Block, true))
+			bool bFound = false;
+			for (int32 X = 4; Hero && Director && !bFound && X <= 6; ++X)
 			{
+				for (int32 Y = -2; !bFound && Y <= 2; ++Y)
+				{
+					const FAbyssChunk_AF* Chunk = Director->FindChunk(FIntPoint(X, Y));
+					for (int32 Index = 0; Chunk && !bFound && Index < Chunk->Blocks.Num(); ++Index)
+					{
+						if ((Chunk->Blocks[Index].Drift > 0.0f) == bDrifting)
+						{
+							*Chosen = Chunk->Blocks[Index];
+							bFound = true;
+						}
+					}
+				}
+			}
+			if (TestTrue(TEXT("A far block to stand on"), bFound))
+			{
+				const FTransform Block = Chosen->GetTransform(Director->GetDriftTime());
 				const FVector Top = Block.GetLocation() + FVector(0.0f, 0.0f, Block.GetScale3D().Z * 50.0f);
 				Hero->SetActorLocation(Top + FVector(0.0f, 0.0f, Hero->GetSimpleCollisionHalfHeight() + 600.0f), false, nullptr, ETeleportType::TeleportPhysics);
 				Hero->GetCharacterMovement()->Velocity = FVector::ZeroVector;
 			}
 		}));
 		ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(2.0f));
-		ADD_LATENT_AUTOMATION_COMMAND(FAbyssStep_AF([this, bDrifting]()
+		ADD_LATENT_AUTOMATION_COMMAND(FAbyssStep_AF([this, bDrifting, Chosen]()
 		{
 			AHeroCharacter_AF* Hero = GetHero();
 			AAbyssDirector_AF* Director = GetDirector();
-			const UInstancedStaticMeshComponent* Far = Director ? Director->GetFarBlocks(bDrifting) : nullptr;
-			FTransform Block;
-			if (!Hero || !Far || Far->GetInstanceCount() == 0 || !Far->GetInstanceTransform(0, Block, true))
+			if (!Hero || !Director)
 			{
-				AddError(TEXT("No far block to stand on"));
 				return;
 			}
+			const FTransform Block = Chosen->GetTransform(Director->GetDriftTime());
 			const float Top = Block.GetLocation().Z + Block.GetScale3D().Z * 50.0f;
 			const float Feet = Hero->GetActorLocation().Z - Hero->GetSimpleCollisionHalfHeight();
 			TestTrue(FString::Printf(TEXT("A %s far block holds the hero (feet %.0f, top %.0f)"), bDrifting ? TEXT("drifting") : TEXT("still"), Feet, Top),
 				FMath::Abs(Feet - Top) < 120.0f && Hero->GetCharacterMovement()->IsMovingOnGround());
+			const FIntPoint Here = AbyssGenerator_AF::GetChunkAt(FVector2D(Hero->GetActorLocation()));
+			TestTrue(TEXT("The square under the hero is solid"), Director->IsChunkSolid(Here));
+			TestTrue(FString::Printf(TEXT("Only the squares around a hero are solid (%d of %d)"), Director->GetSolidChunkCount(), Director->GetChunkCount()),
+				Director->GetSolidChunkCount() <= 9 && !Director->IsChunkSolid(Here + FIntPoint(4, 0)));
 		}));
 	}
 
@@ -392,20 +484,6 @@ bool FAbyssMapTest_AF::RunTest(const FString& Parameters)
 					AddError(TEXT("A portal of the Abyss has a pillar of light"));
 				}
 			}
-		}
-		const FAbyssTower_AF* Far = Director->GetLayout().Towers.Num() > 0 ? &Director->GetLayout().Towers[0] : nullptr;
-		if (Far)
-		{
-			// A far block of the field (drifting ones excepted) holds a hero: a trace down onto it meets it.
-			int32 Solid = 0;
-			for (int32 Index = 0; Index < FMath::Min(Director->GetLayout().Towers.Num(), 40); ++Index)
-			{
-				const FAbyssTower_AF& Tower = Director->GetLayout().Towers[Index];
-				FHitResult Hit;
-				const FVector Above(Tower.Center.X, Tower.Center.Y, Tower.Top + 3000.0f);
-				Solid += World->LineTraceSingleByChannel(Hit, Above, Above - FVector(0.0f, 0.0f, 3100.0f), ECC_Visibility) ? 1 : 0;
-			}
-			TestTrue(FString::Printf(TEXT("Far blocks are solid (%d of the first 40)"), Solid), Solid >= 30);
 		}
 		if (Open && Hero->GetController())
 		{

@@ -1603,6 +1603,11 @@ void AEnemyCharacter_AF::Tick(float DeltaSeconds)
 		{
 			UpdateTethers();
 		}
+		// The model turns at its own speed (the same rule as the heroes'): no body flips round in one frame.
+		if (VoxelBody)
+		{
+			VoxelBody->SetRelativeRotation(FRotator(0.0f, -90.0f + UpdateModelTurn(DeltaSeconds), 0.0f));
+		}
 	}
 	// Debug freeze: the boss mechanics wait too (signals, the cascade, false silhouettes).
 	if (!UDebugSubsystem_AF::AreEnemiesFrozen(this))

@@ -152,12 +152,14 @@ OUTLINE_CODE = """
 // The silhouette of a near object: a neighbour pixel much farther away means this pixel is the object's edge. The line takes the
 // object's own color, darker (Darken), and fades between FadeStart and FadeEnd (cm) so far edges never shimmer.
 float2 uv = GetDefaultSceneTextureUV(Parameters, 14);
-float2 texel = View.BufferSizeAndInvSize.zw * max(1.0, floor(View.BufferSizeAndInvSize.y / 720.0 + 0.5));
+// The line is Width times one pixel of a 720-line picture thick (owner, 2026-11-12: a little wider than one), and looked for
+// in eight directions, so its corners are as thick as its sides.
+float2 texel = View.BufferSizeAndInvSize.zw * max(1.0, floor(View.BufferSizeAndInvSize.y / 720.0 * Width + 0.5));
 float depth = SceneTextureLookup(uv, 1, false).r;
 float3 color = SceneTextureLookup(uv, 14, false).rgb;
 float edge = 0.0;
-float2 steps[4] = { float2(1, 0), float2(-1, 0), float2(0, 1), float2(0, -1) };
-for (int i = 0; i < 4; ++i)
+float2 steps[8] = { float2(1, 0), float2(-1, 0), float2(0, 1), float2(0, -1), float2(0.7, 0.7), float2(-0.7, 0.7), float2(0.7, -0.7), float2(-0.7, -0.7) };
+for (int i = 0; i < 8; ++i)
 {
     float other = SceneTextureLookup(uv + steps[i] * texel, 1, false).r;
     edge = max(edge, (other - depth) > max(depth * Threshold, 60.0) ? 1.0 : 0.0);
@@ -198,8 +200,10 @@ def create_outline():
     threshold = value("Threshold", 0.06, 300)
     fade_start = value("FadeStart", 4500.0, 400)
     fade_end = value("FadeEnd", 10000.0, 500)
+    width = value("Width", 1.8, 600)
     line = custom(material, OUTLINE_CODE,
-                  {"Dummy": (scene, "Color"), "Darken": (darken, ""), "Threshold": (threshold, ""), "FadeStart": (fade_start, ""), "FadeEnd": (fade_end, "")},
+                  {"Dummy": (scene, "Color"), "Darken": (darken, ""), "Threshold": (threshold, ""), "FadeStart": (fade_start, ""), "FadeEnd": (fade_end, ""),
+                   "Width": (width, "")},
                   -500, 0, unreal.CustomMaterialOutputType.CMOT_FLOAT3)
     graph.connect_material_property(line, "", unreal.MaterialProperty.MP_EMISSIVE_COLOR)
     graph.recompile_material(material)

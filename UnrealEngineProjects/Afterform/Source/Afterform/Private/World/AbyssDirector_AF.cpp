@@ -10,36 +10,58 @@
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "GameFramework/GameStateBase.h"
+#include "GameFramework/PlayerController.h"
 #include "Materials/MaterialInterface.h"
-#include "Math/RandomStream.h"
 #include "Net/UnrealNetwork.h"
 #include "UObject/ConstructorHelpers.h"
 #include "World/AbyssPortal_AF.h"
 
 namespace AbyssLook_AF
 {
-
-	/** How far from home a block starts (cm). */
-	static constexpr float ScatterRadius = 16000.0f;
-
-	/** Seconds one block flies. */
-	static constexpr float FlightTime = 1.6f;
-
-
 	/** Air control while falling: 1 = full steering. */
 	static constexpr float FallAirControl = 1.0f;
-
-	/** Speed (cm/s) of the drift toward the floor, and how quickly a falling hero takes it on (per second). */
-	static constexpr float GuideSpeed = 2400.0f;
-	static constexpr float GuideRate = 2.5f;
-
-	/** The current that carries a hero who missed the floor back up toward it (cm/s). */
-	static constexpr float UpdraftSide = 2600.0f;
-	static constexpr float UpdraftUp = 9500.0f;
 
 	/** How far from its portal a hero back from a dimension steps out (cm), and the gap between heroes. */
 	static constexpr float ReturnStep = 450.0f;
 	static constexpr float ReturnSpacing = 300.0f;
+
+	/** A hero set back on a block starts this high over it (cm). */
+	static constexpr float SetDownHeight = 500.0f;
+
+	/** Squares put up in one frame once the place stands (the first fill puts up all of them at once, under the veil of the map change). */
+	static constexpr int32 ChunksPerFrame = 6;
+
+	/** From high above more of the far field is in sight: one more square of view for every HeightPerChunk cm of height, MoreChunks at most. */
+	static constexpr float HeightPerChunk = 9000.0f;
+	static constexpr int32 MoreChunks = 8;
+
+	/** A square is taken away when it is this many squares beyond the view. */
+	static constexpr int32 KeepBeyond = 2;
+
+	/** The blocks: a cube that Nanite draws (Tools/MakeShapes.py), so thousands of large blocks cost the shadows nothing extra. */
+	static const TCHAR* BlockMeshPath = TEXT("/Game/Afterform/Art/Shapes/SM_Block.SM_Block");
+
+	/** The looks of the hanging cubes (AbyssGenerator_AF::FloaterLooks of them). */
+	static const TCHAR* FloaterMaterialPaths[] = {
+		TEXT("/Game/Afterform/Materials/MI_AbyssStone.MI_AbyssStone"),
+		TEXT("/Game/Afterform/Materials/MI_BetweenStone.MI_BetweenStone"),
+		TEXT("/Game/Afterform/Materials/MI_ChaosFracture.MI_ChaosFracture"),
+		TEXT("/Game/Afterform/Materials/MI_AshBone.MI_AshBone"),
+		TEXT("/Game/Afterform/Materials/MI_LivingRoot.MI_LivingRoot"),
+	};
+
+	static void MakeSolid(UInstancedStaticMeshComponent* Blocks, bool bSolid)
+	{
+		Blocks->SetCollisionProfileName(bSolid ? TEXT("BlockAll") : TEXT("NoCollision"));
+		Blocks->SetCollisionEnabled(bSolid ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision);
+		Blocks->RecreatePhysicsState();
+	}
+
+	static int32 ChunkDistance(const FIntPoint& A, const FIntPoint& B)
+	{
+		return FMath::Max(FMath::Abs(A.X - B.X), FMath::Abs(A.Y - B.Y));
+	}
 }
 
 AAbyssDirector_AF::AAbyssDirector_AF()
@@ -51,6 +73,7 @@ AAbyssDirector_AF::AAbyssDirector_AF()
 	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> CubeMesh(TEXT("/Engine/BasicShapes/Cube.Cube"));
+	BlockMesh = CubeMesh.Succeeded() ? CubeMesh.Object : nullptr;
 	const auto MakeBlocks = [this](const TCHAR* Name)
 	{
 		UInstancedStaticMeshComponent* Blocks = CreateDefaultSubobject<UInstancedStaticMeshComponent>(Name);
@@ -58,24 +81,23 @@ AAbyssDirector_AF::AAbyssDirector_AF()
 		Blocks->SetMobility(EComponentMobility::Movable);
 		Blocks->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		Blocks->SetCanEverAffectNavigation(false);
-		if (CubeMesh.Succeeded())
-		{
-			Blocks->SetStaticMesh(CubeMesh.Object);
-		}
+		Blocks->SetStaticMesh(BlockMesh);
 		return Blocks;
 	};
 	StoneBlocks = MakeBlocks(TEXT("StoneBlocks"));
 	SeamBlocks = MakeBlocks(TEXT("SeamBlocks"));
-	RubbleBlocks = MakeBlocks(TEXT("RubbleBlocks"));
-	TowerBlocks = MakeBlocks(TEXT("TowerBlocks"));
-	DeepBlocks = MakeBlocks(TEXT("DeepBlocks"));
-	DriftBlocks = MakeBlocks(TEXT("DriftBlocks"));
 }
 
 void AAbyssDirector_AF::BeginPlay()
 {
 	Super::BeginPlay();
 
+	if (UStaticMesh* Nanite = LoadObject<UStaticMesh>(nullptr, AbyssLook_AF::BlockMeshPath))
+	{
+		BlockMesh = Nanite;
+		StoneBlocks->SetStaticMesh(BlockMesh);
+		SeamBlocks->SetStaticMesh(BlockMesh);
+	}
 	const auto Paint = [](UInstancedStaticMeshComponent* Blocks, const TCHAR* Path)
 	{
 		if (UMaterialInterface* Material = LoadObject<UMaterialInterface>(nullptr, Path))
@@ -85,10 +107,11 @@ void AAbyssDirector_AF::BeginPlay()
 	};
 	Paint(StoneBlocks, TEXT("/Game/Afterform/Materials/MI_AbyssStone.MI_AbyssStone"));
 	Paint(SeamBlocks, TEXT("/Game/Afterform/Materials/MI_AbyssSeam.MI_AbyssSeam"));
-	Paint(RubbleBlocks, TEXT("/Game/Afterform/Materials/MI_BetweenStone.MI_BetweenStone"));
-	Paint(TowerBlocks, TEXT("/Game/Afterform/Materials/MI_AbyssTower.MI_AbyssTower"));
-	Paint(DeepBlocks, TEXT("/Game/Afterform/Materials/MI_AbyssTower.MI_AbyssTower"));
-	Paint(DriftBlocks, TEXT("/Game/Afterform/Materials/MI_AbyssTower.MI_AbyssTower"));
+	FarMaterial = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Afterform/Materials/MI_AbyssTower.MI_AbyssTower"));
+	for (const TCHAR* Path : AbyssLook_AF::FloaterMaterialPaths)
+	{
+		FloaterMaterials.Add(LoadObject<UMaterialInterface>(nullptr, Path));
+	}
 
 	if (HasAuthority())
 	{
@@ -106,129 +129,314 @@ void AAbyssDirector_AF::BeginPlay()
 
 void AAbyssDirector_AF::OnRepSeed()
 {
-	if (Seed != 0 && AssembleStart < 0.0f)
+	if (Seed == 0 || bAssembled)
 	{
-		Layout = AbyssGenerator_AF::Build(Seed, 0.0f);
-
-		BuildBlocks();
-		AssembleStart = GetWorld()->GetTimeSeconds();
-		UE_LOG(LogAfterform, Display, TEXT("Abyss: seed %d, %d blocks, %d portals, %d far blocks%s"), Seed, Layout.Blocks.Num(), Layout.Portals.Num(), Layout.Towers.Num(), bReturning ? TEXT(", the team is back from a dimension") : TEXT(""));
+		return;
 	}
+	Layout = AbyssGenerator_AF::Build(Seed, 0.0f);
+	BuildField();
+	// The whole view of the far field at once: the map change still hides the screen (owner, 2026-11-12: the heroes fall into a
+	// place that already stands).
+	UpdateChunks(true);
+	bAssembled = true;
+	if (HasAuthority())
+	{
+		OpenPortals();
+	}
+	UE_LOG(LogAfterform, Display, TEXT("Abyss: seed %d, %d blocks, %d portals, %d squares of the far field%s"), Seed, Layout.Blocks.Num(), Layout.Portals.Num(), Chunks.Num(),
+		bReturning ? TEXT(", the team is back from a dimension") : TEXT(""));
 }
 
-void AAbyssDirector_AF::BuildBlocks()
+void AAbyssDirector_AF::BuildField()
 {
-	FRandomStream Random(Seed);
-	const float LastDeparture = FMath::Max(AssembleTime - AbyssLook_AF::FlightTime, 0.1f);
-	const float FarReach = AbyssGenerator_AF::CellSize * 120.0f;
-
-	// Every block rises straight up out of the depth, the near ones first: the field gathers under the falling heroes.
-	const auto MakeFlight = [&Random, LastDeparture, FarReach](const FVector2D& Center, const FVector2D& Half, float Top, float Bottom)
-	{
-		FBlockFlight Flight;
-		const FVector Middle(Center.X, Center.Y, (Top + Bottom) * 0.5f);
-		Flight.To = FTransform(FRotator::ZeroRotator, Middle, FVector(Half.X / 50.0f, Half.Y / 50.0f, (Top - Bottom) / 100.0f));
-		Flight.From = FTransform(FRotator::ZeroRotator, Middle - FVector(0.0f, 0.0f, Random.FRandRange(18000.0f, 40000.0f)), Flight.To.GetScale3D());
-		Flight.Delay = FMath::Clamp(Center.Size() / FarReach, 0.0f, 1.0f) * LastDeparture;
-		return Flight;
-	};
-
-	TArray<FTransform> StoneStart;
-	TArray<FTransform> SeamStart;
-	TArray<FTransform> DeepStart;
-	TArray<FTransform> DriftStart;
+	TArray<FTransform> Stone;
+	TArray<FTransform> Seam;
 	for (const FAbyssBlock_AF& Block : Layout.Blocks)
 	{
 		// The landing and the portal bases are the lighter stone: the eye finds the places that matter.
-		const FBlockFlight Flight = MakeFlight(Block.GetCenter(), Block.GetHalfSize(), Block.Top, Block.Bottom);
-		(Block.Kind == FAbyssBlock_AF::Field ? StoneFlights : SeamFlights).Add(Flight);
-		(Block.Kind == FAbyssBlock_AF::Field ? StoneStart : SeamStart).Add(Flight.From);
+		const FVector2D Center = Block.GetCenter();
+		const FVector2D Half = Block.GetHalfSize();
+		const FTransform Place(FRotator::ZeroRotator, FVector(Center.X, Center.Y, (Block.Top + Block.Bottom) * 0.5f), FVector(Half.X / 50.0f, Half.Y / 50.0f, (Block.Top - Block.Bottom) / 100.0f));
+		(Block.Kind == FAbyssBlock_AF::Field ? Stone : Seam).Add(Place);
 	}
-	for (const FAbyssTower_AF& Tower : Layout.Towers)
-	{
-		const FBlockFlight Flight = MakeFlight(Tower.Center, Tower.HalfSize, Tower.Top, Tower.Bottom);
-		// One far block in twelve drifts once the field stands; it has no collision (it moves), every other block is solid.
-		const bool bDrifts = Random.FRand() < 1.0f / 12.0f;
-		(bDrifts ? DriftFlights : DeepFlights).Add(Flight);
-		(bDrifts ? DriftStart : DeepStart).Add(Flight.From);
-	}
-	StoneBlocks->AddInstances(StoneStart, false);
-	SeamBlocks->AddInstances(SeamStart, false);
-	DeepBlocks->AddInstances(DeepStart, false);
-	DriftBlocks->AddInstances(DriftStart, false);
+	StoneBlocks->AddInstances(Stone, false, true);
+	SeamBlocks->AddInstances(Seam, false, true);
+	AbyssLook_AF::MakeSolid(StoneBlocks, true);
+	AbyssLook_AF::MakeSolid(SeamBlocks, true);
 }
 
-void AAbyssDirector_AF::MoveBlocks(UInstancedStaticMeshComponent* Blocks, const TArray<FBlockFlight>& Flights, float Time)
+float AAbyssDirector_AF::GetDriftTime() const
 {
-	TArray<FTransform> Now;
-	Now.Reserve(Flights.Num());
-	for (const FBlockFlight& Flight : Flights)
+	const AGameStateBase* GameState = GetWorld() ? GetWorld()->GetGameState() : nullptr;
+	return GameState ? float(GameState->GetServerWorldTimeSeconds()) : (GetWorld() ? GetWorld()->GetTimeSeconds() : 0.0f);
+}
+
+int32 AAbyssDirector_AF::GetSolidChunkCount() const
+{
+	int32 Count = 0;
+	for (const TPair<FIntPoint, FChunkView>& Entry : Chunks)
 	{
-		const float Alpha = FMath::Clamp((Time - Flight.Delay) / AbyssLook_AF::FlightTime, 0.0f, 1.0f);
-		// Fast at first, settling softly at home.
-		const float Eased = 1.0f - FMath::Pow(1.0f - Alpha, 3.0f);
-		FTransform Current;
-		Current.SetLocation(FMath::Lerp(Flight.From.GetLocation(), Flight.To.GetLocation(), Eased));
-		Current.SetRotation(FQuat::Slerp(Flight.From.GetRotation(), Flight.To.GetRotation(), Eased));
-		Current.SetScale3D(Flight.To.GetScale3D());
-		Now.Add(Current);
+		Count += Entry.Value.bSolid ? 1 : 0;
 	}
-	Blocks->BatchUpdateInstancesTransforms(0, Now, false, true, true);
+	return Count;
+}
+
+const FAbyssChunk_AF* AAbyssDirector_AF::FindChunk(const FIntPoint& Coordinates) const
+{
+	const FChunkView* View = Chunks.Find(Coordinates);
+	return View ? &View->Data : nullptr;
+}
+
+bool AAbyssDirector_AF::IsChunkSolid(const FIntPoint& Coordinates) const
+{
+	const FChunkView* View = Chunks.Find(Coordinates);
+	return View && View->bSolid;
+}
+
+UInstancedStaticMeshComponent* AAbyssDirector_AF::TakeComponent()
+{
+	if (SpareComponents.Num() > 0)
+	{
+		UInstancedStaticMeshComponent* Spare = SpareComponents.Pop(EAllowShrinking::No);
+		Spare->SetVisibility(true);
+		return Spare;
+	}
+	UInstancedStaticMeshComponent* Blocks = NewObject<UInstancedStaticMeshComponent>(this);
+	Blocks->SetMobility(EComponentMobility::Movable);
+	Blocks->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Blocks->SetCanEverAffectNavigation(false);
+	Blocks->SetCastShadow(false);
+	Blocks->SetStaticMesh(BlockMesh);
+	Blocks->SetupAttachment(RootComponent);
+	Blocks->RegisterComponent();
+	ChunkComponents.Add(Blocks);
+	return Blocks;
+}
+
+void AAbyssDirector_AF::AddChunk(const FIntPoint& Coordinates)
+{
+	FChunkView& View = Chunks.Add(Coordinates);
+	View.Data = AbyssGenerator_AF::BuildChunk(Layout, Coordinates);
+	const float Time = GetDriftTime();
+
+	if (View.Data.Blocks.Num() > 0)
+	{
+		TArray<FTransform> Places;
+		Places.Reserve(View.Data.Blocks.Num());
+		for (int32 Index = 0; Index < View.Data.Blocks.Num(); ++Index)
+		{
+			Places.Add(View.Data.Blocks[Index].GetTransform(Time));
+			if (View.Data.Blocks[Index].Drift > 0.0f)
+			{
+				View.Drifting.Add(Index);
+			}
+		}
+		View.Blocks = TakeComponent();
+		View.Blocks->SetMaterial(0, FarMaterial);
+		View.Blocks->AddInstances(Places, false, true);
+	}
+	if (View.Data.Floaters.Num() > 0)
+	{
+		TArray<FTransform> Places;
+		Places.Reserve(View.Data.Floaters.Num());
+		for (const FAbyssFloater_AF& Floater : View.Data.Floaters)
+		{
+			Places.Add(Floater.GetTransform(Time));
+		}
+		View.Floaters = TakeComponent();
+		View.Floaters->SetMaterial(0, FloaterMaterials.IsValidIndex(View.Data.Look) ? FloaterMaterials[View.Data.Look].Get() : FarMaterial.Get());
+		View.Floaters->AddInstances(Places, false, true);
+	}
+}
+
+void AAbyssDirector_AF::RemoveChunk(const FIntPoint& Coordinates)
+{
+	FChunkView View;
+	if (!Chunks.RemoveAndCopyValue(Coordinates, View))
+	{
+		return;
+	}
+	for (UInstancedStaticMeshComponent* Blocks : { View.Blocks.Get(), View.Floaters.Get() })
+	{
+		if (Blocks)
+		{
+			if (View.bSolid)
+			{
+				AbyssLook_AF::MakeSolid(Blocks, false);
+			}
+			Blocks->SetCastShadow(false);
+			Blocks->ClearInstances();
+			Blocks->SetVisibility(false);
+			SpareComponents.Add(Blocks);
+		}
+	}
+}
+
+void AAbyssDirector_AF::UpdateChunks(bool bAllAtOnce)
+{
+	// Who the place is shown to: every hero (the server and the other machines need the ground under them), and this machine's view.
+	TArray<FIntPoint> HeroChunks;
+	for (TActorIterator<AHeroCharacter_AF> It(GetWorld()); It; ++It)
+	{
+		HeroChunks.AddUnique(AbyssGenerator_AF::GetChunkAt(FVector2D(It->GetActorLocation())));
+	}
+	TArray<FIntPoint> ViewChunkList = HeroChunks;
+	FIntPoint CameraChunk = HeroChunks.Num() > 0 ? HeroChunks[0] : FIntPoint::ZeroValue;
+	const APlayerController* LocalPlayer = GetWorld()->GetFirstPlayerController();
+	if (LocalPlayer && LocalPlayer->IsLocalController() && LocalPlayer->PlayerCameraManager)
+	{
+		CameraChunk = AbyssGenerator_AF::GetChunkAt(FVector2D(LocalPlayer->PlayerCameraManager->GetCameraLocation()));
+		ViewChunkList.AddUnique(CameraChunk);
+	}
+	// How far the field is shown: farther from high above, so a falling hero never sees where it ends.
+	float ViewHeight = bAllAtOnce && !bReturning ? ArrivalHeight : 0.0f;
+	if (LocalPlayer && LocalPlayer->IsLocalController() && LocalPlayer->PlayerCameraManager)
+	{
+		ViewHeight = FMath::Max(ViewHeight, float(LocalPlayer->PlayerCameraManager->GetCameraLocation().Z));
+	}
+	const int32 Reach = ViewChunks + FMath::Clamp(FMath::FloorToInt(ViewHeight / AbyssLook_AF::HeightPerChunk), 0, AbyssLook_AF::MoreChunks);
+	if (ViewChunkList.IsEmpty())
+	{
+		// Nobody has arrived yet: the middle, where they will.
+		ViewChunkList.Add(FIntPoint::ZeroValue);
+	}
+
+	const auto Nearest = [](const TArray<FIntPoint>& From, const FIntPoint& To)
+	{
+		int32 Best = MAX_int32;
+		for (const FIntPoint& Each : From)
+		{
+			Best = FMath::Min(Best, AbyssLook_AF::ChunkDistance(Each, To));
+		}
+		return Best;
+	};
+
+	// Far squares go away.
+	TArray<FIntPoint> Gone;
+	for (const TPair<FIntPoint, FChunkView>& Entry : Chunks)
+	{
+		if (Nearest(ViewChunkList, Entry.Key) > Reach + AbyssLook_AF::KeepBeyond)
+		{
+			Gone.Add(Entry.Key);
+		}
+	}
+	for (const FIntPoint& Each : Gone)
+	{
+		RemoveChunk(Each);
+	}
+
+	// Missing squares come, the nearest first, a few a frame.
+	TArray<TPair<int32, FIntPoint>> Missing;
+	for (const FIntPoint& Middle : ViewChunkList)
+	{
+		for (int32 Y = -Reach; Y <= Reach; ++Y)
+		{
+			for (int32 X = -Reach; X <= Reach; ++X)
+			{
+				const FIntPoint Coordinates = Middle + FIntPoint(X, Y);
+				if (!Chunks.Contains(Coordinates))
+				{
+					Missing.AddUnique(TPair<int32, FIntPoint>(Nearest(ViewChunkList, Coordinates), Coordinates));
+				}
+			}
+		}
+	}
+	Missing.Sort([](const TPair<int32, FIntPoint>& A, const TPair<int32, FIntPoint>& B) { return A.Key < B.Key; });
+	// A square a hero is about to stand on never waits for its turn.
+	int32 Budget = bAllAtOnce ? Missing.Num() : AbyssLook_AF::ChunksPerFrame;
+	for (const TPair<int32, FIntPoint>& Entry : Missing)
+	{
+		if (Budget <= 0 && Nearest(HeroChunks, Entry.Value) > SolidChunks)
+		{
+			break;
+		}
+		AddChunk(Entry.Value);
+		--Budget;
+	}
+
+	// What each square is now: solid near a hero, with shadows near the camera.
+	for (TPair<FIntPoint, FChunkView>& Entry : Chunks)
+	{
+		FChunkView& View = Entry.Value;
+		const bool bSolid = Nearest(HeroChunks, Entry.Key) <= SolidChunks;
+		const bool bShadows = AbyssLook_AF::ChunkDistance(CameraChunk, Entry.Key) <= ShadowChunks;
+		for (UInstancedStaticMeshComponent* Blocks : { View.Blocks.Get(), View.Floaters.Get() })
+		{
+			if (Blocks && bSolid != View.bSolid)
+			{
+				AbyssLook_AF::MakeSolid(Blocks, bSolid);
+			}
+			if (Blocks && bShadows != View.bShadows)
+			{
+				Blocks->SetCastShadow(bShadows);
+			}
+		}
+		View.bSolid = bSolid;
+		View.bShadows = bShadows;
+	}
+}
+
+void AAbyssDirector_AF::MoveChunks()
+{
+	// The void lives: one far block in twelve drifts up and down, and the cubes in the air go round (owner, 2026-11-12: they
+	// move). Slower than a walk, so a hero rides them. Far away the motion cannot be seen and is not made.
+	TArray<FIntPoint> Near;
+	for (TActorIterator<AHeroCharacter_AF> It(GetWorld()); It; ++It)
+	{
+		Near.AddUnique(AbyssGenerator_AF::GetChunkAt(FVector2D(It->GetActorLocation())));
+	}
+	const APlayerController* LocalPlayer = GetWorld()->GetFirstPlayerController();
+	if (LocalPlayer && LocalPlayer->IsLocalController() && LocalPlayer->PlayerCameraManager)
+	{
+		Near.AddUnique(AbyssGenerator_AF::GetChunkAt(FVector2D(LocalPlayer->PlayerCameraManager->GetCameraLocation())));
+	}
+	const float Time = GetDriftTime();
+	for (TPair<FIntPoint, FChunkView>& Entry : Chunks)
+	{
+		FChunkView& View = Entry.Value;
+		bool bMoves = false;
+		for (const FIntPoint& Each : Near)
+		{
+			bMoves |= AbyssLook_AF::ChunkDistance(Each, Entry.Key) <= MovingChunks;
+		}
+		if (!bMoves)
+		{
+			continue;
+		}
+		if (View.Blocks && View.Drifting.Num() > 0)
+		{
+			for (int32 Order = 0; Order < View.Drifting.Num(); ++Order)
+			{
+				const int32 Index = View.Drifting[Order];
+				View.Blocks->UpdateInstanceTransform(Index, View.Data.Blocks[Index].GetTransform(Time), true, Order == View.Drifting.Num() - 1, true);
+			}
+		}
+		if (View.Floaters)
+		{
+			TArray<FTransform> Places;
+			Places.Reserve(View.Data.Floaters.Num());
+			for (const FAbyssFloater_AF& Floater : View.Data.Floaters)
+			{
+				Places.Add(Floater.GetTransform(Time));
+			}
+			View.Floaters->BatchUpdateInstancesTransforms(0, Places, true, true, true);
+		}
+	}
 }
 
 void AAbyssDirector_AF::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 
-	if (AssembleStart >= 0.0f && !bAssembled)
+	if (!bAssembled)
 	{
-		// Back from a dimension the floor already stands: the first tick puts every block home.
-		const float Time = GetWorld()->GetTimeSeconds() - AssembleStart + (bReturning ? AssembleTime + AbyssLook_AF::FlightTime * 2.0f : 0.0f);
-		const bool bDone = Time >= AssembleTime + AbyssLook_AF::FlightTime * 0.1f;
-		const float Shown = bDone ? AssembleTime + AbyssLook_AF::FlightTime : Time;
-		MoveBlocks(StoneBlocks, StoneFlights, Shown);
-		MoveBlocks(SeamBlocks, SeamFlights, Shown);
-		MoveBlocks(RubbleBlocks, RubbleFlights, Shown);
-		MoveBlocks(TowerBlocks, TowerFlights, Shown);
-		MoveBlocks(DeepBlocks, DeepFlights, Shown);
-		MoveBlocks(DriftBlocks, DriftFlights, Shown);
-		if (bDone)
-		{
-			// Activation: the floor becomes solid only now, moving blocks never carry bodies.
-			bAssembled = true;
-			for (UInstancedStaticMeshComponent* Blocks : { StoneBlocks.Get(), SeamBlocks.Get(), TowerBlocks.Get(), DeepBlocks.Get(), DriftBlocks.Get() })
-			{
-				Blocks->SetCollisionProfileName(TEXT("BlockAll"));
-				Blocks->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
-				Blocks->RecreatePhysicsState();
-			}
-			if (HasAuthority())
-			{
-				OpenPortals();
-			}
-		}
+		return;
 	}
-
-	// The void lives (2026-11-09): some far blocks drift slowly up and down. They are solid like the rest (a hero rides one:
-	// at most 1.5 m a second, the walk keeps to the floor); every machine moves its own from the same clock.
-	if (bAssembled && DriftFlights.Num() > 0)
-	{
-		const float Time = GetWorld()->GetTimeSeconds();
-		TArray<FTransform> Moved;
-		Moved.Reserve(DriftFlights.Num());
-		for (int32 Index = 0; Index < DriftFlights.Num(); ++Index)
-		{
-			FTransform Place = DriftFlights[Index].To;
-			const float Phase = Index * 1.618f;
-			Place.AddToTranslation(FVector(0.0f, 0.0f, FMath::Sin(Time * (0.12f + 0.05f * FMath::Frac(Phase)) + Phase) * 900.0f));
-			Moved.Add(Place);
-		}
-		DriftBlocks->BatchUpdateInstancesTransforms(0, Moved, false, true, true);
-	}
-
+	UpdateChunks(false);
+	MoveChunks();
 	if (HasAuthority())
 	{
-		UpdateFallingHeroes(DeltaSeconds);
+		UpdateHeroes(DeltaSeconds);
 	}
 }
 
@@ -276,22 +484,37 @@ void AAbyssDirector_AF::OpenWayHome()
 	}
 }
 
-bool AAbyssDirector_AF::IsOverFloor(const FVector& Location) const
+FVector AAbyssDirector_AF::FindStandingPlace(const FVector& Location) const
 {
-	return Layout.FindBlockAt(FVector2D(Location)) != INDEX_NONE;
-}
-
-FVector2D AAbyssDirector_AF::FindNearestFloor(const FVector& Location) const
-{
-	FVector2D Best = Layout.LandingCenter;
+	// The nearest block that stands still: of the field of the portals, or of the far field's squares around the point.
+	FVector Best(Layout.LandingCenter.X, Layout.LandingCenter.Y, 0.0f);
 	double BestDistance = TNumericLimits<double>::Max();
+	const FVector2D Where(Location);
 	for (const FAbyssBlock_AF& Block : Layout.Blocks)
 	{
-		const double Distance = FVector2D::DistSquared(Block.GetCenter(), FVector2D(Location));
+		const double Distance = FVector2D::DistSquared(Block.GetCenter(), Where);
 		if (Distance < BestDistance)
 		{
 			BestDistance = Distance;
-			Best = Block.GetCenter();
+			Best = FVector(Block.GetCenter().X, Block.GetCenter().Y, Block.Top);
+		}
+	}
+	const FIntPoint Middle = AbyssGenerator_AF::GetChunkAt(Where);
+	for (int32 Y = -1; Y <= 1; ++Y)
+	{
+		for (int32 X = -1; X <= 1; ++X)
+		{
+			const FChunkView* View = Chunks.Find(Middle + FIntPoint(X, Y));
+			for (int32 Index = 0; View && Index < View->Data.Blocks.Num(); ++Index)
+			{
+				const FAbyssTower_AF& Tower = View->Data.Blocks[Index];
+				const double Distance = FVector2D::DistSquared(Tower.Center, Where);
+				if (Tower.Drift <= 0.0f && Distance < BestDistance)
+				{
+					BestDistance = Distance;
+					Best = FVector(Tower.Center.X, Tower.Center.Y, Tower.Top);
+				}
+			}
 		}
 	}
 	return Best;
@@ -330,35 +553,62 @@ void AAbyssDirector_AF::PlaceReturningHero(AHeroCharacter_AF* Hero)
 	}
 }
 
-void AAbyssDirector_AF::UpdateFallingHeroes(float DeltaSeconds)
+void AAbyssDirector_AF::UpdateHeroes(float DeltaSeconds)
 {
 	for (TActorIterator<AHeroCharacter_AF> It(GetWorld()); It; ++It)
 	{
 		AHeroCharacter_AF* Hero = *It;
-		if (LandedHeroes.Contains(Hero))
-		{
-			continue;
-		}
+		UCharacterMovementComponent* Movement = Hero->GetCharacterMovement();
+		const bool bLanded = LandedHeroes.Contains(Hero);
 
 		// Back from a dimension: the heroes step out of their portal onto the standing floor.
-		if (bReturning)
+		if (!bLanded && bReturning)
 		{
-			if (bAssembled)
-			{
-				PlaceReturningHero(Hero);
-				LandedHeroes.Add(Hero);
-			}
+			PlaceReturningHero(Hero);
+			LandedHeroes.Add(Hero);
 			continue;
 		}
 
-		UCharacterMovementComponent* Movement = Hero->GetCharacterMovement();
-		if (!StartedHeroes.Contains(Hero))
+		if (!bLanded && !StartedHeroes.Contains(Hero))
 		{
-			// The fall from the Edge goes on here: the hero arrives already falling, not hanging still.
+			// The fall from the Edge goes on here, from high above the place (owner, 2026-11-12: from higher): the hero arrives
+			// already falling, not hanging still.
 			StartedHeroes.Add(Hero);
+			FVector Start = Hero->GetActorLocation();
+			Start.Z = ArrivalHeight;
+			Hero->SetActorLocation(Start, false, nullptr, ETeleportType::TeleportPhysics);
 			Movement->SetMovementMode(MOVE_Falling);
 			Movement->Velocity.Z = FMath::Min(Movement->Velocity.Z, -FallSpeed * 0.75f);
 		}
+
+		// Under the place: the void sets the hero back on a block. The push upward of before never reached the floor from this
+		// depth and threw the hero up again and again (owner, 2026-11-12). A hero who has stood here goes back to where they
+		// stood last; one still on the first fall, onto the nearest block that stands still.
+		const FVector Where = Hero->GetActorLocation();
+		if (Where.Z < AbyssGenerator_AF::GetLandHeight(Seed, FVector2D(Where)) - CatchDepth)
+		{
+			if (bLanded)
+			{
+				Hero->HandleFallIntoAbyss(true);
+			}
+			else
+			{
+				const FVector Place = FindStandingPlace(Where);
+				Movement->StopMovementImmediately();
+				Hero->SetActorLocation(Place + FVector(0.0f, 0.0f, Hero->GetSimpleCollisionHalfHeight() + AbyssLook_AF::SetDownHeight), false, nullptr, ETeleportType::TeleportPhysics);
+				Movement->SetMovementMode(MOVE_Falling);
+				if (APlayerController_AF* PlayerController = Cast<APlayerController_AF>(Hero->GetController()))
+				{
+					PlayerController->ClientShowMessage(NSLOCTEXT("Afterform", "AbyssSetDown", "The void sets you back on the stone"), 3.0f);
+				}
+			}
+			continue;
+		}
+		if (bLanded)
+		{
+			continue;
+		}
+
 		if (Movement->IsMovingOnGround())
 		{
 			LandedHeroes.Add(Hero);
@@ -373,23 +623,6 @@ void AAbyssDirector_AF::UpdateFallingHeroes(float DeltaSeconds)
 		// The choice of a trajectory (GDD 8): full steering, and a fall slow enough to use it.
 		Movement->AirControl = AbyssLook_AF::FallAirControl;
 		Movement->Velocity.Z = FMath::Max(Movement->Velocity.Z, -FallSpeed);
-
-		// Low over the void and not over the floor: a soft drift toward its nearest edge, so a landing is rarely missed.
-		const FVector Where = Hero->GetActorLocation();
-		if (!Layout.Blocks.IsEmpty() && !IsOverFloor(Where) && Where.Z < GuideHeight)
-		{
-			const FVector2D Toward = (FindNearestFloor(Where) - FVector2D(Where)).GetSafeNormal();
-			const FVector2D Drift = FMath::Lerp(FVector2D(Movement->Velocity), Toward * AbyssLook_AF::GuideSpeed, 1.0f - FMath::Exp(-AbyssLook_AF::GuideRate * DeltaSeconds));
-			Movement->Velocity.X = Drift.X;
-			Movement->Velocity.Y = Drift.Y;
-		}
-
-		// A hero who still went past every platform is carried back up by a current of the void: no cut, no punishment.
-		if (bAssembled && Where.Z < -CatchDepth && Movement->Velocity.Z < 0.0f)
-		{
-			const FVector2D Toward = (FindNearestFloor(Where) - FVector2D(Where)).GetSafeNormal();
-			Hero->LaunchCharacter(FVector(Toward.X * AbyssLook_AF::UpdraftSide, Toward.Y * AbyssLook_AF::UpdraftSide, AbyssLook_AF::UpdraftUp), true, true);
-		}
 	}
 }
 

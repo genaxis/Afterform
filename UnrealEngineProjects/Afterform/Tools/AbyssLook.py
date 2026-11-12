@@ -18,20 +18,26 @@ import ForgeLook as look  # noqa: E402
 
 MAP_PATH = "/Game/Afterform/Maps/L_Abyss"
 
-# A dark, silent void (2026-11-09): cold light from far above shapes the blocks, a dark haze swallows the far ones.
+# A dark, silent void (2026-11-09): cold light from far above shapes the blocks, a haze swallows the far ones.
+# 2026-11-12 (owner: "from some angles the Abyss is just dark"): the sun stands lower, so the sides of the blocks take light too;
+# two lights without shadows from the other sides keep every face of a block readable; the haze is a little lighter than
+# the stone in shadow, so far blocks stand as silhouettes against it instead of sinking into black.
 LIGHT = {
-    "sun_rotation": unreal.Rotator(roll=0.0, pitch=-62.0, yaw=35.0),
-    "sun_intensity": 5.5,
-    "sun_color": unreal.Color(r=195, g=210, b=230, a=255),
-    "fill_rotation": unreal.Rotator(roll=0.0, pitch=40.0, yaw=210.0),
-    "fill_intensity": 0.5,
-    "fill_color": unreal.Color(r=90, g=110, b=150, a=255),
-    "sky_intensity": 1.5,
-    "fog_density": 0.008,
+    "sun_rotation": unreal.Rotator(roll=0.0, pitch=-50.0, yaw=35.0),
+    "sun_intensity": 5.0,
+    "sun_color": unreal.Color(r=200, g=214, b=235, a=255),
+    "fill_rotation": unreal.Rotator(roll=0.0, pitch=-22.0, yaw=215.0),
+    "fill_intensity": 1.5,
+    "fill_color": unreal.Color(r=96, g=120, b=170, a=255),
+    "rim_rotation": unreal.Rotator(roll=0.0, pitch=-14.0, yaw=125.0),
+    "rim_intensity": 0.8,
+    "rim_color": unreal.Color(r=110, g=118, b=150, a=255),
+    "sky_intensity": 2.0,
+    "fog_density": 0.01,
     "fog_falloff": 0.004,
-    "fog_color": unreal.LinearColor(0.003, 0.004, 0.007, 1.0),
-    "fog_start": 9000.0,
-    "exposure": 1.2,
+    "fog_color": unreal.LinearColor(0.012, 0.017, 0.03, 1.0),
+    "fog_start": 12000.0,
+    "exposure": 1.5,
 }
 
 # Threads of light from the top of the world down (GDD 8.2): (x, y, material) in meters. None since 2026-11-09 (owner: no pillars of
@@ -39,8 +45,9 @@ LIGHT = {
 THREADS = ()
 # Echo islands far away: (x, y, z, size) in meters. Since 2026-11-09 the field of blocks of AAbyssDirector_AF fills the distance instead.
 ECHOES = ()
-# Debris along the fall: pieces that flash past a falling hero.
-DEBRIS = 70
+# Debris placed in the map: none since 2026-11-12. The cubes in the air are everywhere now, they move, and they come from the
+# seed at run time (AbyssGenerator_AF::BuildChunk, FAbyssFloater_AF).
+DEBRIS = 0
 
 
 def m(x, y, z=0.0):

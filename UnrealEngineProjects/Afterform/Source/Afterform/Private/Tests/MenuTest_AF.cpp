@@ -175,8 +175,24 @@ bool FMenuTest_AF::RunTest(const FString& Parameters)
 		MenuSettings_AF::SetFraction(EMenuCommand_AF::PadDeadZone, 0.373f, Controller);
 		MenuSettings_AF::Change(EMenuCommand_AF::PadDeadZone, -1, Controller);
 		TestTrue(TEXT("The left arrow goes back to 35%"), FMath::IsNearlyEqual(DeadZone->GetFloat(), 0.35f, 0.001f));
+		// A slider is its whole line, and the mouse drags it while the button is held (owner, 2026-11-12): the drag used to end
+		// with the press, because the menu eats the press and the game never saw the button down.
+		const FBox2D Bar(FVector2D(100.0f, 0.0f), FVector2D(300.0f, 20.0f));
+		TestTrue(TEXT("A slider follows a held mouse button"), Controller->TestDragSlider(1, Bar, 150.0f, 250.0f));
+		TestTrue(TEXT("...to where the mouse stopped (75%)"), FMath::IsNearlyEqual(DeadZone->GetFloat(), 0.75f, 0.011f));
 		DeadZone->Set(DeadZoneBefore, ECVF_SetByConsole);
 		LookSpeed->Set(LookBefore, ECVF_SetByConsole);
+
+		// Every setting says what it does (Left Alt over its line).
+		for (int32 Tab = 0; Tab < Controller->GetMenu().GetTabCount(); ++Tab)
+		{
+			Controller->GetMenu().SetTab(Tab, Controller);
+			for (const FMenuItem_AF& Item : Controller->GetMenu().GetItems())
+			{
+				TestTrue(FString::Printf(TEXT("The setting '%s' explains itself"), *Item.Label.ToString()), !Item.bAdjustable || !Item.Help.IsEmpty());
+			}
+		}
+		Controller->GetMenu().SetTab(1, Controller);
 
 		// The wheel never changes the pick of a short page (it fought the mouse).
 		const int32 Picked = Controller->GetMenu().GetSelected();

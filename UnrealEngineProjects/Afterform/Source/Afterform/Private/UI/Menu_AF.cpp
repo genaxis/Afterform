@@ -85,6 +85,7 @@ namespace MenuText_AF
 		Item.bAdjustable = true;
 		Item.bSlider = MenuSettings_AF::IsSlider(Command);
 		Item.SliderFraction = Item.bSlider ? MenuSettings_AF::GetFraction(Command) : 0.0f;
+		Item.Help = MenuSettings_AF::GetHelp(Command);
 		if (Command == EMenuCommand_AF::Language)
 		{
 			// A flag beside the language (owner, 2026-11-09): which language it is, at a glance.
@@ -506,7 +507,7 @@ FText FMenu_AF::GetHint(bool bGamepad) const
 		case EMenuPage_AF::Join:
 			return LOCTEXT("PadHintJoin", "A: join   B: back");
 		case EMenuPage_AF::Settings:
-			return LOCTEXT("PadHintSettingsTabs", "LB RB: tab   up / down: choose   left / right: change   B: back");
+			return LOCTEXT("PadHintSettingsHelp", "LB RB: tab   up / down: choose   left / right: change   hold LT: what it does   B: back");
 		case EMenuPage_AF::NewProfile:
 			return LOCTEXT("PadHintNewProfile", "A: confirm   B: back");
 		case EMenuPage_AF::ConfirmLeave:
@@ -528,7 +529,7 @@ FText FMenu_AF::GetHint(bool bGamepad) const
 	case EMenuPage_AF::Browse:
 		return LOCTEXT("HintBrowse", "W S: choose   Enter: join   Esc: back");
 	case EMenuPage_AF::Settings:
-		return LOCTEXT("HintSettingsTabs", "Q E: tab   W S: choose   A D: change   Esc: back");
+		return LOCTEXT("HintSettingsHelp", "Q E: tab   W S: choose   A D: change   hold Alt: what it does   Esc: back");
 	case EMenuPage_AF::NewProfile:
 		return LOCTEXT("HintNewProfile", "Type the nickname   Enter: confirm   Esc: back");
 	case EMenuPage_AF::ConfirmLeave:
@@ -798,6 +799,15 @@ namespace MenuSettings_AF
 		}
 	}
 
+	/**
+	 * The quality level 0..3. Not the engine's "overall" level: that one also lowers the resolution of the picture (to 50-87%),
+	 * which made the game look washed and blurry (owner, 2026-11-12); the picture always keeps 100% here, so the groups differ.
+	 */
+	static int32 GetQualityLevel(const UGameUserSettings* Settings)
+	{
+		return FMath::Clamp(Settings->GetShadowQuality(), 0, 3);
+	}
+
 	/** Resolutions the screen offers, smallest first. */
 	static TArray<FIntPoint> GetResolutions()
 	{
@@ -834,6 +844,58 @@ namespace MenuSettings_AF
 		if (USaveSubsystem_AF* Save = USaveSubsystem_AF::Get(Owner))
 		{
 			Save->SaveSettings();
+		}
+	}
+
+	void KeepPictureSharp()
+	{
+		UGameUserSettings* Screen = GEngine ? GEngine->GetGameUserSettings() : nullptr;
+		if (Screen && !GIsEditor && Screen->GetResolutionScaleNormalized() < 0.999f)
+		{
+			// A settings file of an older build: its quality level had lowered the resolution of the picture too.
+			Screen->SetResolutionScaleValueEx(100.0f);
+			Screen->ApplySettings(false);
+		}
+	}
+
+	FText GetHelp(EMenuCommand_AF Setting)
+	{
+		switch (Setting)
+		{
+		case EMenuCommand_AF::WindowMode:
+			return LOCTEXT("HelpWindowMode", "How the game takes the screen: the whole screen, a borderless window the size of the screen, or an ordinary window.");
+		case EMenuCommand_AF::Resolution:
+			return LOCTEXT("HelpResolution", "How many pixels the picture has. More is sharper and heavier for the computer.");
+		case EMenuCommand_AF::VSync:
+			return LOCTEXT("HelpVSync", "Ties the frames to the monitor: the picture never tears, the controls answer a little later.");
+		case EMenuCommand_AF::GraphicsQuality:
+			return LOCTEXT("HelpGraphicsQuality", "Shadows, effects and view distance, all at once. Lower it when the game runs slowly. The picture keeps its full sharpness at every level.");
+		case EMenuCommand_AF::FieldOfView:
+			return LOCTEXT("HelpFieldOfView", "How wide the camera sees, in degrees. Wider shows more around the hero and makes everything smaller.");
+		case EMenuCommand_AF::Outline:
+			return LOCTEXT("HelpOutline", "A dark line around heroes, enemies and objects: they stand out from the background.");
+		case EMenuCommand_AF::Prompts:
+			return LOCTEXT("HelpPrompts", "Which buttons the hints show: keyboard and mouse, or a gamepad. Auto follows the device used last.");
+		case EMenuCommand_AF::PadDeadZone:
+			return LOCTEXT("HelpPadDeadZone", "How far a stick must lean before it counts. Raise it when the hero or the camera drifts on its own.");
+		case EMenuCommand_AF::PadLookSpeed:
+			return LOCTEXT("HelpPadLookSpeed", "How fast the right stick turns the camera.");
+		case EMenuCommand_AF::PadInvertY:
+			return LOCTEXT("HelpPadInvertY", "On: the stick pushed up looks down, pulled down looks up.");
+		case EMenuCommand_AF::Language:
+			return LOCTEXT("HelpLanguage", "The language of every text in the game.");
+		case EMenuCommand_AF::HudScale:
+			return LOCTEXT("HelpHudScale", "The size of the interface and its text. Auto picks it by the height of the screen.");
+		case EMenuCommand_AF::DamageNumbers:
+			return LOCTEXT("HelpDamageNumbers", "Numbers over enemies that show how much damage your blows deal.");
+		case EMenuCommand_AF::SeeThrough:
+			return LOCTEXT("HelpSeeThrough", "What stands between the camera and the hero thins into a pattern of dots, so the hero stays in sight.");
+		case EMenuCommand_AF::HitStop:
+			return LOCTEXT("HelpHitStop", "A blow that lands freezes for a moment and feels heavier. Off: the motion never stops.");
+		case EMenuCommand_AF::CameraShake:
+			return LOCTEXT("HelpCameraShake", "How strongly the camera shakes from hits and heavy blows.");
+		default:
+			return FText::GetEmpty();
 		}
 	}
 
@@ -934,8 +996,9 @@ namespace MenuSettings_AF
 			{
 				return false;
 			}
-			// Low, Medium, High, Epic: the engine's scalability groups all at once.
-			Screen->SetOverallScalabilityLevel(FMath::Clamp(FMath::Max(Screen->GetOverallScalabilityLevel(), 0) + Step, 0, 3));
+			// Low, Medium, High, Epic: the engine's scalability groups all at once, except the resolution of the picture.
+			Screen->SetOverallScalabilityLevel(FMath::Clamp(GetQualityLevel(Screen) + Step, 0, 3));
+			Screen->SetResolutionScaleValueEx(100.0f);
 			ApplyScreen(Screen);
 			break;
 		case EMenuCommand_AF::HudScale:
@@ -1023,7 +1086,7 @@ namespace MenuSettings_AF
 			return MenuText_AF::OnOff(Screen && Screen->IsVSyncEnabled());
 		case EMenuCommand_AF::GraphicsQuality:
 		{
-			const int32 Level = Screen ? Screen->GetOverallScalabilityLevel() : 3;
+			const int32 Level = Screen ? GetQualityLevel(Screen) : 3;
 			return Level == 0 ? LOCTEXT("QualityLow", "Low") : Level == 1 ? LOCTEXT("QualityMedium", "Medium") : Level == 2 ? LOCTEXT("QualityHigh", "High")
 				: Level == 3 ? LOCTEXT("QualityEpic", "Epic") : LOCTEXT("QualityCustom", "Custom");
 		}

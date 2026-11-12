@@ -222,8 +222,14 @@ struct FMenuItem_AF
 	/** True when Value is a key (drawn as the player's key names). */
 	bool bKeyValue = false;
 
-	/** True when the setting is a slider (owner, 2026-11-09): a bar the mouse drags, SliderFraction full. */
+	/**
+	 * True when the setting is a slider. Since 2026-11-12 (owner) the slider is the line itself: one bar across the line with
+	 * the name and the value on it, filled to SliderFraction; the mouse drags it while the button is held.
+	 */
 	bool bSlider = false;
+
+	/** What the setting does, in plain words: shown in a window while Left Alt (LT on a gamepad) is held over the line. */
+	FText Help;
 
 	/** How full the slider is, 0..1. */
 	float SliderFraction = 0.0f;
@@ -439,6 +445,12 @@ namespace MenuSettings_AF
 
 	/** The value of a setting as the menu shows it. */
 	AFTERFORM_API FText Describe(EMenuCommand_AF Setting);
+
+	/** Start of the game: the picture is drawn at its full resolution whatever the quality level (owner, 2026-11-12: "soapy picture"). */
+	AFTERFORM_API void KeepPictureSharp();
+
+	/** What a setting does, in plain words (owner, 2026-11-12: every setting explains itself under Left Alt). */
+	AFTERFORM_API FText GetHelp(EMenuCommand_AF Setting);
 
 	/** True for the settings drawn as sliders. */
 	AFTERFORM_API bool IsSlider(EMenuCommand_AF Setting);

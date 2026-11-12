@@ -92,6 +92,34 @@ def build_parts(model, part_of, glowing, origin):
     return parts
 
 
+# The axes of gear (owner, 2026-11-12: sort out the axes of the heroes' gear). One rule for every mesh in the engine:
+#   a weapon with a length (a blade, a spear, a barrel, a staff): +X runs along it to its point or muzzle, +Z is its upper side;
+#   a thing held upright (a bow, a shield, a book, a censer): +Z up, +X the side that faces the enemy;
+#   the origin at the grip.
+# The models are drawn as their authors like (a sword standing up, a pistol lying along its side); the export turns the mesh.
+# Each turn is written in the engine's axes: where the old X, Y and Z go.
+TURNS = {
+    # A blade drawn standing up: its length (old +Z) goes to +X, its edge (old +X) down, so the flat stays on the sides.
+    "blade": lambda x, y, z: (z, y, -x),
+    # A pistol drawn with its barrel to -Y: the barrel goes to +X, the top stays up.
+    "pistol": lambda x, y, z: (-y, x, z),
+    # Drawn with its back to the enemy: half a turn around the upright.
+    "about": lambda x, y, z: (-x, -y, z),
+}
+GEAR_TURNS = {"Nesk": "blade", "Trion": "blade", "Raito": "blade", "Lasta": "blade", "Jata": "blade",
+              "Lexon": "pistol", "Deacon": "pistol", "Kasken": "about", "Dirp": "about"}
+
+
+def turn_parts(parts, turn):
+    """Turns the finished mesh. FBX space is the engine's with Y mirrored, so a point goes there and back around the turn."""
+    def turned(v):
+        x, y, z = turn(v[0], -v[1], v[2])
+        return (x, -y, z)
+    for data in parts.values():
+        data["vertices"] = [turned(v) for v in data["vertices"]]
+        data["normals"] = [turned(n) for n in data["normals"]]
+
+
 def _floats(values):
     return ",".join("%.6g" % v for v in values)
 
@@ -238,6 +266,8 @@ def convert(name, folder, base, kind):
     merged, part_of, glowing = edited
 
     parts = build_parts(merged, part_of, glowing, origin)
+    if short in GEAR_TURNS:
+        turn_parts(parts, TURNS[GEAR_TURNS[short]])
     os.makedirs(os.path.join(EXPORT, "Fbx"), exist_ok=True)
     os.makedirs(os.path.join(EXPORT, "Qubicle"), exist_ok=True)
     write_fbx(os.path.join(EXPORT, "Fbx", short + ".fbx"), parts)

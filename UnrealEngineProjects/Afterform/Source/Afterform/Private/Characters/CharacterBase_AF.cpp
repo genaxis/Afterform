@@ -191,6 +191,24 @@ void ACharacterBase_AF::FaceActionDirection()
 	}
 }
 
+float ACharacterBase_AF::UpdateModelTurn(float DeltaSeconds)
+{
+	const float Yaw = GetActorRotation().Yaw;
+	if (!bSeenYaw)
+	{
+		bSeenYaw = true;
+		LastSeenYaw = Yaw;
+	}
+	// The character turned by Step this frame; the model stays where it was, then turns toward the character at its own speed.
+	// An ordinary turn is slower than that speed, so the model keeps up and nothing changes.
+	const float Step = FMath::FindDeltaAngleDegrees(LastSeenYaw, Yaw);
+	LastSeenYaw = Yaw;
+	ModelTurnLag = FRotator::NormalizeAxis(ModelTurnLag - Step);
+	const float Catch = ModelTurnSpeed * DeltaSeconds;
+	ModelTurnLag = FMath::Abs(ModelTurnLag) <= Catch ? 0.0f : ModelTurnLag - FMath::Sign(ModelTurnLag) * Catch;
+	return ModelTurnLag;
+}
+
 void ACharacterBase_AF::FaceLocation(const FVector& WorldLocation)
 {
 	const FVector Direction = (WorldLocation - GetActorLocation()).GetSafeNormal2D();

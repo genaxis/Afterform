@@ -151,7 +151,20 @@ bool FInterworldTest_AF::RunTest(const FString& Parameters)
 		{
 			++Labels;
 		}
-		TestTrue(TEXT("The zones have names"), Labels >= 4);
+		TestTrue(TEXT("The zones have names"), Labels >= 3);
+		// Owner, 2026-11-12: no pedestals. The heroes rest about the place in their own bodies; the one the player wears is
+		// not at its place, the others are, and each rests in a pose.
+		int32 Resting = 0;
+		int32 Posed = 0;
+		for (const AHeroSwitchPoint_AF* Point : Pedestals)
+		{
+			TestTrue(TEXT("Every hero of the hub is a resident"), Point->IsResident());
+			Resting += Point->IsTaken() ? 0 : 1;
+			Posed += Point->GetRestPose().IsNone() ? 0 : 1;
+			TestEqual(*FString::Printf(TEXT("%s is away only while somebody wears it"), *Point->GetHeroName().ToString()), Point->IsTaken(), Hero->IsA(Point->GetHeroClass()));
+		}
+		TestEqual(TEXT("Eleven heroes rest, the twelfth is the player"), Resting, 11);
+		TestTrue(TEXT("Most of them sit, kneel, lean or watch"), Posed >= 9);
 		int32 Edges = 0;
 		for (TActorIterator<AImmersionEdge_AF> It(World); It; ++It)
 		{

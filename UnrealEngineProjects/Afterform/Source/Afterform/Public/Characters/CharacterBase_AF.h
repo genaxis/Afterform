@@ -214,12 +214,31 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Fall", meta = (ClampMin = "0"))
 	float FallReturnProtection = 1.5f;
 
+	/**
+	 * Fastest turn of the model, degrees a second (owner, 2026-11-12: a blow struck the other way must not snap the body round
+	 * in one frame). The character itself turns at once, as before (blows, lunges and shots go where they are aimed); only the
+	 * model lags and catches up. 180 degrees take about a third of a second.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Look", meta = (ClampMin = "90"))
+	float ModelTurnSpeed = 560.0f;
+
+	/** How far the model still is from the character's facing, in degrees (0 = it looks where the character does). */
+	float GetModelTurnLag() const { return ModelTurnLag; }
+
 protected:
+	/** Every frame on a machine that draws: takes in the character's turn of this frame, lets the model catch up, returns the lag. */
+	float UpdateModelTurn(float DeltaSeconds);
+
 	/** Last ground position (server), updated every tick while walking. */
 	FVector LastSafeLocation = FVector::ZeroVector;
 
 	/** True once LastSafeLocation holds a real ground position. */
 	bool bHasSafeLocation = false;
+
+	/** The model's turn still to be made (degrees), and the character's yaw seen last frame. */
+	float ModelTurnLag = 0.0f;
+	float LastSeenYaw = 0.0f;
+	bool bSeenYaw = false;
 
 	/** Fracture stacks (server) and when the last one was added. */
 	int32 FractureStacks = 0;

@@ -7,9 +7,6 @@ namespace AbyssRules_AF
 	/** Radius of the walkable field of blocks, in cells (5 m each): about 320 m. */
 	static constexpr int32 FieldRadius = 64;
 
-	/** Radius of the far field that only fills the horizon (no collision), in cells. */
-	static constexpr int32 FarRadius = 120;
-
 	/** Half width of the landing block in cells: 7 x 7 cells, 35 m across. */
 	static constexpr int32 LandingHalf = 3;
 
@@ -133,6 +130,155 @@ namespace AbyssRules_AF
 		};
 		return Octave(X / HillCells, Y / HillCells) * 0.7f + Octave(X / (HillCells * 0.4f) + 17.0f, Y / (HillCells * 0.4f) + 5.0f) * 0.3f;
 	}
+
+	/** Height of the land at a cell (cm, not yet lowered to the landing): the hills, and a mesa where the second noise is high. */
+	static float Land(int32 Seed, float X, float Y)
+	{
+		// A mesa rises with steep but climbable sides (the growth of the field turns them into stairs).
+		const float Mesa = FMath::SmoothStep(0.15f, 0.4f, Noise(Seed * 31 + 7, X * HillCells / MesaCells, Y * HillCells / MesaCells));
+		return Noise(Seed, X, Y) * HillHeight + Mesa * MesaHeight;
+	}
+
+	/** Far blocks: one in twelve drifts this far up and down (cm). */
+	static constexpr float DriftReach = 900.0f;
+
+	/** Hanging cubes of one square, their sizes (m), circles and ways up and down (cm), and how high over the ground they go. */
+	static constexpr int32 MinFloaters = 3;
+	static constexpr int32 MaxFloaters = 5;
+	static constexpr float FloaterClearance = 900.0f;
+	static constexpr float FloaterSky = 34000.0f;
+
+	/** What stands on a block of the field and how tall it is (cm): a portal on its base and on the landing (the way home). */
+	static constexpr float PortalRoom = 1700.0f;
+}
+
+FTransform FAbyssTower_AF::GetTransform(float Time) const
+{
+	const float Lift = Drift > 0.0f ? FMath::Sin(Time * Rate + Phase) * Drift : 0.0f;
+	return FTransform(FRotator::ZeroRotator, FVector(Center.X, Center.Y, (Top + Bottom) * 0.5f + Lift), FVector(HalfSize.X / 50.0f, HalfSize.Y / 50.0f, (Top - Bottom) / 100.0f));
+}
+
+FTransform FAbyssFloater_AF::GetTransform(float Time) const
+{
+	const float Angle = Phase + Time * 2.0f * PI / Period;
+	const FVector Where = Home + FVector(FMath::Cos(Angle) * Orbit, FMath::Sin(Angle) * Orbit, FMath::Sin(Angle * 1.7f + Phase) * Bob);
+	return FTransform(FRotator(0.0f, Yaw + Time * 360.0f / (Period * 1.5f), 0.0f), Where, HalfSize / 50.0f);
+}
+
+FIntPoint AbyssGenerator_AF::GetChunkAt(const FVector2D& Where)
+{
+	// A square holds the cells Chunk * ChunkCells .. + ChunkCells - 1; a cell's middle is at Cell * CellSize.
+	return FIntPoint(FMath::FloorToInt((Where.X / CellSize + 0.5f) / ChunkCells), FMath::FloorToInt((Where.Y / CellSize + 0.5f) / ChunkCells));
+}
+
+float AbyssGenerator_AF::GetLandHeight(int32 Seed, const FVector2D& Where)
+{
+	return AbyssRules_AF::Land(Seed, Where.X / CellSize, Where.Y / CellSize) - AbyssRules_AF::Land(Seed, 0.0f, 0.0f);
+}
+
+FAbyssChunk_AF AbyssGenerator_AF::BuildChunk(const FAbyssLayout_AF& Field, const FIntPoint& Chunk)
+{
+	using namespace AbyssRules_AF;
+
+	FAbyssChunk_AF Result;
+	const int32 Seed = Field.Seed;
+	FRandomStream Random(int32(HashCombine(HashCombine(GetTypeHash(Seed), GetTypeHash(Chunk.X)), GetTypeHash(Chunk.Y))));
+	Result.Look = Random.RandHelper(FloaterLooks);
+	const FIntPoint FirstCell(Chunk.X * ChunkCells, Chunk.Y * ChunkCells);
+
+	// The blocks: one to each 3 x 3 cells, as large as its place or smaller, so no two touch. Mostly large: from above the
+	// far field reads as one broken ground, not as scattered cubes (owner, 2026-11-12).
+	const int32 Sides[] = { 1, 2, 2, 3, 3, 3 };
+	for (int32 GridY = 0; GridY < ChunkCells / 3; ++GridY)
+	{
+		for (int32 GridX = 0; GridX < ChunkCells / 3; ++GridX)
+		{
+			// Every draw is made for every place, so a block never depends on whether its neighbor was left out.
+			const int32 Side = Sides[Random.RandHelper(UE_ARRAY_COUNT(Sides))];
+			const int32 Other = FMath::Clamp(Side + Random.RandRange(-1, 1), 1, 3);
+			const float Lift = Random.FRandRange(-600.0f, 900.0f);
+			const float Thickness = MakeThickness(FMath::Max(Side, Other), Random);
+			const bool bDrifts = Random.FRand() < 1.0f / 12.0f;
+			const float Phase = Random.FRandRange(0.0f, 2.0f * PI);
+			const float Rate = Random.FRandRange(0.12f, 0.17f);
+			const bool bEmpty = Random.FRand() > 0.92f;
+
+			const FIntPoint Cell = FirstCell + FIntPoint(GridX * 3 + 1, GridY * 3 + 1);
+			if (bEmpty || Cell.X * Cell.X + Cell.Y * Cell.Y <= FMath::Square(FieldRadius + 2))
+			{
+				continue;
+			}
+			FAbyssTower_AF Tower;
+			Tower.Center = CellToWorld(Cell);
+			Tower.HalfSize = FVector2D(Side, Other) * CellSize * 0.5f;
+			Tower.Top = GetLandHeight(Seed, Tower.Center) + Lift;
+			Tower.Bottom = Tower.Top - Thickness;
+			Tower.Drift = bDrifts ? DriftReach : 0.0f;
+			Tower.Phase = Phase;
+			Tower.Rate = Rate;
+			Result.Blocks.Add(Tower);
+		}
+	}
+
+	// The cubes in the air. Each keeps to its own round patch of this square, so no two meet; and each flies above everything
+	// that stands under its patch (the blocks of the field with their portals, the far blocks at the top of their drift).
+	const FVector2D Low = CellToWorld(FirstCell) - FVector2D(CellSize * 0.5f);
+	const int32 Count = Random.RandRange(MinFloaters, MaxFloaters);
+	for (int32 Index = 0; Index < Count; ++Index)
+	{
+		FAbyssFloater_AF Floater;
+		const float Size = Random.FRandRange(2.0f, 9.0f) * 100.0f;
+		Floater.HalfSize = FVector(Size, Size * Random.FRandRange(0.6f, 1.0f), Size * Random.FRandRange(0.45f, 0.8f)) * 0.5f;
+		Floater.Orbit = Random.FRandRange(300.0f, 1100.0f);
+		Floater.Bob = Random.FRandRange(200.0f, 700.0f);
+		Floater.Phase = Random.FRandRange(0.0f, 2.0f * PI);
+		Floater.Period = Random.FRandRange(70.0f, 160.0f) * (Random.FRand() < 0.5f ? 1.0f : -1.0f);
+		Floater.Yaw = Random.FRandRange(0.0f, 360.0f);
+		const float High = FMath::Square(Random.FRand());
+		const float Reach = Floater.GetReach() + 60.0f;
+
+		bool bPlaced = false;
+		FVector2D Where = FVector2D::ZeroVector;
+		for (int32 Try = 0; Try < 10 && !bPlaced; ++Try)
+		{
+			Where = Low + FVector2D(Random.FRandRange(Reach, ChunkSize - Reach), Random.FRandRange(Reach, ChunkSize - Reach));
+			bPlaced = true;
+			for (const FAbyssFloater_AF& Other : Result.Floaters)
+			{
+				bPlaced &= FVector2D::Distance(Where, FVector2D(Other.Home)) > Reach + Other.GetReach() + 60.0f;
+			}
+		}
+		if (!bPlaced)
+		{
+			continue;
+		}
+
+		// The highest thing under the patch.
+		float Ceiling = GetLandHeight(Seed, Where);
+		for (const FAbyssTower_AF& Tower : Result.Blocks)
+		{
+			if (FMath::Abs(Tower.Center.X - Where.X) <= Reach + Tower.HalfSize.X && FMath::Abs(Tower.Center.Y - Where.Y) <= Reach + Tower.HalfSize.Y)
+			{
+				Ceiling = FMath::Max(Ceiling, Tower.Top + Tower.Drift);
+			}
+		}
+		const FIntPoint From(FMath::FloorToInt((Where.X - Reach) / CellSize + 0.5f), FMath::FloorToInt((Where.Y - Reach) / CellSize + 0.5f));
+		const FIntPoint To(FMath::FloorToInt((Where.X + Reach) / CellSize + 0.5f), FMath::FloorToInt((Where.Y + Reach) / CellSize + 0.5f));
+		for (int32 CellY = From.Y; CellY <= To.Y; ++CellY)
+		{
+			for (int32 CellX = From.X; CellX <= To.X; ++CellX)
+			{
+				if (const int32* Found = Field.CellBlocks.Find(FIntPoint(CellX, CellY)))
+				{
+					const FAbyssBlock_AF& Block = Field.Blocks[*Found];
+					Ceiling = FMath::Max(Ceiling, Block.Top + (Block.Kind == FAbyssBlock_AF::Field ? 0.0f : PortalRoom));
+				}
+			}
+		}
+		Floater.Home = FVector(Where.X, Where.Y, Ceiling + FloaterClearance + Floater.Bob + Floater.HalfSize.Z + High * FloaterSky);
+		Result.Floaters.Add(Floater);
+	}
+	return Result;
 }
 
 FVector2D AbyssGenerator_AF::CellToWorld(const FIntPoint& Cell)
@@ -163,6 +309,7 @@ FAbyssLayout_AF AbyssGenerator_AF::Build(int32 Seed, float Instability)
 
 	FRandomStream Random(Seed);
 	FAbyssLayout_AF Layout;
+	Layout.Seed = Seed;
 
 	// The portals (2026-11-09: many of them): the three worlds always, then a crowd of every scenario.
 	TArray<FPortalSpec_AF> Specs;
@@ -296,16 +443,9 @@ FAbyssLayout_AF AbyssGenerator_AF::Build(int32 Seed, float Instability)
 
 	// Heights: grown out from the landing so every block is reached from the one before it within a hero's climb; the hills of
 	// the noise pull the heights, each block adds its own jitter.
-	const auto Land = [Seed](float X, float Y)
+	const auto Target = [Seed](const FVector2D& Where)
 	{
-		// A mesa rises where the second noise is high, with steep but climbable sides (the growth below turns them into stairs).
-		const float Mesa = FMath::SmoothStep(0.15f, 0.4f, Noise(Seed * 31 + 7, X * HillCells / MesaCells, Y * HillCells / MesaCells));
-		return Noise(Seed, X, Y) * HillHeight + Mesa * MesaHeight;
-	};
-	const float Origin = Land(0.0f, 0.0f);
-	const auto Target = [&Land, Origin](const FVector2D& Where)
-	{
-		return Land(Where.X / AbyssGenerator_AF::CellSize, Where.Y / AbyssGenerator_AF::CellSize) - Origin;
+		return GetLandHeight(Seed, Where);
 	};
 	TArray<bool> Done;
 	Done.Init(false, Layout.Blocks.Num());
@@ -352,27 +492,7 @@ FAbyssLayout_AF AbyssGenerator_AF::Build(int32 Seed, float Instability)
 		Site.Height = Layout.Blocks[Site.Block].Top;
 	}
 
-	// The horizon: more blocks of the same kind out to the dark, only to be seen.
-	FRandomStream Far(Seed * 7 + 1013);
-	for (int32 GridY = -FarRadius; GridY <= FarRadius; GridY += 3)
-	{
-		for (int32 GridX = -FarRadius; GridX <= FarRadius; GridX += 3)
-		{
-			const int32 Distance = GridX * GridX + GridY * GridY;
-			if (Distance <= FMath::Square(FieldRadius + 2) || Distance > FarRadius * FarRadius || Far.FRand() > 0.85f)
-			{
-				continue;
-			}
-			FAbyssTower_AF Tower;
-			Tower.Center = CellToWorld(FIntPoint(GridX, GridY));
-			const int32 Side = Far.RandRange(1, 3);
-			const int32 Other = FMath::Clamp(Side + Far.RandRange(-1, 1), 1, 3);
-			Tower.HalfSize = FVector2D(Side, Other) * CellSize * 0.5f;
-			Tower.Top = Target(Tower.Center) + Far.FRandRange(-600.0f, 900.0f);
-			Tower.Bottom = Tower.Top - MakeThickness(FMath::Max(Side, Other), Far);
-			Layout.Towers.Add(Tower);
-		}
-	}
+	// Beyond the field the far blocks go on without end: BuildChunk makes them square by square (owner, 2026-11-12).
 	return Layout;
 }
 

@@ -21,6 +21,11 @@ namespace VoxelClips_AF
 	const FName Run(TEXT("Run"));
 	const FName Fall(TEXT("Fall"));
 	const FName AirJump(TEXT("AirJump"));
+	const FName FreeFall(TEXT("FreeFall"));
+	const FName HubSit(TEXT("HubSit"));
+	const FName HubKneel(TEXT("HubKneel"));
+	const FName HubLean(TEXT("HubLean"));
+	const FName HubWatch(TEXT("HubWatch"));
 	const FName Dodge(TEXT("Dodge"));
 	const FName Mantle(TEXT("Mantle"));
 	const FName Stunned(TEXT("Stunned"));
@@ -496,6 +501,20 @@ void UVoxelAnimator_AF::GatherInput(float DeltaTime, FVoxelPoseInput_AF& In)
 	LastVerticalSpeed = Velocity.Z;
 	In.AirJumpAlpha = AirJumpElapsed >= 0.0f ? AirJumpElapsed / VoxelPose_AF::AirJumpLength : -1.0f;
 
+	// A long fall with open air below: the body lies flat on the wind (owner, 2026-11-12), and stands up again before the
+	// ground, so the landing is made on the feet.
+	FallElapsed = In.bFalling ? FallElapsed + DeltaTime : 0.0f;
+	bool bFreeFall = In.bFalling && FallElapsed > FreeFallAfter && Velocity.Z < -FreeFallSpeed && In.AirJumpAlpha < 0.0f;
+	if (bFreeFall)
+	{
+		FHitResult Ground;
+		FCollisionQueryParams Query(SCENE_QUERY_STAT(FreeFallRoom_AF), false, Character);
+		const FVector Feet = Character->GetActorLocation();
+		bFreeFall = !Character->GetWorld()->LineTraceSingleByChannel(Ground, Feet, Feet - FVector(0.0f, 0.0f, FreeFallRoom), ECC_Visibility, Query);
+	}
+	In.bFreeFall = bFreeFall;
+	FreeFallWeight = FMath::FInterpConstantTo(FreeFallWeight, bFreeFall ? 1.0f : 0.0f, DeltaTime, bFreeFall ? 2.5f : 5.0f);
+
 	// A real fall (not a hop) ends with a landing crouch; the harder the fall, the deeper it is.
 	if (In.bFalling)
 	{
@@ -745,6 +764,12 @@ void UVoxelAnimator_AF::PoseFromClips(const FVoxelPoseInput_AF& In, TArray<FTran
 	{
 		FullBody = VoxelClips_AF::AirJump;
 		FullBodyTime = In.AirJumpAlpha;
+	}
+	else if (In.bFreeFall && FindClip(VoxelClips_AF::FreeFall))
+	{
+		// Spread on the wind: the clip loops.
+		FullBody = VoxelClips_AF::FreeFall;
+		FullBodyTime = -1.0f;
 	}
 	else if (In.bFalling)
 	{

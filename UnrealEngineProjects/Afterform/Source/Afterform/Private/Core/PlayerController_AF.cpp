@@ -9,6 +9,7 @@
 #include "Core/PlayerState_AF.h"
 #include "Core/SaveSubsystem_AF.h"
 #include "UI/ControlsReference_AF.h"
+#include "World/VoidMist_AF.h"
 #include "Engine/World.h"
 #include "Core/SessionSubsystem_AF.h"
 #include "Framework/Application/SlateApplication.h"
@@ -205,6 +206,13 @@ void APlayerController_AF::BeginPlay()
 	if (USessionSubsystem_AF* Sessions = IsLocalController() ? USessionSubsystem_AF::Get(this) : nullptr)
 	{
 		SessionsHandle = Sessions->OnChanged.AddUObject(this, &APlayerController_AF::OnSessionsChanged);
+	}
+
+	if (IsLocalController())
+	{
+		MenuSettings_AF::KeepPictureSharp();
+		// The mist under the place: every machine makes its own.
+		AVoidMist_AF::EnsureFor(GetWorld());
 	}
 
 	// A new map has a new player state: it learns again what the player has returned, and the player's name.
@@ -733,9 +741,10 @@ bool APlayerController_AF::HandleMenuKey(const FKey& Key)
 		// The bar of a slider: the value goes where the mouse is, and follows it while the button is held.
 		for (int32 Index = 0; Key == EKeys::LeftMouseButton && Index < Menu.SliderBoxes.Num(); ++Index)
 		{
-			if (Menu.SliderBoxes[Index].bIsValid && Menu.SliderBoxes[Index].ExpandBy(FVector2D(4.0f, 6.0f)).IsInside(FVector2D(MouseX, MouseY)))
+			if (Menu.SliderBoxes[Index].bIsValid && Menu.SliderBoxes[Index].IsInside(FVector2D(MouseX, MouseY)))
 			{
 				DraggedSlider = Index;
+				DraggedBar = Menu.SliderBoxes[Index];
 				Menu.Select(Index);
 				DragSlider();
 				return true;
@@ -887,19 +896,6 @@ void APlayerController_AF::PlayerTick(float DeltaTime)
 		SetFreeCursor(bWanted);
 	}
 
-	// A slider follows the mouse while its button is held.
-	if (DraggedSlider != INDEX_NONE)
-	{
-		if (Menu.IsOpen() && IsInputKeyDown(EKeys::LeftMouseButton))
-		{
-			DragSlider();
-		}
-		else
-		{
-			DraggedSlider = INDEX_NONE;
-		}
-	}
-
 	// Time played counts for the open profile, outside the main menu.
 	if (USaveSubsystem_AF* Save = USaveSubsystem_AF::Get(this))
 	{
@@ -910,22 +906,65 @@ void APlayerController_AF::PlayerTick(float DeltaTime)
 	}
 }
 
-void APlayerController_AF::DragSlider()
+void APlayerController_AF::UpdateSliderDrag()
 {
-	if (!Menu.GetItems().IsValidIndex(DraggedSlider) || !Menu.SliderBoxes.IsValidIndex(DraggedSlider) || !Menu.SliderBoxes[DraggedSlider].bIsValid)
+	if (DraggedSlider == INDEX_NONE)
 	{
-		DraggedSlider = INDEX_NONE;
 		return;
 	}
+	// The menu ate the press, so the game's own key state never saw the button go down (2026-11-12: the drag ended at once),
+	// and a paused game does not tick the controller: the button is read from the system, every drawn frame.
+	const bool bHeld = FSlateApplication::IsInitialized() && FSlateApplication::Get().GetPressedMouseButtons().Contains(EKeys::LeftMouseButton);
+	if (Menu.IsOpen() && bHeld)
+	{
+		DragSlider();
+	}
+	else
+	{
+		DraggedSlider = INDEX_NONE;
+	}
+}
+
+bool APlayerController_AF::IsDescribeHeld() const
+{
+	return bPadDescribe || (FSlateApplication::IsInitialized() && FSlateApplication::Get().GetModifierKeys().IsLeftAltDown());
+}
+
+void APlayerController_AF::DragSlider()
+{
 	float MouseX = 0.0f;
 	float MouseY = 0.0f;
 	if (GetMousePosition(MouseX, MouseY))
 	{
-		const FBox2D& Bar = Menu.SliderBoxes[DraggedSlider];
-		MenuSettings_AF::SetFraction(Menu.GetItems()[DraggedSlider].Command, (MouseX - Bar.Min.X) / FMath::Max(Bar.GetSize().X, 1.0f), this);
-		Menu.Refresh(this);
+		DragSliderTo(MouseX);
 	}
 }
+
+void APlayerController_AF::DragSliderTo(float MouseX)
+{
+	if (!Menu.GetItems().IsValidIndex(DraggedSlider) || !Menu.GetItems()[DraggedSlider].bSlider || !DraggedBar.bIsValid)
+	{
+		DraggedSlider = INDEX_NONE;
+		return;
+	}
+	// The bar as it stood at the press: the line may move under the mouse, the drag keeps its scale.
+	MenuSettings_AF::SetFraction(Menu.GetItems()[DraggedSlider].Command, (MouseX - DraggedBar.Min.X) / FMath::Max(DraggedBar.GetSize().X, 1.0f), this);
+	Menu.Refresh(this);
+}
+
+#if WITH_DEV_AUTOMATION_TESTS
+bool APlayerController_AF::TestDragSlider(int32 Line, const FBox2D& Bar, float FromX, float ToX)
+{
+	DraggedSlider = Line;
+	DraggedBar = Bar;
+	DragSliderTo(FromX);
+	// The drag lives on after the first step (it used to end with the press).
+	const bool bAlive = DraggedSlider == Line;
+	DragSliderTo(ToX);
+	DraggedSlider = INDEX_NONE;
+	return bAlive;
+}
+#endif
 
 void APlayerController_AF::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
@@ -968,6 +1007,12 @@ bool APlayerController_AF::InputKey(const FInputKeyEventArgs& Params)
 	// Left Alt: the cursor comes out while it is held; a short tap keeps it out until the next press. A menu keeps it out anyway.
 	if (Params.Key == EKeys::LeftAlt && Menu.IsOpen())
 	{
+		return true;
+	}
+	// LT held in a menu: what the picked setting does (the gamepad's Left Alt).
+	if (Params.Key == EKeys::Gamepad_LeftTrigger && (Menu.IsOpen() || bPadDescribe))
+	{
+		bPadDescribe = Menu.IsOpen() && Params.Event != IE_Released;
 		return true;
 	}
 	if (Params.Key == EKeys::LeftAlt)

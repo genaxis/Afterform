@@ -65,6 +65,60 @@ struct FAbyssTower_AF
 
 	/** Height of its bottom in cm. */
 	float Bottom = 0.0f;
+
+	/** How far it drifts up and down from its place (cm); 0 = it stands still. One far block in twelve drifts. */
+	float Drift = 0.0f;
+
+	/** Where in its drift it is at time 0 (radians), and how fast it goes (radians a second). */
+	float Phase = 0.0f;
+	float Rate = 0.0f;
+
+	/** Its place at a moment of the shared clock (the scale is in units of the 100 cm cube). */
+	AFTERFORM_API FTransform GetTransform(float Time) const;
+};
+
+/**
+ * A cube that hangs in the air of the Abyss (owner, 2026-11-12: everywhere, not only near the middle; they move, and pass
+ * through nothing). It goes round a small circle and up and down, slower than a walk, and turns only around the vertical.
+ * Its whole path lies above everything that stands under it, and apart from the paths of the other cubes.
+ */
+struct FAbyssFloater_AF
+{
+	/** Middle of its path in cm. */
+	FVector Home = FVector::ZeroVector;
+
+	/** Half of its size in cm. */
+	FVector HalfSize = FVector(100.0f);
+
+	/** Radius of its circle and half of its way up and down (cm). */
+	float Orbit = 0.0f;
+	float Bob = 0.0f;
+
+	/** Where on its path it is at time 0 (radians), and seconds for one circle. */
+	float Phase = 0.0f;
+	float Period = 100.0f;
+
+	/** Its turn at time 0 (degrees). */
+	float Yaw = 0.0f;
+
+	/** Its place at a moment of the shared clock. */
+	AFTERFORM_API FTransform GetTransform(float Time) const;
+
+	/** Farthest any of its points gets from Home on the ground plane (cm). */
+	float GetReach() const { return Orbit + FVector2D(HalfSize.X, HalfSize.Y).Size(); }
+};
+
+/** One square of the endless far field (owner, 2026-11-12: the Abyss has no end): its blocks and the cubes in its air. */
+struct FAbyssChunk_AF
+{
+	/** The blocks of the far field in this square; none where the walkable field of the portals lies. */
+	TArray<FAbyssTower_AF> Blocks;
+
+	/** The cubes that hang over this square. */
+	TArray<FAbyssFloater_AF> Floaters;
+
+	/** Which of the looks its cubes wear (0..FloaterLooks - 1). */
+	int32 Look = 0;
 };
 
 /**
@@ -86,8 +140,8 @@ struct FAbyssLayout_AF
 	/** Middle of the landing block in cm. */
 	FVector2D LandingCenter = FVector2D::ZeroVector;
 
-	/** The far field to the horizon. */
-	TArray<FAbyssTower_AF> Towers;
+	/** The seed it was built from: the endless far field around it comes from the same seed, square by square. */
+	int32 Seed = 0;
 
 	/** The block under a point (cm), or INDEX_NONE over a hole or outside the field. */
 	AFTERFORM_API int32 FindBlockAt(const FVector2D& Where) const;
@@ -128,6 +182,26 @@ namespace AbyssGenerator_AF
 
 	/** Builds the place. Instability shifts the odds of dangerous portals. */
 	AFTERFORM_API FAbyssLayout_AF Build(int32 Seed, float Instability);
+
+	/** Side of one square of the endless far field: 24 cells, 120 m. */
+	static constexpr int32 ChunkCells = 24;
+	static constexpr float ChunkSize = ChunkCells * CellSize;
+
+	/** Number of looks (materials) the hanging cubes have. */
+	static constexpr int32 FloaterLooks = 5;
+
+	/** The square a point (cm) lies in. */
+	AFTERFORM_API FIntPoint GetChunkAt(const FVector2D& Where);
+
+	/**
+	 * One square of the far field, the same on every machine for one seed and built only when someone comes near (the field
+	 * has no end, so it is never built whole). Field is the walkable middle: the far blocks leave its ground alone, and the
+	 * hanging cubes stay above its blocks and portals.
+	 */
+	AFTERFORM_API FAbyssChunk_AF BuildChunk(const FAbyssLayout_AF& Field, const FIntPoint& Chunk);
+
+	/** Height of the land of the Abyss at a point (cm): its hills and tables, 0 at the landing. Blocks stand around it. */
+	AFTERFORM_API float GetLandHeight(int32 Seed, const FVector2D& Where);
 
 	/** Map of a dimension. */
 	AFTERFORM_API FString GetDimensionMap(int32 Dimension);

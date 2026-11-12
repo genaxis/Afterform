@@ -81,6 +81,12 @@ struct AFTERFORM_API FVoxelPoseInput_AF
 
 	/** The second jump in the air (a tuck with the legs cycling and an arm swing): progress 0..1 (negative = none). */
 	float AirJumpAlpha = -1.0f;
+
+	/**
+	 * A long fall through the open air (owner, 2026-11-12): the body lies on the wind, belly down, arms and legs spread wide.
+	 * The pose gives the limbs; the hero turns the whole body flat around its middle (AHeroCharacter_AF::UpdateBodyPose).
+	 */
+	bool bFreeFall = false;
 };
 
 /** A pose: target rotation of bones in the model's axes, plus root and pelvis offsets. */
@@ -134,6 +140,10 @@ namespace VoxelPose_AF
 
 	/** Length (seconds) of the second jump's motion. */
 	constexpr float AirJumpLength = 0.42f;
+
+	/** How far the hips come down when a character sits on a stone or kneels (cm, in the model's own size). */
+	constexpr float SitDrop = 110.0f;
+	constexpr float KneelDrop = 108.0f;
 
 	/** Vertical speed (cm/s) that counts as "fast" for the arc of a jump: the jump's own launch speed, about. */
 	constexpr float AirArcSpeed = 2000.0f;

@@ -7,14 +7,17 @@
 
 class AHeroCharacter_AF;
 class UInstancedStaticMeshComponent;
+class UMaterialInterface;
+class UStaticMesh;
 
 /**
- * Runs the Abyss of Broken Forms on L_Abyss (GDD 8.2, 10.2): the visual step and the activation of the generator.
- * Heroes arrive high above the place and fall: while they fall the floor assembles out of flying blocks and the field of the void's
- * blocks rises around it, they steer where to land, collision switches on when the last block is home, and the portals open.
- * After a dimension the team comes back here (2026-11-09): the floor already stands, the heroes step out of the portal they took,
- * that portal is dark, and a portal home stands in the middle. Only the seed crosses the network: every machine builds the same
- * floor from it (GDD 10.1).
+ * Runs the Abyss of Broken Forms on L_Abyss (GDD 8.2, 10.2): the visual step of the generator.
+ * Since 2026-11-12 (owner) the place stands ready when the heroes arrive: they fall from high above into a finished field, with no
+ * blocks flying together under them. The field of the portals is built whole; around it the far field has no end and is made
+ * square by square around the players (AbyssGenerator_AF::BuildChunk), near squares solid and with shadows, far ones only seen.
+ * Cubes hang in the air everywhere and drift; nothing of them passes through anything.
+ * After a dimension the team comes back here (2026-11-09): the heroes step out of the portal they took, that portal is dark, and a
+ * portal home stands in the middle. Only the seed crosses the network: every machine builds the same place from it (GDD 10.1).
  */
 UCLASS()
 class AFTERFORM_API AAbyssDirector_AF : public AActor
@@ -30,30 +33,50 @@ public:
 	/** The seed of this Abyss (0 until it is known). */
 	int32 GetSeed() const { return Seed; }
 
-	/** True once the floor stands and can be walked on. */
+	/** True once the field stands and can be walked on: from the moment the seed is known. */
 	bool IsAssembled() const { return bAssembled; }
 
 	/** The place this seed gives. */
 	const FAbyssLayout_AF& GetLayout() const { return Layout; }
 
-	/** The far blocks: the still ones (false) or the drifting ones (true); for tests. */
-	const UInstancedStaticMeshComponent* GetFarBlocks(bool bDrifting) const { return bDrifting ? DriftBlocks.Get() : DeepBlocks.Get(); }
+	/** Squares of the far field that stand now, and those of them that are solid. */
+	int32 GetChunkCount() const { return Chunks.Num(); }
+	int32 GetSolidChunkCount() const;
 
-	/** Seconds the floor takes to assemble: less than the fall, so a hero always lands on a finished floor. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Abyss", meta = (ClampMin = "0.5"))
-	float AssembleTime = 5.5f;
+	/** The square of the far field that stands at these coordinates, or null (tests). */
+	const FAbyssChunk_AF* FindChunk(const FIntPoint& Coordinates) const;
+
+	/** True when that square stands and is solid. */
+	bool IsChunkSolid(const FIntPoint& Coordinates) const;
+
+	/** The clock the drifting blocks and cubes move by: the server's, so they stand in the same places on every machine. */
+	float GetDriftTime() const;
+
+	/** Height above the landing (cm) from which the heroes fall in (owner, 2026-11-12: from higher). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Abyss", meta = (ClampMin = "1000"))
+	float ArrivalHeight = 75000.0f;
 
 	/** Fastest fall in cm/s: the fall lasts long enough to look around and steer. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Abyss", meta = (ClampMin = "100"))
-	float FallSpeed = 3800.0f;
+	float FallSpeed = 4600.0f;
 
-	/** A hero who has not landed and sinks this far under the floor (cm) is carried back up by a current of the void (no jump cut). */
+	/** A hero who sinks this far under the land of the place (cm) is set back on the nearest block. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Abyss", meta = (ClampMin = "100"))
-	float CatchDepth = 16000.0f;
+	float CatchDepth = 6500.0f;
 
-	/** Below this height over the floor (cm) a falling hero who is not over it drifts toward its nearest edge. */
+	/** Squares of the far field shown around a player (in squares of 120 m), and how many more before a far one is taken away. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Abyss", meta = (ClampMin = "1"))
+	int32 ViewChunks = 8;
+
+	/** Squares around a hero that are solid, around the camera that cast shadows, and that move their drifting blocks and cubes. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Abyss", meta = (ClampMin = "1"))
+	int32 SolidChunks = 1;
+
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Abyss", meta = (ClampMin = "0"))
-	float GuideHeight = 6000.0f;
+	int32 ShadowChunks = 1;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Abyss", meta = (ClampMin = "1"))
+	int32 MovingChunks = 3;
 
 	/** True when the team came back from a dimension (replicated with the seed). */
 	bool IsReturning() const { return bReturning; }
@@ -61,62 +84,60 @@ public:
 protected:
 	virtual void BeginPlay() override;
 
-	/** Stone blocks of the floor; collision switches on when they are home. */
+	/** Stone blocks of the field of the portals. */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Afterform|Abyss")
 	TObjectPtr<UInstancedStaticMeshComponent> StoneBlocks;
 
-	/** Blocks along the rims, with runic seams. */
+	/** The landing and the bases of the portals: the lighter stone. */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Afterform|Abyss")
 	TObjectPtr<UInstancedStaticMeshComponent> SeamBlocks;
 
-	/** Rock hanging under the floor (no collision). */
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Afterform|Abyss")
-	TObjectPtr<UInstancedStaticMeshComponent> RubbleBlocks;
-
-	/** The field of the void's blocks around the floor (solid once home, so nothing passes through them). */
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Afterform|Abyss")
-	TObjectPtr<UInstancedStaticMeshComponent> TowerBlocks;
-
-	/** The far field to the horizon: solid once home, like the floor (owner, 2026-11-09: every block that stands still can be stood on). */
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Afterform|Abyss")
-	TObjectPtr<UInstancedStaticMeshComponent> DeepBlocks;
-
-	/**
-	 * The far blocks that drift slowly up and down. Solid too (owner, 2026-11-09, second pass: "I can still pass through the far
-	 * blocks": they drift so slowly that they look still): a hero stands on one and rides it.
-	 */
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Afterform|Abyss")
-	TObjectPtr<UInstancedStaticMeshComponent> DriftBlocks;
-
 private:
-	/** One block on its way home. */
-	struct FBlockFlight
+	/** One square of the far field as it stands in the world. */
+	struct FChunkView
 	{
-		/** Where it starts. */
-		FTransform From;
+		/** What the generator gave. */
+		FAbyssChunk_AF Data;
 
-		/** Where it stays. */
-		FTransform To;
+		/** Its blocks and its cubes. */
+		TObjectPtr<UInstancedStaticMeshComponent> Blocks;
+		TObjectPtr<UInstancedStaticMeshComponent> Floaters;
 
-		/** Seconds after the start of the assembly when it leaves. */
-		float Delay = 0.0f;
+		/** Indices of its blocks that drift. */
+		TArray<int32> Drifting;
+
+		/** What it is now. */
+		bool bSolid = false;
+		bool bShadows = false;
 	};
 
-	/** The seed arrived: builds the blocks of this machine. */
+	/** The seed arrived: builds the field of this machine. */
 	UFUNCTION()
 	void OnRepSeed();
 
-	/** Creates all blocks at their starting places. */
-	void BuildBlocks();
+	/** Creates the blocks of the field of the portals, in their places and solid. */
+	void BuildField();
 
-	/** Moves the blocks of one component along their flights. */
-	void MoveBlocks(UInstancedStaticMeshComponent* Blocks, const TArray<FBlockFlight>& Flights, float Time);
+	/** Shows the squares of the far field around the players, takes away the far ones, and sets what each of them is. */
+	void UpdateChunks(bool bAllAtOnce);
+
+	/** Puts up one square. */
+	void AddChunk(const FIntPoint& Coordinates);
+
+	/** Takes one square away (its components wait to be used again). */
+	void RemoveChunk(const FIntPoint& Coordinates);
+
+	/** A component for blocks: a waiting one, or a new one. */
+	UInstancedStaticMeshComponent* TakeComponent();
+
+	/** Moves the drifting blocks and the cubes of the squares near the players. */
+	void MoveChunks();
 
 	/** Server: places the portals. */
 	void OpenPortals();
 
-	/** Server: keeps falling heroes steerable and slow, sees them land. */
-	void UpdateFallingHeroes(float DeltaSeconds);
+	/** Server: keeps falling heroes steerable and slow, sees them land, sets back those who went under the place. */
+	void UpdateHeroes(float DeltaSeconds);
 
 	/** Server: a hero back from a dimension steps out of the portal the team took. */
 	void PlaceReturningHero(AHeroCharacter_AF* Hero);
@@ -124,49 +145,46 @@ private:
 	/** Server: the portal home in the middle of the landing platform, for a team back from a dimension. */
 	void OpenWayHome();
 
-	/** True when a point (cm) is over a walkable cell. */
-	bool IsOverFloor(const FVector& Location) const;
-
-	/** Nearest walkable cell's middle (cm) to a point. */
-	FVector2D FindNearestFloor(const FVector& Location) const;
+	/** Where a hero who went under the place at this point is set down: just over the nearest block that stands still. */
+	FVector FindStandingPlace(const FVector& Location) const;
 
 	/** The seed of this Abyss. */
 	UPROPERTY(ReplicatedUsing = OnRepSeed)
 	int32 Seed = 0;
 
-	/** True when the team came back from a dimension: the floor stands at once. Arrives with the seed. */
+	/** True when the team came back from a dimension: the heroes step out of their portal. Arrives with the seed. */
 	UPROPERTY(Replicated)
 	bool bReturning = false;
-
-	/** Flights of the void's blocks. */
-	TArray<FBlockFlight> TowerFlights;
-
-	/** Flights of the far field's blocks. */
-	TArray<FBlockFlight> DeepFlights;
-
-	/** Flights of the far blocks that drift up and down once the field stands (DriftBlocks). */
-	TArray<FBlockFlight> DriftFlights;
-
-	/** Server: heroes whose fall has been given its first speed, so the fall from the Edge goes on without a stop. */
-	TSet<TWeakObjectPtr<AHeroCharacter_AF>> StartedHeroes;
 
 	/** The place this seed gives. */
 	FAbyssLayout_AF Layout;
 
-	/** Flights of the stone blocks. */
-	TArray<FBlockFlight> StoneFlights;
+	/** The squares of the far field that stand now. */
+	TMap<FIntPoint, FChunkView> Chunks;
 
-	/** Flights of the seam blocks. */
-	TArray<FBlockFlight> SeamFlights;
+	/** Components of squares taken away, waiting to be used again. */
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<UInstancedStaticMeshComponent>> SpareComponents;
 
-	/** Flights of the rock below. */
-	TArray<FBlockFlight> RubbleFlights;
+	/** Every component made for the far field (kept from the garbage collector). */
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<UInstancedStaticMeshComponent>> ChunkComponents;
 
-	/** Game time when the assembly started. */
-	float AssembleStart = -1.0f;
+	/** The mesh of every block, and the materials of the far blocks and of the cubes. */
+	UPROPERTY(Transient)
+	TObjectPtr<UStaticMesh> BlockMesh;
 
-	/** True once the floor stands. */
+	UPROPERTY(Transient)
+	TObjectPtr<UMaterialInterface> FarMaterial;
+
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<UMaterialInterface>> FloaterMaterials;
+
+	/** True once the field stands. */
 	bool bAssembled = false;
+
+	/** Server: heroes whose fall has begun from its height. */
+	TSet<TWeakObjectPtr<AHeroCharacter_AF>> StartedHeroes;
 
 	/** Server: heroes that have landed. */
 	TSet<TWeakObjectPtr<AHeroCharacter_AF>> LandedHeroes;

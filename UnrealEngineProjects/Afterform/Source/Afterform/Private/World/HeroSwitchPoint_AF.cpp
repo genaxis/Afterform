@@ -3,6 +3,9 @@
 #include "Animation/AnimSequence.h"
 #include "Characters/CharacterData_AF.h"
 #include "Characters/HeroCharacter_AF.h"
+#include "Characters/VoxelAnimator_AF.h"
+#include "Components/PoseableMeshComponent.h"
+#include "World/ImpactBurst_AF.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Core/GameMode_AF.h"
@@ -46,6 +49,20 @@ AHeroSwitchPoint_AF::AHeroSwitchPoint_AF()
 	StaticShellMesh->SetRelativeLocation(FVector(0.0f, 0.0f, 150.0f));
 	StaticShellMesh->SetVisibility(false);
 
+	// A resident: the same body and animator a hero has, so it carries its weapons and breathes.
+	ResidentBody = CreateDefaultSubobject<UPoseableMeshComponent>(TEXT("ResidentBody"));
+	ResidentBody->SetupAttachment(RootComponent);
+	ResidentBody->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	ResidentBody->SetCanEverAffectNavigation(false);
+	ResidentBody->SetRelativeRotation(FRotator(0.0f, -90.0f, 0.0f));
+	ResidentBody->SetVisibility(false);
+	ResidentAnimator = CreateDefaultSubobject<UVoxelAnimator_AF>(TEXT("ResidentAnimator"));
+	SeatMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("SeatMesh"));
+	SeatMesh->SetupAttachment(RootComponent);
+	SeatMesh->SetCanEverAffectNavigation(false);
+	SeatMesh->SetVisibility(false);
+	SeatMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> CylinderMesh(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> CubeMesh(TEXT("/Engine/BasicShapes/Cube.Cube"));
 	static ConstructorHelpers::FObjectFinder<UMaterialInterface> BasicMaterial(TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
@@ -56,6 +73,7 @@ AHeroSwitchPoint_AF::AHeroSwitchPoint_AF()
 	if (CubeMesh.Succeeded())
 	{
 		CrystalMesh->SetStaticMesh(CubeMesh.Object);
+		SeatMesh->SetStaticMesh(CubeMesh.Object);
 	}
 	if (BasicMaterial.Succeeded())
 	{
@@ -90,9 +108,46 @@ void AHeroSwitchPoint_AF::BeginPlay()
 		CrystalMesh->SetMaterial(0, GlowMaterial);
 	}
 
-	if (bShowShell)
+	if (bResident)
+	{
+		SetupResident();
+	}
+	else if (bShowShell)
 	{
 		SetupShell();
+	}
+}
+
+void AHeroSwitchPoint_AF::SetupResident()
+{
+	BaseMesh->SetVisibility(false);
+	BaseMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	CrystalMesh->SetVisibility(false);
+	const AHeroCharacter_AF* Hero = HeroClass ? HeroClass->GetDefaultObject<AHeroCharacter_AF>() : nullptr;
+	const UHeroData_AF* Data = Hero ? Hero->GetHeroData() : nullptr;
+	if (!Data || !Data->BodyModel)
+	{
+		return;
+	}
+	ResidentAnimator->Setup(ResidentBody, Data->BodyModel, Data->PoseStyle, Data->Weapons, Data->Animations, 600.0f);
+	ResidentBody->SetVisibility(true);
+	if (!RestPose.IsNone())
+	{
+		// A held pose: the clip ends in it and the animator keeps it for as long as the place stands.
+		ResidentAnimator->PlayMotion(RestPose, 1.0e9f, true);
+	}
+	if (RestPose == VoxelClips_AF::HubSit)
+	{
+		// The stone under a sitting hero: its top where the hips came down to.
+		const float SeatHeight = 105.0f;
+		SeatMesh->SetRelativeScale3D(FVector(1.5f, 1.7f, SeatHeight / 100.0f));
+		SeatMesh->SetRelativeLocation(FVector(-70.0f, 0.0f, SeatHeight * 0.5f));
+		SeatMesh->SetVisibility(true);
+		SeatMesh->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+		if (UMaterialInterface* Stone = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Afterform/Materials/MI_BetweenStone.MI_BetweenStone")))
+		{
+			SeatMesh->SetMaterial(0, Stone);
+		}
 	}
 }
 
@@ -156,8 +211,24 @@ void AHeroSwitchPoint_AF::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 
-	// The crystal spins and bobs so the pedestal reads as interactive.
 	const float Time = GetWorld()->GetTimeSeconds();
+	if (bResident)
+	{
+		// A hero somebody wears is not at its place (on every machine: it follows from who plays whom).
+		bool bWorn = false;
+		for (TActorIterator<AHeroCharacter_AF> It(GetWorld()); HeroClass && It; ++It)
+		{
+			bWorn |= It->IsA(HeroClass);
+		}
+		if (bWorn != bTaken)
+		{
+			bTaken = bWorn;
+			ResidentBody->SetVisibility(!bTaken);
+			ResidentAnimator->SetWeaponsVisible(!bTaken);
+		}
+	}
+
+	// The crystal spins and bobs so the pedestal reads as interactive.
 	CrystalMesh->SetRelativeRotation(FRotator(45.0f, Time * 60.0f, 45.0f));
 	CrystalMesh->SetRelativeLocation(FVector(0.0f, 0.0f, 600.0f + 45.0f * FMath::Sin(Time * 2.0f)));
 
@@ -175,11 +246,25 @@ void AHeroSwitchPoint_AF::Tick(float DeltaSeconds)
 	for (TActorIterator<AHeroCharacter_AF> It(GetWorld()); It; ++It)
 	{
 		AHeroCharacter_AF* Hero = *It;
-		if (Hero && Hero->IsInteractHeld() && !Hero->IsA(HeroClass)
+		if (Hero && !bTaken && Hero->IsInteractHeld() && !Hero->IsA(HeroClass)
 			&& FVector::Dist2D(Hero->GetActorLocation(), GetActorLocation()) <= UseRadius)
 		{
 			NextAttemptTime = Time + 1.5f;
-			GameMode->SwitchHero(Hero, HeroClass);
+			const FVector Left = Hero->GetActorLocation();
+			AHeroCharacter_AF* Entered = GameMode->SwitchHero(Hero, HeroClass);
+			if (bResident && Entered)
+			{
+				// The player goes into the resident: the soul leaves the old body in a burst of light and wakes where the
+				// new one rested, facing the way it faced. The old body is back at its own place by the next frame.
+				const FVector Wake = GetActorLocation() + FVector(0.0f, 0.0f, Entered->GetSimpleCollisionHalfHeight() + 20.0f);
+				Entered->SetActorLocationAndRotation(Wake, GetActorRotation(), false, nullptr, ETeleportType::TeleportPhysics);
+				if (AController* Controller = Entered->GetController())
+				{
+					Controller->SetControlRotation(GetActorRotation());
+				}
+				AImpactBurst_AF::Spawn(GetWorld(), Left, FVector::UpVector, CrystalColor, 22, 60.0f, 1500.0f);
+				AImpactBurst_AF::Spawn(GetWorld(), Wake, FVector::UpVector, CrystalColor, 30, 70.0f, 1900.0f);
+			}
 
 			// The hero list just changed; check again next frame.
 			break;
