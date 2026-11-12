@@ -124,6 +124,9 @@ private:
 	bool bNear = false;
 	bool bInteractWasHeld = false;
 
+	/** Which of the view's keys were down last frame (bits: left, right, back, near). */
+	uint8 ViewKeysHeld = 0;
+
 	/** Colors every crystal by the state of its node. */
 	void UpdateLook(float Now);
 

@@ -24,8 +24,8 @@ namespace VoidMist_AF
 	/** The top of the mist stands this far over the top of the map's fall zone (cm). */
 	static constexpr float OverFallZone = 120.0f;
 
-	/** In the Abyss: under the lowest valleys of its land, over the bottoms of its lowest blocks (cm). */
-	static constexpr float AbyssLevel = -4600.0f;
+	/** In the Abyss: under the bottoms of its lowest blocks (cm); at -46 m it lay among the blocks, too high (owner, 2026-11-12). */
+	static constexpr float AbyssLevel = -9500.0f;
 
 	/** The color of a mist where the map has no fog. */
 	static const FLinearColor PlainColor(0.045f, 0.055f, 0.075f);

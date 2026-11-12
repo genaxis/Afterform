@@ -124,6 +124,12 @@ private:
 	/** True once a dive has started (the Edge may report several heroes). */
 	bool bDiving = false;
 
+public:
+	/** True from the moment a map change was started (the jump into the Well, a portal): nothing sets a hero back any more. */
+	bool IsLeavingMap() const { return bDiving; }
+
+private:
+
 	/** True when the attempt that just ended was a real run: the defeat leads home. */
 	bool bDefeatGoesHome = false;
 

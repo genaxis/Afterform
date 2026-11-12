@@ -91,7 +91,7 @@ void AHeroSwitchPoint_AF::BeginPlay()
 	// drop them too (owner's co-op test of 2026-11-07: the guest saw pedestals in the dimensions).
 	const URunSubsystem_AF* Run = URunSubsystem_AF::Get(this);
 	const bool bInRun = (Run && Run->IsAttemptRunning()) || GetNetMode() == NM_Client || !GIsEditor;
-	if (!bShowShell && bInRun)
+	if (!ShowsShell() && bInRun)
 	{
 		Destroy();
 		return;

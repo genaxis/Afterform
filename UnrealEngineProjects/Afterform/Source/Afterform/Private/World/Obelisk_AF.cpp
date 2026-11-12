@@ -322,9 +322,13 @@ void AObelisk_AF::TurnHero(int32 Step)
 			Heroes.AddUnique(Hero->GetHeroData()->DisplayName.BuildSourceString());
 		}
 	}
+	// A place without resting heroes (a test map): every hero that has a tree.
 	if (Heroes.Num() == 0)
 	{
-		return;
+		for (const ObeliskLook_AF::FTreeStyle& Style : ObeliskLook_AF::Styles)
+		{
+			Heroes.Add(Style.Hero);
+		}
 	}
 	Heroes.Sort();
 	const int32 Now = FMath::Max(Heroes.IndexOfByKey(ShownHero), 0);
@@ -362,16 +366,20 @@ void AObelisk_AF::UpdateView(AHeroCharacter_AF* Hero, float DeltaSeconds)
 	}
 
 	// Keys of the view (the hero does not walk while looking).
-	const auto Pressed = [Controller](std::initializer_list<FKey> Keys)
+	uint8 KeysNow = 0;
+	const uint8 KeysBefore = ViewKeysHeld;
+	int32 KeyBit = 0;
+	const auto Pressed = [Controller, &KeysNow, KeysBefore, &KeyBit](std::initializer_list<FKey> Keys)
 	{
+		const uint8 Bit = uint8(1 << KeyBit++);
 		for (const FKey& Key : Keys)
 		{
-			if (Controller->WasInputKeyJustPressed(Key))
+			if (Controller->IsInputKeyDown(Key))
 			{
-				return true;
+				KeysNow |= Bit;
 			}
 		}
-		return false;
+		return (KeysNow & Bit) != 0 && (KeysBefore & Bit) == 0;
 	};
 	if (Pressed({ EKeys::A, EKeys::Left, EKeys::Gamepad_DPad_Left, EKeys::Gamepad_LeftShoulder }))
 	{
@@ -389,6 +397,7 @@ void AObelisk_AF::UpdateView(AHeroCharacter_AF* Hero, float DeltaSeconds)
 	{
 		bOverview = false;
 	}
+	ViewKeysHeld = KeysNow;
 }
 
 void AObelisk_AF::UpdateLook(float Now)
