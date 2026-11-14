@@ -38,3 +38,6 @@ Build/Windows/FileOpenOrder/
 .git/
 .gitignore
 .gitattributes
+
+# Perforce settings of this computer (workspace for commands run inside the project folder)
+.p4config

@@ -9,6 +9,7 @@ and no script holds a path of one computer.
   ASSETS_EXPORT  art that is ready for the game
   DOCUMENTS      documents: <language>/<kind>/<file>; languages Eng and Rus, kinds Word, Excel, Text, Markdown
   GLOSSARY       the one file of both languages: every name in English and Russian
+  OBSIDIAN_VAULT the Obsidian vault, the main home of the GDD (outside the project folder)
 
 A script reaches this file after  sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))).
 """
@@ -23,6 +24,9 @@ ASSETS_SOURCE = os.path.join(ASSETS, "Source")
 ASSETS_EXPORT = os.path.join(ASSETS, "Export")
 DOCUMENTS = os.path.join(ROOT, "Documents")
 GLOSSARY = os.path.join(DOCUMENTS, "Afterform_Glossary.xlsx")
+# The Obsidian vault: the main home of the GDD since 2026-11-14 (Markdown notes, outside the project folder).
+# The environment variable AFTERFORM_OBSIDIAN points elsewhere on another computer.
+OBSIDIAN_VAULT = os.environ.get("AFTERFORM_OBSIDIAN", r"D:\Personal\Artem\Obsidian_Vaults\GDD_Afterform")
 
 
 def document(language, kind, name):
