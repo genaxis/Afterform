@@ -449,6 +449,13 @@ namespace MenuSettings_AF
 	/** Start of the game: the picture is drawn at its full resolution whatever the quality level (owner, 2026-11-12: "soapy picture"). */
 	AFTERFORM_API void KeepPictureSharp();
 
+	/**
+	 * First start on a computer: the quality level is chosen by a short measurement of its processor and graphics card, so a
+	 * weak computer does not begin at Epic (owner's co-op test of 2026-11-14: very few frames there until the level was
+	 * lowered by hand). Runs once; the player's own choice in the settings stays afterwards.
+	 */
+	AFTERFORM_API void FitQualityOnce();
+
 	/** What a setting does, in plain words (owner, 2026-11-12: every setting explains itself under Left Alt). */
 	AFTERFORM_API FText GetHelp(EMenuCommand_AF Setting);
 

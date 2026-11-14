@@ -142,16 +142,33 @@ struct FOffer_AF
 };
 
 /** One row of the rarity table: weights of the five rarities and the chance of the cursed slot, in percent (ECONOMY 19.6). */
+USTRUCT(BlueprintType)
 struct FRarityOdds_AF
 {
-	/** Weights of the rarities. */
+	GENERATED_BODY()
+
+	/** Weight of the Common rarity. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Economy", meta = (ClampMin = "0"))
 	int32 Common = 0;
+
+	/** Weight of the Uncommon rarity. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Economy", meta = (ClampMin = "0"))
 	int32 Uncommon = 0;
+
+	/** Weight of the Rare rarity. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Economy", meta = (ClampMin = "0"))
 	int32 Rare = 0;
+
+	/** Weight of the Epic rarity. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Economy", meta = (ClampMin = "0"))
 	int32 Epic = 0;
+
+	/** Weight of the Legendary rarity. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Economy", meta = (ClampMin = "0"))
 	int32 Legendary = 0;
 
 	/** Chance that the option is cursed. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Economy", meta = (ClampMin = "0", ClampMax = "100"))
 	int32 Cursed = 0;
 };
 

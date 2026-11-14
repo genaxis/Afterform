@@ -1,9 +1,9 @@
 """
 Copies the GDD from Word into the Obsidian vault as Markdown notes, one note per chapter, in both languages.
 
-Since 2026-11-14 the Obsidian vault is the main home of the GDD (the owner's decision); the Word files stay as copies.
-This script made the first notes from Word. Run it again only when the vault must be rebuilt from Word: it overwrites
-the chapter notes it wrote (files in GDD/Rus and GDD/Eng) and the index note, and touches nothing else in the vault.
+Since 2026-11-14 the Obsidian vault is the home of the GDD and the Word files are not updated any more (the owner's
+decisions). This script made the first notes from Word and is history: DO NOT RUN IT, it overwrites the chapter notes
+(files in GDD/Rus and GDD/Eng) and the index note with the old Word text.
 
   python -I -X utf8 Utilities/GddToObsidian.py            write both languages
   python -I -X utf8 Utilities/GddToObsidian.py Rus        write one language

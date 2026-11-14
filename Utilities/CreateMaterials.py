@@ -80,6 +80,10 @@ def fresh_material(name):
     else:
         material = asset_tools.create_asset(name, MATERIALS, unreal.Material, unreal.MaterialFactoryNew())
     material.set_editor_property("used_with_instanced_static_meshes", True)
+    # The blocks of the world are drawn by Nanite (SM_Block): without this flag a built game cannot make the shader and
+    # writes "missing usage flag Nanite" for every instance of the master (found in the logs of Builds 173-175). Only the
+    # solid master: Nanite draws nothing see-through.
+    material.set_editor_property("used_with_nanite", name == "M_Surface")
     return material
 
 

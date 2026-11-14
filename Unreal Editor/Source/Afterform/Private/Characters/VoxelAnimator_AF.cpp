@@ -398,6 +398,31 @@ void UVoxelAnimator_AF::PlayMotion(FName Clip, float Duration, bool bHoldLastFra
 	HitElapsed = -1.0f;
 }
 
+bool UVoxelAnimator_AF::IsPosed() const
+{
+	for (int32 Index = 0; bHasModel && Index < CurrentPose.Num() && Index < ReferencePose.Num(); ++Index)
+	{
+		if (CurrentPose[Index].GetRotation().AngularDistance(ReferencePose[Index].GetRotation()) > FMath::DegreesToRadians(3.0f))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+FString UVoxelAnimator_AF::Describe() const
+{
+	// How far (degrees) a few telling bones are turned from the rest pose of the model.
+	const auto Turned = [this](const TCHAR* Bone)
+	{
+		const int32 Index = Body ? Body->GetBoneIndex(FName(Bone)) : INDEX_NONE;
+		return CurrentPose.IsValidIndex(Index) ? FMath::RadiansToDegrees(CurrentPose[Index].GetRotation().AngularDistance(ReferencePose[Index].GetRotation())) : -1.0f;
+	};
+	return FString::Printf(TEXT("model %d, bones %d of %d, clips %d, motion %s at %.2f s (clip %d, weight %.2f), arms %.0f %.0f, thighs %.0f %.0f"), bHasModel ? 1 : 0,
+		Body ? Body->BoneSpaceTransforms.Num() : 0, ReferencePose.Num(), Clips.Num(), *Motion.ToString(), MotionElapsed, FindClip(Motion) ? 1 : 0, MotionWeight,
+		Turned(TEXT("upperarm_l")), Turned(TEXT("upperarm_r")), Turned(TEXT("thigh_l")), Turned(TEXT("thigh_r")));
+}
+
 void UVoxelAnimator_AF::PlayHitReaction(bool bHeavy)
 {
 	// The windup of an enemy's attack must stay readable, and a skill motion is not interrupted.
@@ -434,12 +459,9 @@ void UVoxelAnimator_AF::GatherInput(float DeltaTime, FVoxelPoseInput_AF& In)
 	In.Style = Style;
 	IdleTime += DeltaTime;
 	In.Time = IdleTime;
-	if (!Character)
-	{
-		return;
-	}
 
-	// One-shot timers.
+	// One-shot timers. They run for every owner: a resident of the Interworld is not a character, and while its motion
+	// timer stood still it stayed in the first frame of its resting clip, upright with the arms out (owner, 2026-11-14).
 	if (SwingDuration > 0.0f)
 	{
 		SwingElapsed += DeltaTime;
@@ -479,6 +501,10 @@ void UVoxelAnimator_AF::GatherInput(float DeltaTime, FVoxelPoseInput_AF& In)
 		{
 			LandElapsed = -1.0f;
 		}
+	}
+	if (!Character)
+	{
+		return;
 	}
 	auto Track = [DeltaTime](bool bActive, float& Timer)
 	{

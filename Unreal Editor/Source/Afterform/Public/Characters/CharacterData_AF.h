@@ -9,6 +9,7 @@
 
 class UAnimSequence;
 class UEnemyData_AF;
+class UMaterialInterface;
 class USkeletalMesh;
 class UStaticMesh;
 
@@ -366,6 +367,68 @@ struct AFTERFORM_API FBossPhase_AF
 	float ShardChargeTime = 6.0f;
 };
 
+/** What crowns a hero's Return Tree. */
+UENUM(BlueprintType)
+enum class ETreeCrown_AF : uint8
+{
+	/** Nothing. */
+	None,
+
+	/** A ring of stones around the top. */
+	Ring,
+
+	/** Blades standing up. */
+	Blades,
+
+	/** Strands hanging down. */
+	Strands,
+
+	/** A cap of slabs. */
+	Cap
+};
+
+/**
+ * The look of a hero's Return Tree at the Obelisk (GDD 18.1; owner, 2026-11-12: every hero's tree has its own model).
+ * AObelisk_AF builds the tree of blocks from these numbers.
+ */
+USTRUCT(BlueprintType)
+struct FTreeLook_AF
+{
+	GENERATED_BODY()
+
+	/** Stone of the trunk, the roots and the boughs. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Tree")
+	TObjectPtr<UMaterialInterface> Trunk;
+
+	/** Stone of the tree's marks: the tips of the boughs and the crown. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Tree")
+	TObjectPtr<UMaterialInterface> Marks;
+
+	/** Height of the trunk (cm). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Tree", meta = (ClampMin = "500.0"))
+	float Height = 2300.0f;
+
+	/** Thickness of the trunk at its foot (cm). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Tree", meta = (ClampMin = "50.0"))
+	float Girth = 300.0f;
+
+	/** How far the trunk winds around the upright at its top (cm). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Tree", meta = (ClampMin = "0.0"))
+	float Wind = 0.0f;
+
+	/** How much the trunk leans: cm sideways for every cm of height. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Tree", meta = (ClampMin = "0.0"))
+	float Lean = 0.0f;
+
+	/** How the boughs rise (1) or stay level (0) on their way out. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Tree", meta = (ClampMin = "0.0"))
+	float Rise = 0.55f;
+
+	/** What crowns the tree. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Tree")
+	ETreeCrown_AF Crown = ETreeCrown_AF::None;
+};
+
 /**
  * Data of one playable hero (GDD 12): name, role, resource, attributes and ability sets.
  * One asset per hero, for example DA_Hero_Hans.
@@ -415,6 +478,10 @@ public:
 	/** Placeholder body color until the voxel model is imported. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Afterform|Hero")
 	FLinearColor BodyColor = FLinearColor(0.2f, 0.55f, 0.6f);
+
+	/** The look of the hero's Return Tree at the Obelisk. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Afterform|Hero")
+	FTreeLook_AF TreeLook;
 
 	/** Starting attributes. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Afterform|Hero")

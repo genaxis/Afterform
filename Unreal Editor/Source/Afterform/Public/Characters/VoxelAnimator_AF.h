@@ -281,6 +281,15 @@ public:
 	 */
 	void PlayMotion(FName Clip, float Duration, bool bHoldLastFrame = false);
 
+	/** Seconds the current motion has played (0 when none plays): a held pose is reached once this passes the clip's length. */
+	float GetMotionTime() const { return MotionDuration > 0.0f ? MotionElapsed : 0.0f; }
+
+	/** True when a model is set up and some bone is turned away from the model's rest pose (the T-pose): the body is posed. */
+	bool IsPosed() const;
+
+	/** What the animator is doing, in one line (for tests and logs). */
+	FString Describe() const;
+
 	/**
 	 * A hit landed on this character: a flinch of the upper body, or a stagger with a step back when bHeavy. Added on top
 	 * of whatever the body does. Never during an enemy's attack windup (the telegraph must stay readable) or a skill motion.

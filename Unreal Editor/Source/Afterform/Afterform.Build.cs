@@ -38,7 +38,8 @@ public class Afterform : ModuleRules
 			"OnlineSubsystem",
 			"OnlineSubsystemUtils",
 			"Sockets",
-			"ApplicationCore"
+			"ApplicationCore",
+			"AssetRegistry"
 		});
 
 		// Editor-only: Play In Editor automation tests and imported art checks (Private/Tests).
@@ -47,7 +48,6 @@ public class Afterform : ModuleRules
 			PrivateDependencyModuleNames.AddRange(new[]
 			{
 				"UnrealEd",
-				"AssetRegistry",
 				"MeshDescription",
 				"StaticMeshDescription",
 				"RHI"

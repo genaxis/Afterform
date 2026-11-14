@@ -187,8 +187,10 @@ void AImmersionEdge_AF::Tick(float DeltaSeconds)
 			Jumpers.Add(*It);
 			++Ready;
 		}
-		else if (ReadyArea.IsInside(Where))
+		else if (ReadyArea.IsInside(Where) || (Where.Z > Area.Min.Z && Area.IsInsideXY(Where)))
 		{
+			// Standing by the Well, or already on the way down over it (the air between the two boxes counts too: a second
+			// jumper caught there sent the first one back).
 			++Ready;
 		}
 	}
@@ -215,7 +217,7 @@ void AImmersionEdge_AF::Tick(float DeltaSeconds)
 		Hero->GetCharacterMovement()->StopMovementImmediately();
 		Hero->TeleportTo(WaitSpot, Hero->GetActorRotation(), false, true);
 	}
-	GameMode->BroadcastMessage(FText::Format(NSLOCTEXT("Afterform", "EdgeNotReady", "The team is not at the Edge yet: {0} of {1}. Everyone stands at the end of the bridge, then jump."),
+	GameMode->BroadcastMessage(FText::Format(NSLOCTEXT("Afterform", "EdgeNotReady", "The team is not at the Well yet: {0} of {1}. Everyone stands by the Well, then jump."),
 		FText::AsNumber(Ready - Jumpers.Num()), FText::AsNumber(Total)), 4.0f);
 	LastReady = Ready - Jumpers.Num();
 }
@@ -233,7 +235,7 @@ void AImmersionEdge_AF::NoteReady(int32 Ready, int32 Total)
 	{
 		return;
 	}
-	const FText Line = Ready >= Total ? NSLOCTEXT("Afterform", "EdgeAllReady", "Everyone is at the Edge: jump to begin the attempt.")
-		: FText::Format(NSLOCTEXT("Afterform", "EdgeWaiting", "At the Edge: {0} of {1}. The jump opens when everyone stands here."), FText::AsNumber(Ready), FText::AsNumber(Total));
+	const FText Line = Ready >= Total ? NSLOCTEXT("Afterform", "EdgeAllReady", "Everyone is at the Well: jump in to begin the attempt.")
+		: FText::Format(NSLOCTEXT("Afterform", "EdgeWaiting", "At the Well: {0} of {1}. The jump opens when everyone stands here."), FText::AsNumber(Ready), FText::AsNumber(Total));
 	GameMode->BroadcastMessage(Line, 4.0f);
 }

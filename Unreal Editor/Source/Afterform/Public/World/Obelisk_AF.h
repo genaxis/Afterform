@@ -15,7 +15,7 @@ class UStaticMeshComponent;
  * The Return Tree at the Obelisk of Return (GDD 8.1, 18.1): the nodes of the local player's hero float around the Obelisk as crystals,
  * one ray per branch, the deeper levels farther out. Walk up to a crystal to read its card, hold F to return the node with the bank.
  * Since 2026-11-12 (owner) the place is a tree in three dimensions: a trunk and five boughs of stone blocks, one bough to a branch
- * of the tree, the crystals hanging along the boughs; every hero has a tree of its own shape and stone (ObeliskLook_AF::Styles).
+ * of the tree, the crystals hanging along the boughs; every hero has a tree of its own shape and stone (UHeroData_AF::TreeLook).
  * It stands as the tree of the hero the player wears. Press Interact near the trunk to look at it through its own camera: the
  * view turns around the tree with the look, the crystal in the middle of the view is read and returned by holding Interact,
  * A / D show the trees of the other heroes (their nodes can be returned too), S steps back to see the whole tree, W comes near

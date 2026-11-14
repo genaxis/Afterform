@@ -51,6 +51,15 @@ public:
 	/** The pose the resident rests in (a clip of VoxelClips_AF; none = it stands as heroes stand). */
 	FName GetRestPose() const { return RestPose; }
 
+	/** Seconds the resident has been going into its resting pose (0 = it has not moved out of its first frame). */
+	float GetRestTime() const;
+
+	/** True when the resident's body is posed (not in the rest pose of its model). */
+	bool IsResidentPosed() const;
+
+	/** What the resident's animator is doing, in one line (for tests and logs). */
+	FString DescribeResident() const;
+
 protected:
 	virtual void BeginPlay() override;
 

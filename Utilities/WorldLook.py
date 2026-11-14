@@ -7,7 +7,8 @@ Makes:
                                         ordinary meshes they overflowed the shadows' queue (the on-screen warning "Non-Nanite
                                         Marking Job Queue overflow"). AAbyssDirector_AF uses it for every block.
   /Game/Afterform/Materials/M_VoidMist  the mist under every place (AVoidMist_AF): see MIST_CODE.
-Safe to run again: both are rebuilt in place.
+Also lets the solid master M_Surface be drawn by Nanite (the blocks use its instances).
+Safe to run again: all of it is rebuilt in place.
 """
 
 import unreal
@@ -114,8 +115,22 @@ def create_mist():
     return material
 
 
+def allow_nanite():
+    """The solid master may be drawn by Nanite (the blocks are): the flag CreateMaterials.py gives a new M_Surface, for the one that exists."""
+    material = unreal.load_asset(MATERIALS + "/M_Surface")
+    if not material:
+        log("M_Surface is not made yet: run CreateMaterials.py first")
+        return
+    if not material.get_editor_property("used_with_nanite"):
+        material.set_editor_property("used_with_nanite", True)
+        graph.recompile_material(material)
+        asset_library.save_loaded_asset(material)
+    log("M_Surface (used with Nanite %s)" % material.get_editor_property("used_with_nanite"))
+
+
 def main():
     create_block()
+    allow_nanite()
     create_mist()
     log("Done")
 

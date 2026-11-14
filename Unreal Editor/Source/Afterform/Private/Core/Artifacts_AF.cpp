@@ -7,6 +7,8 @@
 #include "Characters/HeroCharacter_AF.h"
 #include "Core/GameplayTags_AF.h"
 #include "Core/PlayerState_AF.h"
+#include "Data/EconomyData_AF.h"
+#include "Data/GameData_AF.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "Math/RandomStream.h"
@@ -98,80 +100,46 @@ bool Artifacts_AF::HeroHas(const AHeroCharacter_AF* Hero, EArtifact_AF Artifact)
 	return Player && Player->HasArtifact(Artifact);
 }
 
-FWallet_AF Artifacts_AF::RollEnemyReward(const AEnemyCharacter_AF* Enemy)
+namespace ArtifactRolls_AF
 {
-	FWallet_AF Reward;
-	if (!Enemy || Enemy->IsDecoy())
+	/** Rolls one row of the reward table (UEconomyData_AF). */
+	static FWallet_AF RollRow(const FRewardRow_AF& Row)
 	{
+		FWallet_AF Reward;
+		if (FMath::FRand() >= Row.Chance)
+		{
+			return Reward;
+		}
+		Reward.Echoes = FMath::RandRange(Row.EchoesMin, Row.EchoesMax);
+		Reward.Memories = FMath::FRand() < Row.MemoriesChance ? FMath::RandRange(Row.MemoriesMin, Row.MemoriesMax) : 0;
+		Reward.Sparks = Row.Sparks + (FMath::FRand() < Row.ExtraSparkChance ? 1 : 0);
+		Reward.Seals = FMath::FRand() < Row.SealsChance ? FMath::RandRange(Row.SealsMin, Row.SealsMax) : 0;
 		return Reward;
 	}
+}
+
+FWallet_AF Artifacts_AF::RollEnemyReward(const AEnemyCharacter_AF* Enemy)
+{
+	if (!Enemy || Enemy->IsDecoy())
+	{
+		return FWallet_AF();
+	}
+	// The numbers are data (DA_Economy); the logic only decides which row an enemy reads.
 	const EEnemyRole_AF Role = Enemy->GetRole();
-	if (Role == EEnemyRole_AF::Guardian)
-	{
-		Reward.Echoes = FMath::RandRange(500, 750);
-		Reward.Memories = FMath::RandRange(4, 5);
-		Reward.Sparks = 2;
-		Reward.Seals = FMath::RandRange(8, 12);
-	}
-	else if (Role == EEnemyRole_AF::Boss)
-	{
-		Reward.Echoes = FMath::RandRange(350, 500);
-		Reward.Memories = 3;
-		Reward.Sparks = 1 + (FMath::FRand() < 0.35f ? 1 : 0);
-		Reward.Seals = FMath::RandRange(3, 6);
-	}
-	else if (Role == EEnemyRole_AF::MiniBoss)
-	{
-		Reward.Echoes = FMath::RandRange(220, 320);
-		Reward.Memories = 2;
-		Reward.Sparks = FMath::FRand() < 0.6f ? 1 : 0;
-		Reward.Seals = FMath::FRand() < 0.2f ? FMath::RandRange(1, 2) : 0;
-	}
-	else if (IsElite(Enemy))
-	{
-		Reward.Echoes = FMath::RandRange(45, 70);
-		Reward.Memories = FMath::FRand() < 0.25f ? 1 : 0;
-		Reward.Sparks = FMath::FRand() < 0.08f ? 1 : 0;
-	}
-	else if (FMath::FRand() < 0.12f)
-	{
-		Reward.Echoes = FMath::RandRange(3, 7);
-	}
-	return Reward;
+	const ERewardSource_AF Source = Role == EEnemyRole_AF::Guardian ? ERewardSource_AF::Guardian : Role == EEnemyRole_AF::Boss ? ERewardSource_AF::Boss
+		: Role == EEnemyRole_AF::MiniBoss ? ERewardSource_AF::MiniBoss : IsElite(Enemy) ? ERewardSource_AF::Elite : ERewardSource_AF::Common;
+	return ArtifactRolls_AF::RollRow(GameData_AF::GetEconomy()->FindReward(Source));
 }
 
 FWallet_AF Artifacts_AF::RollGoalReward()
 {
-	FWallet_AF Reward;
-	Reward.Echoes = FMath::RandRange(100, 180);
-	Reward.Memories = FMath::RandRange(1, 2);
-	Reward.Sparks = FMath::FRand() < 0.15f ? 1 : 0;
-	return Reward;
+	return ArtifactRolls_AF::RollRow(GameData_AF::GetEconomy()->FindReward(ERewardSource_AF::Goal));
 }
 
 FRarityOdds_AF Artifacts_AF::GetGoalOdds(EPortalType_AF Portal, bool bBoss, bool bPerfectTempo)
 {
-	if (bBoss)
-	{
-		return { 0, 10, 45, 35, 10, 10 };
-	}
-	if (bPerfectTempo)
-	{
-		return { 0, 15, 50, 28, 7, 5 };
-	}
-	switch (Portal)
-	{
-	case EPortalType_AF::Elite:
-		return { 10, 35, 42, 12, 1, 8 };
-	case EPortalType_AF::Treasure:
-		return { 0, 25, 50, 22, 3, 5 };
-	case EPortalType_AF::Event:
-		return { 30, 35, 25, 8, 2, 10 };
-	case EPortalType_AF::Cursed:
-		return { 0, 20, 45, 25, 5, 25 };
-	default:
-		return { 25, 45, 25, 5, 0, 5 };
-	}
+	const UEconomyData_AF* Economy = GameData_AF::GetEconomy();
+	return bBoss ? Economy->BossOdds : bPerfectTempo ? Economy->PerfectTempoOdds : Economy->FindPortalOdds(Portal);
 }
 
 ERarity_AF Artifacts_AF::RollRarity(const FRarityOdds_AF& Odds, int32 RareBonus, int32 CursedBonus, FRandomStream& Random)

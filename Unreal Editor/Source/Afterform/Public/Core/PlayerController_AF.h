@@ -62,6 +62,9 @@ public:
 	/** Server: a leaving player's hero is written down as it is before it goes (GDD 22.13: a rejoin brings it back so, never fresher). */
 	virtual void PawnLeavingGame() override;
 
+	/** Guest: the host leads everyone to another map; the session subsystem learns where, so a refused connection is tried again. */
+	virtual void PreClientTravel(const FString& PendingURL, ETravelType TravelType, bool bIsSeamlessTravel) override;
+
 	/** A typed character (UGameViewport_AF): the nickname page writes it; true when it was used. */
 	bool HandleMenuChar(TCHAR Typed);
 

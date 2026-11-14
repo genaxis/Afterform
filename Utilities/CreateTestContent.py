@@ -34,6 +34,7 @@ import HeartMap  # noqa: E402
 import HeartRoster  # noqa: E402
 import RiverMap  # noqa: E402
 import RiverRoster  # noqa: E402
+import CreateGameConfigs  # noqa: E402
 import types  # noqa: E402
 
 # GDD 5.6: 1 voxel = 10 cm, heroes are ~5.8 m tall. Distances below are written at human scale and multiplied by S.
@@ -1061,11 +1062,41 @@ def set_model(hero, body_path, pose_style, weapons):
     hero.set_editor_property("weapons", [entry for entry in weapons if entry.get_editor_property("mesh")])
 
 
+# The Return Tree of each hero at the Obelisk (GDD 18.1; owner, 2026-11-12: every hero's tree has its own model):
+# stone of the trunk, stone of the marks, height and girth (cm), how far the trunk winds (cm), how it leans, how the boughs
+# rise, what crowns it. AObelisk_AF builds the tree of blocks from these numbers (UHeroData_AF::TreeLook).
+TREE_LOOKS = {
+    "Hans": ("MI_ChainIron", "MI_ForgeHotIron", 2300.0, 300.0, 0.0, 0.0, 0.55, "BLADES"),
+    "Gwil": ("MI_LivingRoot", "MI_LivingCrystal", 2500.0, 230.0, 55.0, 0.10, 0.75, "STRANDS"),
+    "Gark": ("MI_ObeliskStone", "MI_RiverRedGlow", 2100.0, 360.0, 0.0, 0.0, 0.30, "CAP"),
+    "Lancer": ("MI_AbyssTower", "MI_RunicSeam", 3000.0, 200.0, 10.0, 0.0, 0.95, "BLADES"),
+    "Nemo": ("MI_EntropyMachine", "MI_EntropyRedGlow", 2200.0, 260.0, 90.0, 0.0, 0.45, "RING"),
+    "Rice": ("MI_AmberBronze", "MI_AmberGlowBlock", 2000.0, 250.0, 30.0, 0.16, 0.60, "RING"),
+    "Spite": ("MI_AshBone", "MI_ChaosFracture", 2300.0, 220.0, 130.0, 0.22, 0.35, "STRANDS"),
+    "Umas": ("MI_BetweenStone", "MI_SiliconCyanGlow", 2700.0, 210.0, 15.0, 0.05, 0.85, "NONE"),
+    "Callisto": ("MI_ArchiveStone", "MI_MemoryGold", 2400.0, 320.0, 0.0, 0.0, 0.60, "CAP"),
+    "Zart": ("MI_InterworldFloor", "MI_ArchiveSealGlow", 2200.0, 280.0, 45.0, 0.0, 0.50, "RING"),
+    "Okin": ("MI_ForgeRust", "MI_MoltenCore", 2400.0, 300.0, 20.0, 0.28, 0.40, "BLADES"),
+    "Frida": ("MI_FuneralIce", "MI_BellBronze", 2500.0, 240.0, 35.0, 0.08, 0.20, "STRANDS"),
+}
+
+
+def set_tree_look(hero, name):
+    """Writes the look of the hero's Return Tree into its data."""
+    trunk, marks, height, girth, wind, lean, rise, crown = TREE_LOOKS[name]
+    set_struct(hero, "tree_look", {
+        "trunk": unreal.load_asset(MATERIALS + "/" + trunk), "marks": unreal.load_asset(MATERIALS + "/" + marks),
+        "height": height, "girth": girth, "wind": wind, "lean": lean, "rise": rise,
+        "crown": getattr(unreal.TreeCrown_AF, crown),
+    })
+
+
 def create_hans():
     # Example Return Tree node: RT_HANS_A01 "Nesk Returned".
     make_node_set("DA_AbilitySetHansA01", "ReturnTree.Hans.A01")
 
     hans = make_data_asset("DA_HeroHans", DATA_HEROES, unreal.HeroData_AF)
+    set_tree_look(hans, "Hans")
     hans.set_editor_property("hero_code", "HERO_001")
     hans.set_editor_property("display_name", "Hans")
     hans.set_editor_property("role", "Heavy swordsman: blocking, frontline pressure, broken armor")
@@ -1096,6 +1127,7 @@ def create_gwil():
     make_node_set("DA_AbilitySetGwilA01", "ReturnTree.Gwil.A01")
 
     gwil = make_data_asset("DA_HeroGwil", DATA_HEROES, unreal.HeroData_AF)
+    set_tree_look(gwil, "Gwil")
     gwil.set_editor_property("hero_code", "HERO_002")
     gwil.set_editor_property("display_name", "Gwil")
     gwil.set_editor_property("role", "Scout archer: weak points, ranged pressure")
@@ -1125,6 +1157,7 @@ def create_gwil():
 
 def create_gark():
     gark = make_data_asset("DA_HeroGark", DATA_HEROES, unreal.HeroData_AF)
+    set_tree_look(gark, "Gark")
     gark.set_editor_property("hero_code", "CHARACTER_4")
     gark.set_editor_property("display_name", "Gark")
     gark.set_editor_property("role", "Executioner: finishing wounded targets")
@@ -1146,6 +1179,7 @@ def create_gark():
 
 def create_lancer():
     lancer = make_data_asset("DA_HeroLancer", DATA_HEROES, unreal.HeroData_AF)
+    set_tree_look(lancer, "Lancer")
     lancer.set_editor_property("hero_code", "CHARACTER_7")
     lancer.set_editor_property("display_name", "Lancer")
     lancer.set_editor_property("role", "Spearman: linear pressure, range control")
@@ -1171,6 +1205,7 @@ def create_lancer():
 
 def create_nemo():
     nemo = make_data_asset("DA_HeroNemo", DATA_HEROES, unreal.HeroData_AF)
+    set_tree_look(nemo, "Nemo")
     nemo.set_editor_property("hero_code", "CHARACTER_5")
     nemo.set_editor_property("display_name", "Nemo")
     nemo.set_editor_property("role", "Hybrid robot: blaster and saber, false targets")
@@ -1196,6 +1231,7 @@ def create_nemo():
 
 def create_rice():
     rice = make_data_asset("DA_HeroRice", DATA_HEROES, unreal.HeroData_AF)
+    set_tree_look(rice, "Rice")
     rice.set_editor_property("hero_code", "CHARACTER_8")
     rice.set_editor_property("display_name", "Rice")
     rice.set_editor_property("role", "Acrobat gunslinger: two pistols, heat control, air mobility")
@@ -1226,6 +1262,7 @@ def create_rice():
 
 def create_spite():
     spite = make_data_asset("DA_HeroSpite", DATA_HEROES, unreal.HeroData_AF)
+    set_tree_look(spite, "Spite")
     spite.set_editor_property("hero_code", "CHARACTER_9")
     spite.set_editor_property("display_name", "Spite")
     spite.set_editor_property("role", "Jester: traps, chaos, decoys")
@@ -1248,6 +1285,7 @@ def create_spite():
 
 def create_umas():
     umas = make_data_asset("DA_HeroUmas", DATA_HEROES, unreal.HeroData_AF)
+    set_tree_look(umas, "Umas")
     umas.set_editor_property("hero_code", "CHARACTER_10")
     umas.set_editor_property("display_name", "Umas")
     umas.set_editor_property("role", "Sniper: position setup, long-range execution")
@@ -1277,6 +1315,7 @@ def create_umas():
 
 def create_callisto():
     callisto = make_data_asset("DA_HeroCallisto", DATA_HEROES, unreal.HeroData_AF)
+    set_tree_look(callisto, "Callisto")
     callisto.set_editor_property("hero_code", "CHARACTER_3")
     callisto.set_editor_property("display_name", "Callisto")
     callisto.set_editor_property("role", "Hybrid commander: orders, marks, team windows")
@@ -1309,6 +1348,7 @@ def create_callisto():
 
 def create_zart():
     zart = make_data_asset("DA_HeroZart", DATA_HEROES, unreal.HeroData_AF)
+    set_tree_look(zart, "Zart")
     zart.set_editor_property("hero_code", "CHARACTER_16")
     zart.set_editor_property("display_name", "Zart")
     zart.set_editor_property("role", "Anomaly caretaker: stabilization, hazard control")
@@ -1336,6 +1376,7 @@ def create_zart():
 
 def create_okin():
     okin = make_data_asset("DA_HeroOkin", DATA_HEROES, unreal.HeroData_AF)
+    set_tree_look(okin, "Okin")
     okin.set_editor_property("hero_code", "CHARACTER_26")
     okin.set_editor_property("display_name", "Okin")
     okin.set_editor_property("role", "Leader: mechanical arm, team pressure")
@@ -1355,6 +1396,7 @@ def create_okin():
 
 def create_frida():
     frida = make_data_asset("DA_HeroFrida", DATA_HEROES, unreal.HeroData_AF)
+    set_tree_look(frida, "Frida")
     frida.set_editor_property("hero_code", "CHARACTER_6")
     frida.set_editor_property("display_name", "Frida")
     frida.set_editor_property("role", "Cleansing priestess: protection, status counterplay")
@@ -2041,6 +2083,8 @@ def create_silicon_map(silicon, hero_blueprints, enemy_blueprint, mode_blueprint
 
 
 def main():
+    # The config assets of the Data layer that are not tied to a hero or an enemy (the reward economy).
+    CreateGameConfigs.create_economy()
     enemies = create_enemies()
     amber = create_amber_enemies()
     silicon = create_silicon_enemies()
@@ -2090,4 +2134,7 @@ def main():
     log("Done")
 
 
-main()
+# Only when run as the script itself: other scripts import this file for its tables and helpers (an import used to
+# rebuild all the content).
+if __name__ == "__main__":
+    main()

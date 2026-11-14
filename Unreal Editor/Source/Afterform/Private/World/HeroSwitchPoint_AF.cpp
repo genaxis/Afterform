@@ -151,6 +151,21 @@ void AHeroSwitchPoint_AF::SetupResident()
 	}
 }
 
+float AHeroSwitchPoint_AF::GetRestTime() const
+{
+	return ResidentAnimator ? ResidentAnimator->GetMotionTime() : 0.0f;
+}
+
+bool AHeroSwitchPoint_AF::IsResidentPosed() const
+{
+	return ResidentAnimator && ResidentAnimator->IsPosed();
+}
+
+FString AHeroSwitchPoint_AF::DescribeResident() const
+{
+	return ResidentAnimator ? ResidentAnimator->Describe() : FString();
+}
+
 void AHeroSwitchPoint_AF::SetupShell()
 {
 	const AHeroCharacter_AF* Hero = HeroClass ? HeroClass->GetDefaultObject<AHeroCharacter_AF>() : nullptr;

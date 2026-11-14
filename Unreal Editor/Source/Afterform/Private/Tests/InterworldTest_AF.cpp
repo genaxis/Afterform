@@ -161,6 +161,12 @@ bool FInterworldTest_AF::RunTest(const FString& Parameters)
 			TestTrue(TEXT("Every hero of the hub is a resident"), Point->IsResident());
 			Resting += Point->IsTaken() ? 0 : 1;
 			Posed += Point->GetRestPose().IsNone() ? 0 : 1;
+			// Owner, 2026-11-14: the residents stood upright with their arms out, the resting clip never left its first frame.
+			TestTrue(*FString::Printf(TEXT("%s goes into its resting pose"), *Point->GetHeroName().ToString()),
+				Point->GetRestPose().IsNone() || Point->IsTaken() || Point->GetRestTime() > 0.0f);
+			TestTrue(*FString::Printf(TEXT("%s is posed, not in the rest pose of its model (%s)"), *Point->GetHeroName().ToString(), *Point->DescribeResident()),
+				Point->IsTaken() || Point->IsResidentPosed());
+			AddInfo(FString::Printf(TEXT("Resident %s (%s): %s"), *Point->GetHeroName().ToString(), *Point->GetRestPose().ToString(), *Point->DescribeResident()));
 			TestEqual(*FString::Printf(TEXT("%s is away only while somebody wears it"), *Point->GetHeroName().ToString()), Point->IsTaken(), Hero->IsA(Point->GetHeroClass()));
 		}
 		TestEqual(TEXT("Eleven heroes rest, the twelfth is the player"), Resting, 11);

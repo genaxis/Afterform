@@ -193,8 +193,9 @@ namespace VoxelPose_AF
 				const float Sit = Ramp(0.0f, 1.0f, A);
 				SetLeg(Out, true, Turn(ForwardAxis, 7.0f * Sit) * Turn(LeftAxis, 86.0f * Sit), 86.0f * Sit);
 				SetLeg(Out, false, Turn(ForwardAxis, -7.0f * Sit) * Turn(LeftAxis, 86.0f * Sit), 86.0f * Sit);
-				SetArm(Out, true, HangingArm(true, 10.0f, 34.0f * Sit), 46.0f * Sit);
-				SetArm(Out, false, HangingArm(false, 10.0f, 34.0f * Sit), 46.0f * Sit);
+				// The angle is counted down from the shoulder line: 10 left the arms spread like the rest pose (owner, 2026-11-14).
+				SetArm(Out, true, HangingArm(true, 68.0f, 34.0f * Sit), 46.0f * Sit);
+				SetArm(Out, false, HangingArm(false, 68.0f, 34.0f * Sit), 46.0f * Sit);
 				Out.Rotations.Add(Spine01, Turn(LeftAxis, -9.0f * Sit));
 				Out.Rotations.Add(Spine02, Turn(LeftAxis, -7.0f * Sit));
 				Out.Rotations.Add(Head, Turn(LeftAxis, -6.0f * Sit));
@@ -207,8 +208,8 @@ namespace VoxelPose_AF
 				const float Kneel = Ramp(0.0f, 1.0f, A);
 				SetLeg(Out, true, Turn(LeftAxis, 84.0f * Kneel), 88.0f * Kneel);
 				SetLeg(Out, false, Turn(LeftAxis, -4.0f * Kneel), 92.0f * Kneel);
-				SetArm(Out, true, HangingArm(true, 12.0f, 46.0f * Kneel), 62.0f * Kneel);
-				SetArm(Out, false, HangingArm(false, 8.0f, 6.0f * Kneel), 12.0f * Kneel);
+				SetArm(Out, true, HangingArm(true, 62.0f, 46.0f * Kneel), 62.0f * Kneel);
+				SetArm(Out, false, HangingArm(false, 80.0f, 6.0f * Kneel), 12.0f * Kneel);
 				Out.Rotations.Add(Spine01, Turn(LeftAxis, -10.0f * Kneel));
 				Out.Rotations.Add(Spine02, Turn(LeftAxis, -8.0f * Kneel));
 				Out.Rotations.Add(Head, Turn(LeftAxis, -20.0f * Kneel));

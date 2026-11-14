@@ -10,6 +10,7 @@
 #include "Core/SaveSubsystem_AF.h"
 #include "UI/ControlsReference_AF.h"
 #include "World/VoidMist_AF.h"
+#include "Engine/Engine.h"
 #include "Engine/World.h"
 #include "Core/SessionSubsystem_AF.h"
 #include "Framework/Application/SlateApplication.h"
@@ -149,6 +150,21 @@ void APlayerController_AF::PawnLeavingGame()
 	Super::PawnLeavingGame();
 }
 
+void APlayerController_AF::PreClientTravel(const FString& PendingURL, ETravelType TravelType, bool bIsSeamlessTravel)
+{
+	Super::PreClientTravel(PendingURL, TravelType, bIsSeamlessTravel);
+
+	// The host's travel reaches a guest as a relative address (the same host, another map); a join of the player's own is absolute.
+	USessionSubsystem_AF* Sessions = USessionSubsystem_AF::Get(this);
+	if (Sessions && IsLocalController() && GetNetMode() == NM_Client && TravelType == TRAVEL_Relative && GEngine)
+	{
+		const FWorldContext* Context = GEngine->GetWorldContextFromWorld(GetWorld());
+		FURL Base = Context ? Context->LastURL : GetWorld()->URL;
+		const FURL Next(&Base, *PendingURL, TravelType);
+		Sessions->NoteHostTravel(Next.ToString());
+	}
+}
+
 namespace DamageNumbersSettings_AF
 {
 	/** GDD 21.22: damage numbers must be configurable (1 = shown, 0 = off). */
@@ -210,6 +226,7 @@ void APlayerController_AF::BeginPlay()
 
 	if (IsLocalController())
 	{
+		MenuSettings_AF::FitQualityOnce();
 		MenuSettings_AF::KeepPictureSharp();
 		// The mist under the place: every machine makes its own.
 		AVoidMist_AF::EnsureFor(GetWorld());
@@ -227,8 +244,15 @@ void APlayerController_AF::BeginPlay()
 	}
 
 	// The mist of the last map's way out clears slowly here: the move between maps reads as one motion.
+	// A guest whose host was not ready yet waits in this machine's hub for the next try: the mist stays until it arrives.
+	const USessionSubsystem_AF* Following = IsLocalController() ? USessionSubsystem_AF::Get(this) : nullptr;
+	const bool bFollowing = Following && Following->IsFollowingHost() && GetNetMode() == NM_Standalone;
 	URunSubsystem_AF* MistRun = IsLocalController() ? URunSubsystem_AF::Get(this) : nullptr;
-	if (MistRun && MistRun->bArriveInMist && PlayerCameraManager)
+	if (bFollowing && PlayerCameraManager)
+	{
+		PlayerCameraManager->StartCameraFade(1.0f, 1.0f, 0.05f, GetMistColor(), false, true);
+	}
+	else if (MistRun && MistRun->bArriveInMist && PlayerCameraManager)
 	{
 		MistRun->bArriveInMist = false;
 		PlayerCameraManager->StartCameraFade(1.0f, 0.0f, 1.8f, GetMistColor(), false, false);
@@ -250,7 +274,11 @@ void APlayerController_AF::BeginPlay()
 
 		// A failed join brings the player back here: say why, instead of a silent return.
 		const FText Error = Save->TakeConnectionError();
-		if (!Error.IsEmpty())
+		if (bFollowing)
+		{
+			ClientShowMessage(NSLOCTEXT("Afterform", "FollowingHost", "The host is opening the way: joining again..."), 6.0f);
+		}
+		else if (!Error.IsEmpty())
 		{
 			ClientShowMessage(Error, 8.0f);
 		}

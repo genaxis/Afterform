@@ -1,6 +1,8 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Engine/EngineBaseTypes.h"
+#include "Engine/TimerHandle.h"
 #include "Interfaces/OnlineSessionInterface.h"
 #include "OnlineSessionSettings.h"
 #include "Subsystems/GameInstanceSubsystem.h"
@@ -8,6 +10,7 @@
 
 class FOnlineLeaderboardRead;
 class FOnlineSessionSearch;
+class UNetDriver;
 class UWorld;
 
 /** One game found, as the co-op page lists it. */
@@ -100,6 +103,16 @@ public:
 	/** Sends the deepest route of the profile at this machine to Steam's leaderboard (nothing without Steam). */
 	void WriteBestDepth(int32 Depth);
 
+	/**
+	 * Guest: the host takes everyone to another map (Url = the full address of that map on the host). A host that is still
+	 * loading refuses a guest who comes too early (Steam's relay does; a plain network socket waits), so from now on a
+	 * refused connection is tried again until the host is ready (owner's co-op test of 2026-11-14 with two Steam accounts).
+	 */
+	void NoteHostTravel(const FString& Url);
+
+	/** Guest: true while this machine is still on its way to the host's next map (tries are left). */
+	bool IsFollowingHost() const;
+
 	/** The addresses of this computer on its networks (no loopback), for friends who join by address. */
 	static TArray<FString> GetLocalAddresses();
 
@@ -125,6 +138,15 @@ private:
 	void OnJoinDone(FName SessionName, EOnJoinSessionCompleteResult::Type Result);
 	void OnInviteAccepted(const bool bWasSuccessful, const int32 ControllerId, FUniqueNetIdPtr UserId, const FOnlineSessionSearchResult& InviteResult);
 	void OnLeaderboardRead(bool bWasSuccessful);
+
+	/** The engine's word of a lost or refused connection: while following the host, the connection is tried again. */
+	void OnNetworkFailure(UWorld* World, UNetDriver* NetDriver, ENetworkFailure::Type Failure, const FString& Error);
+
+	/** Tries the host's next map once more. */
+	void FollowHost();
+
+	/** Stops following the host (arrived, gave up, or the player went elsewhere). */
+	void StopFollowing();
 
 	/** Starts one search: Steam lobbies (bLobbies) or this network. */
 	bool StartSearch(bool bLobbies);
@@ -165,6 +187,21 @@ private:
 	TArray<FString> LeaderboardRows;
 	FText LeaderboardState;
 
+	/** Address of the map the host went to; empty when this machine follows nobody. */
+	FString FollowUrl;
+
+	/** Real time (seconds) after which the host is no longer followed, and the tries made so far. */
+	double FollowUntil = 0.0;
+	int32 FollowTries = 0;
+
+	/** Timer of the next try. */
+	FTimerHandle FollowTimer;
+
+	/** How long a guest keeps trying (seconds), the pause between tries, and the most tries. */
+	static constexpr double FollowWindow = 90.0;
+	static constexpr float FollowDelay = 2.0f;
+	static constexpr int32 FollowMaxTries = 25;
+
 	/** Handles of the engine's delegates. */
 	FDelegateHandle CreateHandle;
 	FDelegateHandle FindHandle;
@@ -172,4 +209,5 @@ private:
 	FDelegateHandle MapHandle;
 	FDelegateHandle InviteHandle;
 	FDelegateHandle LeaderboardHandle;
+	FDelegateHandle FailureHandle;
 };

@@ -11,6 +11,7 @@
 #include "World/HeroSwitchPoint_AF.h"
 #include "Core/PlayerController_AF.h"
 #include "Core/RunSubsystem_AF.h"
+#include "Data/GameData_AF.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "Materials/MaterialInstanceDynamic.h"
@@ -25,53 +26,18 @@ namespace ObeliskLook_AF
 	static const float BranchAngles[] = { 180.0f, 252.0f, 324.0f, 36.0f, 108.0f };
 
 	/**
-	 * The tree of each hero (owner, 2026-11-12: every hero's tree has its own model). Built of blocks from these numbers:
-	 * the stone of the trunk and of the tree's marks, how tall it is and how thick, how its trunk winds and leans, how its
-	 * boughs rise or droop, and what crowns it (0 nothing, 1 a ring of stones, 2 blades standing up, 3 strands hanging down,
-	 * 4 a cap of slabs).
+	 * The tree of a hero: its look is content, so it lives in the hero's data (UHeroData_AF::TreeLook, set by
+	 * Utilities/CreateTestContent.py). A hero without data gets the plain tree of the structure's own values.
 	 */
-	struct FTreeStyle
+	static const FTreeLook_AF& FindStyle(const FString& Hero)
 	{
-		const TCHAR* Hero;
-		const TCHAR* Trunk;
-		const TCHAR* Marks;
-		float Height;
-		float Girth;
-		float Wind;
-		float Lean;
-		float Rise;
-		int32 Crown;
-	};
-
-	static const FTreeStyle Styles[] = {
-		{ TEXT("Hans"), TEXT("MI_ChainIron"), TEXT("MI_ForgeHotIron"), 2300.0f, 300.0f, 0.0f, 0.0f, 0.55f, 2 },
-		{ TEXT("Gwil"), TEXT("MI_LivingRoot"), TEXT("MI_LivingCrystal"), 2500.0f, 230.0f, 55.0f, 0.10f, 0.75f, 3 },
-		{ TEXT("Gark"), TEXT("MI_ObeliskStone"), TEXT("MI_RiverRedGlow"), 2100.0f, 360.0f, 0.0f, 0.0f, 0.30f, 4 },
-		{ TEXT("Lancer"), TEXT("MI_AbyssTower"), TEXT("MI_RunicSeam"), 3000.0f, 200.0f, 10.0f, 0.0f, 0.95f, 2 },
-		{ TEXT("Nemo"), TEXT("MI_EntropyMachine"), TEXT("MI_EntropyRedGlow"), 2200.0f, 260.0f, 90.0f, 0.0f, 0.45f, 1 },
-		{ TEXT("Rice"), TEXT("MI_AmberBronze"), TEXT("MI_AmberGlowBlock"), 2000.0f, 250.0f, 30.0f, 0.16f, 0.60f, 1 },
-		{ TEXT("Spite"), TEXT("MI_AshBone"), TEXT("MI_ChaosFracture"), 2300.0f, 220.0f, 130.0f, 0.22f, 0.35f, 3 },
-		{ TEXT("Umas"), TEXT("MI_BetweenStone"), TEXT("MI_SiliconCyanGlow"), 2700.0f, 210.0f, 15.0f, 0.05f, 0.85f, 0 },
-		{ TEXT("Callisto"), TEXT("MI_ArchiveStone"), TEXT("MI_MemoryGold"), 2400.0f, 320.0f, 0.0f, 0.0f, 0.60f, 4 },
-		{ TEXT("Zart"), TEXT("MI_InterworldFloor"), TEXT("MI_ArchiveSealGlow"), 2200.0f, 280.0f, 45.0f, 0.0f, 0.50f, 1 },
-		{ TEXT("Okin"), TEXT("MI_ForgeRust"), TEXT("MI_MoltenCore"), 2400.0f, 300.0f, 20.0f, 0.28f, 0.40f, 2 },
-		{ TEXT("Frida"), TEXT("MI_FuneralIce"), TEXT("MI_BellBronze"), 2500.0f, 240.0f, 35.0f, 0.08f, 0.20f, 3 },
-	};
-
-	static const FTreeStyle& FindStyle(const FString& Hero)
-	{
-		for (const FTreeStyle& Style : Styles)
-		{
-			if (Hero.Equals(Style.Hero))
-			{
-				return Style;
-			}
-		}
-		return Styles[0];
+		static const FTreeLook_AF Plain;
+		const UHeroData_AF* Data = GameData_AF::FindHero(Hero);
+		return Data ? Data->TreeLook : Plain;
 	}
 
 	/** Where the trunk's middle is at a height (cm, in the tree's own space): it winds around the upright and leans. */
-	static FVector TrunkAt(const FTreeStyle& Style, float At)
+	static FVector TrunkAt(const FTreeLook_AF& Style, float At)
 	{
 		const float Up = At / Style.Height;
 		const float Turn = Up * 2.4f * PI;
@@ -133,7 +99,7 @@ int32 AObelisk_AF::GetBlockCount() const
 FVector AObelisk_AF::GetNodePlace(const FTreeNode_AF& Node, int32 Row) const
 {
 	// Over its place on the ground, on the bough of its branch: higher with every row for a tree whose boughs rise.
-	const ObeliskLook_AF::FTreeStyle& Style = ObeliskLook_AF::FindStyle(ShownHero);
+	const FTreeLook_AF& Style = ObeliskLook_AF::FindStyle(ShownHero);
 	const FVector Ground = GetNodeSpot(Node.Id);
 	const float Out = RingStart + Row * RingStep;
 	return FVector(Ground.X, Ground.Y, GetActorLocation().Z + Style.Height * 0.36f + Out * Style.Rise * 0.5f + ObeliskLook_AF::Height * 0.5f);
@@ -181,17 +147,16 @@ void AObelisk_AF::Rebuild(const FString& Hero)
 	UMaterialInterface* Fire = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Afterform/Materials/MI_MemoryFire.MI_MemoryFire"));
 
 	// The tree itself, of this hero's shape and stone. Everything in the tree's own space (the trunk rises from the actor).
-	const ObeliskLook_AF::FTreeStyle& Style = ObeliskLook_AF::FindStyle(Hero);
+	const FTreeLook_AF& Style = ObeliskLook_AF::FindStyle(Hero);
 	TrunkBlocks->ClearInstances();
 	CrownBlocks->ClearInstances();
 	TrunkBlocks->SetStaticMesh(Block);
-	CrownBlocks->SetStaticMesh(Block);
-	const auto Stone = [](const TCHAR* Name)
-	{
-		return LoadObject<UMaterialInterface>(nullptr, *FString::Printf(TEXT("/Game/Afterform/Materials/%s.%s"), Name, Name));
-	};
-	TrunkBlocks->SetMaterial(0, Stone(Style.Trunk));
-	CrownBlocks->SetMaterial(0, Stone(Style.Marks));
+	TrunkBlocks->SetMaterial(0, Style.Trunk);
+	// Nanite draws no see-through stone (Gwil's crystal): such marks are made of the plain cube.
+	UMaterialInterface* MarkStone = Style.Marks;
+	const bool bSeeThrough = MarkStone && MarkStone->GetBlendMode() != BLEND_Opaque && MarkStone->GetBlendMode() != BLEND_Masked;
+	CrownBlocks->SetStaticMesh(bSeeThrough ? Cube : Block);
+	CrownBlocks->SetMaterial(0, MarkStone);
 	FRandomStream Random(GetTypeHash(Hero));
 	TArray<FTransform> Trunk;
 	TArray<FTransform> Marks;
@@ -238,20 +203,20 @@ void AObelisk_AF::Rebuild(const FString& Hero)
 	}
 	// The crown.
 	const FVector Top = ObeliskLook_AF::TrunkAt(Style, Style.Height);
-	for (int32 Index = 0; Index < 9 && Style.Crown != 0; ++Index)
+	for (int32 Index = 0; Index < 9 && Style.Crown != ETreeCrown_AF::None; ++Index)
 	{
 		const float Angle = Index * 40.0f;
 		const FVector Out = FRotator(0.0f, Angle, 0.0f).Vector();
 		switch (Style.Crown)
 		{
-		case 1:
+		case ETreeCrown_AF::Ring:
 			Add(Marks, Top + Out * Style.Girth * 1.5f + FVector(0.0f, 0.0f, 60.0f * FMath::Sin(Index * 1.3f)), FVector(Style.Girth * 0.4f), FRotator(Index * 17.0f, Angle, Index * 29.0f));
 			break;
-		case 2:
+		case ETreeCrown_AF::Blades:
 			Add(Marks, Top + Out * Style.Girth * (0.3f + 0.25f * (Index % 3)) + FVector(0.0f, 0.0f, 150.0f + 70.0f * (Index % 4)), FVector(Style.Girth * 0.16f, Style.Girth * 0.3f, 420.0f + 110.0f * (Index % 3)),
 				FRotator(Out.X * 9.0f, Angle, Out.Y * 9.0f));
 			break;
-		case 3:
+		case ETreeCrown_AF::Strands:
 			Add(Marks, Top + Out * Style.Girth * 2.0f - FVector(0.0f, 0.0f, 260.0f + 90.0f * (Index % 3)), FVector(Style.Girth * 0.14f, Style.Girth * 0.14f, 520.0f + 180.0f * (Index % 3)), FRotator(0.0f, Angle, 0.0f));
 			Add(Trunk, Top + Out * Style.Girth * 1.0f + FVector(0.0f, 0.0f, 20.0f), FVector(Style.Girth * 2.0f, Style.Girth * 0.2f, Style.Girth * 0.2f), FRotator(0.0f, Angle, 0.0f));
 			break;
@@ -325,9 +290,9 @@ void AObelisk_AF::TurnHero(int32 Step)
 	// A place without resting heroes (a test map): every hero that has a tree.
 	if (Heroes.Num() == 0)
 	{
-		for (const ObeliskLook_AF::FTreeStyle& Style : ObeliskLook_AF::Styles)
+		for (const UHeroData_AF* Data : GameData_AF::GetHeroes())
 		{
-			Heroes.Add(Style.Hero);
+			Heroes.Add(Data->DisplayName.BuildSourceString());
 		}
 	}
 	Heroes.Sort();
@@ -343,7 +308,7 @@ void AObelisk_AF::UpdateView(AHeroCharacter_AF* Hero, float DeltaSeconds)
 		return;
 	}
 	// The camera turns around the tree with the player's look, a little above the middle of the trunk.
-	const ObeliskLook_AF::FTreeStyle& Style = ObeliskLook_AF::FindStyle(ShownHero);
+	const FTreeLook_AF& Style = ObeliskLook_AF::FindStyle(ShownHero);
 	FRotator Look = Controller->GetControlRotation();
 	Look.Pitch = FMath::Clamp(FRotator::NormalizeAxis(Look.Pitch), -40.0f, 25.0f);
 	Look.Roll = 0.0f;

@@ -1,6 +1,9 @@
 """
 Small editor for the GDD Word files (.docx), pure Python, no extra libraries.
 
+History since 2026-11-14: Word files are not updated any more (the owner's decision), the GDD lives in the Obsidian vault.
+Kept because the older scripts of Utilities/GddUpdates import it.
+
 Edits whole paragraphs found by their exact text and keeps the document's formatting: a replaced or inserted
 paragraph takes the paragraph style (bullet, heading, normal) and the character style of the paragraph it is based on.
 The XML is edited as text, so Word's namespaces and everything else in the file stay untouched.

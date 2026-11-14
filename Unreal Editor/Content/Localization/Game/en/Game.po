@@ -4,8 +4,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Game\n"
-"POT-Creation-Date: 2026-11-12 05:55\n"
-"PO-Revision-Date: 2026-11-12 05:55\n"
+"POT-Creation-Date: 2026-11-14 17:41\n"
+"PO-Revision-Date: 2026-11-14 17:41\n"
 "Language-Team: \n"
 "Language: en\n"
 "MIME-Version: 1.0\n"
@@ -1532,362 +1532,362 @@ msgctxt "AfterformData,DA_HeroZart.WeaponNames"
 msgid "Musta, Nori"
 msgstr "Musta, Nori"
 
-#. Key:	L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_0.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_AmberMetropolis.L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_0.HeroName
-#: /Game/Afterform/Maps/L_AmberMetropolis.L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_0.HeroName
-msgctxt "AfterformData,L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_0.HeroName"
+#. Key:	L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_12.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_AmberMetropolis.L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_12.HeroName
+#: /Game/Afterform/Maps/L_AmberMetropolis.L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_12.HeroName
+msgctxt "AfterformData,L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_12.HeroName"
 msgid "Hans"
 msgstr "Hans"
 
-#. Key:	L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_1.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_AmberMetropolis.L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_1.HeroName
-#: /Game/Afterform/Maps/L_AmberMetropolis.L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_1.HeroName
-msgctxt "AfterformData,L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_1.HeroName"
+#. Key:	L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_13.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_AmberMetropolis.L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_13.HeroName
+#: /Game/Afterform/Maps/L_AmberMetropolis.L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_13.HeroName
+msgctxt "AfterformData,L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_13.HeroName"
 msgid "Gwil"
 msgstr "Gwil"
 
-#. Key:	L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_10.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_AmberMetropolis.L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_10.HeroName
-#: /Game/Afterform/Maps/L_AmberMetropolis.L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_10.HeroName
-msgctxt "AfterformData,L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_10.HeroName"
-msgid "Okin"
-msgstr "Okin"
-
-#. Key:	L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_11.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_AmberMetropolis.L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_11.HeroName
-#: /Game/Afterform/Maps/L_AmberMetropolis.L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_11.HeroName
-msgctxt "AfterformData,L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_11.HeroName"
-msgid "Frida"
-msgstr "Frida"
-
-#. Key:	L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_2.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_AmberMetropolis.L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_2.HeroName
-#: /Game/Afterform/Maps/L_AmberMetropolis.L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_2.HeroName
-msgctxt "AfterformData,L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_2.HeroName"
+#. Key:	L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_14.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_AmberMetropolis.L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_14.HeroName
+#: /Game/Afterform/Maps/L_AmberMetropolis.L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_14.HeroName
+msgctxt "AfterformData,L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_14.HeroName"
 msgid "Gark"
 msgstr "Gark"
 
-#. Key:	L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_3.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_AmberMetropolis.L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_3.HeroName
-#: /Game/Afterform/Maps/L_AmberMetropolis.L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_3.HeroName
-msgctxt "AfterformData,L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_3.HeroName"
+#. Key:	L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_15.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_AmberMetropolis.L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_15.HeroName
+#: /Game/Afterform/Maps/L_AmberMetropolis.L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_15.HeroName
+msgctxt "AfterformData,L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_15.HeroName"
 msgid "Lancer"
 msgstr "Lancer"
 
-#. Key:	L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_4.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_AmberMetropolis.L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_4.HeroName
-#: /Game/Afterform/Maps/L_AmberMetropolis.L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_4.HeroName
-msgctxt "AfterformData,L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_4.HeroName"
+#. Key:	L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_16.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_AmberMetropolis.L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_16.HeroName
+#: /Game/Afterform/Maps/L_AmberMetropolis.L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_16.HeroName
+msgctxt "AfterformData,L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_16.HeroName"
 msgid "Nemo"
 msgstr "Nemo"
 
-#. Key:	L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_5.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_AmberMetropolis.L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_5.HeroName
-#: /Game/Afterform/Maps/L_AmberMetropolis.L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_5.HeroName
-msgctxt "AfterformData,L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_5.HeroName"
+#. Key:	L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_17.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_AmberMetropolis.L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_17.HeroName
+#: /Game/Afterform/Maps/L_AmberMetropolis.L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_17.HeroName
+msgctxt "AfterformData,L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_17.HeroName"
 msgid "Rice"
 msgstr "Rice"
 
-#. Key:	L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_6.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_AmberMetropolis.L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_6.HeroName
-#: /Game/Afterform/Maps/L_AmberMetropolis.L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_6.HeroName
-msgctxt "AfterformData,L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_6.HeroName"
+#. Key:	L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_18.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_AmberMetropolis.L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_18.HeroName
+#: /Game/Afterform/Maps/L_AmberMetropolis.L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_18.HeroName
+msgctxt "AfterformData,L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_18.HeroName"
 msgid "Spite"
 msgstr "Spite"
 
-#. Key:	L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_7.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_AmberMetropolis.L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_7.HeroName
-#: /Game/Afterform/Maps/L_AmberMetropolis.L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_7.HeroName
-msgctxt "AfterformData,L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_7.HeroName"
+#. Key:	L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_19.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_AmberMetropolis.L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_19.HeroName
+#: /Game/Afterform/Maps/L_AmberMetropolis.L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_19.HeroName
+msgctxt "AfterformData,L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_19.HeroName"
 msgid "Umas"
 msgstr "Umas"
 
-#. Key:	L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_8.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_AmberMetropolis.L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_8.HeroName
-#: /Game/Afterform/Maps/L_AmberMetropolis.L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_8.HeroName
-msgctxt "AfterformData,L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_8.HeroName"
+#. Key:	L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_20.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_AmberMetropolis.L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_20.HeroName
+#: /Game/Afterform/Maps/L_AmberMetropolis.L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_20.HeroName
+msgctxt "AfterformData,L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_20.HeroName"
 msgid "Callisto"
 msgstr "Callisto"
 
-#. Key:	L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_9.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_AmberMetropolis.L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_9.HeroName
-#: /Game/Afterform/Maps/L_AmberMetropolis.L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_9.HeroName
-msgctxt "AfterformData,L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_9.HeroName"
+#. Key:	L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_21.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_AmberMetropolis.L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_21.HeroName
+#: /Game/Afterform/Maps/L_AmberMetropolis.L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_21.HeroName
+msgctxt "AfterformData,L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_21.HeroName"
 msgid "Zart"
 msgstr "Zart"
 
-#. Key:	L_Interworld:PersistentLevel.HeroSwitchPoint_AF_0.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_Interworld.L_Interworld:PersistentLevel.HeroSwitchPoint_AF_0.HeroName
-#: /Game/Afterform/Maps/L_Interworld.L_Interworld:PersistentLevel.HeroSwitchPoint_AF_0.HeroName
-msgctxt "AfterformData,L_Interworld:PersistentLevel.HeroSwitchPoint_AF_0.HeroName"
+#. Key:	L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_22.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_AmberMetropolis.L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_22.HeroName
+#: /Game/Afterform/Maps/L_AmberMetropolis.L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_22.HeroName
+msgctxt "AfterformData,L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_22.HeroName"
+msgid "Okin"
+msgstr "Okin"
+
+#. Key:	L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_23.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_AmberMetropolis.L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_23.HeroName
+#: /Game/Afterform/Maps/L_AmberMetropolis.L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_23.HeroName
+msgctxt "AfterformData,L_AmberMetropolis:PersistentLevel.HeroSwitchPoint_AF_23.HeroName"
+msgid "Frida"
+msgstr "Frida"
+
+#. Key:	L_Interworld:PersistentLevel.HeroSwitchPoint_AF_12.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_Interworld.L_Interworld:PersistentLevel.HeroSwitchPoint_AF_12.HeroName
+#: /Game/Afterform/Maps/L_Interworld.L_Interworld:PersistentLevel.HeroSwitchPoint_AF_12.HeroName
+msgctxt "AfterformData,L_Interworld:PersistentLevel.HeroSwitchPoint_AF_12.HeroName"
 msgid "Hans"
 msgstr "Hans"
 
-#. Key:	L_Interworld:PersistentLevel.HeroSwitchPoint_AF_1.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_Interworld.L_Interworld:PersistentLevel.HeroSwitchPoint_AF_1.HeroName
-#: /Game/Afterform/Maps/L_Interworld.L_Interworld:PersistentLevel.HeroSwitchPoint_AF_1.HeroName
-msgctxt "AfterformData,L_Interworld:PersistentLevel.HeroSwitchPoint_AF_1.HeroName"
+#. Key:	L_Interworld:PersistentLevel.HeroSwitchPoint_AF_13.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_Interworld.L_Interworld:PersistentLevel.HeroSwitchPoint_AF_13.HeroName
+#: /Game/Afterform/Maps/L_Interworld.L_Interworld:PersistentLevel.HeroSwitchPoint_AF_13.HeroName
+msgctxt "AfterformData,L_Interworld:PersistentLevel.HeroSwitchPoint_AF_13.HeroName"
 msgid "Gwil"
 msgstr "Gwil"
 
-#. Key:	L_Interworld:PersistentLevel.HeroSwitchPoint_AF_10.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_Interworld.L_Interworld:PersistentLevel.HeroSwitchPoint_AF_10.HeroName
-#: /Game/Afterform/Maps/L_Interworld.L_Interworld:PersistentLevel.HeroSwitchPoint_AF_10.HeroName
-msgctxt "AfterformData,L_Interworld:PersistentLevel.HeroSwitchPoint_AF_10.HeroName"
-msgid "Okin"
-msgstr "Okin"
-
-#. Key:	L_Interworld:PersistentLevel.HeroSwitchPoint_AF_11.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_Interworld.L_Interworld:PersistentLevel.HeroSwitchPoint_AF_11.HeroName
-#: /Game/Afterform/Maps/L_Interworld.L_Interworld:PersistentLevel.HeroSwitchPoint_AF_11.HeroName
-msgctxt "AfterformData,L_Interworld:PersistentLevel.HeroSwitchPoint_AF_11.HeroName"
-msgid "Frida"
-msgstr "Frida"
-
-#. Key:	L_Interworld:PersistentLevel.HeroSwitchPoint_AF_2.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_Interworld.L_Interworld:PersistentLevel.HeroSwitchPoint_AF_2.HeroName
-#: /Game/Afterform/Maps/L_Interworld.L_Interworld:PersistentLevel.HeroSwitchPoint_AF_2.HeroName
-msgctxt "AfterformData,L_Interworld:PersistentLevel.HeroSwitchPoint_AF_2.HeroName"
+#. Key:	L_Interworld:PersistentLevel.HeroSwitchPoint_AF_14.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_Interworld.L_Interworld:PersistentLevel.HeroSwitchPoint_AF_14.HeroName
+#: /Game/Afterform/Maps/L_Interworld.L_Interworld:PersistentLevel.HeroSwitchPoint_AF_14.HeroName
+msgctxt "AfterformData,L_Interworld:PersistentLevel.HeroSwitchPoint_AF_14.HeroName"
 msgid "Gark"
 msgstr "Gark"
 
-#. Key:	L_Interworld:PersistentLevel.HeroSwitchPoint_AF_3.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_Interworld.L_Interworld:PersistentLevel.HeroSwitchPoint_AF_3.HeroName
-#: /Game/Afterform/Maps/L_Interworld.L_Interworld:PersistentLevel.HeroSwitchPoint_AF_3.HeroName
-msgctxt "AfterformData,L_Interworld:PersistentLevel.HeroSwitchPoint_AF_3.HeroName"
+#. Key:	L_Interworld:PersistentLevel.HeroSwitchPoint_AF_15.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_Interworld.L_Interworld:PersistentLevel.HeroSwitchPoint_AF_15.HeroName
+#: /Game/Afterform/Maps/L_Interworld.L_Interworld:PersistentLevel.HeroSwitchPoint_AF_15.HeroName
+msgctxt "AfterformData,L_Interworld:PersistentLevel.HeroSwitchPoint_AF_15.HeroName"
 msgid "Lancer"
 msgstr "Lancer"
 
-#. Key:	L_Interworld:PersistentLevel.HeroSwitchPoint_AF_4.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_Interworld.L_Interworld:PersistentLevel.HeroSwitchPoint_AF_4.HeroName
-#: /Game/Afterform/Maps/L_Interworld.L_Interworld:PersistentLevel.HeroSwitchPoint_AF_4.HeroName
-msgctxt "AfterformData,L_Interworld:PersistentLevel.HeroSwitchPoint_AF_4.HeroName"
+#. Key:	L_Interworld:PersistentLevel.HeroSwitchPoint_AF_16.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_Interworld.L_Interworld:PersistentLevel.HeroSwitchPoint_AF_16.HeroName
+#: /Game/Afterform/Maps/L_Interworld.L_Interworld:PersistentLevel.HeroSwitchPoint_AF_16.HeroName
+msgctxt "AfterformData,L_Interworld:PersistentLevel.HeroSwitchPoint_AF_16.HeroName"
 msgid "Nemo"
 msgstr "Nemo"
 
-#. Key:	L_Interworld:PersistentLevel.HeroSwitchPoint_AF_5.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_Interworld.L_Interworld:PersistentLevel.HeroSwitchPoint_AF_5.HeroName
-#: /Game/Afterform/Maps/L_Interworld.L_Interworld:PersistentLevel.HeroSwitchPoint_AF_5.HeroName
-msgctxt "AfterformData,L_Interworld:PersistentLevel.HeroSwitchPoint_AF_5.HeroName"
+#. Key:	L_Interworld:PersistentLevel.HeroSwitchPoint_AF_17.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_Interworld.L_Interworld:PersistentLevel.HeroSwitchPoint_AF_17.HeroName
+#: /Game/Afterform/Maps/L_Interworld.L_Interworld:PersistentLevel.HeroSwitchPoint_AF_17.HeroName
+msgctxt "AfterformData,L_Interworld:PersistentLevel.HeroSwitchPoint_AF_17.HeroName"
 msgid "Rice"
 msgstr "Rice"
 
-#. Key:	L_Interworld:PersistentLevel.HeroSwitchPoint_AF_6.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_Interworld.L_Interworld:PersistentLevel.HeroSwitchPoint_AF_6.HeroName
-#: /Game/Afterform/Maps/L_Interworld.L_Interworld:PersistentLevel.HeroSwitchPoint_AF_6.HeroName
-msgctxt "AfterformData,L_Interworld:PersistentLevel.HeroSwitchPoint_AF_6.HeroName"
+#. Key:	L_Interworld:PersistentLevel.HeroSwitchPoint_AF_18.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_Interworld.L_Interworld:PersistentLevel.HeroSwitchPoint_AF_18.HeroName
+#: /Game/Afterform/Maps/L_Interworld.L_Interworld:PersistentLevel.HeroSwitchPoint_AF_18.HeroName
+msgctxt "AfterformData,L_Interworld:PersistentLevel.HeroSwitchPoint_AF_18.HeroName"
 msgid "Spite"
 msgstr "Spite"
 
-#. Key:	L_Interworld:PersistentLevel.HeroSwitchPoint_AF_7.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_Interworld.L_Interworld:PersistentLevel.HeroSwitchPoint_AF_7.HeroName
-#: /Game/Afterform/Maps/L_Interworld.L_Interworld:PersistentLevel.HeroSwitchPoint_AF_7.HeroName
-msgctxt "AfterformData,L_Interworld:PersistentLevel.HeroSwitchPoint_AF_7.HeroName"
+#. Key:	L_Interworld:PersistentLevel.HeroSwitchPoint_AF_19.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_Interworld.L_Interworld:PersistentLevel.HeroSwitchPoint_AF_19.HeroName
+#: /Game/Afterform/Maps/L_Interworld.L_Interworld:PersistentLevel.HeroSwitchPoint_AF_19.HeroName
+msgctxt "AfterformData,L_Interworld:PersistentLevel.HeroSwitchPoint_AF_19.HeroName"
 msgid "Umas"
 msgstr "Umas"
 
-#. Key:	L_Interworld:PersistentLevel.HeroSwitchPoint_AF_8.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_Interworld.L_Interworld:PersistentLevel.HeroSwitchPoint_AF_8.HeroName
-#: /Game/Afterform/Maps/L_Interworld.L_Interworld:PersistentLevel.HeroSwitchPoint_AF_8.HeroName
-msgctxt "AfterformData,L_Interworld:PersistentLevel.HeroSwitchPoint_AF_8.HeroName"
+#. Key:	L_Interworld:PersistentLevel.HeroSwitchPoint_AF_20.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_Interworld.L_Interworld:PersistentLevel.HeroSwitchPoint_AF_20.HeroName
+#: /Game/Afterform/Maps/L_Interworld.L_Interworld:PersistentLevel.HeroSwitchPoint_AF_20.HeroName
+msgctxt "AfterformData,L_Interworld:PersistentLevel.HeroSwitchPoint_AF_20.HeroName"
 msgid "Callisto"
 msgstr "Callisto"
 
-#. Key:	L_Interworld:PersistentLevel.HeroSwitchPoint_AF_9.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_Interworld.L_Interworld:PersistentLevel.HeroSwitchPoint_AF_9.HeroName
-#: /Game/Afterform/Maps/L_Interworld.L_Interworld:PersistentLevel.HeroSwitchPoint_AF_9.HeroName
-msgctxt "AfterformData,L_Interworld:PersistentLevel.HeroSwitchPoint_AF_9.HeroName"
+#. Key:	L_Interworld:PersistentLevel.HeroSwitchPoint_AF_21.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_Interworld.L_Interworld:PersistentLevel.HeroSwitchPoint_AF_21.HeroName
+#: /Game/Afterform/Maps/L_Interworld.L_Interworld:PersistentLevel.HeroSwitchPoint_AF_21.HeroName
+msgctxt "AfterformData,L_Interworld:PersistentLevel.HeroSwitchPoint_AF_21.HeroName"
 msgid "Zart"
 msgstr "Zart"
 
-#. Key:	L_Interworld:PersistentLevel.HubLabel_AF_0.LabelText
-#. SourceLocation:	/Game/Afterform/Maps/L_Interworld.L_Interworld:PersistentLevel.HubLabel_AF_0.LabelText
-#: /Game/Afterform/Maps/L_Interworld.L_Interworld:PersistentLevel.HubLabel_AF_0.LabelText
-msgctxt "AfterformData,L_Interworld:PersistentLevel.HubLabel_AF_0.LabelText"
+#. Key:	L_Interworld:PersistentLevel.HeroSwitchPoint_AF_22.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_Interworld.L_Interworld:PersistentLevel.HeroSwitchPoint_AF_22.HeroName
+#: /Game/Afterform/Maps/L_Interworld.L_Interworld:PersistentLevel.HeroSwitchPoint_AF_22.HeroName
+msgctxt "AfterformData,L_Interworld:PersistentLevel.HeroSwitchPoint_AF_22.HeroName"
+msgid "Okin"
+msgstr "Okin"
+
+#. Key:	L_Interworld:PersistentLevel.HeroSwitchPoint_AF_23.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_Interworld.L_Interworld:PersistentLevel.HeroSwitchPoint_AF_23.HeroName
+#: /Game/Afterform/Maps/L_Interworld.L_Interworld:PersistentLevel.HeroSwitchPoint_AF_23.HeroName
+msgctxt "AfterformData,L_Interworld:PersistentLevel.HeroSwitchPoint_AF_23.HeroName"
+msgid "Frida"
+msgstr "Frida"
+
+#. Key:	L_Interworld:PersistentLevel.HubLabel_AF_3.LabelText
+#. SourceLocation:	/Game/Afterform/Maps/L_Interworld.L_Interworld:PersistentLevel.HubLabel_AF_3.LabelText
+#: /Game/Afterform/Maps/L_Interworld.L_Interworld:PersistentLevel.HubLabel_AF_3.LabelText
+msgctxt "AfterformData,L_Interworld:PersistentLevel.HubLabel_AF_3.LabelText"
 msgid "Return Tree: press the use key at the trunk"
 msgstr "Return Tree: press the use key at the trunk"
 
-#. Key:	L_Interworld:PersistentLevel.HubLabel_AF_1.LabelText
-#. SourceLocation:	/Game/Afterform/Maps/L_Interworld.L_Interworld:PersistentLevel.HubLabel_AF_1.LabelText
-#: /Game/Afterform/Maps/L_Interworld.L_Interworld:PersistentLevel.HubLabel_AF_1.LabelText
-msgctxt "AfterformData,L_Interworld:PersistentLevel.HubLabel_AF_1.LabelText"
+#. Key:	L_Interworld:PersistentLevel.HubLabel_AF_4.LabelText
+#. SourceLocation:	/Game/Afterform/Maps/L_Interworld.L_Interworld:PersistentLevel.HubLabel_AF_4.LabelText
+#: /Game/Afterform/Maps/L_Interworld.L_Interworld:PersistentLevel.HubLabel_AF_4.LabelText
+msgctxt "AfterformData,L_Interworld:PersistentLevel.HubLabel_AF_4.LabelText"
 msgid "Trial Ground: echo dummies"
 msgstr "Trial Ground: echo dummies"
 
-#. Key:	L_Interworld:PersistentLevel.HubLabel_AF_2.LabelText
-#. SourceLocation:	/Game/Afterform/Maps/L_Interworld.L_Interworld:PersistentLevel.HubLabel_AF_2.LabelText
-#: /Game/Afterform/Maps/L_Interworld.L_Interworld:PersistentLevel.HubLabel_AF_2.LabelText
-msgctxt "AfterformData,L_Interworld:PersistentLevel.HubLabel_AF_2.LabelText"
+#. Key:	L_Interworld:PersistentLevel.HubLabel_AF_5.LabelText
+#. SourceLocation:	/Game/Afterform/Maps/L_Interworld.L_Interworld:PersistentLevel.HubLabel_AF_5.LabelText
+#: /Game/Afterform/Maps/L_Interworld.L_Interworld:PersistentLevel.HubLabel_AF_5.LabelText
+msgctxt "AfterformData,L_Interworld:PersistentLevel.HubLabel_AF_5.LabelText"
 msgid "The Well: jump in to begin the attempt"
 msgstr "The Well: jump in to begin the attempt"
 
-#. Key:	L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_0.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_SiliconTerraces.L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_0.HeroName
-#: /Game/Afterform/Maps/L_SiliconTerraces.L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_0.HeroName
-msgctxt "AfterformData,L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_0.HeroName"
+#. Key:	L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_12.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_SiliconTerraces.L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_12.HeroName
+#: /Game/Afterform/Maps/L_SiliconTerraces.L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_12.HeroName
+msgctxt "AfterformData,L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_12.HeroName"
 msgid "Hans"
 msgstr "Hans"
 
-#. Key:	L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_1.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_SiliconTerraces.L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_1.HeroName
-#: /Game/Afterform/Maps/L_SiliconTerraces.L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_1.HeroName
-msgctxt "AfterformData,L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_1.HeroName"
+#. Key:	L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_13.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_SiliconTerraces.L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_13.HeroName
+#: /Game/Afterform/Maps/L_SiliconTerraces.L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_13.HeroName
+msgctxt "AfterformData,L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_13.HeroName"
 msgid "Gwil"
 msgstr "Gwil"
 
-#. Key:	L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_10.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_SiliconTerraces.L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_10.HeroName
-#: /Game/Afterform/Maps/L_SiliconTerraces.L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_10.HeroName
-msgctxt "AfterformData,L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_10.HeroName"
-msgid "Okin"
-msgstr "Okin"
-
-#. Key:	L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_11.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_SiliconTerraces.L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_11.HeroName
-#: /Game/Afterform/Maps/L_SiliconTerraces.L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_11.HeroName
-msgctxt "AfterformData,L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_11.HeroName"
-msgid "Frida"
-msgstr "Frida"
-
-#. Key:	L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_2.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_SiliconTerraces.L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_2.HeroName
-#: /Game/Afterform/Maps/L_SiliconTerraces.L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_2.HeroName
-msgctxt "AfterformData,L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_2.HeroName"
+#. Key:	L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_14.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_SiliconTerraces.L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_14.HeroName
+#: /Game/Afterform/Maps/L_SiliconTerraces.L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_14.HeroName
+msgctxt "AfterformData,L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_14.HeroName"
 msgid "Gark"
 msgstr "Gark"
 
-#. Key:	L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_3.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_SiliconTerraces.L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_3.HeroName
-#: /Game/Afterform/Maps/L_SiliconTerraces.L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_3.HeroName
-msgctxt "AfterformData,L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_3.HeroName"
+#. Key:	L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_15.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_SiliconTerraces.L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_15.HeroName
+#: /Game/Afterform/Maps/L_SiliconTerraces.L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_15.HeroName
+msgctxt "AfterformData,L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_15.HeroName"
 msgid "Lancer"
 msgstr "Lancer"
 
-#. Key:	L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_4.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_SiliconTerraces.L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_4.HeroName
-#: /Game/Afterform/Maps/L_SiliconTerraces.L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_4.HeroName
-msgctxt "AfterformData,L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_4.HeroName"
+#. Key:	L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_16.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_SiliconTerraces.L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_16.HeroName
+#: /Game/Afterform/Maps/L_SiliconTerraces.L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_16.HeroName
+msgctxt "AfterformData,L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_16.HeroName"
 msgid "Nemo"
 msgstr "Nemo"
 
-#. Key:	L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_5.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_SiliconTerraces.L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_5.HeroName
-#: /Game/Afterform/Maps/L_SiliconTerraces.L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_5.HeroName
-msgctxt "AfterformData,L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_5.HeroName"
+#. Key:	L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_17.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_SiliconTerraces.L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_17.HeroName
+#: /Game/Afterform/Maps/L_SiliconTerraces.L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_17.HeroName
+msgctxt "AfterformData,L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_17.HeroName"
 msgid "Rice"
 msgstr "Rice"
 
-#. Key:	L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_6.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_SiliconTerraces.L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_6.HeroName
-#: /Game/Afterform/Maps/L_SiliconTerraces.L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_6.HeroName
-msgctxt "AfterformData,L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_6.HeroName"
+#. Key:	L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_18.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_SiliconTerraces.L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_18.HeroName
+#: /Game/Afterform/Maps/L_SiliconTerraces.L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_18.HeroName
+msgctxt "AfterformData,L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_18.HeroName"
 msgid "Spite"
 msgstr "Spite"
 
-#. Key:	L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_7.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_SiliconTerraces.L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_7.HeroName
-#: /Game/Afterform/Maps/L_SiliconTerraces.L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_7.HeroName
-msgctxt "AfterformData,L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_7.HeroName"
+#. Key:	L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_19.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_SiliconTerraces.L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_19.HeroName
+#: /Game/Afterform/Maps/L_SiliconTerraces.L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_19.HeroName
+msgctxt "AfterformData,L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_19.HeroName"
 msgid "Umas"
 msgstr "Umas"
 
-#. Key:	L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_8.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_SiliconTerraces.L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_8.HeroName
-#: /Game/Afterform/Maps/L_SiliconTerraces.L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_8.HeroName
-msgctxt "AfterformData,L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_8.HeroName"
+#. Key:	L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_20.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_SiliconTerraces.L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_20.HeroName
+#: /Game/Afterform/Maps/L_SiliconTerraces.L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_20.HeroName
+msgctxt "AfterformData,L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_20.HeroName"
 msgid "Callisto"
 msgstr "Callisto"
 
-#. Key:	L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_9.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_SiliconTerraces.L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_9.HeroName
-#: /Game/Afterform/Maps/L_SiliconTerraces.L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_9.HeroName
-msgctxt "AfterformData,L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_9.HeroName"
+#. Key:	L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_21.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_SiliconTerraces.L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_21.HeroName
+#: /Game/Afterform/Maps/L_SiliconTerraces.L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_21.HeroName
+msgctxt "AfterformData,L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_21.HeroName"
 msgid "Zart"
 msgstr "Zart"
 
-#. Key:	L_TestArena:PersistentLevel.HeroSwitchPoint_AF_0.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_TestArena.L_TestArena:PersistentLevel.HeroSwitchPoint_AF_0.HeroName
-#: /Game/Afterform/Maps/L_TestArena.L_TestArena:PersistentLevel.HeroSwitchPoint_AF_0.HeroName
-msgctxt "AfterformData,L_TestArena:PersistentLevel.HeroSwitchPoint_AF_0.HeroName"
+#. Key:	L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_22.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_SiliconTerraces.L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_22.HeroName
+#: /Game/Afterform/Maps/L_SiliconTerraces.L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_22.HeroName
+msgctxt "AfterformData,L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_22.HeroName"
+msgid "Okin"
+msgstr "Okin"
+
+#. Key:	L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_23.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_SiliconTerraces.L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_23.HeroName
+#: /Game/Afterform/Maps/L_SiliconTerraces.L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_23.HeroName
+msgctxt "AfterformData,L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_23.HeroName"
+msgid "Frida"
+msgstr "Frida"
+
+#. Key:	L_TestArena:PersistentLevel.HeroSwitchPoint_AF_12.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_TestArena.L_TestArena:PersistentLevel.HeroSwitchPoint_AF_12.HeroName
+#: /Game/Afterform/Maps/L_TestArena.L_TestArena:PersistentLevel.HeroSwitchPoint_AF_12.HeroName
+msgctxt "AfterformData,L_TestArena:PersistentLevel.HeroSwitchPoint_AF_12.HeroName"
 msgid "Hans"
 msgstr "Hans"
 
-#. Key:	L_TestArena:PersistentLevel.HeroSwitchPoint_AF_1.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_TestArena.L_TestArena:PersistentLevel.HeroSwitchPoint_AF_1.HeroName
-#: /Game/Afterform/Maps/L_TestArena.L_TestArena:PersistentLevel.HeroSwitchPoint_AF_1.HeroName
-msgctxt "AfterformData,L_TestArena:PersistentLevel.HeroSwitchPoint_AF_1.HeroName"
+#. Key:	L_TestArena:PersistentLevel.HeroSwitchPoint_AF_13.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_TestArena.L_TestArena:PersistentLevel.HeroSwitchPoint_AF_13.HeroName
+#: /Game/Afterform/Maps/L_TestArena.L_TestArena:PersistentLevel.HeroSwitchPoint_AF_13.HeroName
+msgctxt "AfterformData,L_TestArena:PersistentLevel.HeroSwitchPoint_AF_13.HeroName"
 msgid "Gwil"
 msgstr "Gwil"
 
-#. Key:	L_TestArena:PersistentLevel.HeroSwitchPoint_AF_10.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_TestArena.L_TestArena:PersistentLevel.HeroSwitchPoint_AF_10.HeroName
-#: /Game/Afterform/Maps/L_TestArena.L_TestArena:PersistentLevel.HeroSwitchPoint_AF_10.HeroName
-msgctxt "AfterformData,L_TestArena:PersistentLevel.HeroSwitchPoint_AF_10.HeroName"
-msgid "Okin"
-msgstr "Okin"
-
-#. Key:	L_TestArena:PersistentLevel.HeroSwitchPoint_AF_11.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_TestArena.L_TestArena:PersistentLevel.HeroSwitchPoint_AF_11.HeroName
-#: /Game/Afterform/Maps/L_TestArena.L_TestArena:PersistentLevel.HeroSwitchPoint_AF_11.HeroName
-msgctxt "AfterformData,L_TestArena:PersistentLevel.HeroSwitchPoint_AF_11.HeroName"
-msgid "Frida"
-msgstr "Frida"
-
-#. Key:	L_TestArena:PersistentLevel.HeroSwitchPoint_AF_2.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_TestArena.L_TestArena:PersistentLevel.HeroSwitchPoint_AF_2.HeroName
-#: /Game/Afterform/Maps/L_TestArena.L_TestArena:PersistentLevel.HeroSwitchPoint_AF_2.HeroName
-msgctxt "AfterformData,L_TestArena:PersistentLevel.HeroSwitchPoint_AF_2.HeroName"
+#. Key:	L_TestArena:PersistentLevel.HeroSwitchPoint_AF_14.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_TestArena.L_TestArena:PersistentLevel.HeroSwitchPoint_AF_14.HeroName
+#: /Game/Afterform/Maps/L_TestArena.L_TestArena:PersistentLevel.HeroSwitchPoint_AF_14.HeroName
+msgctxt "AfterformData,L_TestArena:PersistentLevel.HeroSwitchPoint_AF_14.HeroName"
 msgid "Gark"
 msgstr "Gark"
 
-#. Key:	L_TestArena:PersistentLevel.HeroSwitchPoint_AF_3.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_TestArena.L_TestArena:PersistentLevel.HeroSwitchPoint_AF_3.HeroName
-#: /Game/Afterform/Maps/L_TestArena.L_TestArena:PersistentLevel.HeroSwitchPoint_AF_3.HeroName
-msgctxt "AfterformData,L_TestArena:PersistentLevel.HeroSwitchPoint_AF_3.HeroName"
+#. Key:	L_TestArena:PersistentLevel.HeroSwitchPoint_AF_15.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_TestArena.L_TestArena:PersistentLevel.HeroSwitchPoint_AF_15.HeroName
+#: /Game/Afterform/Maps/L_TestArena.L_TestArena:PersistentLevel.HeroSwitchPoint_AF_15.HeroName
+msgctxt "AfterformData,L_TestArena:PersistentLevel.HeroSwitchPoint_AF_15.HeroName"
 msgid "Lancer"
 msgstr "Lancer"
 
-#. Key:	L_TestArena:PersistentLevel.HeroSwitchPoint_AF_4.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_TestArena.L_TestArena:PersistentLevel.HeroSwitchPoint_AF_4.HeroName
-#: /Game/Afterform/Maps/L_TestArena.L_TestArena:PersistentLevel.HeroSwitchPoint_AF_4.HeroName
-msgctxt "AfterformData,L_TestArena:PersistentLevel.HeroSwitchPoint_AF_4.HeroName"
+#. Key:	L_TestArena:PersistentLevel.HeroSwitchPoint_AF_16.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_TestArena.L_TestArena:PersistentLevel.HeroSwitchPoint_AF_16.HeroName
+#: /Game/Afterform/Maps/L_TestArena.L_TestArena:PersistentLevel.HeroSwitchPoint_AF_16.HeroName
+msgctxt "AfterformData,L_TestArena:PersistentLevel.HeroSwitchPoint_AF_16.HeroName"
 msgid "Nemo"
 msgstr "Nemo"
 
-#. Key:	L_TestArena:PersistentLevel.HeroSwitchPoint_AF_5.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_TestArena.L_TestArena:PersistentLevel.HeroSwitchPoint_AF_5.HeroName
-#: /Game/Afterform/Maps/L_TestArena.L_TestArena:PersistentLevel.HeroSwitchPoint_AF_5.HeroName
-msgctxt "AfterformData,L_TestArena:PersistentLevel.HeroSwitchPoint_AF_5.HeroName"
+#. Key:	L_TestArena:PersistentLevel.HeroSwitchPoint_AF_17.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_TestArena.L_TestArena:PersistentLevel.HeroSwitchPoint_AF_17.HeroName
+#: /Game/Afterform/Maps/L_TestArena.L_TestArena:PersistentLevel.HeroSwitchPoint_AF_17.HeroName
+msgctxt "AfterformData,L_TestArena:PersistentLevel.HeroSwitchPoint_AF_17.HeroName"
 msgid "Rice"
 msgstr "Rice"
 
-#. Key:	L_TestArena:PersistentLevel.HeroSwitchPoint_AF_6.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_TestArena.L_TestArena:PersistentLevel.HeroSwitchPoint_AF_6.HeroName
-#: /Game/Afterform/Maps/L_TestArena.L_TestArena:PersistentLevel.HeroSwitchPoint_AF_6.HeroName
-msgctxt "AfterformData,L_TestArena:PersistentLevel.HeroSwitchPoint_AF_6.HeroName"
+#. Key:	L_TestArena:PersistentLevel.HeroSwitchPoint_AF_18.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_TestArena.L_TestArena:PersistentLevel.HeroSwitchPoint_AF_18.HeroName
+#: /Game/Afterform/Maps/L_TestArena.L_TestArena:PersistentLevel.HeroSwitchPoint_AF_18.HeroName
+msgctxt "AfterformData,L_TestArena:PersistentLevel.HeroSwitchPoint_AF_18.HeroName"
 msgid "Spite"
 msgstr "Spite"
 
-#. Key:	L_TestArena:PersistentLevel.HeroSwitchPoint_AF_7.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_TestArena.L_TestArena:PersistentLevel.HeroSwitchPoint_AF_7.HeroName
-#: /Game/Afterform/Maps/L_TestArena.L_TestArena:PersistentLevel.HeroSwitchPoint_AF_7.HeroName
-msgctxt "AfterformData,L_TestArena:PersistentLevel.HeroSwitchPoint_AF_7.HeroName"
+#. Key:	L_TestArena:PersistentLevel.HeroSwitchPoint_AF_19.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_TestArena.L_TestArena:PersistentLevel.HeroSwitchPoint_AF_19.HeroName
+#: /Game/Afterform/Maps/L_TestArena.L_TestArena:PersistentLevel.HeroSwitchPoint_AF_19.HeroName
+msgctxt "AfterformData,L_TestArena:PersistentLevel.HeroSwitchPoint_AF_19.HeroName"
 msgid "Umas"
 msgstr "Umas"
 
-#. Key:	L_TestArena:PersistentLevel.HeroSwitchPoint_AF_8.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_TestArena.L_TestArena:PersistentLevel.HeroSwitchPoint_AF_8.HeroName
-#: /Game/Afterform/Maps/L_TestArena.L_TestArena:PersistentLevel.HeroSwitchPoint_AF_8.HeroName
-msgctxt "AfterformData,L_TestArena:PersistentLevel.HeroSwitchPoint_AF_8.HeroName"
+#. Key:	L_TestArena:PersistentLevel.HeroSwitchPoint_AF_20.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_TestArena.L_TestArena:PersistentLevel.HeroSwitchPoint_AF_20.HeroName
+#: /Game/Afterform/Maps/L_TestArena.L_TestArena:PersistentLevel.HeroSwitchPoint_AF_20.HeroName
+msgctxt "AfterformData,L_TestArena:PersistentLevel.HeroSwitchPoint_AF_20.HeroName"
 msgid "Callisto"
 msgstr "Callisto"
 
-#. Key:	L_TestArena:PersistentLevel.HeroSwitchPoint_AF_9.HeroName
-#. SourceLocation:	/Game/Afterform/Maps/L_TestArena.L_TestArena:PersistentLevel.HeroSwitchPoint_AF_9.HeroName
-#: /Game/Afterform/Maps/L_TestArena.L_TestArena:PersistentLevel.HeroSwitchPoint_AF_9.HeroName
-msgctxt "AfterformData,L_TestArena:PersistentLevel.HeroSwitchPoint_AF_9.HeroName"
+#. Key:	L_TestArena:PersistentLevel.HeroSwitchPoint_AF_21.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_TestArena.L_TestArena:PersistentLevel.HeroSwitchPoint_AF_21.HeroName
+#: /Game/Afterform/Maps/L_TestArena.L_TestArena:PersistentLevel.HeroSwitchPoint_AF_21.HeroName
+msgctxt "AfterformData,L_TestArena:PersistentLevel.HeroSwitchPoint_AF_21.HeroName"
 msgid "Zart"
 msgstr "Zart"
+
+#. Key:	L_TestArena:PersistentLevel.HeroSwitchPoint_AF_22.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_TestArena.L_TestArena:PersistentLevel.HeroSwitchPoint_AF_22.HeroName
+#: /Game/Afterform/Maps/L_TestArena.L_TestArena:PersistentLevel.HeroSwitchPoint_AF_22.HeroName
+msgctxt "AfterformData,L_TestArena:PersistentLevel.HeroSwitchPoint_AF_22.HeroName"
+msgid "Okin"
+msgstr "Okin"
+
+#. Key:	L_TestArena:PersistentLevel.HeroSwitchPoint_AF_23.HeroName
+#. SourceLocation:	/Game/Afterform/Maps/L_TestArena.L_TestArena:PersistentLevel.HeroSwitchPoint_AF_23.HeroName
+#: /Game/Afterform/Maps/L_TestArena.L_TestArena:PersistentLevel.HeroSwitchPoint_AF_23.HeroName
+msgctxt "AfterformData,L_TestArena:PersistentLevel.HeroSwitchPoint_AF_23.HeroName"
+msgid "Frida"
+msgstr "Frida"
 
 #. Key:	AbilityBlock
 #. SourceLocation:	Source/Afterform/Private/AbilitySystem/Abilities/AbilityBlock_AF.cpp(16)
@@ -2646,190 +2646,190 @@ msgid "Close the Heart of the Rift"
 msgstr "Close the Heart of the Rift"
 
 #. Key:	ArtExecution
-#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(26)
-#: Source/Afterform/Private/Core/Artifacts_AF.cpp(26)
+#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(28)
+#: Source/Afterform/Private/Core/Artifacts_AF.cpp(28)
 msgctxt "Afterform,ArtExecution"
 msgid "Execution Shard"
 msgstr "Execution Shard"
 
 #. Key:	FamAttack
-#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(26)
-#: Source/Afterform/Private/Core/Artifacts_AF.cpp(26)
+#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(28)
+#: Source/Afterform/Private/Core/Artifacts_AF.cpp(28)
 msgctxt "Afterform,FamAttack"
 msgid "Attack"
 msgstr "Attack"
 
 #. Key:	ArtExecutionText
-#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(27)
-#: Source/Afterform/Private/Core/Artifacts_AF.cpp(27)
+#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(29)
+#: Source/Afterform/Private/Core/Artifacts_AF.cpp(29)
 msgctxt "Afterform,ArtExecutionText"
 msgid "Killing an elite releases a short damage wave"
 msgstr "Killing an elite releases a short damage wave"
 
 #. Key:	ArtHalo
-#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(28)
-#: Source/Afterform/Private/Core/Artifacts_AF.cpp(28)
+#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(30)
+#: Source/Afterform/Private/Core/Artifacts_AF.cpp(30)
 msgctxt "Afterform,ArtHalo"
 msgid "Broken Halo"
 msgstr "Broken Halo"
 
 #. Key:	FamDefense
-#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(28)
-#: Source/Afterform/Private/Core/Artifacts_AF.cpp(28)
+#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(30)
+#: Source/Afterform/Private/Core/Artifacts_AF.cpp(30)
 msgctxt "Afterform,FamDefense"
 msgid "Defense"
 msgstr "Defense"
 
 #. Key:	ArtHaloText
-#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(29)
-#: Source/Afterform/Private/Core/Artifacts_AF.cpp(29)
+#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(31)
+#: Source/Afterform/Private/Core/Artifacts_AF.cpp(31)
 msgctxt "Afterform,ArtHaloText"
 msgid "The first lethal hit in a dimension leaves you at 1 health, shaken"
 msgstr "The first lethal hit in a dimension leaves you at 1 health, shaken"
 
 #. Key:	ArtVessel
-#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(30)
-#: Source/Afterform/Private/Core/Artifacts_AF.cpp(30)
+#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(32)
+#: Source/Afterform/Private/Core/Artifacts_AF.cpp(32)
 msgctxt "Afterform,ArtVessel"
 msgid "Vessel of Echoes"
 msgstr "Vessel of Echoes"
 
 #. Key:	FamResource
-#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(30)
-#: Source/Afterform/Private/Core/Artifacts_AF.cpp(30)
+#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(32)
+#: Source/Afterform/Private/Core/Artifacts_AF.cpp(32)
 msgctxt "Afterform,FamResource"
 msgid "Resource"
 msgstr "Resource"
 
 #. Key:	ArtVesselText
-#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(31)
-#: Source/Afterform/Private/Core/Artifacts_AF.cpp(31)
+#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(33)
+#: Source/Afterform/Private/Core/Artifacts_AF.cpp(33)
 msgctxt "Afterform,ArtVesselText"
 msgid "Resource gained over the maximum turns into Awakening charge"
 msgstr "Resource gained over the maximum turns into Awakening charge"
 
 #. Key:	ArtCrown
-#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(32)
-#: Source/Afterform/Private/Core/Artifacts_AF.cpp(32)
+#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(34)
+#: Source/Afterform/Private/Core/Artifacts_AF.cpp(34)
 msgctxt "Afterform,ArtCrown"
 msgid "Torn Crown"
 msgstr "Torn Crown"
 
 #. Key:	FamCursed
-#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(32)
-#: Source/Afterform/Private/Core/Artifacts_AF.cpp(32)
+#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(34)
+#: Source/Afterform/Private/Core/Artifacts_AF.cpp(34)
 msgctxt "Afterform,FamCursed"
 msgid "Cursed"
 msgstr "Cursed"
 
 #. Key:	ArtCrownText
-#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(33)
-#: Source/Afterform/Private/Core/Artifacts_AF.cpp(33)
+#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(35)
+#: Source/Afterform/Private/Core/Artifacts_AF.cpp(35)
 msgctxt "Afterform,ArtCrownText"
 msgid "+25% damage to elites, but elites attack 30% more often"
 msgstr "+25% damage to elites, but elites attack 30% more often"
 
 #. Key:	ArtMark
-#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(34)
-#: Source/Afterform/Private/Core/Artifacts_AF.cpp(34)
+#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(36)
+#: Source/Afterform/Private/Core/Artifacts_AF.cpp(36)
 msgctxt "Afterform,ArtMark"
 msgid "Mark of the Final Strike"
 msgstr "Mark of the Final Strike"
 
 #. Key:	FamAttack2
-#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(34)
-#: Source/Afterform/Private/Core/Artifacts_AF.cpp(34)
+#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(36)
+#: Source/Afterform/Private/Core/Artifacts_AF.cpp(36)
 msgctxt "Afterform,FamAttack2"
 msgid "Attack"
 msgstr "Attack"
 
 #. Key:	ArtMarkText
-#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(35)
-#: Source/Afterform/Private/Core/Artifacts_AF.cpp(35)
+#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(37)
+#: Source/Afterform/Private/Core/Artifacts_AF.cpp(37)
 msgctxt "Afterform,ArtMarkText"
 msgid "Finishing an enemy restores 10% of your resource"
 msgstr "Finishing an enemy restores 10% of your resource"
 
 #. Key:	ArtSeal
-#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(36)
-#: Source/Afterform/Private/Core/Artifacts_AF.cpp(36)
+#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(38)
+#: Source/Afterform/Private/Core/Artifacts_AF.cpp(38)
 msgctxt "Afterform,ArtSeal"
 msgid "Weak-Point Seal"
 msgstr "Weak-Point Seal"
 
 #. Key:	FamAttack3
-#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(36)
-#: Source/Afterform/Private/Core/Artifacts_AF.cpp(36)
+#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(38)
+#: Source/Afterform/Private/Core/Artifacts_AF.cpp(38)
 msgctxt "Afterform,FamAttack3"
 msgid "Attack"
 msgstr "Attack"
 
 #. Key:	ArtSealText
-#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(37)
-#: Source/Afterform/Private/Core/Artifacts_AF.cpp(37)
+#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(39)
+#: Source/Afterform/Private/Core/Artifacts_AF.cpp(39)
 msgctxt "Afterform,ArtSealText"
 msgid "The first strike on a marked target deals +50% posture damage"
 msgstr "The first strike on a marked target deals +50% posture damage"
 
 #. Key:	ArtAsh
-#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(38)
-#: Source/Afterform/Private/Core/Artifacts_AF.cpp(38)
+#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(40)
+#: Source/Afterform/Private/Core/Artifacts_AF.cpp(40)
 msgctxt "Afterform,ArtAsh"
 msgid "Ash of the First Return"
 msgstr "Ash of the First Return"
 
 #. Key:	FamDefense2
-#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(38)
-#: Source/Afterform/Private/Core/Artifacts_AF.cpp(38)
+#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(40)
+#: Source/Afterform/Private/Core/Artifacts_AF.cpp(40)
 msgctxt "Afterform,FamDefense2"
 msgid "Defense"
 msgstr "Defense"
 
 #. Key:	ArtAshText
-#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(39)
-#: Source/Afterform/Private/Core/Artifacts_AF.cpp(39)
+#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(41)
+#: Source/Afterform/Private/Core/Artifacts_AF.cpp(41)
 msgctxt "Afterform,ArtAshText"
 msgid "After the second chance nothing can stun you for 6 seconds"
 msgstr "After the second chance nothing can stun you for 6 seconds"
 
 #. Key:	RarityUncommon
-#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(51)
-#: Source/Afterform/Private/Core/Artifacts_AF.cpp(51)
+#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(53)
+#: Source/Afterform/Private/Core/Artifacts_AF.cpp(53)
 msgctxt "Afterform,RarityUncommon"
 msgid "Uncommon"
 msgstr "Uncommon"
 
 #. Key:	RarityRare
-#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(53)
-#: Source/Afterform/Private/Core/Artifacts_AF.cpp(53)
+#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(55)
+#: Source/Afterform/Private/Core/Artifacts_AF.cpp(55)
 msgctxt "Afterform,RarityRare"
 msgid "Rare"
 msgstr "Rare"
 
 #. Key:	RarityEpic
-#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(55)
-#: Source/Afterform/Private/Core/Artifacts_AF.cpp(55)
+#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(57)
+#: Source/Afterform/Private/Core/Artifacts_AF.cpp(57)
 msgctxt "Afterform,RarityEpic"
 msgid "Epic"
 msgstr "Epic"
 
 #. Key:	RarityLegendary
-#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(57)
-#: Source/Afterform/Private/Core/Artifacts_AF.cpp(57)
+#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(59)
+#: Source/Afterform/Private/Core/Artifacts_AF.cpp(59)
 msgctxt "Afterform,RarityLegendary"
 msgid "Legendary"
 msgstr "Legendary"
 
 #. Key:	RarityCursed
-#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(59)
-#: Source/Afterform/Private/Core/Artifacts_AF.cpp(59)
+#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(61)
+#: Source/Afterform/Private/Core/Artifacts_AF.cpp(61)
 msgctxt "Afterform,RarityCursed"
 msgid "Cursed"
 msgstr "Cursed"
 
 #. Key:	RarityCommon
-#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(61)
-#: Source/Afterform/Private/Core/Artifacts_AF.cpp(61)
+#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(63)
+#: Source/Afterform/Private/Core/Artifacts_AF.cpp(63)
 msgctxt "Afterform,RarityCommon"
 msgid "Common"
 msgstr "Common"
@@ -2926,22 +2926,29 @@ msgid "The portal opens"
 msgstr "The portal opens"
 
 #. Key:	FinaleOpened
-#. SourceLocation:	Source/Afterform/Private/Core/PlayerController_AF.cpp(117)
-#: Source/Afterform/Private/Core/PlayerController_AF.cpp(117)
+#. SourceLocation:	Source/Afterform/Private/Core/PlayerController_AF.cpp(118)
+#: Source/Afterform/Private/Core/PlayerController_AF.cpp(118)
 msgctxt "Afterform,FinaleOpened"
 msgid "Three Guardians have fallen: the Heart of the Rift opens in the Interworld"
 msgstr "Three Guardians have fallen: the Heart of the Rift opens in the Interworld"
 
+#. Key:	FollowingHost
+#. SourceLocation:	Source/Afterform/Private/Core/PlayerController_AF.cpp(279)
+#: Source/Afterform/Private/Core/PlayerController_AF.cpp(279)
+msgctxt "Afterform,FollowingHost"
+msgid "The host is opening the way: joining again..."
+msgstr "The host is opening the way: joining again..."
+
 #. Key:	InviteNeedsSteam
-#. SourceLocation:	Source/Afterform/Private/Core/PlayerController_AF.cpp(424)
-#: Source/Afterform/Private/Core/PlayerController_AF.cpp(424)
+#. SourceLocation:	Source/Afterform/Private/Core/PlayerController_AF.cpp(452)
+#: Source/Afterform/Private/Core/PlayerController_AF.cpp(452)
 msgctxt "Afterform,InviteNeedsSteam"
 msgid "Invites need the Steam overlay: Steam must be running"
 msgstr "Invites need the Steam overlay: Steam must be running"
 
 #. Key:	AchievementEarned
-#. SourceLocation:	Source/Afterform/Private/Core/PlayerController_AF.cpp(47)
-#: Source/Afterform/Private/Core/PlayerController_AF.cpp(47)
+#. SourceLocation:	Source/Afterform/Private/Core/PlayerController_AF.cpp(48)
+#: Source/Afterform/Private/Core/PlayerController_AF.cpp(48)
 msgctxt "Afterform,AchievementEarned"
 msgid "Achievement: {0}"
 msgstr "Achievement: {0}"
@@ -8463,50 +8470,50 @@ msgid "Profile {0}"
 msgstr "Profile {0}"
 
 #. Key:	HostNotAnnounced
-#. SourceLocation:	Source/Afterform/Private/Core/SessionSubsystem_AF.cpp(164)
-#: Source/Afterform/Private/Core/SessionSubsystem_AF.cpp(164)
+#. SourceLocation:	Source/Afterform/Private/Core/SessionSubsystem_AF.cpp(181)
+#: Source/Afterform/Private/Core/SessionSubsystem_AF.cpp(181)
 msgctxt "Afterform,HostNotAnnounced"
 msgid "The game could not be shown on the network: friends can still join by address."
 msgstr "The game could not be shown on the network: friends can still join by address."
 
 #. Key:	SearchFailed
-#. SourceLocation:	Source/Afterform/Private/Core/SessionSubsystem_AF.cpp(249)
-#: Source/Afterform/Private/Core/SessionSubsystem_AF.cpp(249)
+#. SourceLocation:	Source/Afterform/Private/Core/SessionSubsystem_AF.cpp(266)
+#: Source/Afterform/Private/Core/SessionSubsystem_AF.cpp(266)
 msgctxt "Afterform,SearchFailed"
 msgid "The search did not work: try again, or join by address."
 msgstr "The search did not work: try again, or join by address."
 
 #. Key:	JoinFoundFailed
-#. SourceLocation:	Source/Afterform/Private/Core/SessionSubsystem_AF.cpp(302)
-#: Source/Afterform/Private/Core/SessionSubsystem_AF.cpp(302)
+#. SourceLocation:	Source/Afterform/Private/Core/SessionSubsystem_AF.cpp(319)
+#: Source/Afterform/Private/Core/SessionSubsystem_AF.cpp(319)
 msgctxt "Afterform,JoinFoundFailed"
 msgid "Could not join this game: it may be full or gone. Search again, or join by address."
 msgstr "Could not join this game: it may be full or gone. Search again, or join by address."
 
 #. Key:	LeaderboardNeedsSteam
-#. SourceLocation:	Source/Afterform/Private/Core/SessionSubsystem_AF.cpp(385)
-#: Source/Afterform/Private/Core/SessionSubsystem_AF.cpp(385)
+#. SourceLocation:	Source/Afterform/Private/Core/SessionSubsystem_AF.cpp(464)
+#: Source/Afterform/Private/Core/SessionSubsystem_AF.cpp(464)
 msgctxt "Afterform,LeaderboardNeedsSteam"
 msgid "The leaderboard needs Steam running"
 msgstr "The leaderboard needs Steam running"
 
 #. Key:	LeaderboardLoading
-#. SourceLocation:	Source/Afterform/Private/Core/SessionSubsystem_AF.cpp(389)
-#: Source/Afterform/Private/Core/SessionSubsystem_AF.cpp(389)
+#. SourceLocation:	Source/Afterform/Private/Core/SessionSubsystem_AF.cpp(468)
+#: Source/Afterform/Private/Core/SessionSubsystem_AF.cpp(468)
 msgctxt "Afterform,LeaderboardLoading"
 msgid "Loading..."
 msgstr "Loading..."
 
 #. Key:	LeaderboardFailed
-#. SourceLocation:	Source/Afterform/Private/Core/SessionSubsystem_AF.cpp(425)
-#: Source/Afterform/Private/Core/SessionSubsystem_AF.cpp(425)
+#. SourceLocation:	Source/Afterform/Private/Core/SessionSubsystem_AF.cpp(504)
+#: Source/Afterform/Private/Core/SessionSubsystem_AF.cpp(504)
 msgctxt "Afterform,LeaderboardFailed"
 msgid "Steam did not answer: try again later"
 msgstr "Steam did not answer: try again later"
 
 #. Key:	LeaderboardEmpty
-#. SourceLocation:	Source/Afterform/Private/Core/SessionSubsystem_AF.cpp(426)
-#: Source/Afterform/Private/Core/SessionSubsystem_AF.cpp(426)
+#. SourceLocation:	Source/Afterform/Private/Core/SessionSubsystem_AF.cpp(505)
+#: Source/Afterform/Private/Core/SessionSubsystem_AF.cpp(505)
 msgctxt "Afterform,LeaderboardEmpty"
 msgid "No results yet: finish an attempt"
 msgstr "No results yet: finish an attempt"
@@ -10058,72 +10065,44 @@ msgctxt "AfterformAbilities,AbilityGarkDodge_AF"
 msgid "Grim Stride: a heavy stride ahead that <c>shoves common enemies aside</>; <p>every blow misses</>."
 msgstr "Grim Stride: a heavy stride ahead that <c>shoves common enemies aside</>; <p>every blow misses</>."
 
-#. Key:	AbilityOkinPoint_AF
+#. Key:	AbilityFridaMark_AF
 #. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(100)
 #: Source/Afterform/Private/UI/AbilityTexts_AF.inl(100)
-msgctxt "AfterformAbilities,AbilityOkinPoint_AF"
-msgid "Raise the arm for <n>5 s</>: heroes near take <p>20% less damage</>, Distortion leaves them."
-msgstr "Raise the arm for <n>5 s</>: heroes near take <p>20% less damage</>, Distortion leaves them."
-
-#. Key:	AbilityOkinPalm_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(101)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(101)
-msgctxt "AfterformAbilities,AbilityOkinPalm_AF"
-msgid "Spends all <k>Authority</> (40-100) on the mark: <d>damage</> and <c>posture damage</>; at <n>100</> it <c>stuns</>."
-msgstr "Spends all <k>Authority</> (40-100) on the mark: <d>damage</> and <c>posture damage</>; at <n>100</> it <c>stuns</>."
-
-#. Key:	AbilityOkinRiftCommand_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(102)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(102)
-msgctxt "AfterformAbilities,AbilityOkinRiftCommand_AF"
-msgid "Awakening: <d>30% of the damage</> to the mark gathers; press again and Toria strikes with all of it."
-msgstr "Awakening: <d>30% of the damage</> to the mark gathers; press again and Toria strikes with all of it."
-
-#. Key:	AbilityFridaOriss_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(103)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(103)
-msgctxt "AfterformAbilities,AbilityFridaOriss_AF"
-msgid "Swings of the censer Oriss; the third sends a wave that <p>washes effects</> off heroes."
-msgstr "Swings of the censer Oriss; the third sends a wave that <p>washes effects</> off heroes."
-
-#. Key:	AbilityFridaMark_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(104)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(104)
 msgctxt "AfterformAbilities,AbilityFridaMark_AF"
 msgid "Ashen Mark: <d>20 damage</>; every hero who strikes the marked enemy gains a <p>shield</>."
 msgstr "Ashen Mark: <d>20 damage</>; every hero who strikes the marked enemy gains a <p>shield</>."
 
 #. Key:	AbilityFridaGuard_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(105)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(105)
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(101)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(101)
 msgctxt "AfterformAbilities,AbilityFridaGuard_AF"
 msgid "Guard with the veil Vela: holds half a blow and halves effect buildup."
 msgstr "Guard with the veil Vela: holds half a blow and halves effect buildup."
 
 #. Key:	AbilityFridaToll_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(106)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(106)
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(102)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(102)
 msgctxt "AfterformAbilities,AbilityFridaToll_AF"
 msgid "Within <n>12 m</> the strongest effect of every hero <p>drops a tier</>; hazards weaken for <n>5 s</>."
 msgstr "Within <n>12 m</> the strongest effect of every hero <p>drops a tier</>; hazards weaken for <n>5 s</>."
 
 #. Key:	AbilityFridaVeil_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(107)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(107)
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(103)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(103)
 msgctxt "AfterformAbilities,AbilityFridaVeil_AF"
 msgid "For <n>1 Grace</>: a <p>shield of 30</> on the hero under the crosshair, or on Frida."
 msgstr "For <n>1 Grace</>: a <p>shield of 30</> on the hero under the crosshair, or on Frida."
 
 #. Key:	AbilityFridaFilter_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(108)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(108)
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(104)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(104)
 msgctxt "AfterformAbilities,AbilityFridaFilter_AF"
 msgid "For <n>2 Grace</>: <p>takes every effect</> off heroes near and bursts them out as <d>damage</>."
 msgstr "For <n>2 Grace</>: <p>takes every effect</> off heroes near and bursts them out as <d>damage</>."
 
 #. Key:	AbilityFridaLastBell_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(109)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(109)
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(105)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(105)
 msgctxt "AfterformAbilities,AbilityFridaLastBell_AF"
 msgid "Awakening: for <n>10 s</> heroes inside build effects <p>70% slower</>, enemies take more posture damage."
 msgstr "Awakening: for <n>10 s</> heroes inside build effects <p>70% slower</>, enemies take more posture damage."
@@ -10135,131 +10114,131 @@ msgctxt "AfterformAbilities,AbilityLancerDodge_AF"
 msgid "Pole Vault: a long <k>leap</> forward and up on the spear, over enemies and gaps; <p>untouchable</> in the air."
 msgstr "Pole Vault: a long <k>leap</> forward and up on the spear, over enemies and gaps; <p>untouchable</> in the air."
 
-#. Key:	AbilityNemoDodge_AF
+#. Key:	AbilityCallistoDodge_AF
 #. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(12)
 #: Source/Afterform/Private/UI/AbilityTexts_AF.inl(12)
-msgctxt "AfterformAbilities,AbilityNemoDodge_AF"
-msgid "Blink: Nemo is <k>gone</> and stands <n>18 m</> farther at once, through enemies, never through walls."
-msgstr "Blink: Nemo is <k>gone</> and stands <n>18 m</> farther at once, through enemies, never through walls."
-
-#. Key:	AbilityOkinDodge_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(13)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(13)
-msgctxt "AfterformAbilities,AbilityOkinDodge_AF"
-msgid "Toria Pull: the arm grips the ground ahead and <k>pulls</> Okin far; <p>every blow misses</>."
-msgstr "Toria Pull: the arm grips the ground ahead and <k>pulls</> Okin far; <p>every blow misses</>."
-
-#. Key:	AbilityRiceDodge_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(14)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(14)
-msgctxt "AfterformAbilities,AbilityRiceDodge_AF"
-msgid "Jet Burst: the jetpack throws Rice <n>23 m</>, on the ground or <k>in the air</>; <p>untouchable</> while it fires."
-msgstr "Jet Burst: the jetpack throws Rice <n>23 m</>, on the ground or <k>in the air</>; <p>untouchable</> while it fires."
-
-#. Key:	AbilityUmasDodge_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(15)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(15)
-msgctxt "AfterformAbilities,AbilityUmasDodge_AF"
-msgid "Tactical Roll: a low <k>roll</> to the side, the rifle kept close; <p>every blow misses</>."
-msgstr "Tactical Roll: a low <k>roll</> to the side, the rifle kept close; <p>every blow misses</>."
-
-#. Key:	AbilityCallistoDodge_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(16)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(16)
 msgctxt "AfterformAbilities,AbilityCallistoDodge_AF"
 msgid "Shield Pivot: a step with a full <k>turn behind the shield</>; right after a block it is <p>free</>."
 msgstr "Shield Pivot: a step with a full <k>turn behind the shield</>; right after a block it is <p>free</>."
 
 #. Key:	AbilityFridaDodge_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(17)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(17)
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(13)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(13)
 msgctxt "AfterformAbilities,AbilityFridaDodge_AF"
 msgid "Lamp Step: a slow light <k>glide</>; it leaves a trail where effects <p>build half as fast</>."
 msgstr "Lamp Step: a slow light <k>glide</>; it leaves a trail where effects <p>build half as fast</>."
 
 #. Key:	AbilitySpiteDodge_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(18)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(18)
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(14)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(14)
 msgctxt "AfterformAbilities,AbilitySpiteDodge_AF"
 msgid "Crooked Bow: Spite <k>vanishes in smoke</> and shows a few meters away; his false silhouette <c>draws the enemies</>."
 msgstr "Crooked Bow: Spite <k>vanishes in smoke</> and shows a few meters away; his false silhouette <c>draws the enemies</>."
 
 #. Key:	AbilityZartDodge_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(19)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(19)
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(15)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(15)
 msgctxt "AfterformAbilities,AbilityZartDodge_AF"
 msgid "Step Between Errors: a short <k>blink</>; across the edge of a hazard or a seal it gives <p>30% less damage</> for <n>2 s</>."
 msgstr "Step Between Errors: a short <k>blink</>; across the edge of a hazard or a seal it gives <p>30% less damage</> for <n>2 s</>."
 
 #. Key:	AbilityHansNeskCombo_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(20)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(20)
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(16)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(16)
 msgctxt "AfterformAbilities,AbilityHansNeskCombo_AF"
 msgid "Sweeps of Nesk: press again to chain them. Each hit builds <k>Resolve</>."
 msgstr "Sweeps of Nesk: press again to chain them. Each hit builds <k>Resolve</>."
 
 #. Key:	AbilityHansHeavyStrike_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(21)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(21)
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(17)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(17)
 msgctxt "AfterformAbilities,AbilityHansHeavyStrike_AF"
 msgid "A slow overhead blow for Resolve: big <d>damage</> and <c>posture damage</>."
 msgstr "A slow overhead blow for Resolve: big <d>damage</> and <c>posture damage</>."
 
 #. Key:	AbilityHansGuard_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(22)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(22)
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(18)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(18)
 msgctxt "AfterformAbilities,AbilityHansGuard_AF"
 msgid "Raise the guard: blocked hits lose most of their damage. Raised <k>right before a hit</> it is a <p>perfect block</>."
 msgstr "Raise the guard: blocked hits lose most of their damage. Raised <k>right before a hit</> it is a <p>perfect block</>."
 
 #. Key:	AbilityHansResolve_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(23)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(23)
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(19)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(19)
 msgctxt "AfterformAbilities,AbilityHansResolve_AF"
 msgid "<k>Fracture</>: Hans's abilities stack it on enemies; <n>3</> stacks crack the armor and the enemy takes <d>25% more damage</> for <n>5 s</>."
 msgstr "<k>Fracture</>: Hans's abilities stack it on enemies; <n>3</> stacks crack the armor and the enemy takes <d>25% more damage</> for <n>5 s</>."
 
 #. Key:	AbilityHansAnvilStrike_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(24)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(24)
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(20)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(20)
 msgctxt "AfterformAbilities,AbilityHansAnvilStrike_AF"
 msgid "A lunge and an overhead blow along a line: <d>18 damage</>, <c>40 posture damage</> and <k>+1 Fracture</> to up to <n>3</> enemies."
 msgstr "A lunge and an overhead blow along a line: <d>18 damage</>, <c>40 posture damage</> and <k>+1 Fracture</> to up to <n>3</> enemies."
 
 #. Key:	AbilityHansBridgeStance_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(25)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(25)
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(21)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(21)
 msgctxt "AfterformAbilities,AbilityHansBridgeStance_AF"
 msgid "For <n>4 s</> Hans <p>blocks from every side</>; the first blow is a perfect block, and allies behind him take <p>30% less damage</>."
 msgstr "For <n>4 s</> Hans <p>blocks from every side</>; the first blow is a perfect block, and allies behind him take <p>30% less damage</>."
 
 #. Key:	AbilityHansSunder_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(26)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(26)
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(22)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(22)
 msgctxt "AfterformAbilities,AbilityHansSunder_AF"
 msgid "Nesk strikes the ground: spends all <k>Resolve</> (30-60) for <d>damage</> and <c>posture damage</> to everyone within <n>7.5 m</>, <k>+1 Fracture</>."
 msgstr "Nesk strikes the ground: spends all <k>Resolve</> (30-60) for <d>damage</> and <c>posture damage</> to everyone within <n>7.5 m</>, <k>+1 Fracture</>."
 
 #. Key:	AbilityHansGraceOfTheFall_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(27)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(27)
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(23)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(23)
 msgctxt "AfterformAbilities,AbilityHansGraceOfTheFall_AF"
 msgid "Awakening: a chain zone for <n>10 s</>; enemies inside are <c>30% slower</> and every hit of Hans adds <k>Fracture</>."
 msgstr "Awakening: a chain zone for <n>10 s</>; enemies inside are <c>30% slower</> and every hit of Hans adds <k>Fracture</>."
 
 #. Key:	AbilityGwilQuickShot_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(28)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(28)
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(24)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(24)
 msgctxt "AfterformAbilities,AbilityGwilQuickShot_AF"
 msgid "A quick shot of Kasken. Aimed at a <k>weak point</> it deals <d>more damage</> and returns Focus."
 msgstr "A quick shot of Kasken. Aimed at a <k>weak point</> it deals <d>more damage</> and returns Focus."
 
 #. Key:	AbilityGwilChargedShot_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(29)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(29)
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(25)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(25)
 msgctxt "AfterformAbilities,AbilityGwilChargedShot_AF"
 msgid "Hold to draw the bow: a full draw deals <d>heavy damage</>; with <n>25 Focus</> it <d>pierces</> enemies."
 msgstr "Hold to draw the bow: a full draw deals <d>heavy damage</>; with <n>25 Focus</> it <d>pierces</> enemies."
+
+#. Key:	AbilityGwilAim_AF
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(26)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(26)
+msgctxt "AfterformAbilities,AbilityGwilAim_AF"
+msgid "Aim: weak points light up. Hold on an enemy to <k>mark</> it for Dexo Volley."
+msgstr "Aim: weak points light up. Hold on an enemy to <k>mark</> it for Dexo Volley."
+
+#. Key:	AbilityGwilKick_AF
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(27)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(27)
+msgctxt "AfterformAbilities,AbilityGwilKick_AF"
+msgid "A kick that <c>pushes</> an enemy away to win room for the bow."
+msgstr "A kick that <c>pushes</> an enemy away to win room for the bow."
+
+#. Key:	AbilityGwilEbbLeap_AF
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(28)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(28)
+msgctxt "AfterformAbilities,AbilityGwilEbbLeap_AF"
+msgid "Leap back about <n>9 m</> and shoot in the air: <d>8 damage</>, the target is <c>slowed by 30%</> for <n>3 s</>."
+msgstr "Leap back about <n>9 m</> and shoot in the air: <d>8 damage</>, the target is <c>slowed by 30%</> for <n>3 s</>."
+
+#. Key:	AbilityGwilDexoVolley_AF
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(29)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(29)
+msgctxt "AfterformAbilities,AbilityGwilDexoVolley_AF"
+msgid "The quiver fires <n>6</> arrows at the <k>marked</> enemies; each curves to the <k>weak point</> and hits there return Focus."
+msgstr "The quiver fires <n>6</> arrows at the <k>marked</> enemies; each curves to the <k>weak point</> and hits there return Focus."
 
 #. Key:	AbilityJump_AF
 #. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(3)
@@ -10268,75 +10247,75 @@ msgctxt "AfterformAbilities,AbilityJump_AF"
 msgid "Jump. In the air press again for a <k>second jump</> (<n>1 stamina</>); during a dash it becomes a long <k>dash jump</>."
 msgstr "Jump. In the air press again for a <k>second jump</> (<n>1 stamina</>); during a dash it becomes a long <k>dash jump</>."
 
-#. Key:	AbilityGwilAim_AF
+#. Key:	AbilityGwilCoralSnare_AF
 #. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(30)
 #: Source/Afterform/Private/UI/AbilityTexts_AF.inl(30)
-msgctxt "AfterformAbilities,AbilityGwilAim_AF"
-msgid "Aim: weak points light up. Hold on an enemy to <k>mark</> it for Dexo Volley."
-msgstr "Aim: weak points light up. Hold on an enemy to <k>mark</> it for Dexo Volley."
-
-#. Key:	AbilityGwilKick_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(31)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(31)
-msgctxt "AfterformAbilities,AbilityGwilKick_AF"
-msgid "A kick that <c>pushes</> an enemy away to win room for the bow."
-msgstr "A kick that <c>pushes</> an enemy away to win room for the bow."
-
-#. Key:	AbilityGwilEbbLeap_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(32)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(32)
-msgctxt "AfterformAbilities,AbilityGwilEbbLeap_AF"
-msgid "Leap back about <n>9 m</> and shoot in the air: <d>8 damage</>, the target is <c>slowed by 30%</> for <n>3 s</>."
-msgstr "Leap back about <n>9 m</> and shoot in the air: <d>8 damage</>, the target is <c>slowed by 30%</> for <n>3 s</>."
-
-#. Key:	AbilityGwilDexoVolley_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(33)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(33)
-msgctxt "AfterformAbilities,AbilityGwilDexoVolley_AF"
-msgid "The quiver fires <n>6</> arrows at the <k>marked</> enemies; each curves to the <k>weak point</> and hits there return Focus."
-msgstr "The quiver fires <n>6</> arrows at the <k>marked</> enemies; each curves to the <k>weak point</> and hits there return Focus."
-
-#. Key:	AbilityGwilCoralSnare_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(34)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(34)
 msgctxt "AfterformAbilities,AbilityGwilCoralSnare_AF"
 msgid "A coral ring in front of Gwil: the first enemy to step in is <c>rooted for 2 s</> and <k>marked</>."
 msgstr "A coral ring in front of Gwil: the first enemy to step in is <c>rooted for 2 s</> and <k>marked</>."
 
 #. Key:	AbilityGwilConstellation_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(35)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(35)
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(31)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(31)
 msgctxt "AfterformAbilities,AbilityGwilConstellation_AF"
 msgid "Awakening: for <n>12 s</> marked enemies share <d>40% of the damage</> dealt to any of them, and the bow draws faster."
 msgstr "Awakening: for <n>12 s</> marked enemies share <d>40% of the damage</> dealt to any of them, and the bow draws faster."
 
 #. Key:	AbilityCallistoLasta_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(36)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(36)
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(32)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(32)
 msgctxt "AfterformAbilities,AbilityCallistoLasta_AF"
 msgid "Two thrusts and a wide sweep of Lasta. The first thrust names a <k>Command Target</> if there is none."
 msgstr "Two thrusts and a wide sweep of Lasta. The first thrust names a <k>Command Target</> if there is none."
 
 #. Key:	AbilityCallistoJata_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(37)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(37)
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(33)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(33)
 msgctxt "AfterformAbilities,AbilityCallistoJata_AF"
 msgid "A rapier lunge at the Target: <d>18 damage</>, then for <n>3 s</> it takes <d>30% more damage</> from everyone."
 msgstr "A rapier lunge at the Target: <d>18 damage</>, then for <n>3 s</> it takes <d>30% more damage</> from everyone."
 
 #. Key:	AbilityCallistoShield_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(38)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(38)
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(34)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(34)
 msgctxt "AfterformAbilities,AbilityCallistoShield_AF"
 msgid "Raise the shield Dirp: it holds <p>70% of a blow</>. With it raised, the Order becomes a <p>Shield</>."
 msgstr "Raise the shield Dirp: it holds <p>70% of a blow</>. With it raised, the Order becomes a <p>Shield</>."
 
 #. Key:	AbilityCallistoOrderTarget_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(39)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(39)
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(35)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(35)
 msgctxt "AfterformAbilities,AbilityCallistoOrderTarget_AF"
 msgid "For <n>1 Command</>, the enemy under the crosshair becomes the <k>Command Target</> for <n>8 s</>, a boss too."
 msgstr "For <n>1 Command</>, the enemy under the crosshair becomes the <k>Command Target</> for <n>8 s</>, a boss too."
+
+#. Key:	AbilityCallistoBanner_AF
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(36)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(36)
+msgctxt "AfterformAbilities,AbilityCallistoBanner_AF"
+msgid "Plant the banner for <n>12 s</>: enemies near it are <k>marked</>, allies gain <p>resources faster</>."
+msgstr "Plant the banner for <n>12 s</>: enemies near it are <k>marked</>, allies gain <p>resources faster</>."
+
+#. Key:	AbilityCallistoOrder_AF
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(37)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(37)
+msgctxt "AfterformAbilities,AbilityCallistoOrder_AF"
+msgid "For <n>1 Command</>: <k>Assault</> - heroes near deal <d>25% more damage</> and run faster; with the shield up, <p>Shield</> - they take 30% less."
+msgstr "For <n>1 Command</>: <k>Assault</> - heroes near deal <d>25% more damage</> and run faster; with the shield up, <p>Shield</> - they take 30% less."
+
+#. Key:	AbilityCallistoArchive_AF
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(38)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(38)
+msgctxt "AfterformAbilities,AbilityCallistoArchive_AF"
+msgid "Awakening: the last three orders <p>repeat stronger</>, and the Command Target does not fade for <n>10 s</>."
+msgstr "Awakening: the last three orders <p>repeat stronger</>, and the Command Target does not fade for <n>10 s</>."
+
+#. Key:	AbilityGarkTrionCombo_AF
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(39)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(39)
+msgctxt "AfterformAbilities,AbilityGarkTrionCombo_AF"
+msgid "Three wide sweeps of Trion. Hits on wounded enemies build <k>Sentence</>."
+msgstr "Three wide sweeps of Trion. Hits on wounded enemies build <k>Sentence</>."
 
 #. Key:	AbilityMantle_AF
 #. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(4)
@@ -10345,75 +10324,75 @@ msgctxt "AfterformAbilities,AbilityMantle_AF"
 msgid "Climb onto a crate or a ledge, or vault a fence, when one stands right in front."
 msgstr "Climb onto a crate or a ledge, or vault a fence, when one stands right in front."
 
-#. Key:	AbilityCallistoBanner_AF
+#. Key:	AbilityGarkHeavyBlow_AF
 #. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(40)
 #: Source/Afterform/Private/UI/AbilityTexts_AF.inl(40)
-msgctxt "AfterformAbilities,AbilityCallistoBanner_AF"
-msgid "Plant the banner for <n>12 s</>: enemies near it are <k>marked</>, allies gain <p>resources faster</>."
-msgstr "Plant the banner for <n>12 s</>: enemies near it are <k>marked</>, allies gain <p>resources faster</>."
-
-#. Key:	AbilityCallistoOrder_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(41)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(41)
-msgctxt "AfterformAbilities,AbilityCallistoOrder_AF"
-msgid "For <n>1 Command</>: <k>Assault</> - heroes near deal <d>25% more damage</> and run faster; with the shield up, <p>Shield</> - they take 30% less."
-msgstr "For <n>1 Command</>: <k>Assault</> - heroes near deal <d>25% more damage</> and run faster; with the shield up, <p>Shield</> - they take 30% less."
-
-#. Key:	AbilityCallistoArchive_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(42)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(42)
-msgctxt "AfterformAbilities,AbilityCallistoArchive_AF"
-msgid "Awakening: the last three orders <p>repeat stronger</>, and the Command Target does not fade for <n>10 s</>."
-msgstr "Awakening: the last three orders <p>repeat stronger</>, and the Command Target does not fade for <n>10 s</>."
-
-#. Key:	AbilityGarkTrionCombo_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(43)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(43)
-msgctxt "AfterformAbilities,AbilityGarkTrionCombo_AF"
-msgid "Three wide sweeps of Trion. Hits on wounded enemies build <k>Sentence</>."
-msgstr "Three wide sweeps of Trion. Hits on wounded enemies build <k>Sentence</>."
-
-#. Key:	AbilityGarkHeavyBlow_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(44)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(44)
 msgctxt "AfterformAbilities,AbilityGarkHeavyBlow_AF"
 msgid "Executioner's Blow: <d>36 damage</> and <c>50 posture damage</>."
 msgstr "Executioner's Blow: <d>36 damage</> and <c>50 posture damage</>."
 
 #. Key:	AbilityGarkGuard_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(45)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(45)
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(41)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(41)
 msgctxt "AfterformAbilities,AbilityGarkGuard_AF"
 msgid "Guard with the haft; a <p>perfect block</> gives Sentence."
 msgstr "Guard with the haft; a <p>perfect block</> gives Sentence."
 
 #. Key:	AbilityGarkStep_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(46)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(46)
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(42)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(42)
 msgctxt "AfterformAbilities,AbilityGarkStep_AF"
 msgid "Cross up to <n>12 m</> to the most wounded enemy and strike: below the threshold it is an <d>execution</>."
 msgstr "Cross up to <n>12 m</> to the most wounded enemy and strike: below the threshold it is an <d>execution</>."
 
 #. Key:	AbilityGarkMask_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(47)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(47)
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(43)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(43)
 msgctxt "AfterformAbilities,AbilityGarkMask_AF"
 msgid "<k>Sentence</> the enemy under the crosshair for <n>8 s</>: its execution threshold rises, and its death <p>heals Gark</>."
 msgstr "<k>Sentence</> the enemy under the crosshair for <n>8 s</>: its execution threshold rises, and its death <p>heals Gark</>."
 
 #. Key:	AbilityGarkVerdict_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(48)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(48)
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(44)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(44)
 msgctxt "AfterformAbilities,AbilityGarkVerdict_AF"
 msgid "A sweep all around: spends all <k>Sentence</> (30-100) for <d>damage</>; every enemy below the threshold is <d>executed</>."
 msgstr "A sweep all around: spends all <k>Sentence</> (30-100) for <d>damage</>; every enemy below the threshold is <d>executed</>."
 
 #. Key:	AbilityGarkLastSentence_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(49)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(49)
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(45)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(45)
 msgctxt "AfterformAbilities,AbilityGarkLastSentence_AF"
 msgid "Awakening: for <n>10 s</> enemies can be <d>executed</> at far higher health, and every execution readies the Step again."
 msgstr "Awakening: for <n>10 s</> enemies can be <d>executed</> at far higher health, and every execution readies the Step again."
+
+#. Key:	AbilityLancerThrusts_AF
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(46)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(46)
+msgctxt "AfterformAbilities,AbilityLancerThrusts_AF"
+msgid "Thrusts of Raito: long and narrow. Hits from the <k>tip</> build <k>Impulse</>."
+msgstr "Thrusts of Raito: long and narrow. Hits from the <k>tip</> build <k>Impulse</>."
+
+#. Key:	AbilityLancerPierce_AF
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(47)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(47)
+msgctxt "AfterformAbilities,AbilityLancerPierce_AF"
+msgid "A piercing thrust of <n>11 m</> through up to <n>3</> enemies: <d>30 damage</>."
+msgstr "A piercing thrust of <n>11 m</> through up to <n>3</> enemies: <d>30 damage</>."
+
+#. Key:	AbilityLancerBrace_AF
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(48)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(48)
+msgctxt "AfterformAbilities,AbilityLancerBrace_AF"
+msgid "Brace the spear: blocks hits; a <p>perfect block</> gives Impulse."
+msgstr "Brace the spear: blocks hits; a <p>perfect block</> gives Impulse."
+
+#. Key:	AbilityLancerLunge_AF
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(49)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(49)
+msgctxt "AfterformAbilities,AbilityLancerLunge_AF"
+msgid "Rush <n>12 m</> along the spear through every enemy on the way: <d>18 damage</> each."
+msgstr "Rush <n>12 m</> along the spear through every enemy on the way: <d>18 damage</> each."
 
 #. Key:	AbilityDash_AF
 #. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(5)
@@ -10422,75 +10401,75 @@ msgctxt "AfterformAbilities,AbilityDash_AF"
 msgid "A quick <k>burst of speed</> where you steer, on the ground or in the air, for <n>1 stamina</>. No invulnerability: the hero's own dodge (E) escapes blows."
 msgstr "A quick <k>burst of speed</> where you steer, on the ground or in the air, for <n>1 stamina</>. No invulnerability: the hero's own dodge (E) escapes blows."
 
-#. Key:	AbilityLancerThrusts_AF
+#. Key:	AbilityLancerHoldLine_AF
 #. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(50)
 #: Source/Afterform/Private/UI/AbilityTexts_AF.inl(50)
-msgctxt "AfterformAbilities,AbilityLancerThrusts_AF"
-msgid "Thrusts of Raito: long and narrow. Hits from the <k>tip</> build <k>Impulse</>."
-msgstr "Thrusts of Raito: long and narrow. Hits from the <k>tip</> build <k>Impulse</>."
-
-#. Key:	AbilityLancerPierce_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(51)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(51)
-msgctxt "AfterformAbilities,AbilityLancerPierce_AF"
-msgid "A piercing thrust of <n>11 m</> through up to <n>3</> enemies: <d>30 damage</>."
-msgstr "A piercing thrust of <n>11 m</> through up to <n>3</> enemies: <d>30 damage</>."
-
-#. Key:	AbilityLancerBrace_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(52)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(52)
-msgctxt "AfterformAbilities,AbilityLancerBrace_AF"
-msgid "Brace the spear: blocks hits; a <p>perfect block</> gives Impulse."
-msgstr "Brace the spear: blocks hits; a <p>perfect block</> gives Impulse."
-
-#. Key:	AbilityLancerLunge_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(53)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(53)
-msgctxt "AfterformAbilities,AbilityLancerLunge_AF"
-msgid "Rush <n>12 m</> along the spear through every enemy on the way: <d>18 damage</> each."
-msgstr "Rush <n>12 m</> along the spear through every enemy on the way: <d>18 damage</> each."
-
-#. Key:	AbilityLancerHoldLine_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(54)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(54)
 msgctxt "AfterformAbilities,AbilityLancerHoldLine_AF"
 msgid "Draw a line for <n>5 s</>: an enemy that steps on it is <c>thrown back</> and <c>slowed</>."
 msgstr "Draw a line for <n>5 s</>: an enemy that steps on it is <c>thrown back</> and <c>slowed</>."
 
 #. Key:	AbilityLancerThrow_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(55)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(55)
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(51)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(51)
 msgctxt "AfterformAbilities,AbilityLancerThrow_AF"
 msgid "Throw Raito <n>22 m</> through every enemy on its line (<d>24 damage</>) and <k>pull yourself</> after it."
 msgstr "Throw Raito <n>22 m</> through every enemy on its line (<d>24 damage</>) and <k>pull yourself</> after it."
 
 #. Key:	AbilityLancerSkyPierce_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(56)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(56)
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(52)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(52)
 msgctxt "AfterformAbilities,AbilityLancerSkyPierce_AF"
 msgid "Awakening: the dragon dives along the crosshair for <d>30 damage</>; for <n>10 s</> thrusts leave <d>burning trails</>."
 msgstr "Awakening: the dragon dives along the crosshair for <d>30 damage</>; for <n>10 s</> thrusts leave <d>burning trails</>."
 
 #. Key:	AbilityNemoVexShot_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(57)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(57)
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(53)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(53)
 msgctxt "AfterformAbilities,AbilityNemoVexShot_AF"
 msgid "Vex: red bolts every <n>0.2 s</>. Every <n>3</> hits make an <k>Energy Cell</>."
 msgstr "Vex: red bolts every <n>0.2 s</>. Every <n>3</> hits make an <k>Energy Cell</>."
 
 #. Key:	AbilityNemoVexBeam_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(58)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(58)
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(54)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(54)
 msgctxt "AfterformAbilities,AbilityNemoVexBeam_AF"
 msgid "Vex Beam: charge it; a full charge spends a cell and <d>pierces 3 enemies</>."
 msgstr "Vex Beam: charge it; a full charge spends a cell and <d>pierces 3 enemies</>."
 
 #. Key:	AbilityNemoVexAim_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(59)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(59)
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(55)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(55)
 msgctxt "AfterformAbilities,AbilityNemoVexAim_AF"
 msgid "Aim the blaster Vex."
 msgstr "Aim the blaster Vex."
+
+#. Key:	AbilityNemoSpekCombo_AF
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(56)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(56)
+msgctxt "AfterformAbilities,AbilityNemoSpekCombo_AF"
+msgid "Spek: three quick saber cuts on up to <n>3</> enemies."
+msgstr "Spek: three quick saber cuts on up to <n>3</> enemies."
+
+#. Key:	AbilityNemoSpekCut_AF
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(57)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(57)
+msgctxt "AfterformAbilities,AbilityNemoSpekCut_AF"
+msgid "Arc Cut: <d>24 damage</>; with a cell it also sends an <d>energy arc</> <n>10 m</> ahead."
+msgstr "Arc Cut: <d>24 damage</>; with a cell it also sends an <d>energy arc</> <n>10 m</> ahead."
+
+#. Key:	AbilityNemoParry_AF
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(58)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(58)
+msgctxt "AfterformAbilities,AbilityNemoParry_AF"
+msgid "Parry with Spek: a <p>perfect window</> of <n>0.2 s</>."
+msgstr "Parry with Spek: a <p>perfect window</> of <n>0.2 s</>."
+
+#. Key:	AbilityNemoSwitch_AF
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(59)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(59)
+msgctxt "AfterformAbilities,AbilityNemoSwitch_AF"
+msgid "<k>Protocol</>: switch Vex and Spek. Right after a hit the first blow of the other weapon deals <d>50% more</>."
+msgstr "<k>Protocol</>: switch Vex and Spek. Right after a hit the first blow of the other weapon deals <d>50% more</>."
 
 #. Key:	AbilitySlide_AF
 #. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(6)
@@ -10499,75 +10478,75 @@ msgctxt "AfterformAbilities,AbilitySlide_AF"
 msgid "From a run, <k>slide</> on low and keep the speed; a jump out of a slide carries it into the air."
 msgstr "From a run, <k>slide</> on low and keep the speed; a jump out of a slide carries it into the air."
 
-#. Key:	AbilityNemoSpekCombo_AF
+#. Key:	AbilityNemoServoStep_AF
 #. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(60)
 #: Source/Afterform/Private/UI/AbilityTexts_AF.inl(60)
-msgctxt "AfterformAbilities,AbilityNemoSpekCombo_AF"
-msgid "Spek: three quick saber cuts on up to <n>3</> enemies."
-msgstr "Spek: three quick saber cuts on up to <n>3</> enemies."
-
-#. Key:	AbilityNemoSpekCut_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(61)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(61)
-msgctxt "AfterformAbilities,AbilityNemoSpekCut_AF"
-msgid "Arc Cut: <d>24 damage</>; with a cell it also sends an <d>energy arc</> <n>10 m</> ahead."
-msgstr "Arc Cut: <d>24 damage</>; with a cell it also sends an <d>energy arc</> <n>10 m</> ahead."
-
-#. Key:	AbilityNemoParry_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(62)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(62)
-msgctxt "AfterformAbilities,AbilityNemoParry_AF"
-msgid "Parry with Spek: a <p>perfect window</> of <n>0.2 s</>."
-msgstr "Parry with Spek: a <p>perfect window</> of <n>0.2 s</>."
-
-#. Key:	AbilityNemoSwitch_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(63)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(63)
-msgctxt "AfterformAbilities,AbilityNemoSwitch_AF"
-msgid "<k>Protocol</>: switch Vex and Spek. Right after a hit the first blow of the other weapon deals <d>50% more</>."
-msgstr "<k>Protocol</>: switch Vex and Spek. Right after a hit the first blow of the other weapon deals <d>50% more</>."
-
-#. Key:	AbilityNemoServoStep_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(64)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(64)
 msgctxt "AfterformAbilities,AbilityNemoServoStep_AF"
 msgid "Blink <n>8 m</> ahead through enemies; a false copy stays behind and enemies <c>lose you</> for <n>1.5 s</>."
 msgstr "Blink <n>8 m</> ahead through enemies; a false copy stays behind and enemies <c>lose you</> for <n>1.5 s</>."
 
 #. Key:	AbilityNemoTrueLine_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(65)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(65)
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(61)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(61)
 msgctxt "AfterformAbilities,AbilityNemoTrueLine_AF"
 msgid "For a cell: decoys <d>break</>, and the <n>3</> nearest enemies take <d>30% more damage</> for <n>8 s</>."
 msgstr "For a cell: decoys <d>break</>, and the <n>3</> nearest enemies take <d>30% more damage</> for <n>8 s</>."
 
 #. Key:	AbilityNemoShellOverload_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(66)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(66)
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(62)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(62)
 msgctxt "AfterformAbilities,AbilityNemoShellOverload_AF"
 msgid "Awakening: for <n>10 s</> cells <p>refill</> constantly, bolts pierce and every cut sends an arc."
 msgstr "Awakening: for <n>10 s</> cells <p>refill</> constantly, bolts pierce and every cut sends an arc."
 
 #. Key:	AbilityRiceShot_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(67)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(67)
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(63)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(63)
 msgctxt "AfterformAbilities,AbilityRiceShot_AF"
 msgid "Lexon and Dikon fire in turn. Every shot raises <k>Heat</>; at <n>100</> the pistols <c>jam</>."
 msgstr "Lexon and Dikon fire in turn. Every shot raises <k>Heat</>; at <n>100</> the pistols <c>jam</>."
 
 #. Key:	AbilityRiceStream_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(68)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(68)
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(64)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(64)
 msgctxt "AfterformAbilities,AbilityRiceStream_AF"
 msgid "Hold to fire without pause. Stop at <n>70-99</> Heat for a <k>Cold Trigger</>: the next shot deals <d>60% more</>."
 msgstr "Hold to fire without pause. Stop at <n>70-99</> Heat for a <k>Cold Trigger</>: the next shot deals <d>60% more</>."
 
 #. Key:	AbilityRiceAim_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(69)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(69)
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(65)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(65)
 msgctxt "AfterformAbilities,AbilityRiceAim_AF"
 msgid "Aim both pistols."
 msgstr "Aim both pistols."
+
+#. Key:	AbilityRiceKick_AF
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(66)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(66)
+msgctxt "AfterformAbilities,AbilityRiceKick_AF"
+msgid "A kick that <c>pushes</> an enemy away."
+msgstr "A kick that <c>pushes</> an enemy away."
+
+#. Key:	AbilityRiceJetShift_AF
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(67)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(67)
+msgctxt "AfterformAbilities,AbilityRiceJetShift_AF"
+msgid "The jetpack throws Rice <n>9 m</>; ended in the air he <k>hovers</> and his shots bring half the Heat."
+msgstr "The jetpack throws Rice <n>9 m</>; ended in the air he <k>hovers</> and his shots bring half the Heat."
+
+#. Key:	AbilityRiceCrossfire_AF
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(68)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(68)
+msgctxt "AfterformAbilities,AbilityRiceCrossfire_AF"
+msgid "A fan of <n>10</> bullets around the crosshair: <d>8 damage</> each; <k>+30 Heat</>."
+msgstr "A fan of <n>10</> bullets around the crosshair: <d>8 damage</> each; <k>+30 Heat</>."
+
+#. Key:	AbilityRiceAmberBurst_AF
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(69)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(69)
+msgctxt "AfterformAbilities,AbilityRiceAmberBurst_AF"
+msgid "<n>8</> homing shots at the target; the hotter the pistols, the <d>more damage</>. Then Heat drops to <n>0</>."
+msgstr "<n>8</> homing shots at the target; the hotter the pistols, the <d>more damage</>. Then Heat drops to <n>0</>."
 
 #. Key:	AbilityDodge_AF
 #. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(7)
@@ -10576,75 +10555,75 @@ msgctxt "AfterformAbilities,AbilityDodge_AF"
 msgid "A short dash during which <p>every blow misses</>. The answer to any attack you see coming."
 msgstr "A short dash during which <p>every blow misses</>. The answer to any attack you see coming."
 
-#. Key:	AbilityRiceKick_AF
+#. Key:	AbilityRiceAmberRain_AF
 #. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(70)
 #: Source/Afterform/Private/UI/AbilityTexts_AF.inl(70)
-msgctxt "AfterformAbilities,AbilityRiceKick_AF"
-msgid "A kick that <c>pushes</> an enemy away."
-msgstr "A kick that <c>pushes</> an enemy away."
-
-#. Key:	AbilityRiceJetShift_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(71)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(71)
-msgctxt "AfterformAbilities,AbilityRiceJetShift_AF"
-msgid "The jetpack throws Rice <n>9 m</>; ended in the air he <k>hovers</> and his shots bring half the Heat."
-msgstr "The jetpack throws Rice <n>9 m</>; ended in the air he <k>hovers</> and his shots bring half the Heat."
-
-#. Key:	AbilityRiceCrossfire_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(72)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(72)
-msgctxt "AfterformAbilities,AbilityRiceCrossfire_AF"
-msgid "A fan of <n>10</> bullets around the crosshair: <d>8 damage</> each; <k>+30 Heat</>."
-msgstr "A fan of <n>10</> bullets around the crosshair: <d>8 damage</> each; <k>+30 Heat</>."
-
-#. Key:	AbilityRiceAmberBurst_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(73)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(73)
-msgctxt "AfterformAbilities,AbilityRiceAmberBurst_AF"
-msgid "<n>8</> homing shots at the target; the hotter the pistols, the <d>more damage</>. Then Heat drops to <n>0</>."
-msgstr "<n>8</> homing shots at the target; the hotter the pistols, the <d>more damage</>. Then Heat drops to <n>0</>."
-
-#. Key:	AbilityRiceAmberRain_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(74)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(74)
 msgctxt "AfterformAbilities,AbilityRiceAmberRain_AF"
 msgid "Awakening: Rice <k>hovers</> for <n>8 s</>, the jam clears, the pistols fire <d>50% faster</>."
 msgstr "Awakening: Rice <k>hovers</> for <n>8 s</>, the jam clears, the pistols fire <d>50% faster</>."
 
 #. Key:	AbilitySpiteMoka_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(75)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(75)
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(71)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(71)
 msgctxt "AfterformAbilities,AbilitySpiteMoka_AF"
 msgid "Throw from the bag Moka; every third throw is a <k>random trick</>: a push, smoke, a bleeding shard, a spark..."
 msgstr "Throw from the bag Moka; every third throw is a <k>random trick</>: a push, smoke, a bleeding shard, a spark..."
 
 #. Key:	AbilitySpiteKumo_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(76)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(76)
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(72)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(72)
 msgctxt "AfterformAbilities,AbilitySpiteKumo_AF"
 msgid "A grenade that <d>bursts</> and <c>slows</>. It spends all <k>Trick</>: each charge makes it bigger."
 msgstr "A grenade that <d>bursts</> and <c>slows</>. It spends all <k>Trick</>: each charge makes it bigger."
 
 #. Key:	AbilitySpiteAim_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(77)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(77)
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(73)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(73)
 msgctxt "AfterformAbilities,AbilitySpiteAim_AF"
 msgid "Aim the throws."
 msgstr "Aim the throws."
 
 #. Key:	AbilitySpiteSpring_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(78)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(78)
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(74)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(74)
 msgctxt "AfterformAbilities,AbilitySpiteSpring_AF"
 msgid "A spring box throws Spite back; the first enemy on it is <c>thrown up and stunned</>."
 msgstr "A spring box throws Spite back; the first enemy on it is <c>thrown up and stunned</>."
 
 #. Key:	AbilitySpiteGift_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(79)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(79)
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(75)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(75)
 msgctxt "AfterformAbilities,AbilitySpiteGift_AF"
 msgid "Toss a jester doll: for <n>6 s</> it <c>draws enemies</>, then bursts into a trick."
 msgstr "Toss a jester doll: for <n>6 s</> it <c>draws enemies</>, then bursts into a trick."
+
+#. Key:	AbilitySpiteTargetError_AF
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(76)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(76)
+msgctxt "AfterformAbilities,AbilitySpiteTargetError_AF"
+msgid "A <k>false target</> on an enemy: others nearby <c>attack it</> instead of the heroes."
+msgstr "A <k>false target</> on an enemy: others nearby <c>attack it</> instead of the heroes."
+
+#. Key:	AbilitySpiteFinalJoke_AF
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(77)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(77)
+msgctxt "AfterformAbilities,AbilitySpiteFinalJoke_AF"
+msgid "Awakening: every decoy and spring <d>bursts</>; for <n>10 s</> every throw is a trick."
+msgstr "Awakening: every decoy and spring <d>bursts</>; for <n>10 s</> every throw is a trick."
+
+#. Key:	AbilityUmasShot_AF
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(78)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(78)
+msgctxt "AfterformAbilities,AbilityUmasShot_AF"
+msgid "A heavy shot of Lefo. In the scope with <n>50+</> <k>Breath</> it is a <d>precision shot</>: x2-x3 damage, pierces."
+msgstr "A heavy shot of Lefo. In the scope with <n>50+</> <k>Breath</> it is a <d>precision shot</>: x2-x3 damage, pierces."
+
+#. Key:	AbilityUmasAim_AF
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(79)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(79)
+msgctxt "AfterformAbilities,AbilityUmasAim_AF"
+msgid "The scope: <k>Breath</> fills faster while Umas stands still."
+msgstr "The scope: <k>Breath</> fills faster while Umas stands still."
 
 #. Key:	AbilityHansDodge_AF
 #. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(8)
@@ -10653,75 +10632,75 @@ msgctxt "AfterformAbilities,AbilityHansDodge_AF"
 msgid "Iron Roll: a heavy forward <k>combat roll</>; <p>every blow misses</> while it lasts."
 msgstr "Iron Roll: a heavy forward <k>combat roll</>; <p>every blow misses</> while it lasts."
 
-#. Key:	AbilitySpiteTargetError_AF
+#. Key:	AbilityUmasButt_AF
 #. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(80)
 #: Source/Afterform/Private/UI/AbilityTexts_AF.inl(80)
-msgctxt "AfterformAbilities,AbilitySpiteTargetError_AF"
-msgid "A <k>false target</> on an enemy: others nearby <c>attack it</> instead of the heroes."
-msgstr "A <k>false target</> on an enemy: others nearby <c>attack it</> instead of the heroes."
-
-#. Key:	AbilitySpiteFinalJoke_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(81)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(81)
-msgctxt "AfterformAbilities,AbilitySpiteFinalJoke_AF"
-msgid "Awakening: every decoy and spring <d>bursts</>; for <n>10 s</> every throw is a trick."
-msgstr "Awakening: every decoy and spring <d>bursts</>; for <n>10 s</> every throw is a trick."
-
-#. Key:	AbilityUmasShot_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(82)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(82)
-msgctxt "AfterformAbilities,AbilityUmasShot_AF"
-msgid "A heavy shot of Lefo. In the scope with <n>50+</> <k>Breath</> it is a <d>precision shot</>: x2-x3 damage, pierces."
-msgstr "A heavy shot of Lefo. In the scope with <n>50+</> <k>Breath</> it is a <d>precision shot</>: x2-x3 damage, pierces."
-
-#. Key:	AbilityUmasAim_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(83)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(83)
-msgctxt "AfterformAbilities,AbilityUmasAim_AF"
-msgid "The scope: <k>Breath</> fills faster while Umas stands still."
-msgstr "The scope: <k>Breath</> fills faster while Umas stands still."
-
-#. Key:	AbilityUmasButt_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(84)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(84)
 msgctxt "AfterformAbilities,AbilityUmasButt_AF"
 msgid "A rifle butt that <c>pushes</> an enemy away."
 msgstr "A rifle butt that <c>pushes</> an enemy away."
 
 #. Key:	AbilityUmasRelocate_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(85)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(85)
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(81)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(81)
 msgctxt "AfterformAbilities,AbilityUmasRelocate_AF"
 msgid "A low slide of <n>10 m</>; for <n>2.5 s</> enemies <c>lose</> Umas."
 msgstr "A low slide of <n>10 m</>; for <n>2.5 s</> enemies <c>lose</> Umas."
 
 #. Key:	AbilityUmasKit_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(86)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(86)
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(82)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(82)
 msgctxt "AfterformAbilities,AbilityUmasKit_AF"
 msgid "Set the kit down: near it Umas is <p>settled</>, shots are <d>30% stronger</> and Breath fills twice as fast."
 msgstr "Set the kit down: near it Umas is <p>settled</>, shots are <d>30% stronger</> and Breath fills twice as fast."
 
 #. Key:	AbilityUmasDrone_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(87)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(87)
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(83)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(83)
 msgctxt "AfterformAbilities,AbilityUmasDrone_AF"
 msgid "The drone hovers at the crosshair for <n>8 s</>: enemies near it are <k>marked</> for the team, decoys break."
 msgstr "The drone hovers at the crosshair for <n>8 s</>: enemies near it are <k>marked</> for the team, decoys break."
 
 #. Key:	AbilityUmasOneLine_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(88)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(88)
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(84)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(84)
 msgctxt "AfterformAbilities,AbilityUmasOneLine_AF"
 msgid "Awakening: for <n>8 s</> shots <d>pierce 4 enemies</> and Breath does not run out."
 msgstr "Awakening: for <n>8 s</> shots <d>pierce 4 enemies</> and Breath does not run out."
 
 #. Key:	AbilityZartNori_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(89)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(89)
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(85)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(85)
 msgctxt "AfterformAbilities,AbilityZartNori_AF"
 msgid "Strikes of the staff Nori; the third <k>stabilizes</> enemies: their attacks carry <p>no negative effects</>."
 msgstr "Strikes of the staff Nori; the third <k>stabilizes</> enemies: their attacks carry <p>no negative effects</>."
+
+#. Key:	AbilityZartSlam_AF
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(86)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(86)
+msgctxt "AfterformAbilities,AbilityZartSlam_AF"
+msgid "A slam all around: <c>40 posture damage</> and <p>every negative effect</> is taken off Zart and allies near."
+msgstr "A slam all around: <c>40 posture damage</> and <p>every negative effect</> is taken off Zart and allies near."
+
+#. Key:	AbilityZartGuard_AF
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(87)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(87)
+msgctxt "AfterformAbilities,AbilityZartGuard_AF"
+msgid "Guard: holds <p>60% of a blow</>."
+msgstr "Guard: holds <p>60% of a blow</>."
+
+#. Key:	AbilityZartCarpet_AF
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(88)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(88)
+msgctxt "AfterformAbilities,AbilityZartCarpet_AF"
+msgid "Musta's carpet: a <p>safe passage</> for <n>8 s</>, heroes on it run faster and ignore hazards."
+msgstr "Musta's carpet: a <p>safe passage</> for <n>8 s</>, heroes on it run faster and ignore hazards."
+
+#. Key:	AbilityZartSeal_AF
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(89)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(89)
+msgctxt "AfterformAbilities,AbilityZartSeal_AF"
+msgid "A seal at the crosshair for <n>10 s</>: hazards inside <c>go out</>, heroes build effects <p>half as fast</>."
+msgstr "A seal at the crosshair for <n>10 s</>: hazards inside <c>go out</>, heroes build effects <p>half as fast</>."
 
 #. Key:	AbilityGwilDodge_AF
 #. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(9)
@@ -10730,75 +10709,75 @@ msgctxt "AfterformAbilities,AbilityGwilDodge_AF"
 msgid "Backflip: up and <k>back</>, away from where Gwil looks, the bow still on target; <p>untouchable</> in the air."
 msgstr "Backflip: up and <k>back</>, away from where Gwil looks, the bow still on target; <p>untouchable</> in the air."
 
-#. Key:	AbilityZartSlam_AF
+#. Key:	AbilityZartCancel_AF
 #. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(90)
 #: Source/Afterform/Private/UI/AbilityTexts_AF.inl(90)
-msgctxt "AfterformAbilities,AbilityZartSlam_AF"
-msgid "A slam all around: <c>40 posture damage</> and <p>every negative effect</> is taken off Zart and allies near."
-msgstr "A slam all around: <c>40 posture damage</> and <p>every negative effect</> is taken off Zart and allies near."
-
-#. Key:	AbilityZartGuard_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(91)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(91)
-msgctxt "AfterformAbilities,AbilityZartGuard_AF"
-msgid "Guard: holds <p>60% of a blow</>."
-msgstr "Guard: holds <p>60% of a blow</>."
-
-#. Key:	AbilityZartCarpet_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(92)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(92)
-msgctxt "AfterformAbilities,AbilityZartCarpet_AF"
-msgid "Musta's carpet: a <p>safe passage</> for <n>8 s</>, heroes on it run faster and ignore hazards."
-msgstr "Musta's carpet: a <p>safe passage</> for <n>8 s</>, heroes on it run faster and ignore hazards."
-
-#. Key:	AbilityZartSeal_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(93)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(93)
-msgctxt "AfterformAbilities,AbilityZartSeal_AF"
-msgid "A seal at the crosshair for <n>10 s</>: hazards inside <c>go out</>, heroes build effects <p>half as fast</>."
-msgstr "A seal at the crosshair for <n>10 s</>: hazards inside <c>go out</>, heroes build effects <p>half as fast</>."
-
-#. Key:	AbilityZartCancel_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(94)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(94)
 msgctxt "AfterformAbilities,AbilityZartCancel_AF"
 msgid "For <n>2 Stability</>: the attack an enemy is winding up <c>never happens</>. A boss is only stabilized."
 msgstr "For <n>2 Stability</>: the attack an enemy is winding up <c>never happens</>. A boss is only stabilized."
 
 #. Key:	AbilityZartProtocol_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(95)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(95)
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(91)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(91)
 msgctxt "AfterformAbilities,AbilityZartProtocol_AF"
 msgid "Awakening: a great seal around Zart for <n>10 s</>; decoys break and heroes take <p>20% less damage</>."
 msgstr "Awakening: a great seal around Zart for <n>10 s</>; decoys break and heroes take <p>20% less damage</>."
 
 #. Key:	AbilityOkinToria_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(96)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(96)
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(92)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(92)
 msgctxt "AfterformAbilities,AbilityOkinToria_AF"
 msgid "Punches of Toria, slow but heavy, with big <c>posture damage</>. Hits on the <k>mark</> build Authority."
 msgstr "Punches of Toria, slow but heavy, with big <c>posture damage</>. Hits on the <k>mark</> build Authority."
 
 #. Key:	AbilityOkinGrip_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(97)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(97)
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(93)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(93)
 msgctxt "AfterformAbilities,AbilityOkinGrip_AF"
 msgid "The arm flies <n>14 m</>: a common enemy is <c>pulled in and stunned</>; the target gets the <k>mark</>."
 msgstr "The arm flies <n>14 m</>: a common enemy is <c>pulled in and stunned</>; the target gets the <k>mark</>."
 
 #. Key:	AbilityOkinGuard_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(98)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(98)
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(94)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(94)
 msgctxt "AfterformAbilities,AbilityOkinGuard_AF"
 msgid "Guard with Toria: holds <p>60% of a blow</>."
 msgstr "Guard with Toria: holds <p>60% of a blow</>."
 
 #. Key:	AbilityOkinDash_AF
-#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(99)
-#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(99)
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(95)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(95)
 msgctxt "AfterformAbilities,AbilityOkinDash_AF"
 msgid "Rush up to <n>12 m</> at an enemy: <d>14 damage</>, <c>25 posture damage</>, the <k>mark</> if there is none."
 msgstr "Rush up to <n>12 m</> at an enemy: <d>14 damage</>, <c>25 posture damage</>, the <k>mark</> if there is none."
+
+#. Key:	AbilityOkinPoint_AF
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(96)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(96)
+msgctxt "AfterformAbilities,AbilityOkinPoint_AF"
+msgid "Raise the arm for <n>5 s</>: heroes near take <p>20% less damage</>, Distortion leaves them."
+msgstr "Raise the arm for <n>5 s</>: heroes near take <p>20% less damage</>, Distortion leaves them."
+
+#. Key:	AbilityOkinPalm_AF
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(97)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(97)
+msgctxt "AfterformAbilities,AbilityOkinPalm_AF"
+msgid "Spends all <k>Authority</> (40-100) on the mark: <d>damage</> and <c>posture damage</>; at <n>100</> it <c>stuns</>."
+msgstr "Spends all <k>Authority</> (40-100) on the mark: <d>damage</> and <c>posture damage</>; at <n>100</> it <c>stuns</>."
+
+#. Key:	AbilityOkinRiftCommand_AF
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(98)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(98)
+msgctxt "AfterformAbilities,AbilityOkinRiftCommand_AF"
+msgid "Awakening: <d>30% of the damage</> to the mark gathers; press again and Toria strikes with all of it."
+msgstr "Awakening: <d>30% of the damage</> to the mark gathers; press again and Toria strikes with all of it."
+
+#. Key:	AbilityFridaOriss_AF
+#. SourceLocation:	Source/Afterform/Private/UI/AbilityTexts_AF.inl(99)
+#: Source/Afterform/Private/UI/AbilityTexts_AF.inl(99)
+msgctxt "AfterformAbilities,AbilityFridaOriss_AF"
+msgid "Swings of the censer Oriss; the third sends a wave that <p>washes effects</> off heroes."
+msgstr "Swings of the censer Oriss; the third sends a wave that <p>washes effects</> off heroes."
 
 #. Key:	PageMovement
 #. SourceLocation:	Source/Afterform/Private/UI/ControlsReference_AF.cpp(106)
@@ -12095,19 +12074,19 @@ msgctxt "AfterformHUD,LeftRightOrADPages"
 msgid "Left / Right or A / D: pages"
 msgstr "Left / Right or A / D: pages"
 
-#. Key:	CapHold
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(59)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(59)
-msgctxt "AfterformHUD,CapHold"
-msgid "Hold"
-msgstr "Hold"
-
 #. Key:	CapHOLD
 #. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(59)
 #: Source/Afterform/Private/UI/HUD_AF.cpp(59)
 msgctxt "AfterformHUD,CapHOLD"
 msgid "HOLD"
 msgstr "HOLD"
+
+#. Key:	CapHold
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(59)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(59)
+msgctxt "AfterformHUD,CapHold"
+msgid "Hold"
+msgstr "Hold"
 
 #. Key:	CapLMB
 #. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(59)
@@ -12271,1093 +12250,1093 @@ msgid "F1 DEBUG    VIEW CONTROLS"
 msgstr "F1 DEBUG    VIEW CONTROLS"
 
 #. Key:	TabGraphics
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(103)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(103)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(105)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(105)
 msgctxt "AfterformMenu,TabGraphics"
 msgid "Graphics"
 msgstr "Graphics"
 
 #. Key:	TabControls
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(105)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(105)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(107)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(107)
 msgctxt "AfterformMenu,TabControls"
 msgid "Controls"
 msgstr "Controls"
 
 #. Key:	PercentValue
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1064)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(1064)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1088)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(1088)
 msgctxt "AfterformMenu,PercentValue"
 msgid "{0}%"
 msgstr "{0}%"
 
 #. Key:	TabInterface
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(107)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(107)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(109)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(109)
 msgctxt "AfterformMenu,TabInterface"
 msgid "Interface"
 msgstr "Interface"
 
 #. Key:	Fullscreen
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1074)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(1074)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1098)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(1098)
 msgctxt "AfterformMenu,Fullscreen"
 msgid "Full screen"
 msgstr "Full screen"
 
 #. Key:	Borderless
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1076)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(1076)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1100)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(1100)
 msgctxt "AfterformMenu,Borderless"
 msgid "Borderless window"
 msgstr "Borderless window"
 
 #. Key:	Windowed
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1078)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(1078)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1102)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(1102)
 msgctxt "AfterformMenu,Windowed"
 msgid "Window"
 msgstr "Window"
 
 #. Key:	ResolutionValue
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1083)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(1083)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1107)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(1107)
 msgctxt "AfterformMenu,ResolutionValue"
 msgid "{0} x {1}"
 msgstr "{0} x {1}"
 
 #. Key:	TabGameplay
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(109)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(109)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(111)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(111)
 msgctxt "AfterformMenu,TabGameplay"
 msgid "Gameplay"
 msgstr "Gameplay"
 
 #. Key:	QualityHigh
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1090)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(1090)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1114)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(1114)
 msgctxt "AfterformMenu,QualityHigh"
 msgid "High"
 msgstr "High"
 
 #. Key:	QualityLow
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1090)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(1090)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1114)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(1114)
 msgctxt "AfterformMenu,QualityLow"
 msgid "Low"
 msgstr "Low"
 
 #. Key:	QualityMedium
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1090)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(1090)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1114)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(1114)
 msgctxt "AfterformMenu,QualityMedium"
 msgid "Medium"
 msgstr "Medium"
 
 #. Key:	QualityCustom
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1091)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(1091)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1115)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(1115)
 msgctxt "AfterformMenu,QualityCustom"
 msgid "Custom"
 msgstr "Custom"
 
 #. Key:	QualityEpic
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1091)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(1091)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1115)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(1115)
 msgctxt "AfterformMenu,QualityEpic"
 msgid "Epic"
 msgstr "Epic"
 
 #. Key:	ScaleAuto
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1097)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(1097)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1121)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(1121)
 msgctxt "AfterformMenu,ScaleAuto"
 msgid "By screen"
 msgstr "By screen"
 
 #. Key:	ScaleFixed
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1097)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(1097)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1121)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(1121)
 msgctxt "AfterformMenu,ScaleFixed"
 msgid "x{0}"
 msgstr "x{0}"
 
 #. Key:	ShakeFull
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1103)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(1103)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1127)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(1127)
 msgctxt "AfterformMenu,ShakeFull"
 msgid "Full"
 msgstr "Full"
 
 #. Key:	ShakeHalf
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1103)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(1103)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1127)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(1127)
 msgctxt "AfterformMenu,ShakeHalf"
 msgid "Half"
 msgstr "Half"
 
 #. Key:	ShakeOff
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1103)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(1103)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1127)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(1127)
 msgctxt "AfterformMenu,ShakeOff"
 msgid "Off"
 msgstr "Off"
 
 #. Key:	TabAccessibility
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(111)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(111)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(113)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(113)
 msgctxt "AfterformMenu,TabAccessibility"
 msgid "Accessibility"
 msgstr "Accessibility"
 
 #. Key:	PromptsAuto
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1117)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(1117)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1141)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(1141)
 msgctxt "AfterformMenu,PromptsAuto"
 msgid "Device used last"
 msgstr "Device used last"
 
 #. Key:	PromptsKeyboard
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1117)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(1117)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1141)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(1141)
 msgctxt "AfterformMenu,PromptsKeyboard"
 msgid "Keyboard and mouse"
 msgstr "Keyboard and mouse"
 
 #. Key:	PromptsXbox
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1117)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(1117)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1141)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(1141)
 msgctxt "AfterformMenu,PromptsXbox"
 msgid "Xbox gamepad"
 msgstr "Xbox gamepad"
 
 #. Key:	WindowMode
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(144)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(144)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(146)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(146)
 msgctxt "AfterformMenu,WindowMode"
 msgid "Screen"
 msgstr "Screen"
 
 #. Key:	Resolution
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(145)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(145)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(147)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(147)
 msgctxt "AfterformMenu,Resolution"
 msgid "Resolution"
 msgstr "Resolution"
 
 #. Key:	VSync
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(146)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(146)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(148)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(148)
 msgctxt "AfterformMenu,VSync"
 msgid "Vertical sync"
 msgstr "Vertical sync"
 
 #. Key:	GraphicsQuality
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(147)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(147)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(149)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(149)
 msgctxt "AfterformMenu,GraphicsQuality"
 msgid "Quality"
 msgstr "Quality"
 
 #. Key:	FieldOfView
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(148)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(148)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(150)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(150)
 msgctxt "AfterformMenu,FieldOfView"
 msgid "Field of view"
 msgstr "Field of view"
 
 #. Key:	Outline
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(149)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(149)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(151)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(151)
 msgctxt "AfterformMenu,Outline"
 msgid "Outline of objects"
 msgstr "Outline of objects"
 
 #. Key:	Prompts
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(152)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(152)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(154)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(154)
 msgctxt "AfterformMenu,Prompts"
 msgid "Button prompts"
 msgstr "Button prompts"
 
 #. Key:	PadDeadZone
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(153)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(153)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(155)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(155)
 msgctxt "AfterformMenu,PadDeadZone"
 msgid "Stick dead zone"
 msgstr "Stick dead zone"
 
 #. Key:	PadLookSpeed
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(154)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(154)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(156)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(156)
 msgctxt "AfterformMenu,PadLookSpeed"
 msgid "Stick camera speed"
 msgstr "Stick camera speed"
 
 #. Key:	PadInvertY
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(155)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(155)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(157)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(157)
 msgctxt "AfterformMenu,PadInvertY"
 msgid "Invert stick up / down"
 msgstr "Invert stick up / down"
 
 #. Key:	Language
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(158)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(158)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(160)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(160)
 msgctxt "AfterformMenu,Language"
 msgid "Language"
 msgstr "Language"
 
 #. Key:	HudScale
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(159)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(159)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(161)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(161)
 msgctxt "AfterformMenu,HudScale"
 msgid "Interface size"
 msgstr "Interface size"
 
 #. Key:	DamageNumbers
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(160)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(160)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(162)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(162)
 msgctxt "AfterformMenu,DamageNumbers"
 msgid "Damage numbers"
 msgstr "Damage numbers"
 
 #. Key:	SeeThrough
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(163)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(163)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(165)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(165)
 msgctxt "AfterformMenu,SeeThrough"
 msgid "See through walls"
 msgstr "See through walls"
 
 #. Key:	HitStop
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(164)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(164)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(166)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(166)
 msgctxt "AfterformMenu,HitStop"
 msgid "Freeze on hit"
 msgstr "Freeze on hit"
 
 #. Key:	CameraShake
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(167)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(167)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(169)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(169)
 msgctxt "AfterformMenu,CameraShake"
 msgid "Camera shake"
 msgstr "Camera shake"
 
 #. Key:	Back
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(170)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(170)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(172)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(172)
 msgctxt "AfterformMenu,Back"
 msgid "Back"
 msgstr "Back"
 
 #. Key:	ChooseProfile
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(180)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(180)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(182)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(182)
 msgctxt "AfterformMenu,ChooseProfile"
 msgid "Choose this profile"
 msgstr "Choose this profile"
 
 #. Key:	ProfileIsChosen
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(180)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(180)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(182)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(182)
 msgctxt "AfterformMenu,ProfileIsChosen"
 msgid "This profile is chosen"
 msgstr "This profile is chosen"
 
 #. Key:	StatEnemies
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(187)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(187)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(189)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(189)
 msgctxt "AfterformMenu,StatEnemies"
 msgid "Enemies defeated"
 msgstr "Enemies defeated"
 
 #. Key:	StatElites
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(188)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(188)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(190)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(190)
 msgctxt "AfterformMenu,StatElites"
 msgid "Elites defeated"
 msgstr "Elites defeated"
 
 #. Key:	StatBosses
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(189)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(189)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(191)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(191)
 msgctxt "AfterformMenu,StatBosses"
 msgid "Bosses defeated"
 msgstr "Bosses defeated"
 
 #. Key:	StatGuardians
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(190)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(190)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(192)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(192)
 msgctxt "AfterformMenu,StatGuardians"
 msgid "Guardians defeated"
 msgstr "Guardians defeated"
 
 #. Key:	StatDeaths
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(191)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(191)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(193)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(193)
 msgctxt "AfterformMenu,StatDeaths"
 msgid "Deaths"
 msgstr "Deaths"
 
 #. Key:	StatAttempts
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(192)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(192)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(194)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(194)
 msgctxt "AfterformMenu,StatAttempts"
 msgid "Attempts"
 msgstr "Attempts"
 
 #. Key:	StatReturns
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(193)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(193)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(195)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(195)
 msgctxt "AfterformMenu,StatReturns"
 msgid "Safe returns"
 msgstr "Safe returns"
 
 #. Key:	StatDimensions
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(194)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(194)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(196)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(196)
 msgctxt "AfterformMenu,StatDimensions"
 msgid "Dimensions cleared"
 msgstr "Dimensions cleared"
 
 #. Key:	StatPortals
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(195)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(195)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(197)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(197)
 msgctxt "AfterformMenu,StatPortals"
 msgid "Portals passed"
 msgstr "Portals passed"
 
 #. Key:	StatDepth
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(196)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(196)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(198)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(198)
 msgctxt "AfterformMenu,StatDepth"
 msgid "Deepest route"
 msgstr "Deepest route"
 
 #. Key:	StatArtifacts
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(197)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(197)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(199)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(199)
 msgctxt "AfterformMenu,StatArtifacts"
 msgid "Artifacts taken"
 msgstr "Artifacts taken"
 
 #. Key:	StatEchoes
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(198)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(198)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(200)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(200)
 msgctxt "AfterformMenu,StatEchoes"
 msgid "Echoes earned"
 msgstr "Echoes earned"
 
 #. Key:	StatTime
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(199)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(199)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(201)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(201)
 msgctxt "AfterformMenu,StatTime"
 msgid "Time played"
 msgstr "Time played"
 
 #. Key:	OpenAchievements
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(200)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(200)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(202)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(202)
 msgctxt "AfterformMenu,OpenAchievements"
 msgid "Achievements"
 msgstr "Achievements"
 
 #. Key:	AchievementCount
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(201)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(201)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(203)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(203)
 msgctxt "AfterformMenu,AchievementCount"
 msgid "{0} / {1}"
 msgstr "{0} / {1}"
 
 #. Key:	OpenLeaderboard
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(204)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(204)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(206)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(206)
 msgctxt "AfterformMenu,OpenLeaderboard"
 msgid "Leaderboard"
 msgstr "Leaderboard"
 
 #. Key:	RenameProfile
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(205)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(205)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(207)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(207)
 msgctxt "AfterformMenu,RenameProfile"
 msgid "Change the nickname"
 msgstr "Change the nickname"
 
 #. Key:	RemoveProfile
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(206)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(206)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(208)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(208)
 msgctxt "AfterformMenu,RemoveProfile"
 msgid "Remove the profile"
 msgstr "Remove the profile"
 
 #. Key:	Continue
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(223)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(223)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(225)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(225)
 msgctxt "AfterformMenu,Continue"
 msgid "Continue"
 msgstr "Continue"
 
 #. Key:	ContinueProfile
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(231)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(231)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(233)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(233)
 msgctxt "AfterformMenu,ContinueProfile"
 msgid "Profile: {0}"
 msgstr "Profile: {0}"
 
 #. Key:	Profiles
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(235)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(235)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(237)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(237)
 msgctxt "AfterformMenu,Profiles"
 msgid "Profiles"
 msgstr "Profiles"
 
 #. Key:	Coop
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(236)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(236)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(238)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(238)
 msgctxt "AfterformMenu,Coop"
 msgid "Co-op"
 msgstr "Co-op"
 
 #. Key:	Settings
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(237)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(237)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(239)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(239)
 msgctxt "AfterformMenu,Settings"
 msgid "Settings"
 msgstr "Settings"
 
 #. Key:	Controls
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(238)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(238)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(240)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(240)
 msgctxt "AfterformMenu,Controls"
 msgid "Controls"
 msgstr "Controls"
 
 #. Key:	Quit
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(239)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(239)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(241)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(241)
 msgctxt "AfterformMenu,Quit"
 msgid "Quit"
 msgstr "Quit"
 
 #. Key:	Resume
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(244)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(244)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(246)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(246)
 msgctxt "AfterformMenu,Resume"
 msgid "Resume"
 msgstr "Resume"
 
 #. Key:	Hosting
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(250)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(250)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(252)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(252)
 msgctxt "AfterformMenu,Hosting"
 msgid "You host this game"
 msgstr "You host this game"
 
 #. Key:	HostingDetail
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(251)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(251)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(253)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(253)
 msgctxt "AfterformMenu,HostingDetail"
 msgid "Friends: Co-op - Games nearby, or the address {0}"
 msgstr "Friends: Co-op - Games nearby, or the address {0}"
 
 #. Key:	HostingDetailNoNet
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(252)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(252)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(254)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(254)
 msgctxt "AfterformMenu,HostingDetailNoNet"
 msgid "Friends: Co-op - Games nearby"
 msgstr "Friends: Co-op - Games nearby"
 
 #. Key:	InviteFriends
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(258)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(258)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(260)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(260)
 msgctxt "AfterformMenu,InviteFriends"
 msgid "Invite friends (Steam)"
 msgstr "Invite friends (Steam)"
 
 #. Key:	MainMenu
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(262)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(262)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(264)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(264)
 msgctxt "AfterformMenu,MainMenu"
 msgid "Main menu"
 msgstr "Main menu"
 
 #. Key:	ProfileChosen
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(274)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(274)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(276)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(276)
 msgctxt "AfterformMenu,ProfileChosen"
 msgid "chosen"
 msgstr "chosen"
 
 #. Key:	CreateProfileLine
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(277)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(277)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(279)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(279)
 msgctxt "AfterformMenu,CreateProfileLine"
 msgid "Create a profile"
 msgstr "Create a profile"
 
 #. Key:	AchievementDone
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(289)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(289)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(291)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(291)
 msgctxt "AfterformMenu,AchievementDone"
 msgid "earned"
 msgstr "earned"
 
 #. Key:	AchievementProgress
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(290)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(290)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(292)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(292)
 msgctxt "AfterformMenu,AchievementProgress"
 msgid "{0} / {1}"
 msgstr "{0} / {1}"
 
-#. Key:	Off
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(32)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(32)
-msgctxt "AfterformMenu,Off"
-msgid "Off"
-msgstr "Off"
-
-#. Key:	On
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(32)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(32)
-msgctxt "AfterformMenu,On"
-msgid "On"
-msgstr "On"
-
 #. Key:	Nickname
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(321)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(321)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(323)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(323)
 msgctxt "AfterformMenu,Nickname"
 msgid "Nickname"
 msgstr "Nickname"
 
 #. Key:	NicknameDetail
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(323)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(323)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(325)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(325)
 msgctxt "AfterformMenu,NicknameDetail"
 msgid "Other players see this name"
 msgstr "Other players see this name"
 
 #. Key:	ApplyNickname
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(327)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(327)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(329)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(329)
 msgctxt "AfterformMenu,ApplyNickname"
 msgid "Save the nickname"
 msgstr "Save the nickname"
 
 #. Key:	CreateProfileOnly
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(327)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(327)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(329)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(329)
 msgctxt "AfterformMenu,CreateProfileOnly"
 msgid "Create the profile"
 msgstr "Create the profile"
 
+#. Key:	Off
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(34)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(34)
+msgctxt "AfterformMenu,Off"
+msgid "Off"
+msgstr "Off"
+
+#. Key:	On
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(34)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(34)
+msgctxt "AfterformMenu,On"
+msgid "On"
+msgstr "On"
+
 #. Key:	Host
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(338)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(338)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(340)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(340)
 msgctxt "AfterformMenu,Host"
 msgid "Host a game"
 msgstr "Host a game"
 
 #. Key:	HostDetailStore
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(340)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(340)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(342)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(342)
 msgctxt "AfterformMenu,HostDetailStore"
 msgid "A Steam lobby: invite friends from the pause menu; nearby players see it too"
 msgstr "A Steam lobby: invite friends from the pause menu; nearby players see it too"
 
 #. Key:	HostDetail
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(341)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(341)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(343)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(343)
 msgctxt "AfterformMenu,HostDetail"
 msgid "Friends see it under Games nearby; by address: {0}"
 msgstr "Friends see it under Games nearby; by address: {0}"
 
 #. Key:	HostDetailNoNet
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(342)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(342)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(344)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(344)
 msgctxt "AfterformMenu,HostDetailNoNet"
 msgid "Friends see it under Games nearby"
 msgstr "Friends see it under Games nearby"
 
 #. Key:	HostLocal
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(347)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(347)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(349)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(349)
 msgctxt "AfterformMenu,HostLocal"
 msgid "Host on this network"
 msgstr "Host on this network"
 
 #. Key:	Browse
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(352)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(352)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(354)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(354)
 msgctxt "AfterformMenu,Browse"
 msgid "Games nearby"
 msgstr "Games nearby"
 
 #. Key:	BrowseStore
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(352)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(352)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(354)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(354)
 msgctxt "AfterformMenu,BrowseStore"
 msgid "Find a game"
 msgstr "Find a game"
 
 #. Key:	BrowseDetailStore
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(353)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(353)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(355)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(355)
 msgctxt "AfterformMenu,BrowseDetailStore"
 msgid "Steam lobbies of your friends and games on this network"
 msgstr "Steam lobbies of your friends and games on this network"
 
 #. Key:	BrowseDetail
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(354)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(354)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(356)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(356)
 msgctxt "AfterformMenu,BrowseDetail"
 msgid "The same network, or a virtual one (Radmin VPN, ZeroTier) over the internet"
 msgstr "The same network, or a virtual one (Radmin VPN, ZeroTier) over the internet"
 
 #. Key:	JoinGame
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(356)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(356)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(358)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(358)
 msgctxt "AfterformMenu,JoinGame"
 msgid "Join by address"
 msgstr "Join by address"
 
 #. Key:	Rejoin
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(361)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(361)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(363)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(363)
 msgctxt "AfterformMenu,Rejoin"
 msgid "Rejoin the last game"
 msgstr "Rejoin the last game"
 
 #. Key:	RejoinDetail
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(362)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(362)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(364)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(364)
 msgctxt "AfterformMenu,RejoinDetail"
 msgid "{0}: your hero comes back as it left"
 msgstr "{0}: your hero comes back as it left"
 
 #. Key:	Searching
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(373)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(373)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(375)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(375)
 msgctxt "AfterformMenu,Searching"
 msgid "Looking for games..."
 msgstr "Looking for games..."
 
 #. Key:	FoundDetail
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(381)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(381)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(383)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(383)
 msgctxt "AfterformMenu,FoundDetail"
 msgid "Players: {0} of {1}   ping {2} ms"
 msgstr "Players: {0} of {1}   ping {2} ms"
 
 #. Key:	FoundDetailLobby
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(381)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(381)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(383)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(383)
 msgctxt "AfterformMenu,FoundDetailLobby"
 msgid "Steam lobby   players: {0} of {1}"
 msgstr "Steam lobby   players: {0} of {1}"
 
 #. Key:	NoGames
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(388)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(388)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(390)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(390)
 msgctxt "AfterformMenu,NoGames"
 msgid "No games found"
 msgstr "No games found"
 
 #. Key:	NoGamesDetail
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(389)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(389)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(391)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(391)
 msgctxt "AfterformMenu,NoGamesDetail"
 msgid "The host picks Host a game first; a firewall may ask to let the game through"
 msgstr "The host picks Host a game first; a firewall may ask to let the game through"
 
-#. Key:	PlayTimeValue
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(39)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(39)
-msgctxt "AfterformMenu,PlayTimeValue"
-msgid "{0} h {1} min"
-msgstr "{0} h {1} min"
-
 #. Key:	SearchAgain
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(397)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(397)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(399)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(399)
 msgctxt "AfterformMenu,SearchAgain"
 msgid "Search again"
 msgstr "Search again"
 
 #. Key:	Address
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(404)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(404)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(406)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(406)
 msgctxt "AfterformMenu,Address"
 msgid "Host address"
 msgstr "Host address"
 
 #. Key:	AddressDetailPlain
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(406)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(406)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(408)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(408)
 msgctxt "AfterformMenu,AddressDetailPlain"
 msgid "The host sees the address on its Co-op page (Host a game); the port is 7777"
 msgstr "The host sees the address on its Co-op page (Host a game); the port is 7777"
 
+#. Key:	PlayTimeValue
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(41)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(41)
+msgctxt "AfterformMenu,PlayTimeValue"
+msgid "{0} h {1} min"
+msgstr "{0} h {1} min"
+
 #. Key:	PasteAddress
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(408)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(408)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(410)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(410)
 msgctxt "AfterformMenu,PasteAddress"
 msgid "Paste the address (Ctrl + V)"
 msgstr "Paste the address (Ctrl + V)"
 
 #. Key:	DeleteYes
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(416)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(416)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(418)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(418)
 msgctxt "AfterformMenu,DeleteYes"
 msgid "Remove"
 msgstr "Remove"
 
 #. Key:	DeleteNo
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(417)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(417)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(419)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(419)
 msgctxt "AfterformMenu,DeleteNo"
 msgid "Keep"
 msgstr "Keep"
 
 #. Key:	LeaveYes
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(420)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(420)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(422)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(422)
 msgctxt "AfterformMenu,LeaveYes"
 msgid "Leave"
 msgstr "Leave"
 
 #. Key:	LeaveNo
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(421)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(421)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(423)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(423)
 msgctxt "AfterformMenu,LeaveNo"
 msgid "Stay"
 msgstr "Stay"
 
 #. Key:	PauseTitle
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(469)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(469)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(471)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(471)
 msgctxt "AfterformMenu,PauseTitle"
 msgid "Pause"
 msgstr "Pause"
 
 #. Key:	ProfilesTitle
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(471)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(471)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(473)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(473)
 msgctxt "AfterformMenu,ProfilesTitle"
 msgid "Profiles"
 msgstr "Profiles"
 
 #. Key:	AchievementsTitle
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(475)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(475)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(477)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(477)
 msgctxt "AfterformMenu,AchievementsTitle"
 msgid "Achievements: {0}"
 msgstr "Achievements: {0}"
 
 #. Key:	LeaderboardTitle
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(477)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(477)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(479)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(479)
 msgctxt "AfterformMenu,LeaderboardTitle"
 msgid "Leaderboard: deepest route"
 msgstr "Leaderboard: deepest route"
 
 #. Key:	NewProfileTitle
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(479)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(479)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(481)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(481)
 msgctxt "AfterformMenu,NewProfileTitle"
 msgid "New profile"
 msgstr "New profile"
 
 #. Key:	RenameTitle
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(479)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(479)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(481)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(481)
 msgctxt "AfterformMenu,RenameTitle"
 msgid "New nickname"
 msgstr "New nickname"
 
 #. Key:	CoopTitle
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(481)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(481)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(483)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(483)
 msgctxt "AfterformMenu,CoopTitle"
 msgid "Co-op"
 msgstr "Co-op"
 
 #. Key:	JoinTitle
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(483)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(483)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(485)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(485)
 msgctxt "AfterformMenu,JoinTitle"
 msgid "Join by address"
 msgstr "Join by address"
 
 #. Key:	BrowseTitle
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(485)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(485)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(487)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(487)
 msgctxt "AfterformMenu,BrowseTitle"
 msgid "Games nearby"
 msgstr "Games nearby"
 
 #. Key:	SettingsTitle
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(487)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(487)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(489)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(489)
 msgctxt "AfterformMenu,SettingsTitle"
 msgid "Settings"
 msgstr "Settings"
 
 #. Key:	DeleteProfileTitle
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(489)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(489)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(491)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(491)
 msgctxt "AfterformMenu,DeleteProfileTitle"
 msgid "Remove the profile {0} for good?"
 msgstr "Remove the profile {0} for good?"
 
 #. Key:	LeaveTitle
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(491)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(491)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(493)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(493)
 msgctxt "AfterformMenu,LeaveTitle"
 msgid "Leave for the main menu?"
 msgstr "Leave for the main menu?"
 
 #. Key:	ControlsTitle
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(493)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(493)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(495)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(495)
 msgctxt "AfterformMenu,ControlsTitle"
 msgid "Controls"
 msgstr "Controls"
 
 #. Key:	PadHintProfiles
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(506)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(506)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(508)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(508)
 msgctxt "AfterformMenu,PadHintProfiles"
 msgid "A: open   Y: remove   B: back"
 msgstr "A: open   Y: remove   B: back"
 
 #. Key:	PadHintJoin
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(508)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(508)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(510)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(510)
 msgctxt "AfterformMenu,PadHintJoin"
 msgid "A: join   B: back"
 msgstr "A: join   B: back"
 
 #. Key:	PadHintSettingsHelp
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(510)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(510)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(512)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(512)
 msgctxt "AfterformMenu,PadHintSettingsHelp"
 msgid "LB RB: tab   up / down: choose   left / right: change   hold LT: what it does   B: back"
 msgstr "LB RB: tab   up / down: choose   left / right: change   hold LT: what it does   B: back"
 
 #. Key:	PadHintNewProfile
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(512)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(512)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(514)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(514)
 msgctxt "AfterformMenu,PadHintNewProfile"
 msgid "A: confirm   B: back"
 msgstr "A: confirm   B: back"
 
 #. Key:	HintLeave
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(514)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(514)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(516)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(516)
 msgctxt "AfterformMenu,HintLeave"
 msgid "The attempt waits at its last checkpoint: continue it from the Interworld"
 msgstr "The attempt waits at its last checkpoint: continue it from the Interworld"
 
 #. Key:	PadHintTitle
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(516)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(516)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(518)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(518)
 msgctxt "AfterformMenu,PadHintTitle"
 msgid "D-pad: choose   A: confirm"
 msgstr "D-pad: choose   A: confirm"
 
 #. Key:	PadHintControls
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(518)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(518)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(520)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(520)
 msgctxt "AfterformMenu,PadHintControls"
 msgid "D-pad left / right: another group   B: back"
 msgstr "D-pad left / right: another group   B: back"
 
-#. Key:	NoHero
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(52)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(52)
-msgctxt "AfterformMenu,NoHero"
-msgid "no hero yet"
-msgstr "no hero yet"
-
 #. Key:	PadHintDefault
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(520)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(520)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(522)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(522)
 msgctxt "AfterformMenu,PadHintDefault"
 msgid "A: choose   B: back"
 msgstr "A: choose   B: back"
 
 #. Key:	HintProfiles
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(526)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(526)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(528)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(528)
 msgctxt "AfterformMenu,HintProfiles"
 msgid "Enter: open   Delete or RMB: remove   Esc: back"
 msgstr "Enter: open   Delete or RMB: remove   Esc: back"
 
 #. Key:	HintJoinPaste
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(528)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(528)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(530)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(530)
 msgctxt "AfterformMenu,HintJoinPaste"
 msgid "Digits and dots: address   Ctrl + V: paste   Enter: join   Esc: back"
 msgstr "Digits and dots: address   Ctrl + V: paste   Enter: join   Esc: back"
 
 #. Key:	HintBrowse
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(530)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(530)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(532)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(532)
 msgctxt "AfterformMenu,HintBrowse"
 msgid "W S: choose   Enter: join   Esc: back"
 msgstr "W S: choose   Enter: join   Esc: back"
 
 #. Key:	HintSettingsHelp
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(532)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(532)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(534)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(534)
 msgctxt "AfterformMenu,HintSettingsHelp"
 msgid "Q E: tab   W S: choose   A D: change   hold Alt: what it does   Esc: back"
 msgstr "Q E: tab   W S: choose   A D: change   hold Alt: what it does   Esc: back"
 
 #. Key:	HintNewProfile
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(534)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(534)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(536)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(536)
 msgctxt "AfterformMenu,HintNewProfile"
 msgid "Type the nickname   Enter: confirm   Esc: back"
 msgstr "Type the nickname   Enter: confirm   Esc: back"
 
+#. Key:	NoHero
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(54)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(54)
+msgctxt "AfterformMenu,NoHero"
+msgid "no hero yet"
+msgstr "no hero yet"
+
 #. Key:	HintTitle
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(538)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(538)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(540)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(540)
 msgctxt "AfterformMenu,HintTitle"
 msgid "W S: choose   Enter: confirm"
 msgstr "W S: choose   Enter: confirm"
 
 #. Key:	HintControls
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(540)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(540)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(542)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(542)
 msgctxt "AfterformMenu,HintControls"
 msgid "A D: another group   Esc: back"
 msgstr "A D: another group   Esc: back"
 
 #. Key:	HintMenu
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(542)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(542)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(544)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(544)
 msgctxt "AfterformMenu,HintMenu"
 msgid "W S: choose   Enter: confirm   Esc: back"
 msgstr "W S: choose   Enter: confirm   Esc: back"
 
 #. Key:	ProfileDetail
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(58)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(58)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(60)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(60)
 msgctxt "AfterformMenu,ProfileDetail"
 msgid "{0}   {1}   attempts {2}   enemies {3}   depth {4}"
 msgstr "{0}   {1}   attempts {2}   enemies {3}   depth {4}"
 
 #. Key:	HelpWindowMode
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(866)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(866)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(890)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(890)
 msgctxt "AfterformMenu,HelpWindowMode"
 msgid "How the game takes the screen: the whole screen, a borderless window the size of the screen, or an ordinary window."
 msgstr "How the game takes the screen: the whole screen, a borderless window the size of the screen, or an ordinary window."
 
 #. Key:	HelpResolution
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(868)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(868)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(892)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(892)
 msgctxt "AfterformMenu,HelpResolution"
 msgid "How many pixels the picture has. More is sharper and heavier for the computer."
 msgstr "How many pixels the picture has. More is sharper and heavier for the computer."
 
 #. Key:	HelpVSync
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(870)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(870)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(894)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(894)
 msgctxt "AfterformMenu,HelpVSync"
 msgid "Ties the frames to the monitor: the picture never tears, the controls answer a little later."
 msgstr "Ties the frames to the monitor: the picture never tears, the controls answer a little later."
 
 #. Key:	HelpGraphicsQuality
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(872)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(872)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(896)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(896)
 msgctxt "AfterformMenu,HelpGraphicsQuality"
 msgid "Shadows, effects and view distance, all at once. Lower it when the game runs slowly. The picture keeps its full sharpness at every level."
 msgstr "Shadows, effects and view distance, all at once. Lower it when the game runs slowly. The picture keeps its full sharpness at every level."
 
 #. Key:	HelpFieldOfView
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(874)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(874)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(898)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(898)
 msgctxt "AfterformMenu,HelpFieldOfView"
 msgid "How wide the camera sees, in degrees. Wider shows more around the hero and makes everything smaller."
 msgstr "How wide the camera sees, in degrees. Wider shows more around the hero and makes everything smaller."
 
 #. Key:	HelpOutline
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(876)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(876)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(900)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(900)
 msgctxt "AfterformMenu,HelpOutline"
 msgid "A dark line around heroes, enemies and objects: they stand out from the background."
 msgstr "A dark line around heroes, enemies and objects: they stand out from the background."
 
 #. Key:	HelpPrompts
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(878)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(878)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(902)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(902)
 msgctxt "AfterformMenu,HelpPrompts"
 msgid "Which buttons the hints show: keyboard and mouse, or a gamepad. Auto follows the device used last."
 msgstr "Which buttons the hints show: keyboard and mouse, or a gamepad. Auto follows the device used last."
 
 #. Key:	HelpPadDeadZone
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(880)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(880)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(904)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(904)
 msgctxt "AfterformMenu,HelpPadDeadZone"
 msgid "How far a stick must lean before it counts. Raise it when the hero or the camera drifts on its own."
 msgstr "How far a stick must lean before it counts. Raise it when the hero or the camera drifts on its own."
 
 #. Key:	HelpPadLookSpeed
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(882)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(882)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(906)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(906)
 msgctxt "AfterformMenu,HelpPadLookSpeed"
 msgid "How fast the right stick turns the camera."
 msgstr "How fast the right stick turns the camera."
 
 #. Key:	HelpPadInvertY
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(884)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(884)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(908)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(908)
 msgctxt "AfterformMenu,HelpPadInvertY"
 msgid "On: the stick pushed up looks down, pulled down looks up."
 msgstr "On: the stick pushed up looks down, pulled down looks up."
 
 #. Key:	HelpLanguage
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(886)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(886)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(910)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(910)
 msgctxt "AfterformMenu,HelpLanguage"
 msgid "The language of every text in the game."
 msgstr "The language of every text in the game."
 
 #. Key:	HelpHudScale
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(888)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(888)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(912)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(912)
 msgctxt "AfterformMenu,HelpHudScale"
 msgid "The size of the interface and its text. Auto picks it by the height of the screen."
 msgstr "The size of the interface and its text. Auto picks it by the height of the screen."
 
 #. Key:	HelpDamageNumbers
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(890)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(890)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(914)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(914)
 msgctxt "AfterformMenu,HelpDamageNumbers"
 msgid "Numbers over enemies that show how much damage your blows deal."
 msgstr "Numbers over enemies that show how much damage your blows deal."
 
 #. Key:	HelpSeeThrough
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(892)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(892)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(916)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(916)
 msgctxt "AfterformMenu,HelpSeeThrough"
 msgid "What stands between the camera and the hero thins into a pattern of dots, so the hero stays in sight."
 msgstr "What stands between the camera and the hero thins into a pattern of dots, so the hero stays in sight."
 
 #. Key:	HelpHitStop
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(894)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(894)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(918)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(918)
 msgctxt "AfterformMenu,HelpHitStop"
 msgid "A blow that lands freezes for a moment and feels heavier. Off: the motion never stops."
 msgstr "A blow that lands freezes for a moment and feels heavier. Off: the motion never stops."
 
 #. Key:	HelpCameraShake
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(896)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(896)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(920)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(920)
 msgctxt "AfterformMenu,HelpCameraShake"
 msgid "How strongly the camera shakes from hits and heavy blows."
 msgstr "How strongly the camera shakes from hits and heavy blows."
@@ -14651,25 +14630,25 @@ msgid "{0} {1}"
 msgstr "{0} {1}"
 
 #. Key:	EdgeNotReady
-#. SourceLocation:	Source/Afterform/Private/World/ImmersionEdge_AF.cpp(218)
-#: Source/Afterform/Private/World/ImmersionEdge_AF.cpp(218)
+#. SourceLocation:	Source/Afterform/Private/World/ImmersionEdge_AF.cpp(220)
+#: Source/Afterform/Private/World/ImmersionEdge_AF.cpp(220)
 msgctxt "Afterform,EdgeNotReady"
-msgid "The team is not at the Edge yet: {0} of {1}. Everyone stands at the end of the bridge, then jump."
-msgstr "The team is not at the Edge yet: {0} of {1}. Everyone stands at the end of the bridge, then jump."
+msgid "The team is not at the Well yet: {0} of {1}. Everyone stands by the Well, then jump."
+msgstr "The team is not at the Well yet: {0} of {1}. Everyone stands by the Well, then jump."
 
 #. Key:	EdgeAllReady
-#. SourceLocation:	Source/Afterform/Private/World/ImmersionEdge_AF.cpp(236)
-#: Source/Afterform/Private/World/ImmersionEdge_AF.cpp(236)
+#. SourceLocation:	Source/Afterform/Private/World/ImmersionEdge_AF.cpp(238)
+#: Source/Afterform/Private/World/ImmersionEdge_AF.cpp(238)
 msgctxt "Afterform,EdgeAllReady"
-msgid "Everyone is at the Edge: jump to begin the attempt."
-msgstr "Everyone is at the Edge: jump to begin the attempt."
+msgid "Everyone is at the Well: jump in to begin the attempt."
+msgstr "Everyone is at the Well: jump in to begin the attempt."
 
 #. Key:	EdgeWaiting
-#. SourceLocation:	Source/Afterform/Private/World/ImmersionEdge_AF.cpp(237)
-#: Source/Afterform/Private/World/ImmersionEdge_AF.cpp(237)
+#. SourceLocation:	Source/Afterform/Private/World/ImmersionEdge_AF.cpp(239)
+#: Source/Afterform/Private/World/ImmersionEdge_AF.cpp(239)
 msgctxt "Afterform,EdgeWaiting"
-msgid "At the Edge: {0} of {1}. The jump opens when everyone stands here."
-msgstr "At the Edge: {0} of {1}. The jump opens when everyone stands here."
+msgid "At the Well: {0} of {1}. The jump opens when everyone stands here."
+msgstr "At the Well: {0} of {1}. The jump opens when everyone stands here."
 
 #. Key:	FinaleWaits
 #. SourceLocation:	Source/Afterform/Private/World/ImmersionEdge_AF.cpp(93)
@@ -14679,8 +14658,8 @@ msgid "The Heart of the Rift is open: its portal stands on the Link of Connectio
 msgstr "The Heart of the Rift is open: its portal stands on the Link of Connection."
 
 #. Key:	NodeReturned
-#. SourceLocation:	Source/Afterform/Private/World/Obelisk_AF.cpp(504)
-#: Source/Afterform/Private/World/Obelisk_AF.cpp(504)
+#. SourceLocation:	Source/Afterform/Private/World/Obelisk_AF.cpp(478)
+#: Source/Afterform/Private/World/Obelisk_AF.cpp(478)
 msgctxt "Afterform,NodeReturned"
 msgid "{0} returns to {1}"
 msgstr "{0} returns to {1}"

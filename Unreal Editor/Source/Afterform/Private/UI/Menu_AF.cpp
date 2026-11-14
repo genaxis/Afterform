@@ -1,5 +1,7 @@
 #include "UI/Menu_AF.h"
 
+#include "Afterform.h"
+#include "Misc/App.h"
 #include "Characters/CharacterData_AF.h"
 #include "Characters/HeroCharacter_AF.h"
 #include "Core/Achievements_AF.h"
@@ -856,6 +858,28 @@ namespace MenuSettings_AF
 			Screen->SetResolutionScaleValueEx(100.0f);
 			Screen->ApplySettings(false);
 		}
+	}
+
+	void FitQualityOnce()
+	{
+		UGameUserSettings* Screen = GEngine ? GEngine->GetGameUserSettings() : nullptr;
+		// The engine keeps the last measurement in the settings file: below zero means this computer was never measured.
+		// Never in the editor, in tests or in an unattended run (they must not depend on the machine).
+		if (!Screen || GIsEditor || GIsAutomationTesting || FApp::IsUnattended() || Screen->GetLastCPUBenchmarkResult() >= 0.0f)
+		{
+			return;
+		}
+		Screen->RunHardwareBenchmark();
+		Screen->ApplyHardwareBenchmarkResults();
+		// One level for all groups, as the menu sets it: the lowest the measurement gave, so no group is too heavy.
+		const int32 Level = FMath::Clamp(FMath::Min(FMath::Min3(Screen->GetShadowQuality(), Screen->GetVisualEffectQuality(), Screen->GetPostProcessingQuality()),
+			FMath::Min(Screen->GetGlobalIlluminationQuality(), Screen->GetViewDistanceQuality())), 0, 3);
+		Screen->SetOverallScalabilityLevel(Level);
+		Screen->SetResolutionScaleValueEx(100.0f);
+		Screen->ApplySettings(false);
+		Screen->SaveSettings();
+		UE_LOG(LogAfterform, Display, TEXT("First start: quality level %d (processor %.0f, graphics card %.0f)"), Level,
+			Screen->GetLastCPUBenchmarkResult(), Screen->GetLastGPUBenchmarkResult());
 	}
 
 	FText GetHelp(EMenuCommand_AF Setting)

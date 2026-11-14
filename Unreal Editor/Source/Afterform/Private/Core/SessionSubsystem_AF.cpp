@@ -1,5 +1,6 @@
 #include "Core/SessionSubsystem_AF.h"
 
+#include "Afterform.h"
 #include "Core/SaveSubsystem_AF.h"
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
@@ -17,6 +18,7 @@
 #include "OnlineSubsystemNames.h"
 #include "OnlineSubsystemUtils.h"
 #include "SocketSubsystem.h"
+#include "TimerManager.h"
 #include "IPAddress.h"
 #include "UObject/UObjectGlobals.h"
 
@@ -56,6 +58,10 @@ void USessionSubsystem_AF::Initialize(FSubsystemCollectionBase& Collection)
 {
 	Super::Initialize(Collection);
 	MapHandle = FCoreUObjectDelegates::PostLoadMapWithWorld.AddUObject(this, &USessionSubsystem_AF::OnMapLoaded);
+	if (GEngine)
+	{
+		FailureHandle = GEngine->OnNetworkFailure().AddUObject(this, &USessionSubsystem_AF::OnNetworkFailure);
+	}
 	// A Steam invite accepted in the overlay (or the launch through an invite) brings the player into the friend's game.
 	if (const IOnlineSubsystem* Online = IOnlineSubsystem::Get())
 	{
@@ -69,6 +75,11 @@ void USessionSubsystem_AF::Initialize(FSubsystemCollectionBase& Collection)
 void USessionSubsystem_AF::Deinitialize()
 {
 	FCoreUObjectDelegates::PostLoadMapWithWorld.Remove(MapHandle);
+	if (GEngine)
+	{
+		GEngine->OnNetworkFailure().Remove(FailureHandle);
+	}
+	StopFollowing();
 	if (const IOnlineSubsystem* Online = IOnlineSubsystem::Get())
 	{
 		if (IOnlineSessionPtr Sessions = Online->GetSessionInterface())
@@ -94,6 +105,7 @@ bool USessionSubsystem_AF::HasStoreService() const
 void USessionSubsystem_AF::HostGame(const FString& HubMap, bool bLocalNetwork)
 {
 	EndSession();
+	StopFollowing();
 	LastError = FText::GetEmpty();
 	bAnnounceAfterLoad = true;
 	// A game of this network listens on the plain address (a LAN socket even under Steam); a Steam game listens on Steam's relay.
@@ -103,6 +115,11 @@ void USessionSubsystem_AF::HostGame(const FString& HubMap, bool bLocalNetwork)
 
 void USessionSubsystem_AF::OnMapLoaded(UWorld* World)
 {
+	// A guest that stands on the host's map has arrived: nothing to follow any more.
+	if (World && World->GetGameInstance() == GetGameInstance() && World->GetNetMode() == NM_Client)
+	{
+		StopFollowing();
+	}
 	if (!bAnnounceAfterLoad || !World || World->GetGameInstance() != GetGameInstance() || World->GetNetMode() != NM_ListenServer)
 	{
 		return;
@@ -333,11 +350,72 @@ void USessionSubsystem_AF::JoinAddress(const FString& Address)
 		return;
 	}
 	EndSession();
-	TravelTo(Address, true);
+	// A remembered Steam host (steam.<id>) is reached through Steam's relay again; a typed address is a plain socket.
+	TravelTo(Address, !Address.StartsWith(TEXT("steam.")));
+}
+
+void USessionSubsystem_AF::NoteHostTravel(const FString& Url)
+{
+	FollowUrl = Url;
+	FollowUntil = FPlatformTime::Seconds() + FollowWindow;
+	FollowTries = 0;
+	GetGameInstance()->GetTimerManager().ClearTimer(FollowTimer);
+}
+
+bool USessionSubsystem_AF::IsFollowingHost() const
+{
+	return !FollowUrl.IsEmpty() && FPlatformTime::Seconds() < FollowUntil && FollowTries < FollowMaxTries;
+}
+
+void USessionSubsystem_AF::StopFollowing()
+{
+	FollowUrl.Reset();
+	FollowTries = 0;
+	if (const UGameInstance* GameInstance = GetGameInstance())
+	{
+		GameInstance->GetTimerManager().ClearTimer(FollowTimer);
+	}
+}
+
+void USessionSubsystem_AF::OnNetworkFailure(UWorld* World, UNetDriver* NetDriver, ENetworkFailure::Type Failure, const FString& Error)
+{
+	// A refused connection has no world of its own yet, so no world is as good as this game's world.
+	if ((World && World->GetGameInstance() != GetGameInstance()) || Failure != ENetworkFailure::PendingConnectionFailure)
+	{
+		return;
+	}
+	if (!IsFollowingHost())
+	{
+		StopFollowing();
+		return;
+	}
+	// The engine now opens the hub of this machine; the next try goes out from there.
+	UE_LOG(LogAfterform, Display, TEXT("The host was not ready (%s): try %d of %d in %.1f s"), *Error, FollowTries + 1, FollowMaxTries, FollowDelay);
+	GetGameInstance()->GetTimerManager().SetTimer(FollowTimer, this, &USessionSubsystem_AF::FollowHost, FollowDelay, false);
+}
+
+void USessionSubsystem_AF::FollowHost()
+{
+	if (!IsFollowingHost())
+	{
+		StopFollowing();
+		return;
+	}
+	APlayerController* Player = GetGameInstance()->GetFirstLocalPlayerController();
+	if (!Player)
+	{
+		// The hub of this machine is still loading: look again shortly.
+		GetGameInstance()->GetTimerManager().SetTimer(FollowTimer, this, &USessionSubsystem_AF::FollowHost, 0.5f, false);
+		return;
+	}
+	++FollowTries;
+	Player->ClientTravel(FollowUrl, TRAVEL_Absolute);
 }
 
 void USessionSubsystem_AF::TravelTo(const FString& Address, bool bLocal)
 {
+	// The player chose where to go: the host of before is not followed any more.
+	StopFollowing();
 	// A port of 0 (an announcement made before the server listened) means the game's default port.
 	FString Host = Address;
 	FString Port;
@@ -361,6 +439,7 @@ void USessionSubsystem_AF::TravelTo(const FString& Address, bool bLocal)
 void USessionSubsystem_AF::EndSession()
 {
 	bAnnounceAfterLoad = false;
+	StopFollowing();
 	IOnlineSessionPtr Sessions = SessionKeys_AF::GetSessions(GetGameInstance());
 	if (Sessions.IsValid() && Sessions->GetNamedSession(NAME_GameSession))
 	{
