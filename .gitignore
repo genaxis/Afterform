@@ -27,8 +27,6 @@ Thumbs.db
 desktop.ini
 
 # Local notes of this computer's tools
-LOCAL_TOOL_NOTES.md
-.local-tool-config/
 
 # Built games: made from the project, shared by hand
 /Builds/
