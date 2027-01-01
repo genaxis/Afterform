@@ -12,6 +12,9 @@
 #include "World/AbyssDirector_AF.h"
 #include "World/FallZone_AF.h"
 
+/** Setting of the menu (Graphics): the layers of mist under the maps. Off on a weak computer: see-through layers the size of the sky are costly. */
+static TAutoConsoleVariable<int32> CVarMist_AF(TEXT("Afterform.Mist"), 1, TEXT("The layers of mist under the maps: 1 on, 0 off."));
+
 namespace VoidMist_AF
 {
 	/** The material of the layers (Utilities/WorldLook.py). */
@@ -66,10 +69,7 @@ void AVoidMist_AF::SetLevel(float TopHeight)
 	if (bBuilt)
 	{
 		SetActorLocation(FVector(GetActorLocation().X, GetActorLocation().Y, Level));
-		for (UStaticMeshComponent* Layer : MistLayers)
-		{
-			Layer->SetVisibility(true);
-		}
+		// Tick shows the layers: it also knows the setting of the menu.
 	}
 }
 
@@ -145,7 +145,7 @@ void AVoidMist_AF::Build()
 		Dynamic->SetScalarParameterValue(TEXT("Seed"), float(Index + 1));
 		Dynamic->SetScalarParameterValue(TEXT("Cell"), CellSize * (1.0f + 0.35f * Index));
 		Layer->SetMaterial(0, Dynamic);
-		Layer->SetVisibility(bHasLevel);
+		Layer->SetVisibility(false);
 		MistLayers.Add(Layer);
 		LayerMaterials.Add(Dynamic);
 	}
@@ -155,6 +155,17 @@ void AVoidMist_AF::Build()
 void AVoidMist_AF::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
+
+	// The setting of the menu shows or hides the layers at once.
+	const bool bShown = bHasLevel && CVarMist_AF.GetValueOnGameThread() != 0;
+	if (bShown != bLayersShown)
+	{
+		bLayersShown = bShown;
+		for (UStaticMeshComponent* Layer : MistLayers)
+		{
+			Layer->SetVisibility(bShown);
+		}
+	}
 
 	// The sea has no edge: it stays under the camera (its cells are fixed in the world, so it does not seem to move).
 	const APlayerController* Player = GetWorld()->GetFirstPlayerController();

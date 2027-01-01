@@ -17,6 +17,7 @@
 
 AProjectile_AF::AProjectile_AF()
 {
+	PrimaryActorTick.bCanEverTick = true;
 	bReplicates = true;
 	SetReplicatingMovement(true);
 
@@ -63,7 +64,8 @@ void AProjectile_AF::Configure(ACharacterBase_AF* InShooter, const FGameplayEffe
 	Settings = InSettings;
 	Movement->InitialSpeed = Settings.Speed;
 	Movement->MaxSpeed = Settings.Speed;
-	InitialLifeSpan = Settings.Range / FMath::Max(Settings.Speed, 1.0f);
+	InitialLifeSpan = Settings.ReturnAfterSeconds > 0.0f ? Settings.ReturnAfterSeconds + Settings.Range / FMath::Max(Settings.Speed, 1.0f) + 3.0f
+		: Settings.Range / FMath::Max(Settings.Speed, 1.0f);
 	if (InShooter)
 	{
 		CollisionSphere->IgnoreActorWhenMoving(InShooter, true);
@@ -116,7 +118,48 @@ void AProjectile_AF::BeginPlay()
 			const float Flight = Settings.Range / FMath::Max(Settings.Speed, 1.0f);
 			GetWorldTimerManager().SetTimer(GlitchTimer, this, &AProjectile_AF::Glitch, Flight * FMath::FRandRange(0.25f, 0.5f), false);
 		}
+		if (Settings.ReturnAfterSeconds > 0.0f)
+		{
+			GetWorldTimerManager().SetTimer(ReturnTimer, this, &AProjectile_AF::BeginReturn, Settings.ReturnAfterSeconds, false);
+		}
 	}
+}
+
+void AProjectile_AF::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+	if (!HasAuthority() || !bReturning || !Shooter.IsValid())
+	{
+		return;
+	}
+	if (FVector::DistSquared(GetActorLocation(), Shooter->GetActorLocation()) <= FMath::Square(Shooter->GetSimpleCollisionRadius() + Settings.Radius + 80.0f))
+	{
+		FinishReturn();
+	}
+}
+
+void AProjectile_AF::BeginReturn()
+{
+	if (!HasAuthority() || bReturning || !Shooter.IsValid())
+	{
+		return;
+	}
+	bReturning = true;
+	CollisionSphere->SetCollisionResponseToChannel(ECC_WorldStatic, ECR_Ignore);
+	Movement->bIsHomingProjectile = true;
+	Movement->HomingTargetComponent = Shooter->GetRootComponent();
+	Movement->HomingAccelerationMagnitude = Settings.Speed * Settings.ReturnSpeedScale * 6.0f;
+	Movement->Velocity = (Shooter->GetActorLocation() - GetActorLocation()).GetSafeNormal() * Settings.Speed * Settings.ReturnSpeedScale;
+	Movement->MaxSpeed = Settings.Speed * Settings.ReturnSpeedScale;
+}
+
+void AProjectile_AF::FinishReturn()
+{
+	if (UAbilitySystemComponent_AF* AbilitySystem = Shooter.IsValid() ? Shooter->GetELAbilitySystem() : nullptr)
+	{
+		AbilitySystem->Heal(DamageDealt * Settings.ReturnHealingPerDamage);
+	}
+	Destroy();
 }
 
 void AProjectile_AF::Glitch()
@@ -165,6 +208,11 @@ void AProjectile_AF::OnSphereOverlap(UPrimitiveComponent* OverlappedComponent, A
 		UAbilityEnemyAttack_AF::ApplyStatusBuildup(SourceCharacter, Target, Settings.StatusEffect, Settings.StatusBuildup);
 
 		const float HealthRemoved = SourceAbilitySystem->ApplyHitSpecToTarget(*DamageSpec.Data.Get(), TargetAbilitySystem, bWeakPoint);
+		DamageDealt += HealthRemoved;
+		if (HealthRemoved > 0.0f && Settings.ResourceOnHit > 0.0f)
+		{
+			SourceAbilitySystem->ChangeResource(Settings.ResourceOnHit);
+		}
 		if (bWeakPoint && HealthRemoved > 0.0f && Settings.WeakPointResourceBonus > 0.0f)
 		{
 			SourceAbilitySystem->ChangeResource(Settings.WeakPointResourceBonus);
@@ -191,13 +239,27 @@ void AProjectile_AF::OnSphereOverlap(UPrimitiveComponent* OverlappedComponent, A
 
 	if (HitActors.Num() >= Settings.MaxTargets)
 	{
-		Destroy();
+		if (Settings.ReturnAfterSeconds > 0.0f)
+		{
+			BeginReturn();
+		}
+		else
+		{
+			Destroy();
+		}
 	}
 }
 
 void AProjectile_AF::OnSphereHit(UPrimitiveComponent* HitComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit)
 {
-	Destroy();
+	if (Settings.ReturnAfterSeconds > 0.0f)
+	{
+		BeginReturn();
+	}
+	else
+	{
+		Destroy();
+	}
 }
 
 void AProjectile_AF::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const

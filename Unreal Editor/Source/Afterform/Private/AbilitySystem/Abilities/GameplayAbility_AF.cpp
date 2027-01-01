@@ -14,6 +14,26 @@
 #include "Engine/OverlapResult.h"
 #include "EngineUtils.h"
 #include "Engine/World.h"
+#include "GameFramework/Controller.h"
+
+bool UGameplayAbility_AF::GetAimViewPoint(FVector& OutLocation, FRotator& OutRotation) const
+{
+	const ACharacterBase_AF* Character = GetELCharacter();
+	if (!Character)
+	{
+		return false;
+	}
+
+	// For a player this is the camera; on the server it is the camera position the client last reported.
+	if (const AController* Controller = Character->GetController())
+	{
+		Controller->GetPlayerViewPoint(OutLocation, OutRotation);
+		return true;
+	}
+
+	Character->GetActorEyesViewPoint(OutLocation, OutRotation);
+	return true;
+}
 
 UGameplayAbility_AF::UGameplayAbility_AF()
 {

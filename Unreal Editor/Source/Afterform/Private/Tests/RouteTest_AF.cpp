@@ -3,6 +3,8 @@
 // the Tempo, the Tempo shapes the free reward, falls cost, the shop stabilizes.
 
 #include "Misc/AutomationTest.h"
+#include "Data/GameData_AF.h"
+#include "Data/RouteData_AF.h"
 
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 
@@ -21,6 +23,7 @@
 #include "GameFramework/PlayerController.h"
 #include "HAL/IConsoleManager.h"
 #include "Math/RandomStream.h"
+#include "Misc/DataValidation.h"
 #include "Tests/AutomationCommon.h"
 #include "Tests/AutomationEditorCommon.h"
 #include "World/AbyssPortal_AF.h"
@@ -168,9 +171,24 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRouteRulesTest_AF, "Afterform.Route.Rules",
 
 bool FRouteRulesTest_AF::RunTest(const FString& Parameters)
 {
+	FDataValidationContext ValidContext;
+	TestTrue(TEXT("The route asset passes editor validation"),
+		GameData_AF::GetRoute()->IsDataValid(ValidContext) == EDataValidationResult::Valid);
+
+	URouteData_AF* Draft = NewObject<URouteData_AF>();
+	Draft->CleanTempo = Draft->StableTempo;
+	Draft->StartTempo = -1;
+	Draft->FormCollapseThreshold = Draft->MaxInstability + 1.0f;
+	Draft->InvasionMinRadius = Draft->InvasionMaxRadius + 1.0f;
+
+	FDataValidationContext InvalidContext;
+	TestTrue(TEXT("An invalid route asset fails editor validation"),
+		Draft->IsDataValid(InvalidContext) == EDataValidationResult::Invalid);
+	TestEqual(TEXT("Validation reports all four configuration errors"), InvalidContext.GetNumErrors(), 4u);
+
 	// The levels of GDD 9.7 and ECONOMY 19.8, on both sides of each border.
 	TestTrue(TEXT("Tempo 19 is Broken"), Route_AF::GetTempoLevel(19) == ETempoLevel_AF::Broken);
-	TestTrue(TEXT("A new attempt is Stable"), Route_AF::GetTempoLevel(Route_AF::StartTempo) == ETempoLevel_AF::Stable);
+	TestTrue(TEXT("A new attempt is Stable"), Route_AF::GetTempoLevel(GameData_AF::GetRoute()->StartTempo) == ETempoLevel_AF::Stable);
 	TestTrue(TEXT("Tempo 40 is Clean"), Route_AF::GetTempoLevel(40) == ETempoLevel_AF::Clean);
 	TestTrue(TEXT("Tempo 79 is Strong"), Route_AF::GetTempoLevel(79) == ETempoLevel_AF::Strong);
 	TestTrue(TEXT("Tempo 80 is Perfect"), Route_AF::GetTempoLevel(80) == ETempoLevel_AF::Perfect);
@@ -179,6 +197,11 @@ bool FRouteRulesTest_AF::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Instability 51 is Rift"), Route_AF::GetInstabilityLevel(51.0f) == EInstabilityLevel_AF::Rift);
 	TestTrue(TEXT("Instability 76 is Chaos"), Route_AF::GetInstabilityLevel(76.0f) == EInstabilityLevel_AF::Chaos);
 	TestTrue(TEXT("Instability 91 is Collapse"), Route_AF::GetInstabilityLevel(91.0f) == EInstabilityLevel_AF::FormCollapse);
+
+	TestTrue(TEXT("Fractional Instability below 26 is Stable"), Route_AF::GetInstabilityLevel(25.99f) == EInstabilityLevel_AF::Stable);
+	TestTrue(TEXT("Fractional Instability below 51 is Cracks"), Route_AF::GetInstabilityLevel(50.99f) == EInstabilityLevel_AF::Cracks);
+	TestTrue(TEXT("Fractional Instability below 76 is Rift"), Route_AF::GetInstabilityLevel(75.99f) == EInstabilityLevel_AF::Rift);
+	TestTrue(TEXT("Fractional Instability below 91 is Chaos"), Route_AF::GetInstabilityLevel(90.99f) == EInstabilityLevel_AF::Chaos);
 
 	// What they pay.
 	TestEqual(TEXT("Cracks pay +10% Echoes"), Route_AF::GetEchoBonus(EInstabilityLevel_AF::Cracks), 1.1f, 0.001f);
@@ -251,7 +274,7 @@ bool FRoutePressureTest_AF::RunTest(const FString& Parameters)
 	ADD_LATENT_AUTOMATION_COMMAND(FRouteStep_AF([this, Before]()
 	{
 		const URunSubsystem_AF* Run = GetRun();
-		TestEqual(TEXT("An attempt starts Stable"), Run->GetRun().Tempo, Route_AF::StartTempo);
+		TestEqual(TEXT("An attempt starts Stable"), Run->GetRun().Tempo, GameData_AF::GetRoute()->StartTempo);
 		TestEqual(TEXT("An attempt starts calm"), Run->GetRun().Instability, 0.0f);
 		AAbyssPortal_AF* Portal = FindPortal(EPortalAction_AF::Enter);
 		*Before = Portal->GetSpec().InstabilityDelta;
@@ -312,16 +335,16 @@ bool FRoutePressureTest_AF::RunTest(const FString& Parameters)
 			return;
 		}
 		const int32 Tempo = Run->GetRun().Tempo;
-		Run->AddInstability(Route_AF::DangerThreshold + 1.0f - Run->GetRun().Instability);
-		TestEqual(TEXT("The dangerous threshold costs Tempo (GDD 9.7)"), Run->GetRun().Tempo, Tempo + Route_AF::TempoDangerCrossed);
+		Run->AddInstability(GameData_AF::GetRoute()->DangerThreshold + 1.0f - Run->GetRun().Instability);
+		TestEqual(TEXT("The dangerous threshold costs Tempo (GDD 9.7)"), Run->GetRun().Tempo, Tempo + GameData_AF::GetRoute()->TempoDangerCrossed);
 		Run->AddInstability(5.0f);
-		TestEqual(TEXT("Only crossing it costs"), Run->GetRun().Tempo, Tempo + Route_AF::TempoDangerCrossed);
+		TestEqual(TEXT("Only crossing it costs"), Run->GetRun().Tempo, Tempo + GameData_AF::GetRoute()->TempoDangerCrossed);
 		Run->AddInstability(-50.0f);
 		Run->AddTempo(1000);
-		TestEqual(TEXT("The Tempo keeps to its scale"), Run->GetRun().Tempo, Route_AF::MaxTempo);
+		TestEqual(TEXT("The Tempo keeps to its scale"), Run->GetRun().Tempo, GameData_AF::GetRoute()->MaxTempo);
 		Run->AddTempo(-1000);
 		TestEqual(TEXT("The Tempo never goes below zero (GDD 9.10)"), Run->GetRun().Tempo, 0);
-		Run->AddTempo(Route_AF::StartTempo);
+		Run->AddTempo(GameData_AF::GetRoute()->StartTempo);
 
 		// A clean, fast goal: more than the sum of the parts would break the level test below.
 		FWallet_AF Gift;
@@ -344,8 +367,8 @@ bool FRoutePressureTest_AF::RunTest(const FString& Parameters)
 			return;
 		}
 		const FPortalSpec_AF& Portal = Run->GetRun().EnteredPortal;
-		const int32 Expected = Route_AF::StartTempo + Route_AF::TempoFastGoal + Route_AF::TempoNoFall + Route_AF::TempoNoSecondChance
-			+ (Portal.RiskTier >= Route_AF::RiskyPortalTier ? Route_AF::TempoRiskyPortal : 0);
+		const int32 Expected = GameData_AF::GetRoute()->StartTempo + GameData_AF::GetRoute()->TempoFastGoal + GameData_AF::GetRoute()->TempoNoFall + GameData_AF::GetRoute()->TempoNoSecondChance
+			+ (Portal.RiskTier >= GameData_AF::GetRoute()->RiskyPortalTier ? GameData_AF::GetRoute()->TempoRiskyPortal : 0);
 		TestEqual(TEXT("A fast, clean goal pays the Tempo of GDD 9.7"), Run->GetRun().Tempo, Expected);
 		TestEqual(TEXT("The HUD gets the Tempo"), GetGoal()->GetTempo(), Expected);
 		const int32 Options = FindShards([](const FOffer_AF& Offer) { return Offer.bFreeChoice; }).Num();
@@ -371,11 +394,11 @@ bool FRoutePressureTest_AF::RunTest(const FString& Parameters)
 		const float Instability = Run->GetRun().Instability;
 		const int32 Tempo = Run->GetRun().Tempo;
 		Run->NoteFall(GetPlayer(), EFall_AF::Halo);
-		TestEqual(TEXT("A fall raises Instability (GDD 9.8)"), Run->GetRun().Instability, Instability + Route_AF::FallInstability, 0.2f);
+		TestEqual(TEXT("A fall raises Instability (GDD 9.8)"), Run->GetRun().Instability, Instability + GameData_AF::GetRoute()->FallInstability, 0.2f);
 		TestEqual(TEXT("A first fall leaves the Tempo"), Run->GetRun().Tempo, Tempo);
 		Run->NoteFall(GetPlayer(), EFall_AF::Soul);
-		TestEqual(TEXT("A repeated fall costs Tempo (GDD 9.7)"), Run->GetRun().Tempo, Tempo + Route_AF::TempoRepeatedFall);
-		TestEqual(TEXT("A repeated fall raises Instability more"), Run->GetRun().Instability, Instability + Route_AF::FallInstability + Route_AF::RepeatedFallInstability, 0.2f);
+		TestEqual(TEXT("A repeated fall costs Tempo (GDD 9.7)"), Run->GetRun().Tempo, Tempo + GameData_AF::GetRoute()->TempoRepeatedFall);
+		TestEqual(TEXT("A repeated fall raises Instability more"), Run->GetRun().Instability, Instability + GameData_AF::GetRoute()->FallInstability + GameData_AF::GetRoute()->RepeatedFallInstability, 0.2f);
 	}));
 
 	// Time alone moves the scale, faster in the final phase.

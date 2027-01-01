@@ -61,7 +61,7 @@ struct FPlateMemory_AF
 /**
  * Pixel-art HUD (GDD 21) drawn with the Canvas on a pixel grid: every element is a whole number of "UI pixels"
  * (Unit screen pixels each, picked from the screen height), so the art stays sharp at any resolution.
- * Text uses the Omegapixel bitmap font, icons come from /Game/Afterform/UI/Icons (both made by Utilities/MakeUIArt.py).
+ * Text uses the bitmap font GLYPH:STATE Micro with the game's Russian letters, icons come from /Game/Afterform/UI/Icons (both made by Utilities/MakeUIArt.py).
  *
  * Layout: compass with ping/ally/shell markers on top, hero block (heart, health, posture, resource, statuses)
  * bottom-left, ability slots and the ultimate seal bottom-center, allies on the left, controls reminder top-left.
@@ -164,20 +164,79 @@ protected:
 	/** Real time of the last menu frame. */
 	double LastMenuFrame = 0.0;
 
-	/** Bottom-left block of a living hero: heart, health, posture, resource (GDD 21.3, 21.4). */
+	/**
+	 * Bottom-left block of a living hero (GDD 21.3, the owner's sketch of 2026-11-15): the hero's emblem of health in a
+	 * round socket, the thin arc of posture over it, the wide arc of health with one number that rides on the edge of
+	 * what is left (owner, 2026-11-16), the states along the outer arc; the hero's name and the exact health under the
+	 * ends of the arcs.
+	 */
 	void DrawHeroBlock(const AHeroCharacter_AF* Hero);
+
+	/**
+	 * A band of a ring drawn on the grid of the interface. Radii in UI pixels from the middle (screen pixels); angles
+	 * in degrees, 0 = straight up, growing clockwise. Paint gets where a pixel lies (Along: 0 at StartAngle, 1 at EndAngle;
+	 * Across: 0 at the inner edge, 1 at the outer one) and returns its color; a color without alpha leaves the pixel alone.
+	 */
+	void DrawArcBand(float CenterX, float CenterY, float InnerRadius, float OuterRadius, float StartAngle, float EndAngle,
+		TFunctionRef<FLinearColor(float Along, float Across)> Paint);
+
+	/**
+	 * Pixel text laid along a ring (owner, 2026-11-16: the number of health reads along its arc): every letter is turned
+	 * to the ring's direction at its own place. Radius in UI pixels from the middle (the middle line of the capitals lies
+	 * on it); StartAngle in degrees like DrawArcBand, where the first letter begins; the text runs clockwise.
+	 */
+	void DrawPixelTextAlongArc(const FString& Text, float CenterX, float CenterY, float Radius, float StartAngle, const FLinearColor& Color, int32 Scale);
+
+	/** How many degrees a text takes on a ring of this radius (UI pixels). */
+	float GetArcTextAngle(const FString& Text, float Radius, int32 Scale) const;
+
+	/**
+	 * An ability slot in the hero's own look (owner, 2026-11-16): a background of the hero's middle and deep tones in one
+	 * of four patterns (a diagonal split, a halo, slanted stripes, rays from a corner), a dark outline and an edge of
+	 * EdgeColor. Size in UI pixels.
+	 */
+	void DrawThemedSlot(float X, float Y, int32 Size, const struct FHudTheme_AF& Theme, int32 Pattern, const FLinearColor& EdgeColor);
+
+	/**
+	 * An icon with an outline and a small shadow and no frame (owner, 2026-11-16: state icons have no frames). The outline
+	 * is the icon itself drawn in OutlineColor one UI pixel around. False when the icon does not exist.
+	 */
+	bool DrawIconOutlined(FName Name, float X, float Y, float Size, const FLinearColor& Tint, const FLinearColor& OutlineColor);
+
+	/**
+	 * An ability's picture in the hero's colors: its two-tone gray twin (T_Icon_<Name>_Gray) tinted with the hero's light
+	 * tone and outlined with the dark one; the colored icon when there is no twin. False when neither exists.
+	 */
+	bool DrawThemedIcon(FName Name, float X, float Y, float Size, const struct FHudTheme_AF& Theme, const FLinearColor& Tint);
+
+	/** The hero's personal resource as a strip over the ability slots: its name, its pips, its value (GDD 21.4). */
+	void DrawResourceBar(const AHeroCharacter_AF* Hero, float X, float Y, float Width, float Height);
 
 	/** Bottom-left block in Soul Form: shell distance, return progress, restrictions (GDD 21.11). */
 	void DrawSoulBlock(const AHeroCharacter_AF* Hero);
 
-	/** Row of active states with icons and remaining time above the hero block (GDD 21.6). */
-	void DrawStatusRow(const AHeroCharacter_AF* Hero, float Bottom);
+	/** Active states as icon tiles along an arc around the hero's emblem, from its left side over the top (GDD 21.6). */
+	void DrawStatusArc(const AHeroCharacter_AF* Hero, float CenterX, float CenterY, float Radius);
 
 	/** Ability slots and the ultimate seal (GDD 21.5). */
 	void DrawAbilityBar(const AHeroCharacter_AF* Hero);
 
 	/** Other players: hero, health, Soul Form, distance (GDD 21.12). */
 	void DrawAllies(const AHeroCharacter_AF* Hero);
+
+	/**
+	 * The team chat at the right edge (GDD 21.12, the owner's sketch of 2026-11-15): the last lines, each for
+	 * ChatLineLife seconds, and the line being typed. Nothing is drawn while nobody writes.
+	 */
+	void DrawChat();
+
+	/** Seconds a line of the chat stays on the screen after it arrived. */
+	UPROPERTY(EditAnywhere, Category = "Afterform|HUD", meta = (ClampMin = "1"))
+	float ChatLineLife = 12.0f;
+
+	/** At most this many rows of chat text at once. */
+	UPROPERTY(EditAnywhere, Category = "Afterform|HUD", meta = (ClampMin = "1"))
+	int32 MaxChatRows = 7;
 
 	/** Ping markers in the world, clamped to the screen edge when off-screen (GDD 21.8). */
 	void DrawWorldPings(const AHeroCharacter_AF* Hero);
@@ -210,8 +269,8 @@ protected:
 	/** Card of the hero whose pedestal is next to the player (GDD 8.1, 12). */
 	void DrawHeroCard(const AHeroCharacter_AF* Hero);
 
-	/** Card of the portal next to the player (GDD 11.3), its charge, and the worlds' names over far portals. */
-	void DrawPortalCard(const AHeroCharacter_AF* Hero);
+	/** Card of the portal next to the player (GDD 11.3), its charge, and the worlds' names over far portals. Returns the card bounds. */
+	FBox2D DrawPortalCard(const AHeroCharacter_AF* Hero);
 
 	/** Panel with the dimension's number and its goal, during a run. */
 	void DrawGoalPanel();
@@ -256,8 +315,8 @@ protected:
 	 */
 	void DrawShardRow(float X, float Y, float Width, float Height, float Value, float Max, float Step, const FLinearColor& Color, float Ghost, bool bStraight = false);
 
-	/** Width of the hero block in UI pixels (the hero's 32 x 32 emblem of health, then the bars). */
-	static constexpr float HeroBlockWidth = 156.0f;
+	/** Width of the hero block in UI pixels: the emblem of health with its arcs and the ring of states around it. */
+	static constexpr float HeroBlockWidth = 132.0f;
 
 	/** The hero's resource as pips in its own shape (GDD 21.2: diamonds of Resolve, arrowheads of Focus). */
 	void DrawResourcePips(const AHeroCharacter_AF* Hero, float X, float Y, float Width, float Resource, float MaxResource, const FLinearColor& Color);
@@ -300,7 +359,7 @@ protected:
 	void DrawCollisionOverlay();
 
 	/** Message in the middle-top of the screen. */
-	void DrawCenterMessage();
+	void DrawCenterMessage(const FBox2D& PortalCard);
 
 	/** Controls reminder panel, shown again after every hero change. */
 	void DrawControlsHint(const AHeroCharacter_AF* Hero);
@@ -377,7 +436,7 @@ protected:
 	float CompassSpan = 180.0f;
 
 private:
-	/** Atlas of the Omegapixel font. */
+	/** Atlas of the pixel font. */
 	UPROPERTY(Transient)
 	TObjectPtr<UTexture2D> FontTexture;
 

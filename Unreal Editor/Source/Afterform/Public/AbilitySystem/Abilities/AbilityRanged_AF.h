@@ -32,6 +32,18 @@ struct AFTERFORM_API FShotParameters_AF
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Afterform|Shot", meta = (ClampMin = "1"))
 	int32 MaxTargets = 1;
 
+	/** Pulse or other hero resource gained when the shot lands (0 = none). */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Afterform|Shot", meta = (ClampMin = "0"))
+	float ResourceOnHit = 0.0f;
+
+	/** Damage returned as health when the projectile comes back to its shooter (0 = it does not return). */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Afterform|Shot", meta = (ClampMin = "0"))
+	float ReturnHealingPerDamage = 0.0f;
+
+	/** Seconds spent pursuing before the projectile turns back (0 = it does not return). */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Afterform|Shot", meta = (ClampMin = "0"))
+	float ReturnAfterSeconds = 0.0f;
+
 	/** Length of the arrow visual in cm. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Afterform|Shot", meta = (ClampMin = "0"))
 	float VisualLength = 240.0f;
@@ -59,9 +71,6 @@ class AFTERFORM_API UAbilityRangedBase_AF : public UGameplayAbility_AF
 	GENERATED_BODY()
 
 protected:
-	/** Camera position and direction of the controlling player (server: the last camera the client reported). */
-	bool GetAimViewPoint(FVector& OutLocation, FRotator& OutRotation) const;
-
 	/** Computes where a shot starts (the bow) and where it flies so it lands where the crosshair points. */
 	void ComputeShot(float Range, FVector& OutMuzzle, FVector& OutDirection) const;
 

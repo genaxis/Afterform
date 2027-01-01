@@ -1,5 +1,8 @@
 ﻿#include "AbilitySystem/Abilities/AbilityEnemyAttack_AF.h"
 
+#include "Data/ArtifactData_AF.h"
+#include "Data/EconomyData_AF.h"
+#include "Data/GameData_AF.h"
 #include "Characters/HeroCharacter_AF.h"
 #include "Core/Artifacts_AF.h"
 #include "EngineUtils.h"
@@ -92,7 +95,7 @@ void UAbilityEnemyAttack_AF::ActivateAbility(const FGameplayAbilitySpecHandle Ha
 		{
 			if (Artifacts_AF::HeroHas(*It, EArtifact_AF::TornCrown))
 			{
-				CooldownDuration *= Artifacts_AF::TornCrownEliteCooldown;
+				CooldownDuration *= GameData_AF::GetArtifacts()->TornCrownEliteCooldown;
 				break;
 			}
 		}

@@ -147,15 +147,26 @@ void FMenu_AF::BuildSettings()
 		Items.Add(Setting(LOCTEXT("Resolution", "Resolution"), EMenuCommand_AF::Resolution));
 		Items.Add(Setting(LOCTEXT("VSync", "Vertical sync"), EMenuCommand_AF::VSync));
 		Items.Add(Setting(LOCTEXT("GraphicsQuality", "Quality"), EMenuCommand_AF::GraphicsQuality));
+		// The heaviest parts one by one (2026-11-15): a weak computer turns down what costs most and keeps the rest.
+		Items.Add(Setting(LOCTEXT("ShadowQuality", "Shadows"), EMenuCommand_AF::ShadowQuality));
+		Items.Add(Setting(LOCTEXT("EffectsQuality", "Effects"), EMenuCommand_AF::EffectsQuality));
+		Items.Add(Setting(LOCTEXT("ViewDistance", "View distance"), EMenuCommand_AF::ViewDistance));
+		Items.Add(Setting(LOCTEXT("Mist", "Mist under the world"), EMenuCommand_AF::Mist));
 		Items.Add(Setting(LOCTEXT("FieldOfView", "Field of view"), EMenuCommand_AF::FieldOfView));
 		Items.Add(Setting(LOCTEXT("Outline", "Outline of objects"), EMenuCommand_AF::Outline));
 		break;
 	case 1:
+	{
+		// The keys live here (owner, 2026-11-15: no Controls line in the main menu; later the keys are changed on this page).
+		FMenuItem_AF Keys = Line(LOCTEXT("KeysAndButtons", "Keys and buttons"), EMenuCommand_AF::OpenControls);
+		Keys.Detail = LOCTEXT("KeysAndButtonsDetail", "What every key and gamepad button does");
+		Items.Add(Keys);
 		Items.Add(Setting(LOCTEXT("Prompts", "Button prompts"), EMenuCommand_AF::Prompts));
 		Items.Add(Setting(LOCTEXT("PadDeadZone", "Stick dead zone"), EMenuCommand_AF::PadDeadZone));
 		Items.Add(Setting(LOCTEXT("PadLookSpeed", "Stick camera speed"), EMenuCommand_AF::PadLookSpeed));
 		Items.Add(Setting(LOCTEXT("PadInvertY", "Invert stick up / down"), EMenuCommand_AF::PadInvertY));
 		break;
+	}
 	case 2:
 		Items.Add(Setting(LOCTEXT("Language", "Language"), EMenuCommand_AF::Language));
 		Items.Add(Setting(LOCTEXT("HudScale", "Interface size"), EMenuCommand_AF::HudScale));
@@ -222,7 +233,7 @@ void FMenu_AF::Build(const APlayerController* Owner)
 	{
 	case EMenuPage_AF::Title:
 	{
-		FMenuItem_AF Continue = Line(LOCTEXT("Continue", "Continue"), EMenuCommand_AF::Continue, bHasSaves);
+		FMenuItem_AF Continue = Line(LOCTEXT("Continue", "Play"), EMenuCommand_AF::Continue, bHasSaves);
 		if (bHasSaves)
 		{
 			// The profile Continue opens: the one played last.
@@ -237,7 +248,6 @@ void FMenu_AF::Build(const APlayerController* Owner)
 		Items.Add(Line(LOCTEXT("Profiles", "Profiles"), EMenuCommand_AF::OpenSaves));
 		Items.Add(Line(LOCTEXT("Coop", "Co-op"), EMenuCommand_AF::OpenCoop));
 		Items.Add(Line(LOCTEXT("Settings", "Settings"), EMenuCommand_AF::OpenSettings));
-		Items.Add(Line(LOCTEXT("Controls", "Controls"), EMenuCommand_AF::OpenControls));
 		Items.Add(Line(LOCTEXT("Quit", "Quit"), EMenuCommand_AF::Quit));
 		break;
 	}
@@ -259,7 +269,6 @@ void FMenu_AF::Build(const APlayerController* Owner)
 		{
 			Items.Add(Line(LOCTEXT("InviteFriends", "Invite friends (Steam)"), EMenuCommand_AF::InviteFriends));
 		}
-		Items.Add(Line(LOCTEXT("Controls", "Controls"), EMenuCommand_AF::OpenControls));
 		Items.Add(Line(LOCTEXT("Settings", "Settings"), EMenuCommand_AF::OpenSettings));
 		Items.Add(Line(LOCTEXT("MainMenu", "Main menu"), EMenuCommand_AF::LeaveToTitle));
 		Items.Add(Line(LOCTEXT("Quit", "Quit"), EMenuCommand_AF::Quit));
@@ -563,8 +572,10 @@ EMenuPage_AF FMenu_AF::GetParentPage() const
 	case EMenuPage_AF::Join:
 	case EMenuPage_AF::Browse:
 		return EMenuPage_AF::Coop;
-	case EMenuPage_AF::Settings:
 	case EMenuPage_AF::Controls:
+		// The key reference is a part of the settings (owner, 2026-11-15).
+		return EMenuPage_AF::Settings;
+	case EMenuPage_AF::Settings:
 		return bInGame ? EMenuPage_AF::Pause : EMenuPage_AF::Title;
 	case EMenuPage_AF::ConfirmLeave:
 		return EMenuPage_AF::Pause;
@@ -647,7 +658,7 @@ int32 FMenu_AF::GetMostTabLines() const
 	if (Page == EMenuPage_AF::Settings)
 	{
 		// Each tab's lines, Back included (see BuildSettings).
-		static const int32 SettingsLines[MenuText_AF::SettingsTabs] = { 7, 5, 4, 3, 2 };
+		static const int32 SettingsLines[MenuText_AF::SettingsTabs] = { 11, 6, 4, 3, 2 };
 		for (const int32 Lines : SettingsLines)
 		{
 			Most = FMath::Max(Most, Lines);
@@ -807,7 +818,23 @@ namespace MenuSettings_AF
 	 */
 	static int32 GetQualityLevel(const UGameUserSettings* Settings)
 	{
-		return FMath::Clamp(Settings->GetShadowQuality(), 0, 3);
+		// The groups the menu also sets one by one: when they differ, the level is "Custom" (-1).
+		const int32 Shadows = FMath::Clamp(Settings->GetShadowQuality(), 0, 3);
+		const bool bSame = Shadows == FMath::Clamp(Settings->GetVisualEffectQuality(), 0, 3) && Shadows == FMath::Clamp(Settings->GetViewDistanceQuality(), 0, 3);
+		return bSame ? Shadows : -1;
+	}
+
+	/** The lowest of the groups the menu sets one by one: where the overall level steps from when they differ. */
+	static int32 GetLowestLevel(const UGameUserSettings* Settings)
+	{
+		return FMath::Clamp(FMath::Min3(Settings->GetShadowQuality(), Settings->GetVisualEffectQuality(), Settings->GetViewDistanceQuality()), 0, 3);
+	}
+
+	/** Name of a quality level 0..3; anything else is "Custom". */
+	static FText LevelName(int32 Level)
+	{
+		return Level == 0 ? LOCTEXT("QualityLow", "Low") : Level == 1 ? LOCTEXT("QualityMedium", "Medium") : Level == 2 ? LOCTEXT("QualityHigh", "High")
+			: Level == 3 ? LOCTEXT("QualityEpic", "Epic") : LOCTEXT("QualityCustom", "Custom");
 	}
 
 	/** Resolutions the screen offers, smallest first. */
@@ -894,6 +921,14 @@ namespace MenuSettings_AF
 			return LOCTEXT("HelpVSync", "Ties the frames to the monitor: the picture never tears, the controls answer a little later.");
 		case EMenuCommand_AF::GraphicsQuality:
 			return LOCTEXT("HelpGraphicsQuality", "Shadows, effects and view distance, all at once. Lower it when the game runs slowly. The picture keeps its full sharpness at every level.");
+		case EMenuCommand_AF::ShadowQuality:
+			return LOCTEXT("HelpShadowQuality", "How sharp and how far shadows are drawn. The heaviest part of the picture: lower it first when the game runs slowly.");
+		case EMenuCommand_AF::EffectsQuality:
+			return LOCTEXT("HelpEffectsQuality", "How detailed sparks, flashes and other effects are. Lower it when big fights run slowly.");
+		case EMenuCommand_AF::ViewDistance:
+			return LOCTEXT("HelpViewDistance", "How far small things of the world are drawn. Lower it when wide open places run slowly.");
+		case EMenuCommand_AF::Mist:
+			return LOCTEXT("HelpMist", "The layers of mist under the islands and the Abyss. Off: the void under the world is plain and the game runs a little faster.");
 		case EMenuCommand_AF::FieldOfView:
 			return LOCTEXT("HelpFieldOfView", "How wide the camera sees, in degrees. Wider shows more around the hero and makes everything smaller.");
 		case EMenuCommand_AF::Outline:
@@ -1021,9 +1056,36 @@ namespace MenuSettings_AF
 				return false;
 			}
 			// Low, Medium, High, Epic: the engine's scalability groups all at once, except the resolution of the picture.
-			Screen->SetOverallScalabilityLevel(FMath::Clamp(GetQualityLevel(Screen) + Step, 0, 3));
+			Screen->SetOverallScalabilityLevel(FMath::Clamp((GetQualityLevel(Screen) < 0 ? GetLowestLevel(Screen) : GetQualityLevel(Screen)) + Step, 0, 3));
 			Screen->SetResolutionScaleValueEx(100.0f);
 			ApplyScreen(Screen);
+			break;
+		case EMenuCommand_AF::ShadowQuality:
+			if (!Screen)
+			{
+				return false;
+			}
+			Screen->SetShadowQuality(FMath::Clamp(Screen->GetShadowQuality() + Step, 0, 3));
+			ApplyScreen(Screen);
+			break;
+		case EMenuCommand_AF::EffectsQuality:
+			if (!Screen)
+			{
+				return false;
+			}
+			Screen->SetVisualEffectQuality(FMath::Clamp(Screen->GetVisualEffectQuality() + Step, 0, 3));
+			ApplyScreen(Screen);
+			break;
+		case EMenuCommand_AF::ViewDistance:
+			if (!Screen)
+			{
+				return false;
+			}
+			Screen->SetViewDistanceQuality(FMath::Clamp(Screen->GetViewDistanceQuality() + Step, 0, 3));
+			ApplyScreen(Screen);
+			break;
+		case EMenuCommand_AF::Mist:
+			bConsoleValue = Toggle(TEXT("Afterform.Mist"), 1);
 			break;
 		case EMenuCommand_AF::HudScale:
 			if (IConsoleVariable* Value = FindValue(TEXT("Afterform.HUDScale")))
@@ -1110,10 +1172,16 @@ namespace MenuSettings_AF
 			return MenuText_AF::OnOff(Screen && Screen->IsVSyncEnabled());
 		case EMenuCommand_AF::GraphicsQuality:
 		{
-			const int32 Level = Screen ? GetQualityLevel(Screen) : 3;
-			return Level == 0 ? LOCTEXT("QualityLow", "Low") : Level == 1 ? LOCTEXT("QualityMedium", "Medium") : Level == 2 ? LOCTEXT("QualityHigh", "High")
-				: Level == 3 ? LOCTEXT("QualityEpic", "Epic") : LOCTEXT("QualityCustom", "Custom");
+			return LevelName(Screen ? GetQualityLevel(Screen) : 3);
 		}
+		case EMenuCommand_AF::ShadowQuality:
+			return LevelName(Screen ? FMath::Clamp(Screen->GetShadowQuality(), 0, 3) : 3);
+		case EMenuCommand_AF::EffectsQuality:
+			return LevelName(Screen ? FMath::Clamp(Screen->GetVisualEffectQuality(), 0, 3) : 3);
+		case EMenuCommand_AF::ViewDistance:
+			return LevelName(Screen ? FMath::Clamp(Screen->GetViewDistanceQuality(), 0, 3) : 3);
+		case EMenuCommand_AF::Mist:
+			return MenuText_AF::OnOff(IsOn(TEXT("Afterform.Mist"), true));
 		case EMenuCommand_AF::HudScale:
 		{
 			const IConsoleVariable* Value = FindValue(TEXT("Afterform.HUDScale"));

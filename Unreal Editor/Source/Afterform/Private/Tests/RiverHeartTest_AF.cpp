@@ -362,7 +362,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHeartOfTheRiftTest_AF, "Deep.Map.HeartOfTheRif
 bool FHeartOfTheRiftTest_AF::RunTest(const FString& Parameters)
 {
 	TestEqual(TEXT("The Heart's map"), AbyssGenerator_AF::GetDimensionMap(AbyssGenerator_AF::HeartDimension), FString(TEXT("/Game/Afterform/Maps/L_Heart")));
-	TestTrue(TEXT("No draw of an attempt reaches the Heart"), AbyssGenerator_AF::HeartDimension >= AbyssGenerator_AF::DimensionCount);
+	TestTrue(TEXT("No draw of an attempt reaches the Heart"), !AbyssGenerator_AF::GetDrawnDimensions().Contains(AbyssGenerator_AF::HeartDimension));
 
 	ADD_LATENT_AUTOMATION_COMMAND(FEditorLoadMap(TEXT("/Game/Afterform/Maps/L_Heart")));
 	ADD_LATENT_AUTOMATION_COMMAND(FStartPIECommand(false));
@@ -445,7 +445,7 @@ bool FHeartOfTheRiftTest_AF::RunTest(const FString& Parameters)
 // Portals with meaning.
 // ---------------------------------------------------------------------------------------------
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPortalMeaningTest_AF, "Afterform.Map.PortalMeaning",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPortalMeaningTest_AF, "Deep.Map.PortalMeaning",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
 bool FPortalMeaningTest_AF::RunTest(const FString& Parameters)

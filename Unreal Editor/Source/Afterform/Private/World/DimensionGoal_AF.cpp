@@ -1,5 +1,8 @@
 #include "World/DimensionGoal_AF.h"
 
+#include "Data/DimensionData_AF.h"
+#include "Data/GameData_AF.h"
+#include "Data/RouteData_AF.h"
 #include "Characters/CharacterData_AF.h"
 #include "Characters/EnemyCharacter_AF.h"
 #include "Characters/HeroCharacter_AF.h"
@@ -259,7 +262,9 @@ void ADimensionGoal_AF::AnnouncePortal()
 
 int32 ADimensionGoal_AF::GetShopPrice(int32 Price) const
 {
-	return PortalType == EPortalType_AF::Merchant && Price > 0 ? FMath::Max(FMath::RoundToInt(Price * 0.7f), 1) : Price;
+	// A Merchant portal lowers the prices of its dimension (the number is data, DA_Dimensions).
+	const float Scale = GameData_AF::GetDimensions()->FindType(PortalType).PriceScale;
+	return Price > 0 && !FMath::IsNearlyEqual(Scale, 1.0f) ? FMath::Max(FMath::RoundToInt(Price * Scale), 1) : Price;
 }
 
 void ADimensionGoal_AF::OfferEventReward(const FVector& Where)
@@ -304,11 +309,12 @@ void ADimensionGoal_AF::UpdateRoute(float Now)
 		return;
 	}
 
+	const URouteData_AF* RouteData = GameData_AF::GetRoute();
 	Run->AddInstability(Route_AF::GetGrowthPerMinute(Run->GetTempoLevel(), Phase != EGoalPhase_AF::Hunting) * Elapsed / 60.0f);
-	if (Phase == EGoalPhase_AF::Hunting && !bGoalAvoided && Now - ArrivalTime >= Route_AF::AvoidedGoalSeconds)
+	if (Phase == EGoalPhase_AF::Hunting && !bGoalAvoided && Now - ArrivalTime >= RouteData->AvoidedGoalSeconds)
 	{
 		bGoalAvoided = true;
-		Run->AddTempo(Route_AF::TempoAvoidedGoal);
+		Run->AddTempo(RouteData->TempoAvoidedGoal);
 	}
 	Tempo = Run->GetRun().Tempo;
 	Instability = Run->GetRun().Instability;
@@ -344,6 +350,7 @@ void ADimensionGoal_AF::UpdateRoute(float Now)
 
 bool ADimensionGoal_AF::FindInvasionSpot(const FVector& Center, FVector& OutSpot) const
 {
+	const URouteData_AF* RouteData = GameData_AF::GetRoute();
 	FCollisionQueryParams Query(SCENE_QUERY_STAT(InvasionSpot_AF), false);
 	for (TActorIterator<AHeroCharacter_AF> It(GetWorld()); It; ++It)
 	{
@@ -353,10 +360,10 @@ bool ADimensionGoal_AF::FindInvasionSpot(const FVector& Center, FVector& OutSpot
 	for (int32 Try = 0; Try < Tries; ++Try)
 	{
 		const float Angle = FMath::FRandRange(0.0f, 2.0f * PI);
-		const float Radius = FMath::FRandRange(Route_AF::InvasionMinRadius, Route_AF::InvasionMaxRadius);
+		const float Radius = FMath::FRandRange(RouteData->InvasionMinRadius, RouteData->InvasionMaxRadius);
 		const FVector Above = Center + FVector(FMath::Cos(Angle) * Radius, FMath::Sin(Angle) * Radius, 1500.0f);
 		FHitResult Hit;
-		if (GetWorld()->LineTraceSingleByChannel(Hit, Above, Above - FVector(0.0f, 0.0f, 3000.0f), ECC_WorldStatic, Query) && Hit.ImpactNormal.Z > 0.7f && FMath::Abs(Hit.ImpactPoint.Z - Center.Z) < Route_AF::InvasionLevelGap)
+		if (GetWorld()->LineTraceSingleByChannel(Hit, Above, Above - FVector(0.0f, 0.0f, 3000.0f), ECC_WorldStatic, Query) && Hit.ImpactNormal.Z > 0.7f && FMath::Abs(Hit.ImpactPoint.Z - Center.Z) < RouteData->InvasionLevelGap)
 		{
 			OutSpot = Hit.ImpactPoint;
 			return true;
@@ -393,10 +400,11 @@ void ADimensionGoal_AF::SpawnInvasion(const FVector& Center, const FInvasion_AF&
 	}
 
 	// GDD 15.6: never over the hard limit of an active fight; enemies waiting elsewhere on the map are not in it.
+	const float NearRadius = GameData_AF::GetRoute()->InvasionNearRadius;
 	int32 Near = 0;
 	for (TActorIterator<AEnemyCharacter_AF> It(GetWorld()); It; ++It)
 	{
-		Near += It->IsAlive() && It->GetCombatTarget() && FVector::Dist(It->GetActorLocation(), Center) <= Route_AF::InvasionNearRadius ? 1 : 0;
+		Near += It->IsAlive() && It->GetCombatTarget() && FVector::Dist(It->GetActorLocation(), Center) <= NearRadius ? 1 : 0;
 	}
 	const AGameStateBase* GameState = GetWorld()->GetGameState();
 	const int32 Room = Route_AF::GetEnemyLimit(GameState ? GameState->PlayerArray.Num() : 1) - Near;
@@ -562,7 +570,7 @@ TArray<FOffer_AF> ADimensionGoal_AF::DrawChoice(const APlayerState_AF* Player, i
 	const EInstabilityLevel_AF Level = Run ? Run->GetInstabilityLevel() : EInstabilityLevel_AF::Stable;
 	const FRarityOdds_AF Odds = Artifacts_AF::GetGoalOdds(PortalType, bCulmination, TempoLevel == ETempoLevel_AF::Perfect);
 	// A Treasure portal adds one more artifact to choose from (2026-11-08).
-	const int32 Wanted = (TempoLevel >= ETempoLevel_AF::Strong ? 4 : 3) + (PortalType == EPortalType_AF::Treasure ? 1 : 0);
+	const int32 Wanted = (TempoLevel >= ETempoLevel_AF::Strong ? 4 : 3) + GameData_AF::GetDimensions()->FindType(PortalType).ExtraChoices;
 	for (int32 Index = 0; Index < Wanted && !Pool.IsEmpty(); ++Index)
 	{
 		ERarity_AF Rarity = Artifacts_AF::RollRarity(Odds, Route_AF::GetRareBonus(Level), Route_AF::GetCursedBonus(Level), Random);
@@ -589,6 +597,7 @@ void ADimensionGoal_AF::PlaceChoice(const TArray<FOffer_AF>& Offers, int32 OnlyF
 
 void ADimensionGoal_AF::OpenShop()
 {
+	const URouteData_AF* RouteData = GameData_AF::GetRoute();
 	const URunSubsystem_AF* Run = URunSubsystem_AF::Get(this);
 	FRandomStream Random(Run ? Run->GetRun().Seed + Depth * 37 : 2);
 	const TArray<EArtifact_AF> Pool = DrawArtifacts(Random, nullptr);
@@ -604,7 +613,7 @@ void ADimensionGoal_AF::OpenShop()
 	Offers.Add(MakeService(EOfferKind_AF::SmallHeal, GetShopPrice(GoalRules_AF::SmallHealPrice)));
 	// No cleansing shelf since 2026-11-07 (owner): by the time the shop opens, the effects have worn off by themselves.
 	// A Merchant portal has a fourth artifact shelf (2026-11-08).
-	const int32 ArtifactSlots = PortalType == EPortalType_AF::Merchant ? 4 : 3;
+	const int32 ArtifactSlots = 3 + GameData_AF::GetDimensions()->FindType(PortalType).ExtraShelves;
 	for (int32 Index = 0; Index < ArtifactSlots; ++Index)
 	{
 		// With the artifacts all out, the shelf holds a resource refill instead.
@@ -621,8 +630,8 @@ void ADimensionGoal_AF::OpenShop()
 	Offers.Add(MakeService(EOfferKind_AF::Reroll, GetShopPrice(GoalRules_AF::RerollPrices[0])));
 
 	// Lowering Instability always costs something (GDD 9.8); a calm route has nothing to pay for.
-	const bool bUnsteady = Run && Run->GetRun().Instability >= Route_AF::StabilizeAmount;
-	Offers.Add(bUnsteady ? MakeService(EOfferKind_AF::Stabilize, GetShopPrice(Route_AF::StabilizePrice)) : MakeService(EOfferKind_AF::Resource, GetShopPrice(GoalRules_AF::ResourcePrice)));
+	const bool bUnsteady = Run && Run->GetRun().Instability >= RouteData->StabilizeAmount;
+	Offers.Add(bUnsteady ? MakeService(EOfferKind_AF::Stabilize, GetShopPrice(RouteData->StabilizePrice)) : MakeService(EOfferKind_AF::Resource, GetShopPrice(GoalRules_AF::ResourcePrice)));
 	PlaceShop(Offers);
 }
 

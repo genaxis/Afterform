@@ -17,6 +17,8 @@ namespace GameplayTags_AF
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(InputTagAbilityThree, "InputTag.Ability.Three", "Ability 3 (X / RB+LB).");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(InputTagSpecial, "InputTag.Special", "Special hero action (C / Y).");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(InputTagUltimate, "InputTag.Ultimate", "Ultimate ability (Z / hold Y).");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(InputTagZartEnhance, "InputTag.Zart.Enhance", "Zart's enhancement modifier (side mouse button / LB).");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(InputTagZartAwakening, "InputTag.Zart.Awakening", "Zart's Awakening (R / Y).");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(InputTagInteract, "InputTag.Interact", "Interact (F / X).");
 
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(AbilityAttackLight, "Ability.Attack.Light", "Basic (light) attack ability.");
@@ -105,7 +107,9 @@ namespace GameplayTags_AF
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(StateSafePassage, "State.SafePassage", "On Zart's carpet: faster, and hazard zones do nothing.");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(StateSealed, "State.Sealed", "Inside Zart's seal: negative effects build up half as fast.");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(StateClosedProtocol, "State.ClosedProtocol", "Inside the seal of Closed Protocol: less damage taken.");
-	UE_DEFINE_GAMEPLAY_TAG_COMMENT(StateAwakeningClosedProtocol, "State.Awakening.ClosedProtocol", "Zart's Awakening, Closed Protocol, is active.");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(StateAwakeningClosedProtocol, "State.Awakening.ClosedProtocol", "Zart's former Awakening, Closed Protocol.");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(StateAwakeningSummonAnomalies, "State.Awakening.SummonAnomalies", "Zart's Awakening, Summon Anomalies, is active.");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(StateAnomalyBlessing, "State.AnomalyBlessing", "Summoned anomalies guard against Weakening and Distortion, raise jumps and slow falls.");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(StateToriaMark, "State.ToriaMark", "Okin named this enemy with Toria: it takes 20% more posture damage, hits on it earn Authority.");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(StateStandFirst, "State.StandFirst", "Okin struck first: for a moment nothing interrupts him.");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(StatePointingArm, "State.PointingArm", "Okin holds Toria raised: he cannot attack meanwhile.");
@@ -185,6 +189,7 @@ namespace GameplayTags_AF
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(CooldownBlock, "Cooldown.Block", "Block cannot be raised again yet.");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(CooldownMelee, "Cooldown.Melee", "Melee attack of a ranged hero is recovering.");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(CooldownEnemyAttack, "Cooldown.Enemy.Attack", "Enemy attack is recovering.");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(CooldownSkillE, "Cooldown.Skill.E", "The hero's E ability is recovering.");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(CooldownSkillQ, "Cooldown.Skill.Q", "The hero's Q ability is recovering.");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(CooldownSkillX, "Cooldown.Skill.X", "The hero's X ability is recovering.");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(CooldownSkillC, "Cooldown.Skill.C", "The hero's C ability is recovering.");

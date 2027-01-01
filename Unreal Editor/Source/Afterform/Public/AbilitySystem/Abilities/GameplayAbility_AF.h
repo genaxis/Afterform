@@ -111,6 +111,9 @@ protected:
 	UFUNCTION(BlueprintPure, Category = "Afterform|Ability")
 	ACharacterBase_AF* GetELCharacter() const;
 
+	/** Camera position and direction of the controlling player (server: the last camera the client reported). */
+	bool GetAimViewPoint(FVector& OutLocation, FRotator& OutRotation) const;
+
 	/** Returns the Afterform ability system component that owns this ability. */
 	UFUNCTION(BlueprintPure, Category = "Afterform|Ability")
 	UAbilitySystemComponent_AF* GetELAbilitySystem() const;

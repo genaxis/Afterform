@@ -76,6 +76,12 @@ public:
 	/** Takes the game off the network (leaving for the main menu, or before hosting or joining again). */
 	void EndSession();
 
+	/**
+	 * Host: notes a player of the team by its key; true when the key is new in this game, so the team is told that the
+	 * player joined (a map change brings every guest in again and must not say it twice). EndSession forgets the team.
+	 */
+	bool NoteTeamMember(const FString& PlayerKey);
+
 	/** Opens Steam's overlay to invite friends into this game; false without Steam. */
 	bool InviteFriends();
 
@@ -113,6 +119,9 @@ public:
 	/** Guest: true while this machine is still on its way to the host's next map (tries are left). */
 	bool IsFollowingHost() const;
 
+	/** Guest: how many times a host refused this machine while it followed (since the game started; for tests and logs). */
+	int32 GetRefusals() const { return Refusals; }
+
 	/** The addresses of this computer on its networks (no loopback), for friends who join by address. */
 	static TArray<FString> GetLocalAddresses();
 
@@ -129,6 +138,9 @@ public:
 	static const FName LeaderboardName;
 
 private:
+	/** Host: keys of the players who have been in this game (NoteTeamMember). */
+	TSet<FString> TeamKeys;
+
 	/** A map has loaded: a host announces its game now (its net driver and port exist only now). */
 	void OnMapLoaded(UWorld* World);
 
@@ -193,6 +205,9 @@ private:
 	/** Real time (seconds) after which the host is no longer followed, and the tries made so far. */
 	double FollowUntil = 0.0;
 	int32 FollowTries = 0;
+
+	/** Refusals met while following a host, since the game started. */
+	int32 Refusals = 0;
 
 	/** Timer of the next try. */
 	FTimerHandle FollowTimer;

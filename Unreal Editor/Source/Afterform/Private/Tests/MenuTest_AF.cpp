@@ -126,7 +126,7 @@ bool FMenuTest_AF::RunTest(const FString& Parameters)
 
 		// The main menu: its lines, the pause it brings, the pages behind it.
 		Controller->OpenMenu(EMenuPage_AF::Title);
-		TestEqual(TEXT("The main menu has six lines (profiles are made on their own page)"), Controller->GetMenu().GetItems().Num(), 6);
+		TestEqual(TEXT("The main menu has five lines (profiles and keys live on their own pages)"), Controller->GetMenu().GetItems().Num(), 5);
 		TestTrue(TEXT("Continue is open when saves exist"), Controller->GetMenu().GetItems()[0].bEnabled);
 		TestTrue(TEXT("The menu pauses single player"), Controller->IsPaused());
 		Controller->RunMenuLine(1);
@@ -154,13 +154,20 @@ bool FMenuTest_AF::RunTest(const FString& Parameters)
 		TestEqual(TEXT("And back"), Numbers->GetInt(), Before);
 		TestFalse(TEXT("The language line carries a flag"), Controller->GetMenu().GetItems()[0].Flag.IsEmpty());
 
+		// The keys live in the settings (owner, 2026-11-15): the first line of the Controls tab opens them, Back returns to the settings.
+		Controller->GetMenu().SetTab(1, Controller);
+		Controller->RunMenuLine(0);
+		TestTrue(TEXT("The Controls tab opens the key reference"), Controller->GetMenu().GetPage() == EMenuPage_AF::Controls);
+		TestTrue(TEXT("...and the reference goes back to the settings"), Controller->GetMenu().GetParentPage() == EMenuPage_AF::Settings);
+		Controller->OpenMenu(EMenuPage_AF::Settings);
+
 		// Sliders: the dead zone runs 0-100%, the stick camera speed 0-200% (owner, 2026-11-09).
 		Controller->GetMenu().SetTab(1, Controller);
 		IConsoleVariable* DeadZone = IConsoleManager::Get().FindConsoleVariable(TEXT("Afterform.Pad.DeadZone"));
 		IConsoleVariable* LookSpeed = IConsoleManager::Get().FindConsoleVariable(TEXT("Afterform.Pad.LookSpeed"));
 		const float DeadZoneBefore = DeadZone->GetFloat();
 		const float LookBefore = LookSpeed->GetFloat();
-		TestTrue(TEXT("The dead zone is a slider"), Controller->GetMenu().GetItems()[1].bSlider && Controller->GetMenu().GetItems()[2].bSlider);
+		TestTrue(TEXT("The dead zone is a slider"), Controller->GetMenu().GetItems()[2].bSlider && Controller->GetMenu().GetItems()[3].bSlider);
 		MenuSettings_AF::SetFraction(EMenuCommand_AF::PadDeadZone, 1.0f, Controller);
 		TestEqual(TEXT("The dead zone reaches 100%"), DeadZone->GetFloat(), 1.0f);
 		MenuSettings_AF::SetFraction(EMenuCommand_AF::PadDeadZone, 0.0f, Controller);
@@ -178,7 +185,7 @@ bool FMenuTest_AF::RunTest(const FString& Parameters)
 		// A slider is its whole line, and the mouse drags it while the button is held (owner, 2026-11-12): the drag used to end
 		// with the press, because the menu eats the press and the game never saw the button down.
 		const FBox2D Bar(FVector2D(100.0f, 0.0f), FVector2D(300.0f, 20.0f));
-		TestTrue(TEXT("A slider follows a held mouse button"), Controller->TestDragSlider(1, Bar, 150.0f, 250.0f));
+		TestTrue(TEXT("A slider follows a held mouse button"), Controller->TestDragSlider(2, Bar, 150.0f, 250.0f));
 		TestTrue(TEXT("...to where the mouse stopped (75%)"), FMath::IsNearlyEqual(DeadZone->GetFloat(), 0.75f, 0.011f));
 		DeadZone->Set(DeadZoneBefore, ECVF_SetByConsole);
 		LookSpeed->Set(LookBefore, ECVF_SetByConsole);
@@ -229,7 +236,14 @@ bool FMenuTest_AF::RunTest(const FString& Parameters)
 		TestEqual(TEXT("A nickname is cleaned"), USaveSubsystem_AF::CleanNickname(TEXT("  <Ab>  c!")), FString(TEXT("Ab c")));
 		const int32 Named = Save->CreateProfile(TEXT("Hans 01"));
 		TestEqual(TEXT("The new profile carries its nickname"), Save->GetNickname(), FString(TEXT("Hans 01")));
-		TestTrue(TEXT("The first defeated enemy gives an achievement"), Save->AddStat(EStat_AF::EnemyDefeated).Num() == 1);
+		const TArray<const FAchievement_AF*> Earned = Save->AddStat(EStat_AF::EnemyDefeated);
+		TestEqual(TEXT("The first defeated enemy gives one achievement"), Earned.Num(), 1);
+		if (Earned.Num() == 1)
+		{
+			TestEqual(TEXT("The saved achievement keeps its ID"), Earned[0]->Id, FName(TEXT("FirstStrike")));
+		}
+		TestEqual(TEXT("Enemy progress comes from the configured counter"),
+			Achievements_AF::GetProgress(Save->GetProfile(), FName(TEXT("HundredForms"))), 1);
 		Save->AddStat(EStat_AF::BossDefeated);
 		TestEqual(TEXT("A boss counts as an enemy too"), Save->GetProfile()->Stats.EnemiesDefeated, 2);
 		Save->FlushStats();

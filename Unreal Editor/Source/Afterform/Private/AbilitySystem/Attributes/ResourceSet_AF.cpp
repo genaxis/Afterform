@@ -1,5 +1,8 @@
 #include "AbilitySystem/Attributes/ResourceSet_AF.h"
 
+#include "Data/ArtifactData_AF.h"
+#include "Data/EconomyData_AF.h"
+#include "Data/GameData_AF.h"
 #include "Core/Artifacts_AF.h"
 #include "Core/GameplayTags_AF.h"
 #include "Core/PlayerState_AF.h"
@@ -60,7 +63,7 @@ void UResourceSet_AF::PostGameplayEffectExecute(const FGameplayEffectModCallback
 		const APlayerState_AF* Player = Excess > 0.0f && GetMaxResource() > 0.0f ? Cast<APlayerState_AF>(GetOwningActor()) : nullptr;
 		if (Player && Player->HasAuthority() && Player->HasArtifact(EArtifact_AF::VesselOfEchoes))
 		{
-			const float Gain = Excess / GetMaxResource() * Artifacts_AF::OverflowChargePerBar;
+			const float Gain = Excess / GetMaxResource() * GameData_AF::GetArtifacts()->OverflowChargePerBar;
 			SetUltimateCharge(FMath::Clamp(GetUltimateCharge() + Gain, 0.0f, GetMaxUltimateCharge()));
 		}
 		SetResource(FMath::Clamp(GetResource(), 0.0f, GetMaxResource()));

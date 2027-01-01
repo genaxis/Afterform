@@ -69,4 +69,7 @@ private:
 	float Level = 0.0f;
 	bool bHasLevel = false;
 	bool bBuilt = false;
+
+	/** True while the layers are shown (the level is known and the setting of the menu allows them). */
+	bool bLayersShown = false;
 };

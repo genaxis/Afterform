@@ -4,8 +4,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Game\n"
-"POT-Creation-Date: 2026-11-14 17:41\n"
-"PO-Revision-Date: 2026-11-14 17:41\n"
+"POT-Creation-Date: 2026-11-15 20:14\n"
+"PO-Revision-Date: 2026-11-15 20:14\n"
 "Language-Team: \n"
 "Language: ru\n"
 "MIME-Version: 1.0\n"
@@ -1718,8 +1718,8 @@ msgstr "Площадка испытаний: эхо-манекены"
 #. SourceLocation:	/Game/Afterform/Maps/L_Interworld.L_Interworld:PersistentLevel.HubLabel_AF_5.LabelText
 #: /Game/Afterform/Maps/L_Interworld.L_Interworld:PersistentLevel.HubLabel_AF_5.LabelText
 msgctxt "AfterformData,L_Interworld:PersistentLevel.HubLabel_AF_5.LabelText"
-msgid "The Well: jump in to begin the attempt"
-msgstr "Колодец: прыгните, чтобы начать попытку"
+msgid "The Well: stand on its seal to begin the attempt"
+msgstr "Колодец: встаньте на его печать, чтобы начать попытку"
 
 #. Key:	L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_12.HeroName
 #. SourceLocation:	/Game/Afterform/Maps/L_SiliconTerraces.L_SiliconTerraces:PersistentLevel.HeroSwitchPoint_AF_12.HeroName
@@ -1897,8 +1897,8 @@ msgid "Block"
 msgstr "Блок"
 
 #. Key:	EnemyAttack
-#. SourceLocation:	Source/Afterform/Private/AbilitySystem/Abilities/AbilityEnemyAttack_AF.cpp(27)
-#: Source/Afterform/Private/AbilitySystem/Abilities/AbilityEnemyAttack_AF.cpp(27)
+#. SourceLocation:	Source/Afterform/Private/AbilitySystem/Abilities/AbilityEnemyAttack_AF.cpp(30)
+#: Source/Afterform/Private/AbilitySystem/Abilities/AbilityEnemyAttack_AF.cpp(30)
 msgctxt "Afterform,EnemyAttack"
 msgid "Enemy Attack"
 msgstr "Атака врага"
@@ -2030,330 +2030,330 @@ msgid "You fell into the abyss"
 msgstr "Вы упали в пропасть"
 
 #. Key:	TruePathExposed
-#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(1017)
-#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(1017)
+#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(1020)
+#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(1020)
 msgctxt "Afterform,TruePathExposed"
 msgid "The true path is read: {0} is exposed!"
 msgstr "Истинный путь прочитан: {0} открыт!"
 
 #. Key:	RulesSilent
-#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(1290)
-#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(1290)
+#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(1293)
+#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(1293)
 msgctxt "Afterform,RulesSilent"
 msgid "{0}: the rules fall silent"
 msgstr "{0}: правила затихают"
 
 #. Key:	NewRules
-#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(1294)
-#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(1294)
+#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(1297)
+#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(1297)
 msgctxt "Afterform,NewRules"
 msgid "{0} rewrites the rules: {1}"
 msgstr "{0} переписывает правила: {1}"
 
 #. Key:	RepairTurned
-#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(1452)
-#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(1452)
+#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(1455)
+#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(1455)
 msgctxt "Afterform,RepairTurned"
 msgid "You stand in the repair beam: it strikes {0} instead"
 msgstr "Вы стоите в луче ремонта: удар приходится на {0}"
 
 #. Key:	BossOverheated
-#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2024)
-#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2024)
+#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2027)
+#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2027)
 msgctxt "Afterform,BossOverheated"
 msgid "{0}'s furnaces overheat: strike the furnace!"
 msgstr "Печи перегреты ({0}): бейте по печи!"
 
 #. Key:	ForeignFaces
-#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2103)
-#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2103)
+#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2106)
+#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2106)
 msgctxt "Afterform,ForeignFaces"
 msgid "{0} takes the masks left standing: {1} foreign faces"
 msgstr "{0} забирает уцелевшие маски: чужих лиц - {1}"
 
 #. Key:	BossPhase
-#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2195)
-#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2195)
+#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2198)
+#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2198)
 msgctxt "Afterform,BossPhase"
 msgid "{0}: {1}"
 msgstr "{0}: {1}"
 
 #. Key:	MaskBroken
-#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2207)
-#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2207)
+#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2210)
+#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2210)
 msgctxt "Afterform,MaskBroken"
 msgid "A mask breaks: {0} weakens"
 msgstr "Маска разбита: {0} слабеет"
 
 #. Key:	WrongCause
-#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2225)
-#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2225)
+#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2228)
+#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2228)
 msgctxt "Afterform,WrongCause"
 msgid "Wrong cause: the law returns. Stop the hearts in their order."
 msgstr "Не та причина: закон возвращается. Останавливайте сердца по порядку."
 
 #. Key:	LawSuspended
-#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2263)
-#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2263)
+#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2266)
+#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2266)
 msgctxt "Afterform,LawSuspended"
 msgid "A seal is broken: the law \"{0}\" is suspended"
 msgstr "Печать разбита: закон \"{0}\" снят"
 
 #. Key:	BossExposed
-#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2283)
-#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2283)
+#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2286)
+#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2286)
 msgctxt "Afterform,BossExposed"
 msgid "The anchors are broken: {0} is exposed!"
 msgstr "Якоря разбиты: {0} открыт!"
 
 #. Key:	CopyStrike
-#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2371)
-#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2371)
+#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2374)
+#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2374)
 msgctxt "Afterform,CopyStrike"
 msgid "strike"
 msgstr "удар"
 
 #. Key:	CopyShot
-#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2373)
-#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2373)
+#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2376)
+#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2376)
 msgctxt "Afterform,CopyShot"
 msgid "shot"
 msgstr "выстрел"
 
 #. Key:	CopyDash
-#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2375)
-#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2375)
+#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2378)
+#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2378)
 msgctxt "Afterform,CopyDash"
 msgid "dash"
 msgstr "рывок"
 
 #. Key:	CopyGuard
-#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2377)
-#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2377)
+#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2380)
+#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2380)
 msgctxt "Afterform,CopyGuard"
 msgid "guard"
 msgstr "блок"
 
 #. Key:	RuleGravity
-#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2388)
-#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2388)
+#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2391)
+#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2391)
 msgctxt "Afterform,RuleGravity"
 msgid "HEAVY GRAVITY"
 msgstr "ТЯЖЁЛАЯ ГРАВИТАЦИЯ"
 
 #. Key:	RuleHaste
-#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2390)
-#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2390)
+#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2393)
+#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2393)
 msgctxt "Afterform,RuleHaste"
 msgid "ACCELERATION"
 msgstr "УСКОРЕНИЕ"
 
 #. Key:	RuleFastTime
-#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2392)
-#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2392)
+#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2395)
+#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2395)
 msgctxt "Afterform,RuleFastTime"
 msgid "FAST TIME"
 msgstr "БЫСТРОЕ ВРЕМЯ"
 
 #. Key:	RuleSlowTime
-#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2394)
-#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2394)
+#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2397)
+#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2397)
 msgctxt "Afterform,RuleSlowTime"
 msgid "SLOW TIME"
 msgstr "МЕДЛЕННОЕ ВРЕМЯ"
 
 #. Key:	RuleForm
-#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2396)
-#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2396)
+#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2399)
+#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2399)
 msgctxt "Afterform,RuleForm"
 msgid "SHIFTING FORM"
 msgstr "ТЕКУЧАЯ ФОРМА"
 
 #. Key:	RuleInversion
-#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2398)
-#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2398)
+#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2401)
+#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2401)
 msgctxt "Afterform,RuleInversion"
 msgid "INVERSION"
 msgstr "ИНВЕРСИЯ"
 
 #. Key:	LawNoJump
-#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2409)
-#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2409)
+#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2412)
+#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2412)
 msgctxt "Afterform,LawNoJump"
 msgid "DO NOT JUMP"
 msgstr "НЕ ПРЫГАТЬ"
 
 #. Key:	LawNoHeal
-#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2411)
-#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2411)
+#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2414)
+#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2414)
 msgctxt "Afterform,LawNoHeal"
 msgid "DO NOT HEAL"
 msgstr "НЕ ЛЕЧИТЬСЯ"
 
 #. Key:	LawNoClose
-#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2413)
-#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2413)
+#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2416)
+#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2416)
 msgctxt "Afterform,LawNoClose"
 msgid "DO NOT STAND CLOSE"
 msgstr "НЕ ПОДХОДИТЬ БЛИЗКО"
 
 #. Key:	LawNoDash
-#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2415)
-#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2415)
+#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2418)
+#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2418)
 msgctxt "Afterform,LawNoDash"
 msgid "DO NOT DASH"
 msgstr "НЕ ДЕЛАТЬ РЫВКОВ"
 
 #. Key:	LawKeepMoving
-#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2417)
-#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2417)
+#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2420)
+#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2420)
 msgctxt "Afterform,LawKeepMoving"
 msgid "DO NOT STAND STILL"
 msgstr "НЕ СТОЯТЬ НА МЕСТЕ"
 
 #. Key:	CascadeWarning
-#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(242)
-#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(242)
+#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(244)
+#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(244)
 msgctxt "Afterform,CascadeWarning"
 msgid "{0}: the Amber Cascade - dodge it, or break it with an Awakening!"
 msgstr "{0}: Янтарный Каскад - уклонитесь или сорвите его Пробуждением!"
 
 #. Key:	FalseContract
-#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2500)
-#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2500)
+#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2503)
+#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2503)
 msgctxt "Afterform,FalseContract"
 msgid "A false contract: the ink lashes back. Find the one tied to the Witness."
 msgstr "Ложный контракт: чернила бьют в ответ. Найдите тот, что связан со Свидетелем."
 
 #. Key:	NewLaws
-#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2560)
-#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2560)
+#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2563)
+#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2563)
 msgctxt "Afterform,NewLaws"
 msgid "{0} decrees: {1}"
 msgstr "{0} объявляет: {1}"
 
 #. Key:	RiverAccuses
-#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2717)
-#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2717)
+#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2720)
+#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2720)
 msgctxt "Afterform,RiverAccuses"
 msgid "The River accuses you: \"{0}\" - the ground sinks, and the team loses its opening"
 msgstr "Река обвиняет вас: \"{0}\" - земля уходит под воду, и команда теряет окно для удара"
 
 #. Key:	LawBroken
-#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2718)
-#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2718)
+#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2721)
+#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2721)
 msgctxt "Afterform,LawBroken"
 msgid "You broke the law \"{0}\": the court punishes"
 msgstr "Вы нарушили закон \"{0}\": суд наказывает"
 
 #. Key:	VerdictOpen
-#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2732)
-#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2732)
+#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2735)
+#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2735)
 msgctxt "Afterform,VerdictOpen"
 msgid "One law broken, the other kept: {0} is open!"
 msgstr "Один закон нарушен, другой соблюдён: {0} открыт!"
 
 #. Key:	BossReforged
-#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2752)
-#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2752)
+#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2755)
+#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2755)
 msgctxt "Afterform,BossReforged"
 msgid "The chain re-forges: {0} is bound again!"
 msgstr "Цепь перекована: {0} снова скован!"
 
 #. Key:	EnemyFallbackName
-#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2906)
-#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2906)
+#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2909)
+#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(2909)
 msgctxt "Afterform,EnemyFallbackName"
 msgid "Enemy"
 msgstr "Враг"
 
 #. Key:	ChainBroken
-#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(299)
-#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(299)
+#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(301)
+#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(301)
 msgctxt "Afterform,ChainBroken"
 msgid "{0}'s Awakening breaks the Amber Chain!"
 msgstr "Пробуждение ({0}) рвёт Янтарную Цепь!"
 
 #. Key:	BossDefeated
-#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(3264)
-#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(3264)
+#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(3267)
+#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(3267)
 msgctxt "Afterform,BossDefeated"
 msgid "{0} is defeated"
 msgstr "Повержен: {0}"
 
 #. Key:	DuelBegins
-#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(388)
-#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(388)
+#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(390)
+#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(390)
 msgctxt "Afterform,DuelBegins"
 msgid "{0} accepts your challenge: a fair duel - only you may strike it"
 msgstr "{0} принимает вызов: честная дуэль - бить его можете только вы"
 
 #. Key:	DuelNotYours
-#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(399)
-#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(399)
+#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(401)
+#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(401)
 msgctxt "Afterform,DuelNotYours"
 msgid "Not your duel: {0} answers only its opponent"
 msgstr "Не ваша дуэль: {0} отвечает только своему противнику"
 
 #. Key:	ChaoticBlows
-#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(413)
-#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(413)
+#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(415)
+#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(415)
 msgctxt "Afterform,ChaoticBlows"
 msgid "Chaotic blows: the duel answers them with Bleeding"
 msgstr "Хаотичные удары: дуэль отвечает на них Кровотечением"
 
 #. Key:	CopiedAction
-#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(450)
-#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(450)
+#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(452)
+#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(452)
 msgctxt "Afterform,CopiedAction"
 msgid "{0} steals your {1}"
 msgstr "{0} крадёт ваш {1}"
 
 #. Key:	CleanInterval
-#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(502)
-#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(502)
+#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(504)
+#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(504)
 msgctxt "Afterform,CleanInterval"
 msgid "Nobody was accused: {0} is open!"
 msgstr "Никто не обвинён: {0} - открыто для ударов!"
 
 #. Key:	ShardsRise
-#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(550)
-#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(550)
+#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(552)
+#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(552)
 msgctxt "Afterform,ShardsRise"
 msgid "The shards of the Obelisk rise: hold them all and the Heart will open"
 msgstr "Поднимаются осколки Обелиска: удержите их все, и Сердце откроется"
 
 #. Key:	ShardsOpen
-#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(571)
-#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(571)
+#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(573)
+#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(573)
 msgctxt "Afterform,ShardsOpen"
 msgid "The Obelisk answers: {0} is exposed!"
 msgstr "Обелиск отвечает: {0} - открыто для ударов!"
 
 #. Key:	SignalRedText
-#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(889)
-#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(889)
+#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(892)
+#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(892)
 msgctxt "Afterform,SignalRedText"
 msgid "RED - walk, do not run"
 msgstr "КРАСНЫЙ - идите, не бегите"
 
 #. Key:	SignalYellowText
-#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(893)
-#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(893)
+#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(896)
+#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(896)
 msgctxt "Afterform,SignalYellowText"
 msgid "YELLOW - targeting lines"
 msgstr "ЖЁЛТЫЙ - линии прицела"
 
 #. Key:	SignalGreenText
-#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(897)
-#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(897)
+#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(900)
+#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(900)
 msgctxt "Afterform,SignalGreenText"
 msgid "GREEN - speed and dash enemies"
 msgstr "ЗЕЛЁНЫЙ - скорость и рывки врагов"
 
 #. Key:	SignalExposed
-#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(988)
-#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(988)
+#. SourceLocation:	Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(991)
+#: Source/Afterform/Private/Characters/EnemyCharacter_AF.cpp(991)
 msgctxt "Afterform,SignalExposed"
 msgid "A clean signal: {0}'s core is exposed!"
 msgstr "Чистый сигнал: ядро открыто ({0})!"
@@ -2645,313 +2645,194 @@ msgctxt "Afterform,AchHeartClosedDesc"
 msgid "Close the Heart of the Rift"
 msgstr "Закрыть Сердце Разлома"
 
-#. Key:	ArtExecution
-#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(28)
-#: Source/Afterform/Private/Core/Artifacts_AF.cpp(28)
-msgctxt "Afterform,ArtExecution"
-msgid "Execution Shard"
-msgstr "Осколок Казни"
-
-#. Key:	FamAttack
-#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(28)
-#: Source/Afterform/Private/Core/Artifacts_AF.cpp(28)
-msgctxt "Afterform,FamAttack"
-msgid "Attack"
-msgstr "Атака"
-
-#. Key:	ArtExecutionText
-#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(29)
-#: Source/Afterform/Private/Core/Artifacts_AF.cpp(29)
-msgctxt "Afterform,ArtExecutionText"
-msgid "Killing an elite releases a short damage wave"
-msgstr "Убийство элиты выпускает короткую волну урона"
-
-#. Key:	ArtHalo
-#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(30)
-#: Source/Afterform/Private/Core/Artifacts_AF.cpp(30)
-msgctxt "Afterform,ArtHalo"
-msgid "Broken Halo"
-msgstr "Сломанный Нимб"
-
-#. Key:	FamDefense
-#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(30)
-#: Source/Afterform/Private/Core/Artifacts_AF.cpp(30)
-msgctxt "Afterform,FamDefense"
-msgid "Defense"
-msgstr "Защита"
-
-#. Key:	ArtHaloText
-#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(31)
-#: Source/Afterform/Private/Core/Artifacts_AF.cpp(31)
-msgctxt "Afterform,ArtHaloText"
-msgid "The first lethal hit in a dimension leaves you at 1 health, shaken"
-msgstr "Первый смертельный удар в измерении оставляет 1 здоровья и потрясение"
-
-#. Key:	ArtVessel
-#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(32)
-#: Source/Afterform/Private/Core/Artifacts_AF.cpp(32)
-msgctxt "Afterform,ArtVessel"
-msgid "Vessel of Echoes"
-msgstr "Сосуд Отголосков"
-
-#. Key:	FamResource
-#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(32)
-#: Source/Afterform/Private/Core/Artifacts_AF.cpp(32)
-msgctxt "Afterform,FamResource"
-msgid "Resource"
-msgstr "Ресурс"
-
-#. Key:	ArtVesselText
-#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(33)
-#: Source/Afterform/Private/Core/Artifacts_AF.cpp(33)
-msgctxt "Afterform,ArtVesselText"
-msgid "Resource gained over the maximum turns into Awakening charge"
-msgstr "Ресурс сверх максимума превращается в заряд Пробуждения"
-
-#. Key:	ArtCrown
-#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(34)
-#: Source/Afterform/Private/Core/Artifacts_AF.cpp(34)
-msgctxt "Afterform,ArtCrown"
-msgid "Torn Crown"
-msgstr "Корона"
-
-#. Key:	FamCursed
-#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(34)
-#: Source/Afterform/Private/Core/Artifacts_AF.cpp(34)
-msgctxt "Afterform,FamCursed"
-msgid "Cursed"
-msgstr "Проклятый"
-
-#. Key:	ArtCrownText
-#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(35)
-#: Source/Afterform/Private/Core/Artifacts_AF.cpp(35)
-msgctxt "Afterform,ArtCrownText"
-msgid "+25% damage to elites, but elites attack 30% more often"
-msgstr "+25% урона по элите, но элита атакует на 30% чаще"
-
-#. Key:	ArtMark
-#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(36)
-#: Source/Afterform/Private/Core/Artifacts_AF.cpp(36)
-msgctxt "Afterform,ArtMark"
-msgid "Mark of the Final Strike"
-msgstr "Метка Последнего Удара"
-
-#. Key:	FamAttack2
-#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(36)
-#: Source/Afterform/Private/Core/Artifacts_AF.cpp(36)
-msgctxt "Afterform,FamAttack2"
-msgid "Attack"
-msgstr "Атака"
-
-#. Key:	ArtMarkText
-#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(37)
-#: Source/Afterform/Private/Core/Artifacts_AF.cpp(37)
-msgctxt "Afterform,ArtMarkText"
-msgid "Finishing an enemy restores 10% of your resource"
-msgstr "Добивание врага возвращает 10% ресурса"
-
-#. Key:	ArtSeal
-#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(38)
-#: Source/Afterform/Private/Core/Artifacts_AF.cpp(38)
-msgctxt "Afterform,ArtSeal"
-msgid "Weak-Point Seal"
-msgstr "Печать Слабой Точки"
-
-#. Key:	FamAttack3
-#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(38)
-#: Source/Afterform/Private/Core/Artifacts_AF.cpp(38)
-msgctxt "Afterform,FamAttack3"
-msgid "Attack"
-msgstr "Атака"
-
-#. Key:	ArtSealText
-#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(39)
-#: Source/Afterform/Private/Core/Artifacts_AF.cpp(39)
-msgctxt "Afterform,ArtSealText"
-msgid "The first strike on a marked target deals +50% posture damage"
-msgstr "Первый удар по помеченной цели наносит +50% урона по стойке"
-
-#. Key:	ArtAsh
-#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(40)
-#: Source/Afterform/Private/Core/Artifacts_AF.cpp(40)
-msgctxt "Afterform,ArtAsh"
-msgid "Ash of the First Return"
-msgstr "Пепел Первого Возврата"
-
-#. Key:	FamDefense2
-#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(40)
-#: Source/Afterform/Private/Core/Artifacts_AF.cpp(40)
-msgctxt "Afterform,FamDefense2"
-msgid "Defense"
-msgstr "Защита"
-
-#. Key:	ArtAshText
-#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(41)
-#: Source/Afterform/Private/Core/Artifacts_AF.cpp(41)
-msgctxt "Afterform,ArtAshText"
-msgid "After the second chance nothing can stun you for 6 seconds"
-msgstr "После второго шанса вас 6 секунд ничто не оглушит"
-
 #. Key:	RarityUncommon
-#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(53)
-#: Source/Afterform/Private/Core/Artifacts_AF.cpp(53)
+#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(42)
+#: Source/Afterform/Private/Core/Artifacts_AF.cpp(42)
 msgctxt "Afterform,RarityUncommon"
 msgid "Uncommon"
 msgstr "Необычный"
 
 #. Key:	RarityRare
-#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(55)
-#: Source/Afterform/Private/Core/Artifacts_AF.cpp(55)
+#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(44)
+#: Source/Afterform/Private/Core/Artifacts_AF.cpp(44)
 msgctxt "Afterform,RarityRare"
 msgid "Rare"
 msgstr "Редкий"
 
 #. Key:	RarityEpic
-#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(57)
-#: Source/Afterform/Private/Core/Artifacts_AF.cpp(57)
+#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(46)
+#: Source/Afterform/Private/Core/Artifacts_AF.cpp(46)
 msgctxt "Afterform,RarityEpic"
 msgid "Epic"
 msgstr "Эпический"
 
 #. Key:	RarityLegendary
-#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(59)
-#: Source/Afterform/Private/Core/Artifacts_AF.cpp(59)
+#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(48)
+#: Source/Afterform/Private/Core/Artifacts_AF.cpp(48)
 msgctxt "Afterform,RarityLegendary"
 msgid "Legendary"
 msgstr "Легендарный"
 
 #. Key:	RarityCursed
-#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(61)
-#: Source/Afterform/Private/Core/Artifacts_AF.cpp(61)
+#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(50)
+#: Source/Afterform/Private/Core/Artifacts_AF.cpp(50)
 msgctxt "Afterform,RarityCursed"
 msgid "Cursed"
 msgstr "Проклятый"
 
 #. Key:	RarityCommon
-#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(63)
-#: Source/Afterform/Private/Core/Artifacts_AF.cpp(63)
+#. SourceLocation:	Source/Afterform/Private/Core/Artifacts_AF.cpp(52)
+#: Source/Afterform/Private/Core/Artifacts_AF.cpp(52)
 msgctxt "Afterform,RarityCommon"
 msgid "Common"
 msgstr "Обычный"
 
-#. Key:	ReturnStarted
-#. SourceLocation:	Source/Afterform/Private/Core/GameMode_AF.cpp(100)
-#: Source/Afterform/Private/Core/GameMode_AF.cpp(100)
-msgctxt "Afterform,ReturnStarted"
-msgid "The Interworld calls you back"
-msgstr "Междумирье зовёт вас назад"
-
-#. Key:	SwitchRefused
-#. SourceLocation:	Source/Afterform/Private/Core/GameMode_AF.cpp(176)
-#: Source/Afterform/Private/Core/GameMode_AF.cpp(176)
-msgctxt "Afterform,SwitchRefused"
-msgid "Enemies are too close to change heroes."
-msgstr "Враги слишком близко, чтобы сменить героя."
-
-#. Key:	SwitchDone
-#. SourceLocation:	Source/Afterform/Private/Core/GameMode_AF.cpp(205)
-#: Source/Afterform/Private/Core/GameMode_AF.cpp(205)
-msgctxt "Afterform,SwitchDone"
-msgid "You are now {0}."
-msgstr "Теперь вы: {0}."
-
-#. Key:	HaloBroke
-#. SourceLocation:	Source/Afterform/Private/Core/GameMode_AF.cpp(238)
-#: Source/Afterform/Private/Core/GameMode_AF.cpp(238)
-msgctxt "Afterform,HaloBroke"
-msgid "The Broken Halo takes the blow"
-msgstr "Сломанный Нимб принимает удар"
-
-#. Key:	ReturnProtocolStart
-#. SourceLocation:	Source/Afterform/Private/Core/GameMode_AF.cpp(286)
-#: Source/Afterform/Private/Core/GameMode_AF.cpp(286)
-msgctxt "Afterform,ReturnProtocolStart"
-msgid "You fell... The Return Protocol is pulling you back."
-msgstr "Вы пали... Протокол Возврата тянет вас назад."
-
-#. Key:	ReturnProtocolDone
-#. SourceLocation:	Source/Afterform/Private/Core/GameMode_AF.cpp(328)
-#: Source/Afterform/Private/Core/GameMode_AF.cpp(328)
-msgctxt "Afterform,ReturnProtocolDone"
-msgid "Second chance spent. Weakened for a while. The next death ends the attempt."
-msgstr "Второй шанс потрачен. Какое-то время вы слабее. Следующая смерть закончит попытку."
-
-#. Key:	SoulFormStart
-#. SourceLocation:	Source/Afterform/Private/Core/GameMode_AF.cpp(373)
-#: Source/Afterform/Private/Core/GameMode_AF.cpp(373)
-msgctxt "Afterform,SoulFormStart"
-msgid "Soul Form. An ally can restore you by holding Interact at your shell."
-msgstr "Форма души. Союзник поднимет вас, удерживая Действие у вашей оболочки."
-
-#. Key:	AttemptOver
-#. SourceLocation:	Source/Afterform/Private/Core/GameMode_AF.cpp(385)
-#: Source/Afterform/Private/Core/GameMode_AF.cpp(385)
-msgctxt "Afterform,AttemptOver"
-msgid "The attempt is over. The Interworld calls you back..."
-msgstr "Попытка окончена. Междумирье зовёт вас назад..."
-
-#. Key:	ThreadRestored
-#. SourceLocation:	Source/Afterform/Private/Core/GameMode_AF.cpp(60)
-#: Source/Afterform/Private/Core/GameMode_AF.cpp(60)
-msgctxt "Afterform,ThreadRestored"
-msgid "{0} is back: the thread holds again"
-msgstr "{0} вернулся: нить снова держит"
-
-#. Key:	ThreadSevered
-#. SourceLocation:	Source/Afterform/Private/Core/GameMode_AF.cpp(72)
-#: Source/Afterform/Private/Core/GameMode_AF.cpp(72)
-msgctxt "Afterform,ThreadSevered"
-msgid "{0}: the thread is severed. Rejoining brings the hero back as it left."
-msgstr "{0}: нить разорвана. Вернувшись, игрок получит героя таким, каким он ушёл."
-
 #. Key:	FinaleStarted
-#. SourceLocation:	Source/Afterform/Private/Core/GameMode_AF.cpp(85)
-#: Source/Afterform/Private/Core/GameMode_AF.cpp(85)
+#. SourceLocation:	Source/Afterform/Private/Core/GameMode_AF.cpp(119)
+#: Source/Afterform/Private/Core/GameMode_AF.cpp(119)
 msgctxt "Afterform,FinaleStarted"
 msgid "The Heart of the Rift draws you in"
 msgstr "Сердце Разлома затягивает вас"
 
 #. Key:	DiveStarted
-#. SourceLocation:	Source/Afterform/Private/Core/GameMode_AF.cpp(90)
-#: Source/Afterform/Private/Core/GameMode_AF.cpp(90)
+#. SourceLocation:	Source/Afterform/Private/Core/GameMode_AF.cpp(124)
+#: Source/Afterform/Private/Core/GameMode_AF.cpp(124)
 msgctxt "Afterform,DiveStarted"
 msgid "The Abyss takes you"
 msgstr "Бездна забирает вас"
 
 #. Key:	PortalStarted
-#. SourceLocation:	Source/Afterform/Private/Core/GameMode_AF.cpp(95)
-#: Source/Afterform/Private/Core/GameMode_AF.cpp(95)
+#. SourceLocation:	Source/Afterform/Private/Core/GameMode_AF.cpp(129)
+#: Source/Afterform/Private/Core/GameMode_AF.cpp(129)
 msgctxt "Afterform,PortalStarted"
 msgid "The portal opens"
 msgstr "Портал открывается"
 
+#. Key:	ReturnStarted
+#. SourceLocation:	Source/Afterform/Private/Core/GameMode_AF.cpp(134)
+#: Source/Afterform/Private/Core/GameMode_AF.cpp(134)
+msgctxt "Afterform,ReturnStarted"
+msgid "The Interworld calls you back"
+msgstr "Междумирье зовёт вас назад"
+
+#. Key:	SwitchRefused
+#. SourceLocation:	Source/Afterform/Private/Core/GameMode_AF.cpp(210)
+#: Source/Afterform/Private/Core/GameMode_AF.cpp(210)
+msgctxt "Afterform,SwitchRefused"
+msgid "Enemies are too close to change heroes."
+msgstr "Враги слишком близко, чтобы сменить героя."
+
+#. Key:	SwitchDone
+#. SourceLocation:	Source/Afterform/Private/Core/GameMode_AF.cpp(239)
+#: Source/Afterform/Private/Core/GameMode_AF.cpp(239)
+msgctxt "Afterform,SwitchDone"
+msgid "You are now {0}."
+msgstr "Теперь вы: {0}."
+
+#. Key:	HaloBroke
+#. SourceLocation:	Source/Afterform/Private/Core/GameMode_AF.cpp(272)
+#: Source/Afterform/Private/Core/GameMode_AF.cpp(272)
+msgctxt "Afterform,HaloBroke"
+msgid "The Broken Halo takes the blow"
+msgstr "Сломанный Нимб принимает удар"
+
+#. Key:	ReturnProtocolStart
+#. SourceLocation:	Source/Afterform/Private/Core/GameMode_AF.cpp(320)
+#: Source/Afterform/Private/Core/GameMode_AF.cpp(320)
+msgctxt "Afterform,ReturnProtocolStart"
+msgid "You fell... The Return Protocol is pulling you back."
+msgstr "Вы пали... Протокол Возврата тянет вас назад."
+
+#. Key:	ReturnProtocolDone
+#. SourceLocation:	Source/Afterform/Private/Core/GameMode_AF.cpp(362)
+#: Source/Afterform/Private/Core/GameMode_AF.cpp(362)
+msgctxt "Afterform,ReturnProtocolDone"
+msgid "Second chance spent. Weakened for a while. The next death ends the attempt."
+msgstr "Второй шанс потрачен. Какое-то время вы слабее. Следующая смерть закончит попытку."
+
+#. Key:	SoulFormStart
+#. SourceLocation:	Source/Afterform/Private/Core/GameMode_AF.cpp(407)
+#: Source/Afterform/Private/Core/GameMode_AF.cpp(407)
+msgctxt "Afterform,SoulFormStart"
+msgid "Soul Form. An ally can restore you by holding Interact at your shell."
+msgstr "Форма души. Союзник поднимет вас, удерживая Действие у вашей оболочки."
+
+#. Key:	AttemptOver
+#. SourceLocation:	Source/Afterform/Private/Core/GameMode_AF.cpp(420)
+#: Source/Afterform/Private/Core/GameMode_AF.cpp(420)
+msgctxt "Afterform,AttemptOver"
+msgid "The attempt is over. The Interworld calls you back..."
+msgstr "Попытка окончена. Междумирье зовёт вас назад..."
+
 #. Key:	FinaleOpened
-#. SourceLocation:	Source/Afterform/Private/Core/PlayerController_AF.cpp(118)
-#: Source/Afterform/Private/Core/PlayerController_AF.cpp(118)
+#. SourceLocation:	Source/Afterform/Private/Core/PlayerController_AF.cpp(122)
+#: Source/Afterform/Private/Core/PlayerController_AF.cpp(122)
 msgctxt "Afterform,FinaleOpened"
 msgid "Three Guardians have fallen: the Heart of the Rift opens in the Interworld"
 msgstr "Пали три Хранителя: в Междумирье открывается Сердце Разлома"
 
 #. Key:	FollowingHost
-#. SourceLocation:	Source/Afterform/Private/Core/PlayerController_AF.cpp(279)
-#: Source/Afterform/Private/Core/PlayerController_AF.cpp(279)
+#. SourceLocation:	Source/Afterform/Private/Core/PlayerController_AF.cpp(290)
+#: Source/Afterform/Private/Core/PlayerController_AF.cpp(290)
 msgctxt "Afterform,FollowingHost"
 msgid "The host is opening the way: joining again..."
 msgstr "Хост открывает путь: подключаемся снова..."
 
 #. Key:	InviteNeedsSteam
-#. SourceLocation:	Source/Afterform/Private/Core/PlayerController_AF.cpp(452)
-#: Source/Afterform/Private/Core/PlayerController_AF.cpp(452)
+#. SourceLocation:	Source/Afterform/Private/Core/PlayerController_AF.cpp(463)
+#: Source/Afterform/Private/Core/PlayerController_AF.cpp(463)
 msgctxt "Afterform,InviteNeedsSteam"
 msgid "Invites need the Steam overlay: Steam must be running"
 msgstr "Приглашениям нужен оверлей Steam: Steam должен быть запущен"
 
 #. Key:	AchievementEarned
-#. SourceLocation:	Source/Afterform/Private/Core/PlayerController_AF.cpp(48)
-#: Source/Afterform/Private/Core/PlayerController_AF.cpp(48)
+#. SourceLocation:	Source/Afterform/Private/Core/PlayerController_AF.cpp(52)
+#: Source/Afterform/Private/Core/PlayerController_AF.cpp(52)
 msgctxt "Afterform,AchievementEarned"
 msgid "Achievement: {0}"
 msgstr "Достижение: {0}"
+
+#. Key:	TeamJoined
+#. SourceLocation:	Source/Afterform/Private/Core/PlayerController_AF.cpp(704)
+#: Source/Afterform/Private/Core/PlayerController_AF.cpp(704)
+msgctxt "Afterform,TeamJoined"
+msgid "{0}: joins the team"
+msgstr "{0}: в команде"
+
+#. Key:	TeamLeft
+#. SourceLocation:	Source/Afterform/Private/Core/PlayerController_AF.cpp(707)
+#: Source/Afterform/Private/Core/PlayerController_AF.cpp(707)
+msgctxt "Afterform,TeamLeft"
+msgid "{0}: the thread is severed, the hero waits for a rejoin"
+msgstr "{0}: нить разорвана, герой ждёт возвращения игрока"
+
+#. Key:	TeamReturned
+#. SourceLocation:	Source/Afterform/Private/Core/PlayerController_AF.cpp(710)
+#: Source/Afterform/Private/Core/PlayerController_AF.cpp(710)
+msgctxt "Afterform,TeamReturned"
+msgid "{0}: back, the thread holds again"
+msgstr "{0}: снова здесь, нить держит"
+
+#. Key:	TeamFell
+#. SourceLocation:	Source/Afterform/Private/Core/PlayerController_AF.cpp(713)
+#: Source/Afterform/Private/Core/PlayerController_AF.cpp(713)
+msgctxt "Afterform,TeamFell"
+msgid "{0}: the hero has fallen, the soul waits at its shell"
+msgstr "{0}: герой пал, душа ждёт у оболочки"
+
+#. Key:	TeamRestoredAlone
+#. SourceLocation:	Source/Afterform/Private/Core/PlayerController_AF.cpp(716)
+#: Source/Afterform/Private/Core/PlayerController_AF.cpp(716)
+msgctxt "Afterform,TeamRestoredAlone"
+msgid "{0}: back in the shell"
+msgstr "{0}: душа снова в оболочке"
+
+#. Key:	TeamRestored
+#. SourceLocation:	Source/Afterform/Private/Core/PlayerController_AF.cpp(717)
+#: Source/Afterform/Private/Core/PlayerController_AF.cpp(717)
+msgctxt "Afterform,TeamRestored"
+msgid "{0}: back in the shell, restored by {1}"
+msgstr "{0}: душа снова в оболочке, помог игрок {1}"
 
 #. Key:	BranchMovement
 #. SourceLocation:	Source/Afterform/Private/Core/ReturnTree_AF.cpp(109)
@@ -8491,32 +8372,354 @@ msgid "Could not join this game: it may be full or gone. Search again, or join b
 msgstr "Не удалось подключиться: игра заполнена или уже закрыта. Поищите снова или подключитесь по адресу."
 
 #. Key:	LeaderboardNeedsSteam
-#. SourceLocation:	Source/Afterform/Private/Core/SessionSubsystem_AF.cpp(464)
-#: Source/Afterform/Private/Core/SessionSubsystem_AF.cpp(464)
+#. SourceLocation:	Source/Afterform/Private/Core/SessionSubsystem_AF.cpp(477)
+#: Source/Afterform/Private/Core/SessionSubsystem_AF.cpp(477)
 msgctxt "Afterform,LeaderboardNeedsSteam"
 msgid "The leaderboard needs Steam running"
 msgstr "Таблице лидеров нужен запущенный Steam"
 
 #. Key:	LeaderboardLoading
-#. SourceLocation:	Source/Afterform/Private/Core/SessionSubsystem_AF.cpp(468)
-#: Source/Afterform/Private/Core/SessionSubsystem_AF.cpp(468)
+#. SourceLocation:	Source/Afterform/Private/Core/SessionSubsystem_AF.cpp(481)
+#: Source/Afterform/Private/Core/SessionSubsystem_AF.cpp(481)
 msgctxt "Afterform,LeaderboardLoading"
 msgid "Loading..."
 msgstr "Загрузка..."
 
 #. Key:	LeaderboardFailed
-#. SourceLocation:	Source/Afterform/Private/Core/SessionSubsystem_AF.cpp(504)
-#: Source/Afterform/Private/Core/SessionSubsystem_AF.cpp(504)
+#. SourceLocation:	Source/Afterform/Private/Core/SessionSubsystem_AF.cpp(517)
+#: Source/Afterform/Private/Core/SessionSubsystem_AF.cpp(517)
 msgctxt "Afterform,LeaderboardFailed"
 msgid "Steam did not answer: try again later"
 msgstr "Steam не ответил: попробуйте позже"
 
 #. Key:	LeaderboardEmpty
-#. SourceLocation:	Source/Afterform/Private/Core/SessionSubsystem_AF.cpp(505)
-#: Source/Afterform/Private/Core/SessionSubsystem_AF.cpp(505)
+#. SourceLocation:	Source/Afterform/Private/Core/SessionSubsystem_AF.cpp(518)
+#: Source/Afterform/Private/Core/SessionSubsystem_AF.cpp(518)
 msgctxt "Afterform,LeaderboardEmpty"
 msgid "No results yet: finish an attempt"
 msgstr "Пока нет результатов: завершите попытку"
+
+#. Key:	ArtExecution
+#. SourceLocation:	Source/Afterform/Private/Data/ArtifactData_AF.cpp(20)
+#: Source/Afterform/Private/Data/ArtifactData_AF.cpp(20)
+msgctxt "Afterform,ArtExecution"
+msgid "Execution Shard"
+msgstr "Осколок Казни"
+
+#. Key:	FamAttack
+#. SourceLocation:	Source/Afterform/Private/Data/ArtifactData_AF.cpp(20)
+#: Source/Afterform/Private/Data/ArtifactData_AF.cpp(20)
+msgctxt "Afterform,FamAttack"
+msgid "Attack"
+msgstr "Атака"
+
+#. Key:	ArtExecutionText
+#. SourceLocation:	Source/Afterform/Private/Data/ArtifactData_AF.cpp(21)
+#: Source/Afterform/Private/Data/ArtifactData_AF.cpp(21)
+msgctxt "Afterform,ArtExecutionText"
+msgid "Killing an elite releases a short damage wave"
+msgstr "Убийство элиты выпускает короткую волну урона"
+
+#. Key:	ArtHalo
+#. SourceLocation:	Source/Afterform/Private/Data/ArtifactData_AF.cpp(22)
+#: Source/Afterform/Private/Data/ArtifactData_AF.cpp(22)
+msgctxt "Afterform,ArtHalo"
+msgid "Broken Halo"
+msgstr "Сломанный Нимб"
+
+#. Key:	FamDefense
+#. SourceLocation:	Source/Afterform/Private/Data/ArtifactData_AF.cpp(22)
+#: Source/Afterform/Private/Data/ArtifactData_AF.cpp(22)
+msgctxt "Afterform,FamDefense"
+msgid "Defense"
+msgstr "Защита"
+
+#. Key:	ArtHaloText
+#. SourceLocation:	Source/Afterform/Private/Data/ArtifactData_AF.cpp(23)
+#: Source/Afterform/Private/Data/ArtifactData_AF.cpp(23)
+msgctxt "Afterform,ArtHaloText"
+msgid "The first lethal hit in a dimension leaves you at 1 health, shaken"
+msgstr "Первый смертельный удар в измерении оставляет 1 здоровья и потрясение"
+
+#. Key:	ArtVessel
+#. SourceLocation:	Source/Afterform/Private/Data/ArtifactData_AF.cpp(24)
+#: Source/Afterform/Private/Data/ArtifactData_AF.cpp(24)
+msgctxt "Afterform,ArtVessel"
+msgid "Vessel of Echoes"
+msgstr "Сосуд Отголосков"
+
+#. Key:	FamResource
+#. SourceLocation:	Source/Afterform/Private/Data/ArtifactData_AF.cpp(24)
+#: Source/Afterform/Private/Data/ArtifactData_AF.cpp(24)
+msgctxt "Afterform,FamResource"
+msgid "Resource"
+msgstr "Ресурс"
+
+#. Key:	ArtVesselText
+#. SourceLocation:	Source/Afterform/Private/Data/ArtifactData_AF.cpp(25)
+#: Source/Afterform/Private/Data/ArtifactData_AF.cpp(25)
+msgctxt "Afterform,ArtVesselText"
+msgid "Resource gained over the maximum turns into Awakening charge"
+msgstr "Ресурс сверх максимума превращается в заряд Пробуждения"
+
+#. Key:	ArtCrown
+#. SourceLocation:	Source/Afterform/Private/Data/ArtifactData_AF.cpp(26)
+#: Source/Afterform/Private/Data/ArtifactData_AF.cpp(26)
+msgctxt "Afterform,ArtCrown"
+msgid "Torn Crown"
+msgstr "Корона"
+
+#. Key:	FamCursed
+#. SourceLocation:	Source/Afterform/Private/Data/ArtifactData_AF.cpp(26)
+#: Source/Afterform/Private/Data/ArtifactData_AF.cpp(26)
+msgctxt "Afterform,FamCursed"
+msgid "Cursed"
+msgstr "Проклятый"
+
+#. Key:	ArtCrownText
+#. SourceLocation:	Source/Afterform/Private/Data/ArtifactData_AF.cpp(27)
+#: Source/Afterform/Private/Data/ArtifactData_AF.cpp(27)
+msgctxt "Afterform,ArtCrownText"
+msgid "+25% damage to elites, but elites attack 30% more often"
+msgstr "+25% урона по элите, но элита атакует на 30% чаще"
+
+#. Key:	ArtMark
+#. SourceLocation:	Source/Afterform/Private/Data/ArtifactData_AF.cpp(28)
+#: Source/Afterform/Private/Data/ArtifactData_AF.cpp(28)
+msgctxt "Afterform,ArtMark"
+msgid "Mark of the Final Strike"
+msgstr "Метка Последнего Удара"
+
+#. Key:	FamAttack2
+#. SourceLocation:	Source/Afterform/Private/Data/ArtifactData_AF.cpp(28)
+#: Source/Afterform/Private/Data/ArtifactData_AF.cpp(28)
+msgctxt "Afterform,FamAttack2"
+msgid "Attack"
+msgstr "Атака"
+
+#. Key:	ArtMarkText
+#. SourceLocation:	Source/Afterform/Private/Data/ArtifactData_AF.cpp(29)
+#: Source/Afterform/Private/Data/ArtifactData_AF.cpp(29)
+msgctxt "Afterform,ArtMarkText"
+msgid "Finishing an enemy restores 10% of your resource"
+msgstr "Добивание врага возвращает 10% ресурса"
+
+#. Key:	ArtSeal
+#. SourceLocation:	Source/Afterform/Private/Data/ArtifactData_AF.cpp(30)
+#: Source/Afterform/Private/Data/ArtifactData_AF.cpp(30)
+msgctxt "Afterform,ArtSeal"
+msgid "Weak-Point Seal"
+msgstr "Печать Слабой Точки"
+
+#. Key:	FamAttack3
+#. SourceLocation:	Source/Afterform/Private/Data/ArtifactData_AF.cpp(30)
+#: Source/Afterform/Private/Data/ArtifactData_AF.cpp(30)
+msgctxt "Afterform,FamAttack3"
+msgid "Attack"
+msgstr "Атака"
+
+#. Key:	ArtSealText
+#. SourceLocation:	Source/Afterform/Private/Data/ArtifactData_AF.cpp(31)
+#: Source/Afterform/Private/Data/ArtifactData_AF.cpp(31)
+msgctxt "Afterform,ArtSealText"
+msgid "The first strike on a marked target deals +50% posture damage"
+msgstr "Первый удар по помеченной цели наносит +50% урона по стойке"
+
+#. Key:	ArtAsh
+#. SourceLocation:	Source/Afterform/Private/Data/ArtifactData_AF.cpp(32)
+#: Source/Afterform/Private/Data/ArtifactData_AF.cpp(32)
+msgctxt "Afterform,ArtAsh"
+msgid "Ash of the First Return"
+msgstr "Пепел Первого Возврата"
+
+#. Key:	FamDefense2
+#. SourceLocation:	Source/Afterform/Private/Data/ArtifactData_AF.cpp(32)
+#: Source/Afterform/Private/Data/ArtifactData_AF.cpp(32)
+msgctxt "Afterform,FamDefense2"
+msgid "Defense"
+msgstr "Защита"
+
+#. Key:	ArtAshText
+#. SourceLocation:	Source/Afterform/Private/Data/ArtifactData_AF.cpp(33)
+#: Source/Afterform/Private/Data/ArtifactData_AF.cpp(33)
+msgctxt "Afterform,ArtAshText"
+msgid "After the second chance nothing can stun you for 6 seconds"
+msgstr "После второго шанса вас 6 секунд ничто не оглушит"
+
+#. Key:	DimensionForge
+#. SourceLocation:	Source/Afterform/Private/Data/DimensionData_AF.cpp(20)
+#: Source/Afterform/Private/Data/DimensionData_AF.cpp(20)
+msgctxt "Afterform,DimensionForge"
+msgid "Forge of Heavenly Chains"
+msgstr "Кузня Небесных Цепей"
+
+#. Key:	DimensionAmber
+#. SourceLocation:	Source/Afterform/Private/Data/DimensionData_AF.cpp(21)
+#: Source/Afterform/Private/Data/DimensionData_AF.cpp(21)
+msgctxt "Afterform,DimensionAmber"
+msgid "Amber Metropolis"
+msgstr "Янтарный Метрополис"
+
+#. Key:	DimensionSilicon
+#. SourceLocation:	Source/Afterform/Private/Data/DimensionData_AF.cpp(22)
+#: Source/Afterform/Private/Data/DimensionData_AF.cpp(22)
+msgctxt "Afterform,DimensionSilicon"
+msgid "Silicon Terraces"
+msgstr "Кремниевые Террасы"
+
+#. Key:	DimensionArchive
+#. SourceLocation:	Source/Afterform/Private/Data/DimensionData_AF.cpp(23)
+#: Source/Afterform/Private/Data/DimensionData_AF.cpp(23)
+msgctxt "Afterform,DimensionArchive"
+msgid "Archive of the Nameless"
+msgstr "Архив Безымянных"
+
+#. Key:	DimensionEntropy
+#. SourceLocation:	Source/Afterform/Private/Data/DimensionData_AF.cpp(24)
+#: Source/Afterform/Private/Data/DimensionData_AF.cpp(24)
+msgctxt "Afterform,DimensionEntropy"
+msgid "Entropy Engine"
+msgstr "Двигатель Энтропии"
+
+#. Key:	DimensionRiver
+#. SourceLocation:	Source/Afterform/Private/Data/DimensionData_AF.cpp(25)
+#: Source/Afterform/Private/Data/DimensionData_AF.cpp(25)
+msgctxt "Afterform,DimensionRiver"
+msgid "River of Captured Faces"
+msgstr "Река Украденных Лиц"
+
+#. Key:	DimensionHeart
+#. SourceLocation:	Source/Afterform/Private/Data/DimensionData_AF.cpp(27)
+#: Source/Afterform/Private/Data/DimensionData_AF.cpp(27)
+msgctxt "Afterform,DimensionHeart"
+msgid "Heart of the Rift"
+msgstr "Сердце Разлома"
+
+#. Key:	DimensionNone
+#. SourceLocation:	Source/Afterform/Private/Data/DimensionData_AF.cpp(29)
+#: Source/Afterform/Private/Data/DimensionData_AF.cpp(29)
+msgctxt "Afterform,DimensionNone"
+msgid "not open yet"
+msgstr "ещё не открыто"
+
+#. Key:	WorldEydora
+#. SourceLocation:	Source/Afterform/Private/Data/DimensionData_AF.cpp(39)
+#: Source/Afterform/Private/Data/DimensionData_AF.cpp(39)
+msgctxt "Afterform,WorldEydora"
+msgid "Eydora"
+msgstr "Эйдора"
+
+#. Key:	WorldMnemora
+#. SourceLocation:	Source/Afterform/Private/Data/DimensionData_AF.cpp(40)
+#: Source/Afterform/Private/Data/DimensionData_AF.cpp(40)
+msgctxt "Afterform,WorldMnemora"
+msgid "Mnemora"
+msgstr "Мнемора"
+
+#. Key:	WorldNarKael
+#. SourceLocation:	Source/Afterform/Private/Data/DimensionData_AF.cpp(41)
+#: Source/Afterform/Private/Data/DimensionData_AF.cpp(41)
+msgctxt "Afterform,WorldNarKael"
+msgid "Nar-Kael"
+msgstr "Нар-Каэль"
+
+#. Key:	PortalNormal
+#. SourceLocation:	Source/Afterform/Private/Data/DimensionData_AF.cpp(57)
+#: Source/Afterform/Private/Data/DimensionData_AF.cpp(57)
+msgctxt "Afterform,PortalNormal"
+msgid "Combat"
+msgstr "Бой"
+
+#. Key:	PortalElite
+#. SourceLocation:	Source/Afterform/Private/Data/DimensionData_AF.cpp(58)
+#: Source/Afterform/Private/Data/DimensionData_AF.cpp(58)
+msgctxt "Afterform,PortalElite"
+msgid "Elite"
+msgstr "Элита"
+
+#. Key:	PortalEffectElite
+#. SourceLocation:	Source/Afterform/Private/Data/DimensionData_AF.cpp(59)
+#: Source/Afterform/Private/Data/DimensionData_AF.cpp(59)
+msgctxt "Afterform,PortalEffectElite"
+msgid "Enemies: health x1.5, blows +25%; richer artifacts"
+msgstr "Враги: здоровье x1,5, удары +25%; артефакты богаче"
+
+#. Key:	PortalMerchant
+#. SourceLocation:	Source/Afterform/Private/Data/DimensionData_AF.cpp(60)
+#: Source/Afterform/Private/Data/DimensionData_AF.cpp(60)
+msgctxt "Afterform,PortalMerchant"
+msgid "Merchant"
+msgstr "Торговец"
+
+#. Key:	PortalEffectMerchant
+#. SourceLocation:	Source/Afterform/Private/Data/DimensionData_AF.cpp(61)
+#: Source/Afterform/Private/Data/DimensionData_AF.cpp(61)
+msgctxt "Afterform,PortalEffectMerchant"
+msgid "Shop: prices -30%, a fourth artifact"
+msgstr "Лавка: цены -30%, четвёртый артефакт"
+
+#. Key:	PortalTreasure
+#. SourceLocation:	Source/Afterform/Private/Data/DimensionData_AF.cpp(62)
+#: Source/Afterform/Private/Data/DimensionData_AF.cpp(62)
+msgctxt "Afterform,PortalTreasure"
+msgid "Treasure"
+msgstr "Сокровище"
+
+#. Key:	PortalEffectTreasure
+#. SourceLocation:	Source/Afterform/Private/Data/DimensionData_AF.cpp(63)
+#: Source/Afterform/Private/Data/DimensionData_AF.cpp(63)
+msgctxt "Afterform,PortalEffectTreasure"
+msgid "Echoes x1.5, one more artifact to choose"
+msgstr "Отголоски x1,5, ещё один артефакт на выбор"
+
+#. Key:	PortalEvent
+#. SourceLocation:	Source/Afterform/Private/Data/DimensionData_AF.cpp(64)
+#: Source/Afterform/Private/Data/DimensionData_AF.cpp(64)
+msgctxt "Afterform,PortalEvent"
+msgid "Event"
+msgstr "Событие"
+
+#. Key:	PortalEffectEvent
+#. SourceLocation:	Source/Afterform/Private/Data/DimensionData_AF.cpp(65)
+#: Source/Afterform/Private/Data/DimensionData_AF.cpp(65)
+msgctxt "Afterform,PortalEffectEvent"
+msgid "A fallen obelisk: raise it for a gift"
+msgstr "Падший обелиск: поднимите его ради дара"
+
+#. Key:	PortalCursed
+#. SourceLocation:	Source/Afterform/Private/Data/DimensionData_AF.cpp(66)
+#: Source/Afterform/Private/Data/DimensionData_AF.cpp(66)
+msgctxt "Afterform,PortalCursed"
+msgid "Cursed"
+msgstr "Проклятый"
+
+#. Key:	PortalEffectCursed
+#. SourceLocation:	Source/Afterform/Private/Data/DimensionData_AF.cpp(67)
+#: Source/Afterform/Private/Data/DimensionData_AF.cpp(67)
+msgctxt "Afterform,PortalEffectCursed"
+msgid "Blood Debt: blows +20%, healing halved; rich reward"
+msgstr "Кровавый долг: удары +20%, лечение вдвое слабее; богатая награда"
+
+#. Key:	PortalBroken
+#. SourceLocation:	Source/Afterform/Private/Data/DimensionData_AF.cpp(69)
+#: Source/Afterform/Private/Data/DimensionData_AF.cpp(69)
+msgctxt "Afterform,PortalBroken"
+msgid "Broken"
+msgstr "Сломанный"
+
+#. Key:	PortalUnstable
+#. SourceLocation:	Source/Afterform/Private/Data/DimensionData_AF.cpp(71)
+#: Source/Afterform/Private/Data/DimensionData_AF.cpp(71)
+msgctxt "Afterform,PortalUnstable"
+msgid "Unstable"
+msgstr "Нестабильный"
+
+#. Key:	PortalEffectUnstable
+#. SourceLocation:	Source/Afterform/Private/Data/DimensionData_AF.cpp(72)
+#: Source/Afterform/Private/Data/DimensionData_AF.cpp(72)
+msgctxt "Afterform,PortalEffectUnstable"
+msgid "A rule of Nar-Kael holds the whole dimension"
+msgstr "Правило Нар-Каэля держит всё измерение"
 
 #. Key:	CallistoShield
 #. SourceLocation:	Source/Afterform/Private/Heroes/Callisto/CallistoAbilities_AF.cpp(169)
@@ -10926,121 +11129,128 @@ msgctxt "AfterformControls,ActionPingAPlaceOrAnEnemyTheTeamSeesIt"
 msgid "Ping a place or an enemy (the team sees it)"
 msgstr "Отметить место или врага (видит команда)"
 
+#. Key:	ActionWriteToTheTeam
+#. SourceLocation:	Source/Afterform/Private/UI/ControlsReference_AF.cpp(140)
+#: Source/Afterform/Private/UI/ControlsReference_AF.cpp(140)
+msgctxt "AfterformControls,ActionWriteToTheTeam"
+msgid "Write to the team (co-op)"
+msgstr "Написать команде (кооператив)"
+
 #. Key:	PageMenus
-#. SourceLocation:	Source/Afterform/Private/UI/ControlsReference_AF.cpp(145)
-#: Source/Afterform/Private/UI/ControlsReference_AF.cpp(145)
+#. SourceLocation:	Source/Afterform/Private/UI/ControlsReference_AF.cpp(146)
+#: Source/Afterform/Private/UI/ControlsReference_AF.cpp(146)
 msgctxt "AfterformControls,PageMenus"
 msgid "MENUS"
 msgstr "МЕНЮ"
 
 #. Key:	ActionThisControlsReferenceTheGamePausesInSing
-#. SourceLocation:	Source/Afterform/Private/UI/ControlsReference_AF.cpp(146)
-#: Source/Afterform/Private/UI/ControlsReference_AF.cpp(146)
+#. SourceLocation:	Source/Afterform/Private/UI/ControlsReference_AF.cpp(147)
+#: Source/Afterform/Private/UI/ControlsReference_AF.cpp(147)
 msgctxt "AfterformControls,ActionThisControlsReferenceTheGamePausesInSing"
 msgid "This controls reference (the game pauses in single player)"
 msgstr "Эта справка по управлению (в одиночной игре пауза)"
 
 #. Key:	ActionCursorHoldOrTapToKeepItPointAtAnEffectOr
-#. SourceLocation:	Source/Afterform/Private/UI/ControlsReference_AF.cpp(147)
-#: Source/Afterform/Private/UI/ControlsReference_AF.cpp(147)
+#. SourceLocation:	Source/Afterform/Private/UI/ControlsReference_AF.cpp(148)
+#: Source/Afterform/Private/UI/ControlsReference_AF.cpp(148)
 msgctxt "AfterformControls,ActionCursorHoldOrTapToKeepItPointAtAnEffectOr"
 msgid "Cursor: hold, or tap to keep it; point at an effect or ability to read it"
 msgstr "Курсор: держите или нажмите, чтобы оставить; наведите на эффект или способность"
 
 #. Key:	ActionPauseMenuPlain
-#. SourceLocation:	Source/Afterform/Private/UI/ControlsReference_AF.cpp(148)
-#: Source/Afterform/Private/UI/ControlsReference_AF.cpp(148)
+#. SourceLocation:	Source/Afterform/Private/UI/ControlsReference_AF.cpp(149)
+#: Source/Afterform/Private/UI/ControlsReference_AF.cpp(149)
 msgctxt "AfterformControls,ActionPauseMenuPlain"
 msgid "Pause menu: settings, controls, main menu"
 msgstr "Меню паузы: настройки, управление, главное меню"
 
 #. Key:	ActionTurnThePagesHereOr15OrTheMouseWheel
-#. SourceLocation:	Source/Afterform/Private/UI/ControlsReference_AF.cpp(149)
-#: Source/Afterform/Private/UI/ControlsReference_AF.cpp(149)
+#. SourceLocation:	Source/Afterform/Private/UI/ControlsReference_AF.cpp(150)
+#: Source/Afterform/Private/UI/ControlsReference_AF.cpp(150)
 msgctxt "AfterformControls,ActionTurnThePagesHereOr15OrTheMouseWheel"
 msgid "Turn the pages here (or 1-5, or the mouse wheel)"
 msgstr "Листайте здесь (или 1-5, или колесо мыши)"
 
 #. Key:	ActionDebugPanelDevelopmentBuildsOnly
-#. SourceLocation:	Source/Afterform/Private/UI/ControlsReference_AF.cpp(151)
-#: Source/Afterform/Private/UI/ControlsReference_AF.cpp(151)
+#. SourceLocation:	Source/Afterform/Private/UI/ControlsReference_AF.cpp(152)
+#: Source/Afterform/Private/UI/ControlsReference_AF.cpp(152)
 msgctxt "AfterformControls,ActionDebugPanelDevelopmentBuildsOnly"
 msgid "Debug panel (development builds only)"
 msgstr "Панель отладки (только в сборках разработки)"
 
 #. Key:	PageGamepad
-#. SourceLocation:	Source/Afterform/Private/UI/ControlsReference_AF.cpp(158)
-#: Source/Afterform/Private/UI/ControlsReference_AF.cpp(158)
+#. SourceLocation:	Source/Afterform/Private/UI/ControlsReference_AF.cpp(159)
+#: Source/Afterform/Private/UI/ControlsReference_AF.cpp(159)
 msgctxt "AfterformControls,PageGamepad"
 msgid "GAMEPAD"
 msgstr "ГЕЙМПАД"
 
 #. Key:	ActionMove
-#. SourceLocation:	Source/Afterform/Private/UI/ControlsReference_AF.cpp(161)
-#: Source/Afterform/Private/UI/ControlsReference_AF.cpp(161)
+#. SourceLocation:	Source/Afterform/Private/UI/ControlsReference_AF.cpp(162)
+#: Source/Afterform/Private/UI/ControlsReference_AF.cpp(162)
 msgctxt "AfterformControls,ActionMove"
 msgid "Move"
 msgstr "Движение"
 
 #. Key:	RoleJumpClimb
-#. SourceLocation:	Source/Afterform/Private/UI/ControlsReference_AF.cpp(163)
-#: Source/Afterform/Private/UI/ControlsReference_AF.cpp(163)
+#. SourceLocation:	Source/Afterform/Private/UI/ControlsReference_AF.cpp(164)
+#: Source/Afterform/Private/UI/ControlsReference_AF.cpp(164)
 msgctxt "AfterformControls,RoleJumpClimb"
 msgid "Jump / climb"
 msgstr "Прыжок / подъём"
 
 #. Key:	ActionDashPad
-#. SourceLocation:	Source/Afterform/Private/UI/ControlsReference_AF.cpp(164)
-#: Source/Afterform/Private/UI/ControlsReference_AF.cpp(164)
+#. SourceLocation:	Source/Afterform/Private/UI/ControlsReference_AF.cpp(165)
+#: Source/Afterform/Private/UI/ControlsReference_AF.cpp(165)
 msgctxt "AfterformControls,ActionDashPad"
 msgid "Dash"
 msgstr "Рывок"
 
 #. Key:	ActionSlidePad
-#. SourceLocation:	Source/Afterform/Private/UI/ControlsReference_AF.cpp(165)
-#: Source/Afterform/Private/UI/ControlsReference_AF.cpp(165)
+#. SourceLocation:	Source/Afterform/Private/UI/ControlsReference_AF.cpp(166)
+#: Source/Afterform/Private/UI/ControlsReference_AF.cpp(166)
 msgctxt "AfterformControls,ActionSlidePad"
 msgid "Slide"
 msgstr "Подкат"
 
 #. Key:	RoleDodge
-#. SourceLocation:	Source/Afterform/Private/UI/ControlsReference_AF.cpp(166)
-#: Source/Afterform/Private/UI/ControlsReference_AF.cpp(166)
+#. SourceLocation:	Source/Afterform/Private/UI/ControlsReference_AF.cpp(167)
+#: Source/Afterform/Private/UI/ControlsReference_AF.cpp(167)
 msgctxt "AfterformControls,RoleDodge"
 msgid "Dodge"
 msgstr "Уклонение"
 
 #. Key:	RoleInteract
-#. SourceLocation:	Source/Afterform/Private/UI/ControlsReference_AF.cpp(175)
-#: Source/Afterform/Private/UI/ControlsReference_AF.cpp(175)
+#. SourceLocation:	Source/Afterform/Private/UI/ControlsReference_AF.cpp(176)
+#: Source/Afterform/Private/UI/ControlsReference_AF.cpp(176)
 msgctxt "AfterformControls,RoleInteract"
 msgid "Interact"
 msgstr "Действие"
 
 #. Key:	ActionPing
-#. SourceLocation:	Source/Afterform/Private/UI/ControlsReference_AF.cpp(176)
-#: Source/Afterform/Private/UI/ControlsReference_AF.cpp(176)
+#. SourceLocation:	Source/Afterform/Private/UI/ControlsReference_AF.cpp(177)
+#: Source/Afterform/Private/UI/ControlsReference_AF.cpp(177)
 msgctxt "AfterformControls,ActionPing"
 msgid "Ping"
 msgstr "Метка"
 
 #. Key:	ActionWalkPad
-#. SourceLocation:	Source/Afterform/Private/UI/ControlsReference_AF.cpp(177)
-#: Source/Afterform/Private/UI/ControlsReference_AF.cpp(177)
+#. SourceLocation:	Source/Afterform/Private/UI/ControlsReference_AF.cpp(178)
+#: Source/Afterform/Private/UI/ControlsReference_AF.cpp(178)
 msgctxt "AfterformControls,ActionWalkPad"
 msgid "Walk mode on / off"
 msgstr "Шагом вкл / выкл"
 
 #. Key:	ActionPausePad
-#. SourceLocation:	Source/Afterform/Private/UI/ControlsReference_AF.cpp(179)
-#: Source/Afterform/Private/UI/ControlsReference_AF.cpp(179)
+#. SourceLocation:	Source/Afterform/Private/UI/ControlsReference_AF.cpp(180)
+#: Source/Afterform/Private/UI/ControlsReference_AF.cpp(180)
 msgctxt "AfterformControls,ActionPausePad"
 msgid "Pause menu"
 msgstr "Меню паузы"
 
 #. Key:	ActionReferencePad
-#. SourceLocation:	Source/Afterform/Private/UI/ControlsReference_AF.cpp(180)
-#: Source/Afterform/Private/UI/ControlsReference_AF.cpp(180)
+#. SourceLocation:	Source/Afterform/Private/UI/ControlsReference_AF.cpp(181)
+#: Source/Afterform/Private/UI/ControlsReference_AF.cpp(181)
 msgctxt "AfterformControls,ActionReferencePad"
 msgid "This controls reference"
 msgstr "Эта справка по управлению"
@@ -11053,1033 +11263,1040 @@ msgid "HOLD"
 msgstr "ЗАЖ"
 
 #. Key:	BuildLabel
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(1768)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(1768)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(1808)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(1808)
 msgctxt "AfterformHUD,BuildLabel"
 msgid "Build {0}"
 msgstr "Билд {0}"
 
 #. Key:	CompassE
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(1801)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(1801)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(1841)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(1841)
 msgctxt "AfterformHUD,CompassE"
 msgid "E"
 msgstr "В"
 
 #. Key:	CompassN
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(1801)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(1801)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(1841)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(1841)
 msgctxt "AfterformHUD,CompassN"
 msgid "N"
 msgstr "С"
 
 #. Key:	CompassNE
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(1801)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(1801)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(1841)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(1841)
 msgctxt "AfterformHUD,CompassNE"
 msgid "NE"
 msgstr "СВ"
 
 #. Key:	CompassSE
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(1801)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(1801)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(1841)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(1841)
 msgctxt "AfterformHUD,CompassSE"
 msgid "SE"
 msgstr "ЮВ"
 
 #. Key:	CompassNW
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(1802)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(1802)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(1842)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(1842)
 msgctxt "AfterformHUD,CompassNW"
 msgid "NW"
 msgstr "СЗ"
 
 #. Key:	CompassS
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(1802)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(1802)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(1842)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(1842)
 msgctxt "AfterformHUD,CompassS"
 msgid "S"
 msgstr "Ю"
 
 #. Key:	CompassSW
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(1802)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(1802)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(1842)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(1842)
 msgctxt "AfterformHUD,CompassSW"
 msgid "SW"
 msgstr "ЮЗ"
 
 #. Key:	CompassW
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(1802)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(1802)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(1842)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(1842)
 msgctxt "AfterformHUD,CompassW"
 msgid "W"
 msgstr "З"
 
 #. Key:	Meters
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(1881)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(1881)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(1921)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(1921)
 msgctxt "AfterformHUD,Meters"
 msgid "{0}m"
 msgstr "{0} м"
 
 #. Key:	DimensionGuardian
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(1985)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(1985)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2025)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2025)
 msgctxt "AfterformHUD,DimensionGuardian"
 msgid "DIMENSION GUARDIAN"
 msgstr "СТРАЖ ИЗМЕРЕНИЯ"
 
 #. Key:	Furnaces
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2022)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2022)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2062)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2062)
 msgctxt "AfterformHUD,Furnaces"
 msgid "FURNACES"
 msgstr "ПЕЧИ"
 
 #. Key:	OverheatedStrikeTheFurnace
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2031)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2031)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2071)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2071)
 msgctxt "AfterformHUD,OverheatedStrikeTheFurnace"
 msgid "OVERHEATED - STRIKE THE FURNACE"
 msgstr "ПЕРЕГРЕВ - БЕЙТЕ ПО ПЕЧИ"
 
 #. Key:	ArmoredEveryStrikeHeatsTheFurnaces
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2035)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2035)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2075)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2075)
 msgctxt "AfterformHUD,ArmoredEveryStrikeHeatsTheFurnaces"
 msgid "ARMORED: EVERY STRIKE HEATS THE FURNACES"
 msgstr "В БРОНЕ: КАЖДЫЙ УДАР ГРЕЕТ ПЕЧИ"
 
 #. Key:	Anchor
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2041)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2041)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2081)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2081)
 msgctxt "AfterformHUD,Anchor"
 msgid "ANCHOR"
 msgstr "ЯКОРЬ"
 
 #. Key:	AnchoredBreak
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2042)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2042)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2082)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2082)
 msgctxt "AfterformHUD,AnchoredBreak"
 msgid "ANCHORED: BREAK {0} {1}S"
 msgstr "ПОД ЯКОРЕМ: РАЗБЕЙТЕ {0} {1} С"
 
 #. Key:	ExposedStrikeBeforeTheChainReForges
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2051)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2051)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2091)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2091)
 msgctxt "AfterformHUD,ExposedStrikeBeforeTheChainReForges"
 msgid "EXPOSED - STRIKE BEFORE THE CHAIN RE-FORGES"
 msgstr "ОТКРЫТ - БЕЙТЕ, ПОКА ЦЕПЬ НЕ ПЕРЕКОВАНА"
 
 #. Key:	ExposedStrikeNow
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2051)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2051)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2091)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2091)
 msgctxt "AfterformHUD,ExposedStrikeNow"
 msgid "EXPOSED - STRIKE NOW"
 msgstr "ОТКРЫТ - БЕЙТЕ СЕЙЧАС"
 
 #. Key:	SignalRed
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2061)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2061)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2101)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2101)
 msgctxt "AfterformHUD,SignalRed"
 msgid "RED: WALK"
 msgstr "КРАСНЫЙ: ШАГОМ"
 
 #. Key:	SignalYellow
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2062)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2062)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2102)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2102)
 msgctxt "AfterformHUD,SignalYellow"
 msgid "YELLOW: LINES"
 msgstr "ЖЁЛТЫЙ: ЛИНИИ"
 
 #. Key:	SignalGreen
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2063)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2063)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2103)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2103)
 msgctxt "AfterformHUD,SignalGreen"
 msgid "GREEN: SPEED"
 msgstr "ЗЕЛЁНЫЙ: СКОРОСТЬ"
 
 #. Key:	SealedCompleteTheSignalCleanly
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2085)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2085)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2125)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2125)
 msgctxt "AfterformHUD,SealedCompleteTheSignalCleanly"
 msgid "SEALED: COMPLETE THE SIGNAL CLEANLY"
 msgstr "ЗАПЕЧАТАН: ПРОЙДИТЕ СИГНАЛ ЧИСТО"
 
 #. Key:	SignalBrokenTheCoreStaysSealed
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2085)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2085)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2125)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2125)
 msgctxt "AfterformHUD,SignalBrokenTheCoreStaysSealed"
 msgid "SIGNAL BROKEN - THE CORE STAYS SEALED"
 msgstr "СИГНАЛ СОРВАН - ЯДРО ОСТАЁТСЯ ЗАПЕЧАТАННЫМ"
 
 #. Key:	AmberDomainARepeatedActionOverloadsItsKe
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2095)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2095)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2135)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2135)
 msgctxt "AfterformHUD,AmberDomainARepeatedActionOverloadsItsKe"
 msgid "AMBER DOMAIN: A REPEATED ACTION OVERLOADS ITS KEY"
 msgstr "ЯНТАРНЫЙ ДОМЕН: ПОВТОР ДЕЙСТВИЯ ПЕРЕГРУЖАЕТ КЛАВИШУ"
 
 #. Key:	AmberCascadeDodgeNow
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2102)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2102)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2142)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2142)
 msgctxt "AfterformHUD,AmberCascadeDodgeNow"
 msgid "AMBER CASCADE - DODGE NOW"
 msgstr "ЯНТАРНЫЙ КАСКАД - УКЛОНЯЙТЕСЬ"
 
 #. Key:	Cascade
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2107)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2107)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2147)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2147)
 msgctxt "AfterformHUD,Cascade"
 msgid "CASCADE"
 msgstr "КАСКАД"
 
 #. Key:	FalseStepsFlickerStandOnSteadyCyan
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2123)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2123)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2163)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2163)
 msgctxt "AfterformHUD,FalseStepsFlickerStandOnSteadyCyan"
 msgid "FALSE STEPS FLICKER - STAND ON STEADY CYAN"
 msgstr "ЛОЖНЫЕ ШАГИ МЕРЦАЮТ - СТОЙТЕ НА РОВНОМ ГОЛУБОМ"
 
 #. Key:	AmberPlatformsMoveFalseStepsFlicker
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2126)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2126)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2166)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2166)
 msgctxt "AfterformHUD,AmberPlatformsMoveFalseStepsFlicker"
 msgid "AMBER PLATFORMS MOVE - FALSE STEPS FLICKER"
 msgstr "ЯНТАРНЫЕ ПЛАТФОРМЫ ДВИЖУТСЯ - ЛОЖНЫЕ ШАГИ МЕРЦАЮТ"
 
 #. Key:	SealedStandAtTheEndOfTheSteadyPath
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2129)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2129)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2169)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2169)
 msgctxt "AfterformHUD,SealedStandAtTheEndOfTheSteadyPath"
 msgid "SEALED: STAND AT THE END OF THE STEADY PATH"
 msgstr "ЗАПЕЧАТАН: ВСТАНЬТЕ В КОНЦЕ РОВНОГО ПУТИ"
 
 #. Key:	ProjectionsFindTheShadowAndTheLitLens
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2148)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2148)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2188)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2188)
 msgctxt "AfterformHUD,ProjectionsFindTheShadowAndTheLitLens"
 msgid "PROJECTIONS: FIND THE SHADOW AND THE LIT LENS"
 msgstr "ПРОЕКЦИИ: НАЙДИТЕ ТЕНЬ И ГОРЯЩУЮ ЛИНЗУ"
 
 #. Key:	ProjectionsPaleWarningsAreFalse
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2148)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2148)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2188)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2188)
 msgctxt "AfterformHUD,ProjectionsPaleWarningsAreFalse"
 msgid "PROJECTIONS: PALE WARNINGS ARE FALSE"
 msgstr "ПРОЕКЦИИ: БЛЕДНЫЕ ПРЕДУПРЕЖДЕНИЯ ЛОЖНЫ"
 
 #. Key:	RuleLine
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2162)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2162)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2202)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2202)
 msgctxt "AfterformHUD,RuleLine"
 msgid "RULE: {0}"
 msgstr "ПРАВИЛО: {0}"
 
 #. Key:	LawSuspendedLine
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2178)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2178)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2218)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2218)
 msgctxt "AfterformHUD,LawSuspendedLine"
 msgid "LAW: {0} (SUSPENDED)"
 msgstr "ЗАКОН: {0} (СНЯТ)"
 
 #. Key:	LawLine
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2179)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2179)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2219)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2219)
 msgctxt "AfterformHUD,LawLine"
 msgid "LAW: {0}"
 msgstr "ЗАКОН: {0}"
 
 #. Key:	VerdictHint
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2185)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2185)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2225)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2225)
 msgctxt "AfterformHUD,VerdictHint"
 msgid "VERDICT: BREAK ONE LAW, KEEP THE OTHER"
 msgstr "ВЕРДИКТ: НАРУШЬТЕ ОДИН ЗАКОН, СОБЛЮДИТЕ ДРУГОЙ"
 
 #. Key:	VitalGwil
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(219)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(219)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(223)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(223)
 msgctxt "AfterformHUD,VitalGwil"
 msgid "Coral Heart"
 msgstr "Коралловое сердце"
 
 #. Key:	ChainWeightPostureRecoversSlowly
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2193)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2193)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2233)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2233)
 msgctxt "AfterformHUD,ChainWeightPostureRecoversSlowly"
 msgid "CHAIN WEIGHT: POSTURE RECOVERS SLOWLY"
 msgstr "ТЯЖЕСТЬ ЦЕПИ: СТОЙКА ВОССТАНАВЛИВАЕТСЯ МЕДЛЕННО"
 
 #. Key:	VitalGarkScar
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(220)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(220)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(224)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(224)
 msgctxt "AfterformHUD,VitalGarkScar"
 msgid "Scarred Heart"
 msgstr "Сердце в шрамах"
 
 #. Key:	PortalMarkLabelMine
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2208)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2208)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2248)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2248)
 msgctxt "AfterformHUD,PortalMarkLabelMine"
 msgid "mine"
 msgstr "моя"
 
 #. Key:	VitalLancerHeart
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(221)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(221)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(225)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(225)
 msgctxt "AfterformHUD,VitalLancerHeart"
 msgid "Dragon Heart"
 msgstr "Драконье сердце"
 
 #. Key:	VitalNemo
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(222)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(222)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(226)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(226)
 msgctxt "AfterformHUD,VitalNemo"
 msgid "Power Core"
 msgstr "Энергоядро"
 
 #. Key:	VitalRiceHeart
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(223)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(223)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(227)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(227)
 msgctxt "AfterformHUD,VitalRiceHeart"
 msgid "Hot Heart"
 msgstr "Раскалённое сердце"
 
 #. Key:	VitalSpiteHeart
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(224)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(224)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(228)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(228)
 msgctxt "AfterformHUD,VitalSpiteHeart"
 msgid "Clockwork Heart"
 msgstr "Заводное сердце"
 
 #. Key:	VitalUmas
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(225)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(225)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(229)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(229)
 msgctxt "AfterformHUD,VitalUmas"
 msgid "Lungs"
 msgstr "Лёгкие"
 
 #. Key:	VitalZartHeart
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(226)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(226)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(230)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(230)
 msgctxt "AfterformHUD,VitalZartHeart"
 msgid "Sealed Heart"
 msgstr "Запечатанное сердце"
 
 #. Key:	VitalCallistoHeart
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(227)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(227)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(231)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(231)
 msgctxt "AfterformHUD,VitalCallistoHeart"
 msgid "Gilded Heart"
 msgstr "Позолоченное сердце"
 
 #. Key:	VitalOkin
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(228)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(228)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(232)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(232)
 msgctxt "AfterformHUD,VitalOkin"
 msgid "Gear Heart"
 msgstr "Шестерёнчатое сердце"
 
 #. Key:	VitalFridaFlame
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(229)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(229)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(233)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(233)
 msgctxt "AfterformHUD,VitalFridaFlame"
 msgid "Inner Flame"
 msgstr "Внутреннее пламя"
 
 #. Key:	VitalHans
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(230)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(230)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(234)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(234)
 msgctxt "AfterformHUD,VitalHans"
 msgid "Knight's Heart"
 msgstr "Сердце рыцаря"
 
-#. Key:	VitalSubtitle
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2448)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2448)
-msgctxt "AfterformHUD,VitalSubtitle"
-msgid "Health"
-msgstr "Здоровье"
+#. Key:	VitalSubtitleNumbers
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2687)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2687)
+msgctxt "AfterformHUD,VitalSubtitleNumbers"
+msgid "Health {0} of {1}"
+msgstr "Здоровье {0} из {1}"
 
-#. Key:	VitalBody
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2449)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2449)
-msgctxt "AfterformHUD,VitalBody"
-msgid "The emblem of this hero's <k>health</>. Below half it <d>beats</>, below a quarter it beats fast and the frame <d>cracks</>. At zero the hero falls: alone the <p>second chance</> may catch it, in co-op the hero becomes a <p>soul</> an ally can restore."
-msgstr "Знак <k>здоровья</> героя. Ниже половины он <d>бьётся</>, ниже четверти бьётся часто, а рамка <d>трескается</>. На нуле герой падает: в одиночку его может спасти <p>второй шанс</>, в кооперативе герой становится <p>душой</>, которую союзник может вернуть."
+#. Key:	VitalBodyEdge
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2688)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2688)
+msgctxt "AfterformHUD,VitalBodyEdge"
+msgid "The emblem of this hero's <k>health</>. The wide arc is health: what is lost darkens from the left, and the number on the edge is the health left; the thin arc under it is <k>posture</>. Below half the emblem <d>beats</>, below a quarter it beats fast and its rim <d>burns red</>. At zero the hero falls: alone the <p>second chance</> may catch it, in co-op the hero becomes a <p>soul</> an ally can restore."
+msgstr "Знак <k>здоровья</> героя. Широкая дуга - здоровье: потерянное темнеет слева, а число на границе - сколько здоровья осталось; тонкая дуга под ней - <k>стойкость</>. Ниже половины знак <d>бьётся</>, ниже четверти бьётся часто, а его обод <d>горит красным</>. На нуле герой падает: в одиночку его может спасти <p>второй шанс</>, в кооперативе герой становится <p>душой</>, которую союзник может вернуть."
 
-#. Key:	ResourceCool
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2506)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2506)
-msgctxt "AfterformHUD,ResourceCool"
-msgid "{0} COOL"
-msgstr "{0} ОСТЫЛ"
+#. Key:	ResourceCoolShort
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2741)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2741)
+msgctxt "AfterformHUD,ResourceCoolShort"
+msgid "COOL"
+msgstr "ОСТЫЛ"
 
-#. Key:	ResourceEmpty
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2506)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2506)
-msgctxt "AfterformHUD,ResourceEmpty"
-msgid "{0} EMPTY"
-msgstr "{0} ПУСТО"
+#. Key:	ResourceEmptyShort
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2741)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2741)
+msgctxt "AfterformHUD,ResourceEmptyShort"
+msgid "EMPTY"
+msgstr "ПУСТО"
 
 #. Key:	Buff
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2595)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2595)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2836)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2836)
 msgctxt "AfterformHUD,Buff"
 msgid "Buff"
 msgstr "Усиление"
 
 #. Key:	Debuff
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2595)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2595)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2836)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2836)
 msgctxt "AfterformHUD,Debuff"
 msgid "Debuff"
 msgstr "Ослабление"
 
 #. Key:	Mode
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2595)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2595)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2836)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2836)
 msgctxt "AfterformHUD,Mode"
 msgid "Mode"
 msgstr "Режим"
 
 #. Key:	SecondsLeft
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2598)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2598)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2839)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2839)
 msgctxt "AfterformHUD,SecondsLeft"
 msgid " - {0} s left"
 msgstr " - осталось {0} с"
 
 #. Key:	Strengthened
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2602)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2602)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2843)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2843)
 msgctxt "AfterformHUD,Strengthened"
 msgid " - strengthened"
 msgstr " - усилено"
 
 #. Key:	TooltipKey
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2689)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2689)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2937)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2937)
 msgctxt "AfterformHUD,TooltipKey"
 msgid "Key {0}"
 msgstr "Клавиша {0}"
 
 #. Key:	CooldownSeconds
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2692)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2692)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2940)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(2940)
 msgctxt "AfterformHUD,CooldownSeconds"
 msgid " - cooldown {0} s"
 msgstr " - перезарядка {0} с"
 
 #. Key:	AwakeningCharge
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2882)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2882)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3130)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3130)
 msgctxt "AfterformHUD,AwakeningCharge"
 msgid "Key {0} - Awakening {1}%"
 msgstr "Клавиша {0} - Пробуждение {1}%"
 
 #. Key:	SoulForm
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2921)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2921)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3169)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3169)
 msgctxt "AfterformHUD,SoulForm"
 msgid "SOUL FORM"
 msgstr "ФОРМА ДУШИ"
 
 #. Key:	ShellMeters
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2939)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2939)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3187)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3187)
 msgctxt "AfterformHUD,ShellMeters"
 msgid "SHELL {0}m"
 msgstr "ОБОЛОЧКА {0} м"
 
 #. Key:	ReturnPercent
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2940)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2940)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3188)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3188)
 msgctxt "AfterformHUD,ReturnPercent"
 msgid "RETURN {0}%"
 msgstr "ВОЗВРАТ {0}%"
 
 #. Key:	ShellLost
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2946)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2946)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3194)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3194)
 msgctxt "AfterformHUD,ShellLost"
 msgid "SHELL LOST"
 msgstr "ОБОЛОЧКА ПОТЕРЯНА"
 
 #. Key:	NoAttacksAllyHoldsFAtYourShell
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2952)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2952)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3200)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3200)
 msgctxt "AfterformHUD,NoAttacksAllyHoldsFAtYourShell"
 msgid "No attacks. Ally holds F at your shell"
 msgstr "Атак нет. Союзник держит F у вашей оболочки,"
 
 #. Key:	ToBringYouBack
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2954)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2954)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3202)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3202)
 msgctxt "AfterformHUD,ToBringYouBack"
 msgid "to bring you back."
 msgstr "чтобы вернуть вас."
 
 #. Key:	Soul
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(2994)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(2994)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3242)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3242)
 msgctxt "AfterformHUD,Soul"
 msgid "SOUL"
 msgstr "ДУША"
 
+#. Key:	ChatSay
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3335)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3335)
+msgctxt "AfterformHUD,ChatSay"
+msgid "SAY"
+msgstr "СКАЗАТЬ"
+
+#. Key:	ChatHint
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3351)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3351)
+msgctxt "AfterformHUD,ChatHint"
+msgid "Enter: send   Esc: close"
+msgstr "Enter: отправить   Esc: закрыть"
+
 #. Key:	Mirror
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3194)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3194)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3548)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3548)
 msgctxt "AfterformHUD,Mirror"
 msgid "Mirror "
 msgstr "Зеркальный "
 
 #. Key:	Open
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3202)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3202)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3556)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3556)
 msgctxt "AfterformHUD,Open"
 msgid "OPEN"
 msgstr "ОТКРЫТ"
 
 #. Key:	Current
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3273)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3273)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3627)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3627)
 msgctxt "AfterformHUD,Current"
 msgid " (current)"
 msgstr " (текущий)"
 
 #. Key:	PressKey
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3277)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3277)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3631)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3631)
 msgctxt "AfterformHUD,PressKey"
 msgid " - press {0}"
 msgstr " - нажмите {0}"
 
 #. Key:	HoldKeyToRestore
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3324)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3324)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3678)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3678)
 msgctxt "AfterformHUD,HoldKeyToRestore"
 msgid "{0} - hold {2} to restore {1}%"
 msgstr "{0} - держите {2}, подъём {1}%"
 
 #. Key:	CardRow
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3387)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3387)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3741)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3741)
 msgctxt "AfterformHUD,CardRow"
 msgid "{0}: {1}"
 msgstr "{0}: {1}"
 
 #. Key:	Weapons
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3390)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3390)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3744)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3744)
 msgctxt "AfterformHUD,Weapons"
 msgid "Weapons"
 msgstr "Оружие"
 
 #. Key:	Resource
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3391)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3391)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3745)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3745)
 msgctxt "AfterformHUD,Resource"
 msgid "Resource"
 msgstr "Ресурс"
 
 #. Key:	Style
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3392)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3392)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3746)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3746)
 msgctxt "AfterformHUD,Style"
 msgid "Style"
 msgstr "Стиль"
 
 #. Key:	Home
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3393)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3393)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3747)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3747)
 msgctxt "AfterformHUD,Home"
 msgid "Home"
 msgstr "Дом"
 
 #. Key:	SoulForm547
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3394)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3394)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3748)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3748)
 msgctxt "AfterformHUD,SoulForm547"
 msgid "Soul Form"
 msgstr "Форма души"
 
 #. Key:	Deeper
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3422)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3422)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3776)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3776)
 msgctxt "AfterformHUD,Deeper"
 msgid "Deeper"
 msgstr "Глубже"
 
 #. Key:	ReturnToTheInterworld
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3422)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3422)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3776)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3776)
 msgctxt "AfterformHUD,ReturnToTheInterworld"
 msgid "Return to the Interworld"
 msgstr "Вернуться в Междумирье"
 
 #. Key:	BackToTheAbyssLabel
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3423)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3423)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3777)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3777)
 msgctxt "AfterformHUD,BackToTheAbyssLabel"
 msgid "Back to the Abyss"
 msgstr "Обратно в Бездну"
 
 #. Key:	PortalPassedLabel
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3424)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3424)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3778)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3778)
 msgctxt "AfterformHUD,PortalPassedLabel"
 msgid "Passed"
 msgstr "Пройден"
 
 #. Key:	UnfinishedAttempt
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3425)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3425)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3779)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3779)
 msgctxt "AfterformHUD,UnfinishedAttempt"
 msgid "Unfinished attempt"
 msgstr "Незаконченная попытка"
 
 #. Key:	HeartOfTheRiftLabel
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3426)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3426)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3780)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3780)
 msgctxt "AfterformHUD,HeartOfTheRiftLabel"
 msgid "Heart of the Rift"
 msgstr "Сердце Разлома"
 
 #. Key:	WorldAndType
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3426)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3426)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3780)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3780)
 msgctxt "AfterformHUD,WorldAndType"
 msgid "{0}: {1}"
 msgstr "{0}: {1}"
 
 #. Key:	BackToTheInterworld
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3447)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3447)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3801)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3801)
 msgctxt "AfterformHUD,BackToTheInterworld"
 msgid "Back to the Interworld"
 msgstr "Назад в Междумирье"
 
 #. Key:	SafeTheAttemptEndsHere
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3448)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3448)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3802)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3802)
 msgctxt "AfterformHUD,SafeTheAttemptEndsHere"
 msgid "Safe: the attempt ends here"
 msgstr "Безопасно: попытка заканчивается здесь"
 
 #. Key:	CardToAbyss
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3453)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3453)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3807)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3807)
 msgctxt "AfterformHUD,CardToAbyss"
 msgid "Back to the Abyss"
 msgstr "Обратно в Бездну"
 
 #. Key:	CardToAbyssChoice
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3454)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3454)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3808)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3808)
 msgctxt "AfterformHUD,CardToAbyssChoice"
 msgid "There: the next portal or the way home"
 msgstr "Там: следующий портал или путь домой"
 
 #. Key:	CardDimension
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3458)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3458)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3812)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3812)
 msgctxt "AfterformHUD,CardDimension"
 msgid "Dimension: {0}"
 msgstr "Измерение: {0}"
 
 #. Key:	CardType
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3462)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3462)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3816)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3816)
 msgctxt "AfterformHUD,CardType"
 msgid "Type: {0}"
 msgstr "Тип: {0}"
 
 #. Key:	CardRisk
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3465)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3465)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3819)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3819)
 msgctxt "AfterformHUD,CardRisk"
 msgid "Risk: {0} of 5"
 msgstr "Риск: {0} из 5"
 
 #. Key:	CardReward
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3466)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3466)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3820)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3820)
 msgctxt "AfterformHUD,CardReward"
 msgid "Reward: {0} of 5"
 msgstr "Награда: {0} из 5"
 
 #. Key:	CardInstability
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3467)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3467)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3821)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3821)
 msgctxt "AfterformHUD,CardInstability"
 msgid "Instability: +{0}"
 msgstr "Нестабильность: +{0}"
 
 #. Key:	ANewSecondChance
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3468)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3468)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3822)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3822)
 msgctxt "AfterformHUD,ANewSecondChance"
 msgid "A new second chance"
 msgstr "Новый второй шанс"
 
 #. Key:	CardHeartWorlds
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3473)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3473)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3827)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3827)
 msgctxt "AfterformHUD,CardHeartWorlds"
 msgid "Eydora, Mnemora, Nar-Kael and the Interworld in one fight"
 msgstr "Эйдора, Мнемора, Нар-Каэль и Междумирье в одном бою"
 
 #. Key:	CardHeartEnd
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3475)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3475)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3829)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3829)
 msgctxt "AfterformHUD,CardHeartEnd"
 msgid "Its fall closes the Rift"
 msgstr "Его падение закроет Разлом"
 
 #. Key:	CardDepth
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3481)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3481)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3835)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3835)
 msgctxt "AfterformHUD,CardDepth"
 msgid "Depth: {0}"
 msgstr "Глубина: {0}"
 
 #. Key:	AJumpFromTheEdgeGivesItUpAQuarterIsKept
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3482)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3482)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3836)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3836)
 msgctxt "AfterformHUD,AJumpFromTheEdgeGivesItUpAQuarterIsKept"
-msgid "A jump from the Edge gives it up: a quarter is kept"
-msgstr "Прыжок с Края отменяет её: остаётся четверть"
+msgid "Opening the Well gives it up: a quarter is kept"
+msgstr "Открыв Колодец, вы откажетесь от неё: останется четверть"
 
 #. Key:	CardWorld
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3486)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3486)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3840)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3840)
 msgctxt "AfterformHUD,CardWorld"
 msgid "World: {0}"
 msgstr "Мир: {0}"
 
 #. Key:	CardRouteComplete
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3497)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3497)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3851)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3851)
 msgctxt "AfterformHUD,CardRouteComplete"
 msgid "The route is complete: the way home is in the middle"
 msgstr "Маршрут пройден: путь домой - в центре"
 
 #. Key:	CardPortalPassed
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3498)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3498)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3852)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3852)
 msgctxt "AfterformHUD,CardPortalPassed"
 msgid "Passed: this way is behind you"
 msgstr "Пройден: этот путь позади"
 
 #. Key:	DamagedItsPromiseCannotBeRead
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3503)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3503)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3857)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3857)
 msgctxt "AfterformHUD,DamagedItsPromiseCannotBeRead"
 msgid "Damaged: its promise cannot be read"
 msgstr "Повреждён: его обещание не прочесть"
 
 #. Key:	HoldKeyToEnter
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3519)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3519)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3873)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3873)
 msgctxt "AfterformHUD,HoldKeyToEnter"
 msgid "Hold {0} to enter"
 msgstr "Держите {0}, чтобы войти"
 
 #. Key:	SealedThisWayDoesNotOpen
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3519)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3519)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3873)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3873)
 msgctxt "AfterformHUD,SealedThisWayDoesNotOpen"
 msgid "Sealed: this way does not open"
 msgstr "Запечатан: этот путь не открывается"
 
 #. Key:	Exit
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3533)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3533)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3887)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3887)
 msgctxt "AfterformHUD,Exit"
 msgid "EXIT"
 msgstr "ВЫХОД"
 
 #. Key:	Portal
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3533)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3533)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3887)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3887)
 msgctxt "AfterformHUD,Portal"
 msgid "PORTAL"
 msgstr "ПОРТАЛ"
 
 #. Key:	GoalDoneTheExitGathers
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3562)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3562)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3916)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3916)
 msgctxt "AfterformHUD,GoalDoneTheExitGathers"
 msgid "Goal done: the exit gathers"
 msgstr "Цель выполнена: выход собирается"
 
 #. Key:	TakeTheWayHome
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3565)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3565)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3919)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3919)
 msgctxt "AfterformHUD,TakeTheWayHome"
 msgid "Take the way home"
 msgstr "Отправиться домой"
 
 #. Key:	TakeTheWayToTheAbyss
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3565)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3565)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3919)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3919)
 msgctxt "AfterformHUD,TakeTheWayToTheAbyss"
 msgid "Take the way back to the Abyss"
 msgstr "Идите обратно в Бездну"
 
 #. Key:	GoalDefeat
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3568)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3568)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3922)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3922)
 msgctxt "AfterformHUD,GoalDefeat"
 msgid "Goal: defeat {0}"
 msgstr "Цель: победить ({0})"
 
 #. Key:	Culmination
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3571)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3571)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3925)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3925)
 msgctxt "AfterformHUD,Culmination"
 msgid "CULMINATION"
 msgstr "КУЛЬМИНАЦИЯ"
 
 #. Key:	DimensionOf
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3571)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3571)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3925)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3925)
 msgctxt "AfterformHUD,DimensionOf"
 msgid "DIMENSION {0} OF {1}"
 msgstr "ИЗМЕРЕНИЕ {0} ИЗ {1}"
 
 #. Key:	HeartHead
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3571)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3571)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3925)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3925)
 msgctxt "AfterformHUD,HeartHead"
 msgid "HEART OF THE RIFT"
 msgstr "СЕРДЦЕ РАЗЛОМА"
 
 #. Key:	WalletLine
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3575)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3575)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3929)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3929)
 msgctxt "AfterformHUD,WalletLine"
 msgid "Echoes {0}  Memories {1}  Sparks {2}"
 msgstr "Отголоски {0}  Воспоминания {1}  Искры {2}"
 
 #. Key:	ScaleOf
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3612)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3612)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3966)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3966)
 msgctxt "AfterformHUD,ScaleOf"
 msgid "{0} of {1}"
 msgstr "{0} из {1}"
 
 #. Key:	TempoTitle
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3612)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3612)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3966)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3966)
 msgctxt "AfterformHUD,TempoTitle"
 msgid "Tempo: {0}"
 msgstr "Темп: {0}"
 
 #. Key:	InstabilityTitle
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3615)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3615)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3969)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(3969)
 msgctxt "AfterformHUD,InstabilityTitle"
 msgid "Instability: {0}"
 msgstr "Нестабильность: {0}"
 
 #. Key:	TreeEnter
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3690)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3690)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(4044)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(4044)
 msgctxt "AfterformHUD,TreeEnter"
 msgid "{0}: look at the Return Tree"
 msgstr "{0}: посмотреть на Древо Возврата"
 
 #. Key:	TreeViewPad
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3691)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3691)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(4045)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(4045)
 msgctxt "AfterformHUD,TreeViewPad"
 msgid "LB RB: another hero   D-pad down / up: the whole tree / closer   hold {0} on a crystal: return it   {0} away from them: leave"
 msgstr "LB RB: другой герой   крестовина вниз / вверх: всё дерево / ближе   держать {0} на кристалле: вернуть   {0} мимо кристаллов: выйти"
 
 #. Key:	TreeViewKeys
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3692)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3692)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(4046)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(4046)
 msgctxt "AfterformHUD,TreeViewKeys"
 msgid "A D: another hero   S / W: the whole tree / closer   hold {0} on a crystal: return it   {0} away from them: leave"
 msgstr "A D: другой герой   S / W: всё дерево / ближе   держать {0} на кристалле: вернуть   {0} мимо кристаллов: выйти"
 
 #. Key:	MoneyEchoes
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3710)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3710)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(4064)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(4064)
 msgctxt "AfterformHUD,MoneyEchoes"
 msgid "{0} Echoes"
 msgstr "{0} Отголосков"
 
 #. Key:	MoneyMemories
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3711)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3711)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(4065)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(4065)
 msgctxt "AfterformHUD,MoneyMemories"
 msgid ", {0} Memories"
 msgstr ", {0} Воспоминаний"
 
 #. Key:	MoneySparks
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3712)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3712)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(4066)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(4066)
 msgctxt "AfterformHUD,MoneySparks"
 msgid ", {0} Sparks"
 msgstr ", {0} Искр"
 
 #. Key:	TreeNodeLine
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3720)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3720)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(4074)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(4074)
 msgctxt "AfterformHUD,TreeNodeLine"
 msgid "{0} - {1}, {2}"
 msgstr "{0} - {1}, {2}"
 
 #. Key:	Returned
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3728)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3728)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(4082)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(4082)
 msgctxt "AfterformHUD,Returned"
 msgid "Returned"
 msgstr "Возвращено"
 
 #. Key:	NotInTheGameYet
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3731)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3731)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(4085)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(4085)
 msgctxt "AfterformHUD,NotInTheGameYet"
 msgid "Not in the game yet"
 msgstr "В игре пока нет"
 
 #. Key:	TreeNeeds
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3736)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3736)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(4090)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(4090)
 msgctxt "AfterformHUD,TreeNeeds"
 msgid "Needs: {0}"
 msgstr "Нужно: {0}"
 
 #. Key:	TreePrice
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3740)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3740)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(4094)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(4094)
 msgctxt "AfterformHUD,TreePrice"
 msgid "Price: {0}"
 msgstr "Цена: {0}"
 
 #. Key:	HoldKeyToReturnIt
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3741)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3741)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(4095)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(4095)
 msgctxt "AfterformHUD,HoldKeyToReturnIt"
 msgid "Hold {0} to return it"
 msgstr "Держите {0}, чтобы вернуть"
 
 #. Key:	NotEnoughInTheBank
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3741)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3741)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(4095)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(4095)
 msgctxt "AfterformHUD,NotEnoughInTheBank"
 msgid "Not enough in the bank"
 msgstr "Не хватает в банке"
 
 #. Key:	TreeBank
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3744)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3744)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(4098)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(4098)
 msgctxt "AfterformHUD,TreeBank"
 msgid "Bank: {0}"
 msgstr "В банке: {0}"
 
 #. Key:	HoldKeyToTakeOnlyOneOfThese
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3803)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3803)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(4157)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(4157)
 msgctxt "AfterformHUD,HoldKeyToTakeOnlyOneOfThese"
 msgid "Hold {0} to take: only one of these"
 msgstr "Держите {0}, чтобы взять: только одну из них"
 
 #. Key:	HoldKeyToTakeTheGift
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3808)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3808)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(4162)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(4162)
 msgctxt "AfterformHUD,HoldKeyToTakeTheGift"
 msgid "A gift: hold {0} to take"
 msgstr "Дар: удерживайте {0}, чтобы взять"
 
 #. Key:	OfferPriceMemories
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3812)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3812)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(4166)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(4166)
 msgctxt "AfterformHUD,OfferPriceMemories"
 msgid "Price: {0} Echoes, {1} Memories"
 msgstr "Цена: {0} Отголосков, {1} Воспоминаний"
 
 #. Key:	OfferPrice
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3813)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3813)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(4167)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(4167)
 msgctxt "AfterformHUD,OfferPrice"
 msgid "Price: {0} Echoes"
 msgstr "Цена: {0} Отголосков"
 
 #. Key:	HoldKeyToBuy
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3815)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3815)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(4169)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(4169)
 msgctxt "AfterformHUD,HoldKeyToBuy"
 msgid "Hold {0} to buy"
 msgstr "Держите {0}, чтобы купить"
 
 #. Key:	NotEnoughCurrency
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3815)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3815)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(4169)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(4169)
 msgctxt "AfterformHUD,NotEnoughCurrency"
 msgid "Not enough currency"
 msgstr "Не хватает валюты"
 
 #. Key:	Focused
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3878)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3878)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(4232)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(4232)
 msgctxt "AfterformHUD,Focused"
 msgid "FOCUSED"
 msgstr "СОСРЕДОТОЧЕН"
 
 #. Key:	WeakPoint
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(3901)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(3901)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(4255)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(4255)
 msgctxt "AfterformHUD,WeakPoint"
 msgid "WEAK POINT"
 msgstr "СЛАБАЯ ТОЧКА"
 
 #. Key:	F2AllControls
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(4042)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(4042)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(4396)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(4396)
 msgctxt "AfterformHUD,F2AllControls"
 msgid "F2|All controls"
 msgstr "F2|Всё управление"
 
 #. Key:	AltCursorPointAtAnIconToReadIt
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(4043)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(4043)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(4397)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(4397)
 msgctxt "AfterformHUD,AltCursorPointAtAnIconToReadIt"
 msgid "Alt|Cursor: point at an icon to read it"
 msgstr "Alt|Курсор: наведите на значок, чтобы прочитать"
 
 #. Key:	15APage
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(541)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(541)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(546)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(546)
 msgctxt "AfterformHUD,15APage"
 msgid "1-5: a page"
 msgstr "1-5: страница"
 
 #. Key:	F2EscClose
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(541)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(541)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(546)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(546)
 msgctxt "AfterformHUD,F2EscClose"
 msgid "F2 / Esc: close"
 msgstr "F2 / Esc: закрыть"
 
 #. Key:	LeftRightOrADPages
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(541)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(541)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(546)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(546)
 msgctxt "AfterformHUD,LeftRightOrADPages"
 msgid "Left / Right or A / D: pages"
 msgstr "Влево / Вправо или A / D: страницы"
-
-#. Key:	CapHOLD
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(59)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(59)
-msgctxt "AfterformHUD,CapHOLD"
-msgid "HOLD"
-msgstr "УДЕРЖ"
 
 #. Key:	CapHold
 #. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(59)
@@ -12087,6 +12304,13 @@ msgstr "УДЕРЖ"
 msgctxt "AfterformHUD,CapHold"
 msgid "Hold"
 msgstr "Удерж."
+
+#. Key:	CapHOLD
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(59)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(59)
+msgctxt "AfterformHUD,CapHOLD"
+msgid "HOLD"
+msgstr "УДЕРЖ"
 
 #. Key:	CapLMB
 #. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(59)
@@ -12145,18 +12369,11 @@ msgid "stick"
 msgstr "стик"
 
 #. Key:	Controls
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(602)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(602)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(607)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(607)
 msgctxt "AfterformHUD,Controls"
 msgid "CONTROLS"
 msgstr "УПРАВЛЕНИЕ"
-
-#. Key:	Paused
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(605)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(605)
-msgctxt "AfterformHUD,Paused"
-msgid "PAUSED"
-msgstr "ПАУЗА"
 
 #. Key:	CapDPad
 #. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(61)
@@ -12192,6 +12409,13 @@ msgstr "вверх"
 msgctxt "AfterformHUD,CapView"
 msgid "View"
 msgstr "Обзор"
+
+#. Key:	Paused
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(610)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(610)
+msgctxt "AfterformHUD,Paused"
+msgid "PAUSED"
+msgstr "ПАУЗА"
 
 #. Key:	CapDDown
 #. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(62)
@@ -12236,15 +12460,15 @@ msgid "Left Shift"
 msgstr "Левый Shift"
 
 #. Key:	CornerKeys
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(709)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(709)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(714)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(714)
 msgctxt "AfterformHUD,CornerKeys"
 msgid "F1 DEBUG    F2 CONTROLS"
 msgstr "F1 ОТЛАДКА    F2 УПРАВЛЕНИЕ"
 
 #. Key:	CornerKeysPad
-#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(709)
-#: Source/Afterform/Private/UI/HUD_AF.cpp(709)
+#. SourceLocation:	Source/Afterform/Private/UI/HUD_AF.cpp(714)
+#: Source/Afterform/Private/UI/HUD_AF.cpp(714)
 msgctxt "AfterformHUD,CornerKeysPad"
 msgid "F1 DEBUG    VIEW CONTROLS"
 msgstr "F1 ОТЛАДКА    VIEW УПРАВЛЕНИЕ"
@@ -12263,47 +12487,12 @@ msgctxt "AfterformMenu,TabControls"
 msgid "Controls"
 msgstr "Управление"
 
-#. Key:	PercentValue
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1088)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(1088)
-msgctxt "AfterformMenu,PercentValue"
-msgid "{0}%"
-msgstr "{0}%"
-
 #. Key:	TabInterface
 #. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(109)
 #: Source/Afterform/Private/UI/Menu_AF.cpp(109)
 msgctxt "AfterformMenu,TabInterface"
 msgid "Interface"
 msgstr "Интерфейс"
-
-#. Key:	Fullscreen
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1098)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(1098)
-msgctxt "AfterformMenu,Fullscreen"
-msgid "Full screen"
-msgstr "Полный экран"
-
-#. Key:	Borderless
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1100)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(1100)
-msgctxt "AfterformMenu,Borderless"
-msgid "Borderless window"
-msgstr "Окно без рамки"
-
-#. Key:	Windowed
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1102)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(1102)
-msgctxt "AfterformMenu,Windowed"
-msgid "Window"
-msgstr "Окно"
-
-#. Key:	ResolutionValue
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1107)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(1107)
-msgctxt "AfterformMenu,ResolutionValue"
-msgid "{0} x {1}"
-msgstr "{0} x {1}"
 
 #. Key:	TabGameplay
 #. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(111)
@@ -12312,76 +12501,6 @@ msgctxt "AfterformMenu,TabGameplay"
 msgid "Gameplay"
 msgstr "Игра"
 
-#. Key:	QualityHigh
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1114)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(1114)
-msgctxt "AfterformMenu,QualityHigh"
-msgid "High"
-msgstr "Высокое"
-
-#. Key:	QualityLow
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1114)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(1114)
-msgctxt "AfterformMenu,QualityLow"
-msgid "Low"
-msgstr "Низкое"
-
-#. Key:	QualityMedium
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1114)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(1114)
-msgctxt "AfterformMenu,QualityMedium"
-msgid "Medium"
-msgstr "Среднее"
-
-#. Key:	QualityCustom
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1115)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(1115)
-msgctxt "AfterformMenu,QualityCustom"
-msgid "Custom"
-msgstr "Своё"
-
-#. Key:	QualityEpic
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1115)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(1115)
-msgctxt "AfterformMenu,QualityEpic"
-msgid "Epic"
-msgstr "Эпическое"
-
-#. Key:	ScaleAuto
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1121)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(1121)
-msgctxt "AfterformMenu,ScaleAuto"
-msgid "By screen"
-msgstr "По экрану"
-
-#. Key:	ScaleFixed
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1121)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(1121)
-msgctxt "AfterformMenu,ScaleFixed"
-msgid "x{0}"
-msgstr "x{0}"
-
-#. Key:	ShakeFull
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1127)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(1127)
-msgctxt "AfterformMenu,ShakeFull"
-msgid "Full"
-msgstr "Полная"
-
-#. Key:	ShakeHalf
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1127)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(1127)
-msgctxt "AfterformMenu,ShakeHalf"
-msgid "Half"
-msgstr "Половина"
-
-#. Key:	ShakeOff
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1127)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(1127)
-msgctxt "AfterformMenu,ShakeOff"
-msgid "Off"
-msgstr "Выкл"
-
 #. Key:	TabAccessibility
 #. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(113)
 #: Source/Afterform/Private/UI/Menu_AF.cpp(113)
@@ -12389,23 +12508,93 @@ msgctxt "AfterformMenu,TabAccessibility"
 msgid "Accessibility"
 msgstr "Доступность"
 
+#. Key:	PercentValue
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1150)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(1150)
+msgctxt "AfterformMenu,PercentValue"
+msgid "{0}%"
+msgstr "{0}%"
+
+#. Key:	Fullscreen
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1160)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(1160)
+msgctxt "AfterformMenu,Fullscreen"
+msgid "Full screen"
+msgstr "Полный экран"
+
+#. Key:	Borderless
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1162)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(1162)
+msgctxt "AfterformMenu,Borderless"
+msgid "Borderless window"
+msgstr "Окно без рамки"
+
+#. Key:	Windowed
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1164)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(1164)
+msgctxt "AfterformMenu,Windowed"
+msgid "Window"
+msgstr "Окно"
+
+#. Key:	ResolutionValue
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1169)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(1169)
+msgctxt "AfterformMenu,ResolutionValue"
+msgid "{0} x {1}"
+msgstr "{0} x {1}"
+
+#. Key:	ScaleAuto
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1189)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(1189)
+msgctxt "AfterformMenu,ScaleAuto"
+msgid "By screen"
+msgstr "По экрану"
+
+#. Key:	ScaleFixed
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1189)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(1189)
+msgctxt "AfterformMenu,ScaleFixed"
+msgid "x{0}"
+msgstr "x{0}"
+
+#. Key:	ShakeFull
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1195)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(1195)
+msgctxt "AfterformMenu,ShakeFull"
+msgid "Full"
+msgstr "Полная"
+
+#. Key:	ShakeHalf
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1195)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(1195)
+msgctxt "AfterformMenu,ShakeHalf"
+msgid "Half"
+msgstr "Половина"
+
+#. Key:	ShakeOff
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1195)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(1195)
+msgctxt "AfterformMenu,ShakeOff"
+msgid "Off"
+msgstr "Выкл"
+
 #. Key:	PromptsAuto
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1141)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(1141)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1209)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(1209)
 msgctxt "AfterformMenu,PromptsAuto"
 msgid "Device used last"
 msgstr "Последнее устройство"
 
 #. Key:	PromptsKeyboard
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1141)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(1141)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1209)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(1209)
 msgctxt "AfterformMenu,PromptsKeyboard"
 msgid "Keyboard and mouse"
 msgstr "Клавиатура и мышь"
 
 #. Key:	PromptsXbox
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1141)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(1141)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(1209)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(1209)
 msgctxt "AfterformMenu,PromptsXbox"
 msgid "Xbox gamepad"
 msgstr "Геймпад Xbox"
@@ -12438,380 +12627,415 @@ msgctxt "AfterformMenu,GraphicsQuality"
 msgid "Quality"
 msgstr "Качество"
 
+#. Key:	ShadowQuality
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(151)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(151)
+msgctxt "AfterformMenu,ShadowQuality"
+msgid "Shadows"
+msgstr "Тени"
+
+#. Key:	EffectsQuality
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(152)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(152)
+msgctxt "AfterformMenu,EffectsQuality"
+msgid "Effects"
+msgstr "Эффекты"
+
+#. Key:	ViewDistance
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(153)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(153)
+msgctxt "AfterformMenu,ViewDistance"
+msgid "View distance"
+msgstr "Дальность прорисовки"
+
+#. Key:	Mist
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(154)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(154)
+msgctxt "AfterformMenu,Mist"
+msgid "Mist under the world"
+msgstr "Туман под миром"
+
 #. Key:	FieldOfView
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(150)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(150)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(155)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(155)
 msgctxt "AfterformMenu,FieldOfView"
 msgid "Field of view"
 msgstr "Поле зрения"
 
 #. Key:	Outline
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(151)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(151)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(156)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(156)
 msgctxt "AfterformMenu,Outline"
 msgid "Outline of objects"
 msgstr "Контур объектов"
 
+#. Key:	KeysAndButtons
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(161)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(161)
+msgctxt "AfterformMenu,KeysAndButtons"
+msgid "Keys and buttons"
+msgstr "Клавиши и кнопки"
+
+#. Key:	KeysAndButtonsDetail
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(162)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(162)
+msgctxt "AfterformMenu,KeysAndButtonsDetail"
+msgid "What every key and gamepad button does"
+msgstr "Что делает каждая клавиша и кнопка геймпада"
+
 #. Key:	Prompts
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(154)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(154)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(164)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(164)
 msgctxt "AfterformMenu,Prompts"
 msgid "Button prompts"
 msgstr "Подсказки кнопок"
 
 #. Key:	PadDeadZone
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(155)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(155)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(165)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(165)
 msgctxt "AfterformMenu,PadDeadZone"
 msgid "Stick dead zone"
 msgstr "Мёртвая зона стиков"
 
 #. Key:	PadLookSpeed
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(156)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(156)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(166)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(166)
 msgctxt "AfterformMenu,PadLookSpeed"
 msgid "Stick camera speed"
 msgstr "Скорость камеры стиком"
 
 #. Key:	PadInvertY
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(157)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(157)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(167)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(167)
 msgctxt "AfterformMenu,PadInvertY"
 msgid "Invert stick up / down"
 msgstr "Инверсия стика вверх / вниз"
 
 #. Key:	Language
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(160)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(160)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(171)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(171)
 msgctxt "AfterformMenu,Language"
 msgid "Language"
 msgstr "Язык"
 
 #. Key:	HudScale
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(161)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(161)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(172)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(172)
 msgctxt "AfterformMenu,HudScale"
 msgid "Interface size"
 msgstr "Размер интерфейса"
 
 #. Key:	DamageNumbers
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(162)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(162)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(173)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(173)
 msgctxt "AfterformMenu,DamageNumbers"
 msgid "Damage numbers"
 msgstr "Числа урона"
 
 #. Key:	SeeThrough
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(165)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(165)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(176)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(176)
 msgctxt "AfterformMenu,SeeThrough"
 msgid "See through walls"
 msgstr "Прозрачные преграды"
 
 #. Key:	HitStop
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(166)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(166)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(177)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(177)
 msgctxt "AfterformMenu,HitStop"
 msgid "Freeze on hit"
 msgstr "Стоп-кадр удара"
 
 #. Key:	CameraShake
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(169)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(169)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(180)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(180)
 msgctxt "AfterformMenu,CameraShake"
 msgid "Camera shake"
 msgstr "Тряска камеры"
 
 #. Key:	Back
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(172)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(172)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(183)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(183)
 msgctxt "AfterformMenu,Back"
 msgid "Back"
 msgstr "Назад"
 
 #. Key:	ChooseProfile
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(182)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(182)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(193)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(193)
 msgctxt "AfterformMenu,ChooseProfile"
 msgid "Choose this profile"
 msgstr "Выбрать этот профиль"
 
 #. Key:	ProfileIsChosen
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(182)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(182)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(193)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(193)
 msgctxt "AfterformMenu,ProfileIsChosen"
 msgid "This profile is chosen"
 msgstr "Этот профиль выбран"
 
 #. Key:	StatEnemies
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(189)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(189)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(200)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(200)
 msgctxt "AfterformMenu,StatEnemies"
 msgid "Enemies defeated"
 msgstr "Врагов побеждено"
 
 #. Key:	StatElites
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(190)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(190)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(201)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(201)
 msgctxt "AfterformMenu,StatElites"
 msgid "Elites defeated"
 msgstr "Элиты побеждено"
 
 #. Key:	StatBosses
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(191)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(191)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(202)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(202)
 msgctxt "AfterformMenu,StatBosses"
 msgid "Bosses defeated"
 msgstr "Боссов побеждено"
 
 #. Key:	StatGuardians
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(192)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(192)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(203)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(203)
 msgctxt "AfterformMenu,StatGuardians"
 msgid "Guardians defeated"
 msgstr "Стражей побеждено"
 
 #. Key:	StatDeaths
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(193)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(193)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(204)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(204)
 msgctxt "AfterformMenu,StatDeaths"
 msgid "Deaths"
 msgstr "Смертей"
 
 #. Key:	StatAttempts
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(194)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(194)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(205)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(205)
 msgctxt "AfterformMenu,StatAttempts"
 msgid "Attempts"
 msgstr "Попыток"
 
 #. Key:	StatReturns
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(195)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(195)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(206)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(206)
 msgctxt "AfterformMenu,StatReturns"
 msgid "Safe returns"
 msgstr "Возвращений живым"
 
 #. Key:	StatDimensions
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(196)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(196)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(207)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(207)
 msgctxt "AfterformMenu,StatDimensions"
 msgid "Dimensions cleared"
 msgstr "Измерений пройдено"
 
 #. Key:	StatPortals
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(197)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(197)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(208)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(208)
 msgctxt "AfterformMenu,StatPortals"
 msgid "Portals passed"
 msgstr "Порталов пройдено"
 
 #. Key:	StatDepth
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(198)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(198)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(209)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(209)
 msgctxt "AfterformMenu,StatDepth"
 msgid "Deepest route"
 msgstr "Самый глубокий путь"
 
 #. Key:	StatArtifacts
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(199)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(199)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(210)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(210)
 msgctxt "AfterformMenu,StatArtifacts"
 msgid "Artifacts taken"
 msgstr "Артефактов взято"
 
 #. Key:	StatEchoes
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(200)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(200)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(211)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(211)
 msgctxt "AfterformMenu,StatEchoes"
 msgid "Echoes earned"
 msgstr "Эхо заработано"
 
 #. Key:	StatTime
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(201)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(201)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(212)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(212)
 msgctxt "AfterformMenu,StatTime"
 msgid "Time played"
 msgstr "Время в игре"
 
 #. Key:	OpenAchievements
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(202)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(202)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(213)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(213)
 msgctxt "AfterformMenu,OpenAchievements"
 msgid "Achievements"
 msgstr "Достижения"
 
 #. Key:	AchievementCount
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(203)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(203)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(214)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(214)
 msgctxt "AfterformMenu,AchievementCount"
 msgid "{0} / {1}"
 msgstr "{0} / {1}"
 
 #. Key:	OpenLeaderboard
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(206)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(206)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(217)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(217)
 msgctxt "AfterformMenu,OpenLeaderboard"
 msgid "Leaderboard"
 msgstr "Таблица лидеров"
 
 #. Key:	RenameProfile
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(207)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(207)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(218)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(218)
 msgctxt "AfterformMenu,RenameProfile"
 msgid "Change the nickname"
 msgstr "Сменить никнейм"
 
 #. Key:	RemoveProfile
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(208)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(208)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(219)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(219)
 msgctxt "AfterformMenu,RemoveProfile"
 msgid "Remove the profile"
 msgstr "Удалить профиль"
 
 #. Key:	Continue
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(225)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(225)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(236)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(236)
 msgctxt "AfterformMenu,Continue"
-msgid "Continue"
-msgstr "Продолжить"
+msgid "Play"
+msgstr "Играть"
 
 #. Key:	ContinueProfile
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(233)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(233)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(244)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(244)
 msgctxt "AfterformMenu,ContinueProfile"
 msgid "Profile: {0}"
 msgstr "Профиль: {0}"
 
 #. Key:	Profiles
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(237)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(237)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(248)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(248)
 msgctxt "AfterformMenu,Profiles"
 msgid "Profiles"
 msgstr "Профили"
 
 #. Key:	Coop
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(238)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(238)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(249)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(249)
 msgctxt "AfterformMenu,Coop"
 msgid "Co-op"
 msgstr "Совместная игра"
 
 #. Key:	Settings
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(239)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(239)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(250)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(250)
 msgctxt "AfterformMenu,Settings"
 msgid "Settings"
 msgstr "Настройки"
 
-#. Key:	Controls
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(240)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(240)
-msgctxt "AfterformMenu,Controls"
-msgid "Controls"
-msgstr "Управление"
-
 #. Key:	Quit
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(241)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(241)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(251)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(251)
 msgctxt "AfterformMenu,Quit"
 msgid "Quit"
 msgstr "Выйти из игры"
 
 #. Key:	Resume
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(246)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(246)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(256)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(256)
 msgctxt "AfterformMenu,Resume"
 msgid "Resume"
 msgstr "Вернуться в игру"
 
 #. Key:	Hosting
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(252)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(252)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(262)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(262)
 msgctxt "AfterformMenu,Hosting"
 msgid "You host this game"
 msgstr "Вы хост этой игры"
 
 #. Key:	HostingDetail
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(253)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(253)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(263)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(263)
 msgctxt "AfterformMenu,HostingDetail"
 msgid "Friends: Co-op - Games nearby, or the address {0}"
 msgstr "Друзьям: Совместная игра - Игры рядом, или адрес {0}"
 
 #. Key:	HostingDetailNoNet
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(254)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(254)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(264)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(264)
 msgctxt "AfterformMenu,HostingDetailNoNet"
 msgid "Friends: Co-op - Games nearby"
 msgstr "Друзьям: Совместная игра - Игры рядом"
 
 #. Key:	InviteFriends
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(260)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(260)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(270)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(270)
 msgctxt "AfterformMenu,InviteFriends"
 msgid "Invite friends (Steam)"
 msgstr "Пригласить друзей (Steam)"
 
 #. Key:	MainMenu
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(264)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(264)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(273)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(273)
 msgctxt "AfterformMenu,MainMenu"
 msgid "Main menu"
 msgstr "Главное меню"
 
 #. Key:	ProfileChosen
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(276)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(276)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(285)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(285)
 msgctxt "AfterformMenu,ProfileChosen"
 msgid "chosen"
 msgstr "выбран"
 
 #. Key:	CreateProfileLine
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(279)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(279)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(288)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(288)
 msgctxt "AfterformMenu,CreateProfileLine"
 msgid "Create a profile"
 msgstr "Создать профиль"
 
 #. Key:	AchievementDone
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(291)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(291)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(300)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(300)
 msgctxt "AfterformMenu,AchievementDone"
 msgid "earned"
 msgstr "получено"
 
 #. Key:	AchievementProgress
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(292)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(292)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(301)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(301)
 msgctxt "AfterformMenu,AchievementProgress"
 msgid "{0} / {1}"
 msgstr "{0} / {1}"
 
 #. Key:	Nickname
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(323)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(323)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(332)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(332)
 msgctxt "AfterformMenu,Nickname"
 msgid "Nickname"
 msgstr "Никнейм"
 
 #. Key:	NicknameDetail
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(325)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(325)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(334)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(334)
 msgctxt "AfterformMenu,NicknameDetail"
 msgid "Other players see this name"
 msgstr "Это имя видят другие игроки"
 
 #. Key:	ApplyNickname
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(329)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(329)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(338)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(338)
 msgctxt "AfterformMenu,ApplyNickname"
 msgid "Save the nickname"
 msgstr "Сохранить никнейм"
 
 #. Key:	CreateProfileOnly
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(329)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(329)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(338)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(338)
 msgctxt "AfterformMenu,CreateProfileOnly"
 msgid "Create the profile"
 msgstr "Создать профиль"
@@ -12831,144 +13055,130 @@ msgid "On"
 msgstr "Вкл"
 
 #. Key:	Host
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(340)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(340)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(349)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(349)
 msgctxt "AfterformMenu,Host"
 msgid "Host a game"
 msgstr "Создать игру"
 
 #. Key:	HostDetailStore
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(342)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(342)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(351)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(351)
 msgctxt "AfterformMenu,HostDetailStore"
 msgid "A Steam lobby: invite friends from the pause menu; nearby players see it too"
 msgstr "Лобби Steam: приглашайте друзей из меню паузы; игроки рядом тоже его видят"
 
 #. Key:	HostDetail
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(343)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(343)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(352)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(352)
 msgctxt "AfterformMenu,HostDetail"
 msgid "Friends see it under Games nearby; by address: {0}"
 msgstr "Друзья видят её в \"Игры рядом\"; по адресу: {0}"
 
 #. Key:	HostDetailNoNet
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(344)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(344)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(353)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(353)
 msgctxt "AfterformMenu,HostDetailNoNet"
 msgid "Friends see it under Games nearby"
 msgstr "Друзья видят её в \"Игры рядом\""
 
 #. Key:	HostLocal
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(349)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(349)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(358)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(358)
 msgctxt "AfterformMenu,HostLocal"
 msgid "Host on this network"
 msgstr "Игра в локальной сети"
 
 #. Key:	Browse
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(354)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(354)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(363)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(363)
 msgctxt "AfterformMenu,Browse"
 msgid "Games nearby"
 msgstr "Игры рядом"
 
 #. Key:	BrowseStore
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(354)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(354)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(363)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(363)
 msgctxt "AfterformMenu,BrowseStore"
 msgid "Find a game"
 msgstr "Найти игру"
 
 #. Key:	BrowseDetailStore
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(355)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(355)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(364)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(364)
 msgctxt "AfterformMenu,BrowseDetailStore"
 msgid "Steam lobbies of your friends and games on this network"
 msgstr "Лобби друзей в Steam и игры в этой сети"
 
 #. Key:	BrowseDetail
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(356)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(356)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(365)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(365)
 msgctxt "AfterformMenu,BrowseDetail"
 msgid "The same network, or a virtual one (Radmin VPN, ZeroTier) over the internet"
 msgstr "Та же сеть или виртуальная (Radmin VPN, ZeroTier) через интернет"
 
 #. Key:	JoinGame
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(358)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(358)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(367)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(367)
 msgctxt "AfterformMenu,JoinGame"
 msgid "Join by address"
 msgstr "Подключиться по адресу"
 
 #. Key:	Rejoin
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(363)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(363)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(372)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(372)
 msgctxt "AfterformMenu,Rejoin"
 msgid "Rejoin the last game"
 msgstr "Вернуться в последнюю игру"
 
 #. Key:	RejoinDetail
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(364)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(364)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(373)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(373)
 msgctxt "AfterformMenu,RejoinDetail"
 msgid "{0}: your hero comes back as it left"
 msgstr "{0}: герой вернётся таким, каким ушёл"
 
 #. Key:	Searching
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(375)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(375)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(384)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(384)
 msgctxt "AfterformMenu,Searching"
 msgid "Looking for games..."
 msgstr "Поиск игр..."
 
 #. Key:	FoundDetail
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(383)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(383)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(392)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(392)
 msgctxt "AfterformMenu,FoundDetail"
 msgid "Players: {0} of {1}   ping {2} ms"
 msgstr "Игроков: {0} из {1}   пинг {2} мс"
 
 #. Key:	FoundDetailLobby
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(383)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(383)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(392)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(392)
 msgctxt "AfterformMenu,FoundDetailLobby"
 msgid "Steam lobby   players: {0} of {1}"
 msgstr "Лобби Steam   игроков: {0} из {1}"
 
 #. Key:	NoGames
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(390)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(390)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(399)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(399)
 msgctxt "AfterformMenu,NoGames"
 msgid "No games found"
 msgstr "Игры не найдены"
 
 #. Key:	NoGamesDetail
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(391)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(391)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(400)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(400)
 msgctxt "AfterformMenu,NoGamesDetail"
 msgid "The host picks Host a game first; a firewall may ask to let the game through"
 msgstr "Сначала хост выбирает \"Создать игру\"; брандмауэр может спросить, пропустить ли игру"
 
 #. Key:	SearchAgain
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(399)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(399)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(408)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(408)
 msgctxt "AfterformMenu,SearchAgain"
 msgid "Search again"
 msgstr "Искать снова"
-
-#. Key:	Address
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(406)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(406)
-msgctxt "AfterformMenu,Address"
-msgid "Host address"
-msgstr "Адрес хоста"
-
-#. Key:	AddressDetailPlain
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(408)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(408)
-msgctxt "AfterformMenu,AddressDetailPlain"
-msgid "The host sees the address on its Co-op page (Host a game); the port is 7777"
-msgstr "Хост видит адрес на своей странице \"Совместная игра\"; порт 7777"
 
 #. Key:	PlayTimeValue
 #. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(41)
@@ -12977,222 +13187,215 @@ msgctxt "AfterformMenu,PlayTimeValue"
 msgid "{0} h {1} min"
 msgstr "{0} ч {1} мин"
 
+#. Key:	Address
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(415)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(415)
+msgctxt "AfterformMenu,Address"
+msgid "Host address"
+msgstr "Адрес хоста"
+
+#. Key:	AddressDetailPlain
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(417)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(417)
+msgctxt "AfterformMenu,AddressDetailPlain"
+msgid "The host sees the address on its Co-op page (Host a game); the port is 7777"
+msgstr "Хост видит адрес на своей странице \"Совместная игра\"; порт 7777"
+
 #. Key:	PasteAddress
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(410)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(410)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(419)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(419)
 msgctxt "AfterformMenu,PasteAddress"
 msgid "Paste the address (Ctrl + V)"
 msgstr "Вставить адрес (Ctrl + V)"
 
 #. Key:	DeleteYes
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(418)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(418)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(427)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(427)
 msgctxt "AfterformMenu,DeleteYes"
 msgid "Remove"
 msgstr "Удалить"
 
 #. Key:	DeleteNo
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(419)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(419)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(428)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(428)
 msgctxt "AfterformMenu,DeleteNo"
 msgid "Keep"
 msgstr "Оставить"
 
 #. Key:	LeaveYes
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(422)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(422)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(431)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(431)
 msgctxt "AfterformMenu,LeaveYes"
 msgid "Leave"
 msgstr "Выйти"
 
 #. Key:	LeaveNo
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(423)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(423)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(432)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(432)
 msgctxt "AfterformMenu,LeaveNo"
 msgid "Stay"
 msgstr "Остаться"
 
 #. Key:	PauseTitle
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(471)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(471)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(480)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(480)
 msgctxt "AfterformMenu,PauseTitle"
 msgid "Pause"
 msgstr "Пауза"
 
 #. Key:	ProfilesTitle
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(473)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(473)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(482)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(482)
 msgctxt "AfterformMenu,ProfilesTitle"
 msgid "Profiles"
 msgstr "Профили"
 
 #. Key:	AchievementsTitle
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(477)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(477)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(486)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(486)
 msgctxt "AfterformMenu,AchievementsTitle"
 msgid "Achievements: {0}"
 msgstr "Достижения: {0}"
 
 #. Key:	LeaderboardTitle
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(479)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(479)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(488)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(488)
 msgctxt "AfterformMenu,LeaderboardTitle"
 msgid "Leaderboard: deepest route"
 msgstr "Таблица лидеров: самый глубокий путь"
 
 #. Key:	NewProfileTitle
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(481)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(481)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(490)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(490)
 msgctxt "AfterformMenu,NewProfileTitle"
 msgid "New profile"
 msgstr "Новый профиль"
 
 #. Key:	RenameTitle
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(481)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(481)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(490)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(490)
 msgctxt "AfterformMenu,RenameTitle"
 msgid "New nickname"
 msgstr "Новый никнейм"
 
 #. Key:	CoopTitle
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(483)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(483)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(492)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(492)
 msgctxt "AfterformMenu,CoopTitle"
 msgid "Co-op"
 msgstr "Совместная игра"
 
 #. Key:	JoinTitle
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(485)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(485)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(494)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(494)
 msgctxt "AfterformMenu,JoinTitle"
 msgid "Join by address"
 msgstr "Подключиться по адресу"
 
 #. Key:	BrowseTitle
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(487)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(487)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(496)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(496)
 msgctxt "AfterformMenu,BrowseTitle"
 msgid "Games nearby"
 msgstr "Игры рядом"
 
 #. Key:	SettingsTitle
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(489)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(489)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(498)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(498)
 msgctxt "AfterformMenu,SettingsTitle"
 msgid "Settings"
 msgstr "Настройки"
 
 #. Key:	DeleteProfileTitle
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(491)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(491)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(500)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(500)
 msgctxt "AfterformMenu,DeleteProfileTitle"
 msgid "Remove the profile {0} for good?"
 msgstr "Удалить профиль {0} навсегда?"
 
 #. Key:	LeaveTitle
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(493)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(493)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(502)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(502)
 msgctxt "AfterformMenu,LeaveTitle"
 msgid "Leave for the main menu?"
 msgstr "Выйти в главное меню?"
 
 #. Key:	ControlsTitle
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(495)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(495)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(504)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(504)
 msgctxt "AfterformMenu,ControlsTitle"
 msgid "Controls"
 msgstr "Управление"
 
 #. Key:	PadHintProfiles
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(508)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(508)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(517)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(517)
 msgctxt "AfterformMenu,PadHintProfiles"
 msgid "A: open   Y: remove   B: back"
 msgstr "A: открыть   Y: удалить   B: назад"
 
 #. Key:	PadHintJoin
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(510)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(510)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(519)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(519)
 msgctxt "AfterformMenu,PadHintJoin"
 msgid "A: join   B: back"
 msgstr "A: подключиться   B: назад"
 
 #. Key:	PadHintSettingsHelp
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(512)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(512)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(521)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(521)
 msgctxt "AfterformMenu,PadHintSettingsHelp"
 msgid "LB RB: tab   up / down: choose   left / right: change   hold LT: what it does   B: back"
 msgstr "LB RB: вкладка   вверх / вниз: выбор   влево / вправо: изменить   зажать LT: что это   B: назад"
 
 #. Key:	PadHintNewProfile
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(514)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(514)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(523)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(523)
 msgctxt "AfterformMenu,PadHintNewProfile"
 msgid "A: confirm   B: back"
 msgstr "A: подтвердить   B: назад"
 
 #. Key:	HintLeave
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(516)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(516)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(525)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(525)
 msgctxt "AfterformMenu,HintLeave"
 msgid "The attempt waits at its last checkpoint: continue it from the Interworld"
 msgstr "Попытка ждёт на последней контрольной точке: продолжите её из Междумирья"
 
 #. Key:	PadHintTitle
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(518)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(518)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(527)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(527)
 msgctxt "AfterformMenu,PadHintTitle"
 msgid "D-pad: choose   A: confirm"
 msgstr "Крестовина: выбор   A: подтвердить"
 
 #. Key:	PadHintControls
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(520)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(520)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(529)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(529)
 msgctxt "AfterformMenu,PadHintControls"
 msgid "D-pad left / right: another group   B: back"
 msgstr "Крестовина влево / вправо: другая группа   B: назад"
 
 #. Key:	PadHintDefault
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(522)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(522)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(531)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(531)
 msgctxt "AfterformMenu,PadHintDefault"
 msgid "A: choose   B: back"
 msgstr "A: выбрать   B: назад"
 
 #. Key:	HintProfiles
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(528)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(528)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(537)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(537)
 msgctxt "AfterformMenu,HintProfiles"
 msgid "Enter: open   Delete or RMB: remove   Esc: back"
 msgstr "Enter: открыть   Delete или ПКМ: удалить   Esc: назад"
 
 #. Key:	HintJoinPaste
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(530)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(530)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(539)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(539)
 msgctxt "AfterformMenu,HintJoinPaste"
 msgid "Digits and dots: address   Ctrl + V: paste   Enter: join   Esc: back"
 msgstr "Цифры и точки: адрес   Ctrl + V: вставить   Enter: подключиться   Esc: назад"
-
-#. Key:	HintBrowse
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(532)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(532)
-msgctxt "AfterformMenu,HintBrowse"
-msgid "W S: choose   Enter: join   Esc: back"
-msgstr "W S: выбор   Enter: подключиться   Esc: назад"
-
-#. Key:	HintSettingsHelp
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(534)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(534)
-msgctxt "AfterformMenu,HintSettingsHelp"
-msgid "Q E: tab   W S: choose   A D: change   hold Alt: what it does   Esc: back"
-msgstr "Q E: вкладка   W S: выбор   A D: изменить   зажать Alt: что это   Esc: назад"
-
-#. Key:	HintNewProfile
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(536)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(536)
-msgctxt "AfterformMenu,HintNewProfile"
-msgid "Type the nickname   Enter: confirm   Esc: back"
-msgstr "Введите никнейм   Enter: подтвердить   Esc: назад"
 
 #. Key:	NoHero
 #. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(54)
@@ -13201,23 +13404,44 @@ msgctxt "AfterformMenu,NoHero"
 msgid "no hero yet"
 msgstr "героя ещё нет"
 
+#. Key:	HintBrowse
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(541)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(541)
+msgctxt "AfterformMenu,HintBrowse"
+msgid "W S: choose   Enter: join   Esc: back"
+msgstr "W S: выбор   Enter: подключиться   Esc: назад"
+
+#. Key:	HintSettingsHelp
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(543)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(543)
+msgctxt "AfterformMenu,HintSettingsHelp"
+msgid "Q E: tab   W S: choose   A D: change   hold Alt: what it does   Esc: back"
+msgstr "Q E: вкладка   W S: выбор   A D: изменить   зажать Alt: что это   Esc: назад"
+
+#. Key:	HintNewProfile
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(545)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(545)
+msgctxt "AfterformMenu,HintNewProfile"
+msgid "Type the nickname   Enter: confirm   Esc: back"
+msgstr "Введите никнейм   Enter: подтвердить   Esc: назад"
+
 #. Key:	HintTitle
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(540)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(540)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(549)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(549)
 msgctxt "AfterformMenu,HintTitle"
 msgid "W S: choose   Enter: confirm"
 msgstr "W S: выбор   Enter: подтвердить"
 
 #. Key:	HintControls
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(542)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(542)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(551)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(551)
 msgctxt "AfterformMenu,HintControls"
 msgid "A D: another group   Esc: back"
 msgstr "A D: другая группа   Esc: назад"
 
 #. Key:	HintMenu
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(544)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(544)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(553)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(553)
 msgctxt "AfterformMenu,HintMenu"
 msgid "W S: choose   Enter: confirm   Esc: back"
 msgstr "W S: выбор   Enter: подтвердить   Esc: назад"
@@ -13229,114 +13453,177 @@ msgctxt "AfterformMenu,ProfileDetail"
 msgid "{0}   {1}   attempts {2}   enemies {3}   depth {4}"
 msgstr "{0}   {1}   попыток {2}   врагов {3}   глубина {4}"
 
+#. Key:	QualityHigh
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(836)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(836)
+msgctxt "AfterformMenu,QualityHigh"
+msgid "High"
+msgstr "Высокое"
+
+#. Key:	QualityLow
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(836)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(836)
+msgctxt "AfterformMenu,QualityLow"
+msgid "Low"
+msgstr "Низкое"
+
+#. Key:	QualityMedium
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(836)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(836)
+msgctxt "AfterformMenu,QualityMedium"
+msgid "Medium"
+msgstr "Среднее"
+
+#. Key:	QualityCustom
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(837)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(837)
+msgctxt "AfterformMenu,QualityCustom"
+msgid "Custom"
+msgstr "Своё"
+
+#. Key:	QualityEpic
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(837)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(837)
+msgctxt "AfterformMenu,QualityEpic"
+msgid "Epic"
+msgstr "Эпическое"
+
 #. Key:	HelpWindowMode
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(890)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(890)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(917)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(917)
 msgctxt "AfterformMenu,HelpWindowMode"
 msgid "How the game takes the screen: the whole screen, a borderless window the size of the screen, or an ordinary window."
 msgstr "Как игра занимает экран: весь экран, окно без рамки во весь экран или обычное окно."
 
 #. Key:	HelpResolution
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(892)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(892)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(919)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(919)
 msgctxt "AfterformMenu,HelpResolution"
 msgid "How many pixels the picture has. More is sharper and heavier for the computer."
 msgstr "Сколько точек в картинке. Больше - чётче, но тяжелее для компьютера."
 
 #. Key:	HelpVSync
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(894)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(894)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(921)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(921)
 msgctxt "AfterformMenu,HelpVSync"
 msgid "Ties the frames to the monitor: the picture never tears, the controls answer a little later."
 msgstr "Привязывает кадры к монитору: картинка не рвётся, управление отвечает чуть позже."
 
 #. Key:	HelpGraphicsQuality
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(896)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(896)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(923)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(923)
 msgctxt "AfterformMenu,HelpGraphicsQuality"
 msgid "Shadows, effects and view distance, all at once. Lower it when the game runs slowly. The picture keeps its full sharpness at every level."
 msgstr "Тени, эффекты и дальность прорисовки разом. Снизьте, если игра идёт медленно. Чёткость картинки остаётся полной на любом уровне."
 
+#. Key:	HelpShadowQuality
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(925)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(925)
+msgctxt "AfterformMenu,HelpShadowQuality"
+msgid "How sharp and how far shadows are drawn. The heaviest part of the picture: lower it first when the game runs slowly."
+msgstr "Насколько чёткие тени и как далеко они рисуются. Самая тяжёлая часть картинки: снижайте её первой, если игра идёт медленно."
+
+#. Key:	HelpEffectsQuality
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(927)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(927)
+msgctxt "AfterformMenu,HelpEffectsQuality"
+msgid "How detailed sparks, flashes and other effects are. Lower it when big fights run slowly."
+msgstr "Насколько подробны искры, вспышки и прочие эффекты. Снижайте, если большие бои идут медленно."
+
+#. Key:	HelpViewDistance
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(929)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(929)
+msgctxt "AfterformMenu,HelpViewDistance"
+msgid "How far small things of the world are drawn. Lower it when wide open places run slowly."
+msgstr "Как далеко рисуются мелкие детали мира. Снижайте, если просторные места идут медленно."
+
+#. Key:	HelpMist
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(931)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(931)
+msgctxt "AfterformMenu,HelpMist"
+msgid "The layers of mist under the islands and the Abyss. Off: the void under the world is plain and the game runs a little faster."
+msgstr "Слои тумана под островами и Бездной. Выкл: пустота под миром ровная, а игра идёт немного быстрее."
+
 #. Key:	HelpFieldOfView
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(898)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(898)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(933)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(933)
 msgctxt "AfterformMenu,HelpFieldOfView"
 msgid "How wide the camera sees, in degrees. Wider shows more around the hero and makes everything smaller."
 msgstr "Насколько широко видит камера, в градусах. Шире - больше видно вокруг героя, а всё вокруг мельче."
 
 #. Key:	HelpOutline
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(900)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(900)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(935)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(935)
 msgctxt "AfterformMenu,HelpOutline"
 msgid "A dark line around heroes, enemies and objects: they stand out from the background."
 msgstr "Тёмная линия вокруг героев, врагов и предметов: они не сливаются с фоном."
 
 #. Key:	HelpPrompts
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(902)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(902)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(937)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(937)
 msgctxt "AfterformMenu,HelpPrompts"
 msgid "Which buttons the hints show: keyboard and mouse, or a gamepad. Auto follows the device used last."
 msgstr "Какие кнопки показывают подсказки: клавиатура и мышь или геймпад. Авто - по устройству, которым пользовались последним."
 
 #. Key:	HelpPadDeadZone
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(904)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(904)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(939)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(939)
 msgctxt "AfterformMenu,HelpPadDeadZone"
 msgid "How far a stick must lean before it counts. Raise it when the hero or the camera drifts on its own."
 msgstr "Насколько нужно отклонить стик, чтобы он сработал. Увеличьте, если герой или камера плывут сами."
 
 #. Key:	HelpPadLookSpeed
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(906)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(906)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(941)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(941)
 msgctxt "AfterformMenu,HelpPadLookSpeed"
 msgid "How fast the right stick turns the camera."
 msgstr "Как быстро правый стик поворачивает камеру."
 
 #. Key:	HelpPadInvertY
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(908)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(908)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(943)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(943)
 msgctxt "AfterformMenu,HelpPadInvertY"
 msgid "On: the stick pushed up looks down, pulled down looks up."
 msgstr "Вкл: стик вверх - взгляд вниз, стик вниз - взгляд вверх."
 
 #. Key:	HelpLanguage
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(910)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(910)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(945)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(945)
 msgctxt "AfterformMenu,HelpLanguage"
 msgid "The language of every text in the game."
 msgstr "Язык всех текстов игры."
 
 #. Key:	HelpHudScale
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(912)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(912)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(947)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(947)
 msgctxt "AfterformMenu,HelpHudScale"
 msgid "The size of the interface and its text. Auto picks it by the height of the screen."
 msgstr "Размер интерфейса и его текста. Авто подбирает его по высоте экрана."
 
 #. Key:	HelpDamageNumbers
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(914)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(914)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(949)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(949)
 msgctxt "AfterformMenu,HelpDamageNumbers"
 msgid "Numbers over enemies that show how much damage your blows deal."
 msgstr "Числа над врагами: сколько урона наносят ваши удары."
 
 #. Key:	HelpSeeThrough
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(916)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(916)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(951)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(951)
 msgctxt "AfterformMenu,HelpSeeThrough"
 msgid "What stands between the camera and the hero thins into a pattern of dots, so the hero stays in sight."
 msgstr "То, что стоит между камерой и героем, редеет в узор из точек, и героя видно."
 
 #. Key:	HelpHitStop
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(918)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(918)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(953)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(953)
 msgctxt "AfterformMenu,HelpHitStop"
 msgid "A blow that lands freezes for a moment and feels heavier. Off: the motion never stops."
 msgstr "Попавший удар замирает на миг и ощущается тяжелее. Выкл: движение не прерывается."
 
 #. Key:	HelpCameraShake
-#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(920)
-#: Source/Afterform/Private/UI/Menu_AF.cpp(920)
+#. SourceLocation:	Source/Afterform/Private/UI/Menu_AF.cpp(955)
+#: Source/Afterform/Private/UI/Menu_AF.cpp(955)
 msgctxt "AfterformMenu,HelpCameraShake"
 msgid "How strongly the camera shakes from hits and heavy blows."
 msgstr "Как сильно камера трясётся от попаданий и тяжёлых ударов."
@@ -14328,334 +14615,166 @@ msgctxt "Afterform,AbyssLanded"
 msgid "Choose your portal"
 msgstr "Выберите портал"
 
-#. Key:	DimensionForge
-#. SourceLocation:	Source/Afterform/Private/World/AbyssGenerator_AF.cpp(531)
-#: Source/Afterform/Private/World/AbyssGenerator_AF.cpp(531)
-msgctxt "Afterform,DimensionForge"
-msgid "Forge of Heavenly Chains"
-msgstr "Кузня Небесных Цепей"
-
-#. Key:	DimensionAmber
-#. SourceLocation:	Source/Afterform/Private/World/AbyssGenerator_AF.cpp(533)
-#: Source/Afterform/Private/World/AbyssGenerator_AF.cpp(533)
-msgctxt "Afterform,DimensionAmber"
-msgid "Amber Metropolis"
-msgstr "Янтарный Метрополис"
-
-#. Key:	DimensionSilicon
-#. SourceLocation:	Source/Afterform/Private/World/AbyssGenerator_AF.cpp(535)
-#: Source/Afterform/Private/World/AbyssGenerator_AF.cpp(535)
-msgctxt "Afterform,DimensionSilicon"
-msgid "Silicon Terraces"
-msgstr "Кремниевые Террасы"
-
-#. Key:	DimensionArchive
-#. SourceLocation:	Source/Afterform/Private/World/AbyssGenerator_AF.cpp(537)
-#: Source/Afterform/Private/World/AbyssGenerator_AF.cpp(537)
-msgctxt "Afterform,DimensionArchive"
-msgid "Archive of the Nameless"
-msgstr "Архив Безымянных"
-
-#. Key:	DimensionEntropy
-#. SourceLocation:	Source/Afterform/Private/World/AbyssGenerator_AF.cpp(539)
-#: Source/Afterform/Private/World/AbyssGenerator_AF.cpp(539)
-msgctxt "Afterform,DimensionEntropy"
-msgid "Entropy Engine"
-msgstr "Двигатель Энтропии"
-
-#. Key:	DimensionRiver
-#. SourceLocation:	Source/Afterform/Private/World/AbyssGenerator_AF.cpp(541)
-#: Source/Afterform/Private/World/AbyssGenerator_AF.cpp(541)
-msgctxt "Afterform,DimensionRiver"
-msgid "River of Captured Faces"
-msgstr "Река Украденных Лиц"
-
-#. Key:	DimensionHeart
-#. SourceLocation:	Source/Afterform/Private/World/AbyssGenerator_AF.cpp(543)
-#: Source/Afterform/Private/World/AbyssGenerator_AF.cpp(543)
-msgctxt "Afterform,DimensionHeart"
-msgid "Heart of the Rift"
-msgstr "Сердце Разлома"
-
-#. Key:	DimensionNone
-#. SourceLocation:	Source/Afterform/Private/World/AbyssGenerator_AF.cpp(545)
-#: Source/Afterform/Private/World/AbyssGenerator_AF.cpp(545)
-msgctxt "Afterform,DimensionNone"
-msgid "not open yet"
-msgstr "ещё не открыто"
-
-#. Key:	WorldMnemora
-#. SourceLocation:	Source/Afterform/Private/World/AbyssGenerator_AF.cpp(559)
-#: Source/Afterform/Private/World/AbyssGenerator_AF.cpp(559)
-msgctxt "Afterform,WorldMnemora"
-msgid "Mnemora"
-msgstr "Мнемора"
-
-#. Key:	WorldNarKael
-#. SourceLocation:	Source/Afterform/Private/World/AbyssGenerator_AF.cpp(561)
-#: Source/Afterform/Private/World/AbyssGenerator_AF.cpp(561)
-msgctxt "Afterform,WorldNarKael"
-msgid "Nar-Kael"
-msgstr "Нар-Каэль"
-
-#. Key:	WorldEydora
-#. SourceLocation:	Source/Afterform/Private/World/AbyssGenerator_AF.cpp(563)
-#: Source/Afterform/Private/World/AbyssGenerator_AF.cpp(563)
-msgctxt "Afterform,WorldEydora"
-msgid "Eydora"
-msgstr "Эйдора"
-
-#. Key:	PortalElite
-#. SourceLocation:	Source/Afterform/Private/World/AbyssGenerator_AF.cpp(572)
-#: Source/Afterform/Private/World/AbyssGenerator_AF.cpp(572)
-msgctxt "Afterform,PortalElite"
-msgid "Elite"
-msgstr "Элита"
-
-#. Key:	PortalMerchant
-#. SourceLocation:	Source/Afterform/Private/World/AbyssGenerator_AF.cpp(574)
-#: Source/Afterform/Private/World/AbyssGenerator_AF.cpp(574)
-msgctxt "Afterform,PortalMerchant"
-msgid "Merchant"
-msgstr "Торговец"
-
-#. Key:	PortalTreasure
-#. SourceLocation:	Source/Afterform/Private/World/AbyssGenerator_AF.cpp(576)
-#: Source/Afterform/Private/World/AbyssGenerator_AF.cpp(576)
-msgctxt "Afterform,PortalTreasure"
-msgid "Treasure"
-msgstr "Сокровище"
-
-#. Key:	PortalEvent
-#. SourceLocation:	Source/Afterform/Private/World/AbyssGenerator_AF.cpp(578)
-#: Source/Afterform/Private/World/AbyssGenerator_AF.cpp(578)
-msgctxt "Afterform,PortalEvent"
-msgid "Event"
-msgstr "Событие"
-
-#. Key:	PortalCursed
-#. SourceLocation:	Source/Afterform/Private/World/AbyssGenerator_AF.cpp(580)
-#: Source/Afterform/Private/World/AbyssGenerator_AF.cpp(580)
-msgctxt "Afterform,PortalCursed"
-msgid "Cursed"
-msgstr "Проклятый"
-
-#. Key:	PortalBroken
-#. SourceLocation:	Source/Afterform/Private/World/AbyssGenerator_AF.cpp(582)
-#: Source/Afterform/Private/World/AbyssGenerator_AF.cpp(582)
-msgctxt "Afterform,PortalBroken"
-msgid "Broken"
-msgstr "Сломанный"
-
-#. Key:	PortalUnstable
-#. SourceLocation:	Source/Afterform/Private/World/AbyssGenerator_AF.cpp(584)
-#: Source/Afterform/Private/World/AbyssGenerator_AF.cpp(584)
-msgctxt "Afterform,PortalUnstable"
-msgid "Unstable"
-msgstr "Нестабильный"
-
-#. Key:	PortalNormal
-#. SourceLocation:	Source/Afterform/Private/World/AbyssGenerator_AF.cpp(586)
-#: Source/Afterform/Private/World/AbyssGenerator_AF.cpp(586)
-msgctxt "Afterform,PortalNormal"
-msgid "Combat"
-msgstr "Бой"
-
-#. Key:	PortalEffectElite
-#. SourceLocation:	Source/Afterform/Private/World/AbyssGenerator_AF.cpp(596)
-#: Source/Afterform/Private/World/AbyssGenerator_AF.cpp(596)
-msgctxt "Afterform,PortalEffectElite"
-msgid "Enemies: health x1.5, blows +25%; richer artifacts"
-msgstr "Враги: здоровье x1,5, удары +25%; артефакты богаче"
-
-#. Key:	PortalEffectMerchant
-#. SourceLocation:	Source/Afterform/Private/World/AbyssGenerator_AF.cpp(598)
-#: Source/Afterform/Private/World/AbyssGenerator_AF.cpp(598)
-msgctxt "Afterform,PortalEffectMerchant"
-msgid "Shop: prices -30%, a fourth artifact"
-msgstr "Лавка: цены -30%, четвёртый артефакт"
-
-#. Key:	PortalEffectTreasure
-#. SourceLocation:	Source/Afterform/Private/World/AbyssGenerator_AF.cpp(600)
-#: Source/Afterform/Private/World/AbyssGenerator_AF.cpp(600)
-msgctxt "Afterform,PortalEffectTreasure"
-msgid "Echoes x1.5, one more artifact to choose"
-msgstr "Отголоски x1,5, ещё один артефакт на выбор"
-
-#. Key:	PortalEffectEvent
-#. SourceLocation:	Source/Afterform/Private/World/AbyssGenerator_AF.cpp(602)
-#: Source/Afterform/Private/World/AbyssGenerator_AF.cpp(602)
-msgctxt "Afterform,PortalEffectEvent"
-msgid "A fallen obelisk: raise it for a gift"
-msgstr "Падший обелиск: поднимите его ради дара"
-
-#. Key:	PortalEffectCursed
-#. SourceLocation:	Source/Afterform/Private/World/AbyssGenerator_AF.cpp(604)
-#: Source/Afterform/Private/World/AbyssGenerator_AF.cpp(604)
-msgctxt "Afterform,PortalEffectCursed"
-msgid "Blood Debt: blows +20%, healing halved; rich reward"
-msgstr "Кровавый долг: удары +20%, лечение вдвое слабее; богатая награда"
-
-#. Key:	PortalEffectUnstable
-#. SourceLocation:	Source/Afterform/Private/World/AbyssGenerator_AF.cpp(606)
-#: Source/Afterform/Private/World/AbyssGenerator_AF.cpp(606)
-msgctxt "Afterform,PortalEffectUnstable"
-msgid "A rule of Nar-Kael holds the whole dimension"
-msgstr "Правило Нар-Каэля держит всё измерение"
-
 #. Key:	PortalStartElite
-#. SourceLocation:	Source/Afterform/Private/World/DimensionGoal_AF.cpp(227)
-#: Source/Afterform/Private/World/DimensionGoal_AF.cpp(227)
+#. SourceLocation:	Source/Afterform/Private/World/DimensionGoal_AF.cpp(229)
+#: Source/Afterform/Private/World/DimensionGoal_AF.cpp(229)
 msgctxt "Afterform,PortalStartElite"
 msgid "Elite portal: the enemies here are stronger, the reward is richer"
 msgstr "Элитный портал: враги здесь сильнее, награда богаче"
 
 #. Key:	PortalStartMerchant
-#. SourceLocation:	Source/Afterform/Private/World/DimensionGoal_AF.cpp(230)
-#: Source/Afterform/Private/World/DimensionGoal_AF.cpp(230)
+#. SourceLocation:	Source/Afterform/Private/World/DimensionGoal_AF.cpp(232)
+#: Source/Afterform/Private/World/DimensionGoal_AF.cpp(232)
 msgctxt "Afterform,PortalStartMerchant"
 msgid "Merchant portal: the shop after the goal sells for less and has a fourth artifact"
 msgstr "Портал торговца: лавка после цели дешевле, в ней четвёртый артефакт"
 
 #. Key:	PortalStartTreasure
-#. SourceLocation:	Source/Afterform/Private/World/DimensionGoal_AF.cpp(233)
-#: Source/Afterform/Private/World/DimensionGoal_AF.cpp(233)
+#. SourceLocation:	Source/Afterform/Private/World/DimensionGoal_AF.cpp(235)
+#: Source/Afterform/Private/World/DimensionGoal_AF.cpp(235)
 msgctxt "Afterform,PortalStartTreasure"
 msgid "Treasure portal: Echoes are worth half again here, the goal gives one more artifact to choose"
 msgstr "Портал сокровищ: Отголоски здесь в полтора раза ценнее, цель даёт ещё один артефакт на выбор"
 
 #. Key:	PortalStartEvent
-#. SourceLocation:	Source/Afterform/Private/World/DimensionGoal_AF.cpp(236)
-#: Source/Afterform/Private/World/DimensionGoal_AF.cpp(236)
+#. SourceLocation:	Source/Afterform/Private/World/DimensionGoal_AF.cpp(238)
+#: Source/Afterform/Private/World/DimensionGoal_AF.cpp(238)
 msgctxt "Afterform,PortalStartEvent"
 msgid "Event portal: a fallen obelisk lies somewhere here. Raise it and it gives a gift"
 msgstr "Портал события: где-то здесь лежит Падший обелиск. Поднимите его - и получите дар"
 
 #. Key:	PortalStartCursed
-#. SourceLocation:	Source/Afterform/Private/World/DimensionGoal_AF.cpp(239)
-#: Source/Afterform/Private/World/DimensionGoal_AF.cpp(239)
+#. SourceLocation:	Source/Afterform/Private/World/DimensionGoal_AF.cpp(241)
+#: Source/Afterform/Private/World/DimensionGoal_AF.cpp(241)
 msgctxt "Afterform,PortalStartCursed"
 msgid "Cursed portal: Blood Debt. Your blows are stronger, healing is weaker, the reward is richer"
 msgstr "Проклятый портал: Кровавый долг. Ваши удары сильнее, лечение слабее, награда богаче"
 
 #. Key:	PortalStartUnstable
-#. SourceLocation:	Source/Afterform/Private/World/DimensionGoal_AF.cpp(251)
-#: Source/Afterform/Private/World/DimensionGoal_AF.cpp(251)
+#. SourceLocation:	Source/Afterform/Private/World/DimensionGoal_AF.cpp(253)
+#: Source/Afterform/Private/World/DimensionGoal_AF.cpp(253)
 msgctxt "Afterform,PortalStartUnstable"
 msgid "Unstable portal: one rule holds this whole dimension: {0}"
 msgstr "Нестабильный портал: одно правило держит всё измерение: {0}"
 
 #. Key:	InstabilityRises
-#. SourceLocation:	Source/Afterform/Private/World/DimensionGoal_AF.cpp(321)
-#: Source/Afterform/Private/World/DimensionGoal_AF.cpp(321)
+#. SourceLocation:	Source/Afterform/Private/World/DimensionGoal_AF.cpp(325)
+#: Source/Afterform/Private/World/DimensionGoal_AF.cpp(325)
 msgctxt "Afterform,InstabilityRises"
 msgid "Instability rises: {0}"
 msgstr "Нестабильность растёт: {0}"
 
 #. Key:	InvasionComes
-#. SourceLocation:	Source/Afterform/Private/World/DimensionGoal_AF.cpp(428)
-#: Source/Afterform/Private/World/DimensionGoal_AF.cpp(428)
+#. SourceLocation:	Source/Afterform/Private/World/DimensionGoal_AF.cpp(432)
+#: Source/Afterform/Private/World/DimensionGoal_AF.cpp(432)
 msgctxt "Afterform,InvasionComes"
 msgid "The route tears: enemies come through"
 msgstr "Маршрут рвётся: враги прорываются"
 
 #. Key:	FinaleDone
-#. SourceLocation:	Source/Afterform/Private/World/DimensionGoal_AF.cpp(463)
-#: Source/Afterform/Private/World/DimensionGoal_AF.cpp(463)
+#. SourceLocation:	Source/Afterform/Private/World/DimensionGoal_AF.cpp(467)
+#: Source/Afterform/Private/World/DimensionGoal_AF.cpp(467)
 msgctxt "Afterform,FinaleDone"
 msgid "The Heart of the Rift is closed: Eydora, Mnemora and Nar-Kael hold again. The way home gathers."
 msgstr "Сердце Разлома закрыто: Эйдора, Мнемора и Нар-Каэль снова держатся. Путь домой собирается."
 
 #. Key:	CulminationDoneAbyss
-#. SourceLocation:	Source/Afterform/Private/World/DimensionGoal_AF.cpp(464)
-#: Source/Afterform/Private/World/DimensionGoal_AF.cpp(464)
+#. SourceLocation:	Source/Afterform/Private/World/DimensionGoal_AF.cpp(468)
+#: Source/Afterform/Private/World/DimensionGoal_AF.cpp(468)
 msgctxt "Afterform,CulminationDoneAbyss"
 msgid "The culmination is over. The way back to the Abyss gathers: from there, home."
 msgstr "Кульминация позади. Собирается путь обратно в Бездну, а оттуда - домой."
 
 #. Key:	GoalDoneAbyss
-#. SourceLocation:	Source/Afterform/Private/World/DimensionGoal_AF.cpp(465)
-#: Source/Afterform/Private/World/DimensionGoal_AF.cpp(465)
+#. SourceLocation:	Source/Afterform/Private/World/DimensionGoal_AF.cpp(469)
+#: Source/Afterform/Private/World/DimensionGoal_AF.cpp(469)
 msgctxt "Afterform,GoalDoneAbyss"
 msgid "The goal is done. The way back to the Abyss gathers."
 msgstr "Цель выполнена. Собирается путь обратно в Бездну."
 
+#. Key:	FinaleWaits
+#. SourceLocation:	Source/Afterform/Private/World/ImmersionEdge_AF.cpp(111)
+#: Source/Afterform/Private/World/ImmersionEdge_AF.cpp(111)
+msgctxt "Afterform,FinaleWaits"
+msgid "The Heart of the Rift is open: its portal stands on the Link of Connection."
+msgstr "Сердце Разлома открыто: его портал стоит на Звене Связи."
+
 #. Key:	BankedLine
-#. SourceLocation:	Source/Afterform/Private/World/ImmersionEdge_AF.cpp(124)
-#: Source/Afterform/Private/World/ImmersionEdge_AF.cpp(124)
+#. SourceLocation:	Source/Afterform/Private/World/ImmersionEdge_AF.cpp(142)
+#: Source/Afterform/Private/World/ImmersionEdge_AF.cpp(142)
 msgctxt "Afterform,BankedLine"
 msgid "Stored: {0} Echoes, {1} Memories, {2} Sparks, {3} Seals"
 msgstr "Сохранено: {0} Отголосков, {1} Воспоминаний, {2} Искр, {3} Печатей"
 
 #. Key:	AttemptFinale
-#. SourceLocation:	Source/Afterform/Private/World/ImmersionEdge_AF.cpp(130)
-#: Source/Afterform/Private/World/ImmersionEdge_AF.cpp(130)
+#. SourceLocation:	Source/Afterform/Private/World/ImmersionEdge_AF.cpp(148)
+#: Source/Afterform/Private/World/ImmersionEdge_AF.cpp(148)
 msgctxt "Afterform,AttemptFinale"
 msgid "The Rift is closed: the three worlds hold together again, and they remember who held them. {0}"
 msgstr "Разлом закрыт: три мира снова держатся вместе и помнят тех, кто их удержал. {0}"
 
 #. Key:	AttemptVictory
-#. SourceLocation:	Source/Afterform/Private/World/ImmersionEdge_AF.cpp(131)
-#: Source/Afterform/Private/World/ImmersionEdge_AF.cpp(131)
+#. SourceLocation:	Source/Afterform/Private/World/ImmersionEdge_AF.cpp(149)
+#: Source/Afterform/Private/World/ImmersionEdge_AF.cpp(149)
 msgctxt "Afterform,AttemptVictory"
 msgid "The culmination is won. {0}"
 msgstr "Кульминация выиграна. {0}"
 
 #. Key:	AttemptReturned
-#. SourceLocation:	Source/Afterform/Private/World/ImmersionEdge_AF.cpp(134)
-#: Source/Afterform/Private/World/ImmersionEdge_AF.cpp(134)
+#. SourceLocation:	Source/Afterform/Private/World/ImmersionEdge_AF.cpp(152)
+#: Source/Afterform/Private/World/ImmersionEdge_AF.cpp(152)
 msgctxt "Afterform,AttemptReturned"
 msgid "You came back from {0} dimensions. {1}"
 msgstr "Вы вернулись, пройдя измерений: {0}. {1}"
 
 #. Key:	AttemptDefeat
-#. SourceLocation:	Source/Afterform/Private/World/ImmersionEdge_AF.cpp(137)
-#: Source/Afterform/Private/World/ImmersionEdge_AF.cpp(137)
+#. SourceLocation:	Source/Afterform/Private/World/ImmersionEdge_AF.cpp(155)
+#: Source/Afterform/Private/World/ImmersionEdge_AF.cpp(155)
 msgctxt "Afterform,AttemptDefeat"
 msgid "The attempt failed at dimension {0}. {1}"
 msgstr "Попытка провалена в измерении {0}. {1}"
 
 #. Key:	AttemptWaits
-#. SourceLocation:	Source/Afterform/Private/World/ImmersionEdge_AF.cpp(152)
-#: Source/Afterform/Private/World/ImmersionEdge_AF.cpp(152)
+#. SourceLocation:	Source/Afterform/Private/World/ImmersionEdge_AF.cpp(170)
+#: Source/Afterform/Private/World/ImmersionEdge_AF.cpp(170)
 msgctxt "Afterform,AttemptWaits"
-msgid "An unfinished attempt waits at the portal. A jump from the Edge gives it up."
-msgstr "У портала ждёт незаконченная попытка. Прыжок с Края отменяет её."
+msgid "An unfinished attempt waits at the portal. Opening the Well gives it up."
+msgstr "У портала ждёт незаконченная попытка. Открыв Колодец, вы откажетесь от неё."
 
 #. Key:	TwoNotes
-#. SourceLocation:	Source/Afterform/Private/World/ImmersionEdge_AF.cpp(156)
-#: Source/Afterform/Private/World/ImmersionEdge_AF.cpp(156)
+#. SourceLocation:	Source/Afterform/Private/World/ImmersionEdge_AF.cpp(174)
+#: Source/Afterform/Private/World/ImmersionEdge_AF.cpp(174)
 msgctxt "Afterform,TwoNotes"
 msgid "{0} {1}"
 msgstr "{0} {1}"
 
+#. Key:	EdgeOpens
+#. SourceLocation:	Source/Afterform/Private/World/ImmersionEdge_AF.cpp(392)
+#: Source/Afterform/Private/World/ImmersionEdge_AF.cpp(392)
+msgctxt "Afterform,EdgeOpens"
+msgid "The seal of the Well gives way."
+msgstr "Печать Колодца поддаётся."
+
 #. Key:	EdgeNotReady
-#. SourceLocation:	Source/Afterform/Private/World/ImmersionEdge_AF.cpp(220)
-#: Source/Afterform/Private/World/ImmersionEdge_AF.cpp(220)
+#. SourceLocation:	Source/Afterform/Private/World/ImmersionEdge_AF.cpp(419)
+#: Source/Afterform/Private/World/ImmersionEdge_AF.cpp(419)
 msgctxt "Afterform,EdgeNotReady"
-msgid "The team is not at the Well yet: {0} of {1}. Everyone stands by the Well, then jump."
-msgstr "Команда ещё не у Колодца: {0} из {1}. Все встают у Колодца, потом прыжок."
+msgid "The seal of the Well is whole: {0} of {1} stand on it. It opens when the whole team does."
+msgstr "Печать Колодца цела: на ней стоят {0} из {1}. Она откроется, когда встанет вся команда."
 
 #. Key:	EdgeAllReady
-#. SourceLocation:	Source/Afterform/Private/World/ImmersionEdge_AF.cpp(238)
-#: Source/Afterform/Private/World/ImmersionEdge_AF.cpp(238)
+#. SourceLocation:	Source/Afterform/Private/World/ImmersionEdge_AF.cpp(437)
+#: Source/Afterform/Private/World/ImmersionEdge_AF.cpp(437)
 msgctxt "Afterform,EdgeAllReady"
-msgid "Everyone is at the Well: jump in to begin the attempt."
-msgstr "Все у Колодца: прыгайте в него, чтобы начать попытку."
+msgid "The whole team stands on the seal of the Well: it is about to open."
+msgstr "Вся команда стоит на печати Колодца: она вот-вот откроется."
 
 #. Key:	EdgeWaiting
-#. SourceLocation:	Source/Afterform/Private/World/ImmersionEdge_AF.cpp(239)
-#: Source/Afterform/Private/World/ImmersionEdge_AF.cpp(239)
+#. SourceLocation:	Source/Afterform/Private/World/ImmersionEdge_AF.cpp(438)
+#: Source/Afterform/Private/World/ImmersionEdge_AF.cpp(438)
 msgctxt "Afterform,EdgeWaiting"
-msgid "At the Well: {0} of {1}. The jump opens when everyone stands here."
-msgstr "У Колодца: {0} из {1}. Прыжок откроется, когда здесь встанут все."
-
-#. Key:	FinaleWaits
-#. SourceLocation:	Source/Afterform/Private/World/ImmersionEdge_AF.cpp(93)
-#: Source/Afterform/Private/World/ImmersionEdge_AF.cpp(93)
-msgctxt "Afterform,FinaleWaits"
-msgid "The Heart of the Rift is open: its portal stands on the Link of Connection."
-msgstr "Сердце Разлома открыто: его портал стоит на Звене Связи."
+msgid "On the seal of the Well: {0} of {1}. It opens when the whole team stands on it."
+msgstr "На печати Колодца: {0} из {1}. Она откроется, когда на неё встанет вся команда."
 
 #. Key:	NodeReturned
 #. SourceLocation:	Source/Afterform/Private/World/Obelisk_AF.cpp(478)

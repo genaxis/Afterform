@@ -1,0 +1,42 @@
+Afterform: folders of the project
+==================================================
+The project lives in D:\Projects\Gamedev\Afterform.
+
+Unreal Editor   The Unreal Engine project and every file that belongs to the editor.
+                    Afterform.uproject   the project file: open the game in the editor with it
+                    Source               C++ code
+                    Content              game assets
+                    Config               project settings
+                    Binaries, Intermediate, Saved, DerivedDataCache
+                                         rebuilt by the engine, never submitted; safe to delete for space
+
+Assets          Art of the game.
+                    Source   files that are edited in their own editors: MagicaVoxel and Qubicle models, Aseprite sprites.
+                             Every sprite and model made for the game lies here as an editable source.
+                    Export   files that are ready to go into the game.
+
+Documents       Documents of the game. Every document exists in two languages, Russian and English:
+                a new document gets its second language at once.
+                    Eng, Rus                      the language
+                    Word, Excel, Text, Markdown   the kind of document inside each language
+                    Afterform_Glossary.xlsx       the one file of both languages: every name in English and Russian
+                Since 2026-11-14 the main GDD is not here but in the Obsidian vault
+                D:\Personal\Artem\Obsidian_Vaults\GDD_Afterform (Markdown, one note per chapter, both languages);
+                Word files are not updated any more (old copies only), the Excel workbooks stay here.
+
+Utilities       Helper code that speeds the work up, helper programs, assistants of every kind:
+                import of models and art, translations, edits of the GDD, saving the backup copy.
+                Paths of the project are written once, in ProjectPaths.py.
+
+Builds          Built games (Afterform_BuildN) and the .zip archive for sending.
+                Only the three newest builds stay here, and only one archive, the newest.
+                Older ones go to the Recycle Bin after a new build.
+
+Temporary       Temporary files and files that have no place yet.
+
+Backups         Old versions of documents and the old prototype. History: leave as is.
+
+Version control
+Perforce keeps Unreal Editor, Assets, Documents, Utilities and Backups; the depot has the same folders as the disk.
+Builds and Temporary are kept on this computer only.
+Perforce sees only the project folder: the workspace WS_Afterform_Main is named in the file .p4config in its root.

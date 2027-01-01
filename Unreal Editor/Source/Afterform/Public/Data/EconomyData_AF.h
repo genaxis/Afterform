@@ -128,6 +128,10 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Afterform|Economy")
 	TArray<FPortalOdds_AF> PortalOdds;
 
+	/** Share of the run's currencies that stays after a defeat (GDD 19.2); Seals always stay. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Afterform|Economy", meta = (ClampMin = "0.0", ClampMax = "1.0"))
+	float DefeatKeeps = 0.25f;
+
 	/** The row of one source (an empty row when the table has none). */
 	const FRewardRow_AF& FindReward(ERewardSource_AF Source) const;
 

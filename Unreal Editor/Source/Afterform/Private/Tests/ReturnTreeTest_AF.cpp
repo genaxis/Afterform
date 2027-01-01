@@ -183,7 +183,7 @@ bool FTreeWait_AF::Update()
 	return false;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FReturnTreeDataTest_AF, "Afterform.ReturnTree.Data",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FReturnTreeDataTest_AF, "Deep.ReturnTree.Data",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
 bool FReturnTreeDataTest_AF::RunTest(const FString& Parameters)
@@ -222,7 +222,7 @@ bool FReturnTreeDataTest_AF::RunTest(const FString& Parameters)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FReturnTreeMapTest_AF, "Afterform.Map.ReturnTree",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FReturnTreeMapTest_AF, "Deep.Map.ReturnTree",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
 bool FReturnTreeMapTest_AF::RunTest(const FString& Parameters)

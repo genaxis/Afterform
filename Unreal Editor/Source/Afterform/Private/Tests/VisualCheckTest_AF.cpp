@@ -32,6 +32,7 @@
 #include "Core/SaveData_AF.h"
 #include "Core/SaveSubsystem_AF.h"
 #include "Core/RunSubsystem_AF.h"
+#include "Data/GameData_AF.h"
 #include "Engine/Engine.h"
 #include "EngineUtils.h"
 #include "Engine/GameViewportClient.h"
@@ -551,6 +552,7 @@ bool FVisualCheckTest_AF::RunTest(const FString& Parameters)
 	MotionShot(TEXT("115_ZartFront"), 0.0f, []() {});
 	MotionShot(TEXT("116_ZartThreeQuarter"), 40.0f, []() {});
 	MotionShot(TEXT("117_ZartThrust"), 80.0f, SwingFor(1.8f, 20.0f, false));
+	MotionShot(TEXT("117b_ZartFinish"), 65.0f, SwingFor(1.8f, 30.0f, false));
 	MotionShot(TEXT("118_ZartSlam"), 60.0f, SwingFor(1.4f, 0.0f, true));
 	MotionShot(TEXT("119_ZartUnroll"), 70.0f, Motion(VoxelClips_AF::SkillUnroll, 1.6f));
 	MotionShot(TEXT("120_ZartSeal"), 45.0f, Motion(VoxelClips_AF::SkillSeal, 1.6f));
@@ -1355,9 +1357,21 @@ bool FVisualInterworldTest_AF::RunTest(const FString& Parameters)
 	ADD_LATENT_AUTOMATION_COMMAND(FVisualStep_AF([LookFrom]() { LookFrom(FVector(-5500.0f, 2500.0f, 1000.0f), FVector(-9500.0f, 0.0f, 300.0f)); }));
 	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(1.0f));
 	ADD_LATENT_AUTOMATION_COMMAND(FGrayShot_AF(TEXT("H05_TrialGround")));
-	ADD_LATENT_AUTOMATION_COMMAND(FVisualStep_AF([LookFrom]() { LookFrom(FVector(0.0f, 10500.0f, 900.0f), FVector(0.0f, 26000.0f, -1500.0f)); }));
+	// The Well and its seal (2026-11-15): dark while nobody stands on it, lit under the hero, then falling away.
+	ADD_LATENT_AUTOMATION_COMMAND(FVisualStep_AF([LookFrom]() { LookFrom(FVector(0.0f, -4300.0f, 2300.0f), FVector(0.0f, 300.0f, -40.0f)); }));
 	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(1.0f));
 	ADD_LATENT_AUTOMATION_COMMAND(FGrayShot_AF(TEXT("H06_ImmersionEdge")));
+	ADD_LATENT_AUTOMATION_COMMAND(FVisualStep_AF([]()
+	{
+		if (AHeroCharacter_AF* Hero = GetHero())
+		{
+			Hero->SetActorLocationAndRotation(FVector(0.0f, -500.0f, 320.0f), FRotator(0.0f, 90.0f, 0.0f), false, nullptr, ETeleportType::TeleportPhysics);
+		}
+	}));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(1.5f));
+	ADD_LATENT_AUTOMATION_COMMAND(FVisualShot_AF(TEXT("H07_SealLit")));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(1.0f));
+	ADD_LATENT_AUTOMATION_COMMAND(FVisualShot_AF(TEXT("H08_SealOpens")));
 	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.3f));
 	ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
 	return true;
@@ -1655,6 +1669,66 @@ bool FVisualResumeTest_AF::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHealthEmblemDataTest_AF, "Afterform.UI.HealthEmblems",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FHealthEmblemDataTest_AF::RunTest(const FString& Parameters)
+{
+	const TArray<const UHeroData_AF*> Heroes = GameData_AF::GetHeroes();
+	TestTrue(TEXT("All existing heroes were loaded"), Heroes.Num() >= 12);
+	for (const UHeroData_AF* Hero : Heroes)
+	{
+		const FHealthEmblem_AF& Emblem = Hero->HealthEmblem;
+		TestFalse(Hero->GetName() + TEXT(" has a configured emblem icon"), Emblem.Icon.IsNone());
+		TestFalse(Hero->GetName() + TEXT(" has a tooltip title"), Emblem.Title.IsEmpty());
+	}
+
+	const UHeroData_AF* Nemo = GameData_AF::FindHero(TEXT("Nemo"));
+	if (TestNotNull(TEXT("Nemo's hero data"), Nemo))
+	{
+		TestTrue(TEXT("Nemo keeps his straight arc cut"), Nemo->HealthEmblem.bStraight);
+		TestEqual(TEXT("Nemo keeps his original tooltip key"), FTextInspector::GetKey(Nemo->HealthEmblem.Title).Get(FString()), FString(TEXT("VitalNemo")));
+
+		const FText Title = Nemo->HealthEmblem.Title;
+		const FString Original = Title.ToString();
+		const FString Russian(TEXT("\u042d\u043d\u0435\u0440\u0433\u043e\u044f\u0434\u0440\u043e"));
+		FTextLocalizationManager& Localization = FTextLocalizationManager::Get();
+		const bool bWasPreviewing = Localization.IsGameLocalizationPreviewEnabled();
+		Localization.EnableGameLocalizationPreview(TEXT("ru"));
+		const double Start = FPlatformTime::Seconds();
+		ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([Title, Russian, Start]()
+		{
+			return Title.ToString() == Russian || FPlatformTime::Seconds() - Start > 10.0;
+		}));
+		const TSharedRef<double> RestoreStart = MakeShared<double>(0.0);
+		ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([this, Title, Russian, bWasPreviewing, RestoreStart]()
+		{
+			TestEqual(TEXT("Nemo's tooltip resolves its Russian translation from the saved asset"), Title.ToString(), Russian);
+			FTextLocalizationManager& Manager = FTextLocalizationManager::Get();
+			if (bWasPreviewing)
+			{
+				Manager.EnableGameLocalizationPreview();
+			}
+			else
+			{
+				Manager.DisableGameLocalizationPreview();
+			}
+			*RestoreStart = FPlatformTime::Seconds();
+			return true;
+		}));
+		ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([Title, Original, RestoreStart]()
+		{
+			return Title.ToString() == Original || FPlatformTime::Seconds() - *RestoreStart > 10.0;
+		}));
+	}
+	const UHeroData_AF* Gwil = GameData_AF::FindHero(TEXT("Gwil"));
+	if (TestNotNull(TEXT("Gwil's hero data"), Gwil))
+	{
+		TestFalse(TEXT("Gwil keeps his slanted arc cut"), Gwil->HealthEmblem.bStraight);
+	}
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FVisualMenuTest_AF, "Shots.Menu",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
@@ -1715,17 +1789,33 @@ bool FVisualMenuTest_AF::RunTest(const FString& Parameters)
 		ADD_LATENT_AUTOMATION_COMMAND(FVisualShot_AF(FString(Prefix) + TEXT("4_Pause")));
 		ADD_LATENT_AUTOMATION_COMMAND(FVisualStep_AF([Menu]()
 		{
-			// The Controls page of the main menu, its first group of keys.
-			Menu(EMenuPage_AF::Title);
-			AHeroCharacter_AF* Hero = GetHero();
-			if (APlayerController_AF* Controller = Hero ? Cast<APlayerController_AF>(Hero->GetController()) : nullptr)
-			{
-				Controller->RunMenuLine(4);
-			}
+			// The key reference of the settings, its first group of keys.
+			Menu(EMenuPage_AF::Controls);
 		}));
 		ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.4f));
 		ADD_LATENT_AUTOMATION_COMMAND(FVisualShot_AF(FString(Prefix) + TEXT("5_Controls")));
-		ADD_LATENT_AUTOMATION_COMMAND(FVisualStep_AF([Menu]() { Menu(EMenuPage_AF::None); }));
+		// The Controls tab of the settings: its sliders stand beside their names (owner, 2026-11-16).
+		ADD_LATENT_AUTOMATION_COMMAND(FVisualStep_AF([Menu]()
+		{
+			Menu(EMenuPage_AF::Settings);
+			AHeroCharacter_AF* Hero = GetHero();
+			if (APlayerController_AF* Controller = Hero ? Cast<APlayerController_AF>(Hero->GetController()) : nullptr)
+			{
+				Controller->GetMenu().SetTab(1, Controller);
+			}
+		}));
+		ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.4f));
+		ADD_LATENT_AUTOMATION_COMMAND(FVisualShot_AF(FString(Prefix) + TEXT("6_Sliders")));
+		// Back to the first tab, so the next pass shows the Graphics tab (a long list: its scroll bar).
+		ADD_LATENT_AUTOMATION_COMMAND(FVisualStep_AF([Menu]()
+		{
+			AHeroCharacter_AF* Hero = GetHero();
+			if (APlayerController_AF* Controller = Hero ? Cast<APlayerController_AF>(Hero->GetController()) : nullptr)
+			{
+				Controller->GetMenu().SetTab(0, Controller);
+			}
+			Menu(EMenuPage_AF::None);
+		}));
 	};
 
 	// Three saves, so the list and Continue have something to show.
@@ -1751,10 +1841,14 @@ bool FVisualMenuTest_AF::RunTest(const FString& Parameters)
 	ADD_LATENT_AUTOMATION_COMMAND(FStartPIECommand(false));
 	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(2.0f));
 	int32 Shot = 1;
+	// Each hero at another health, so the number of health is seen riding the edge at many places of the arc.
+	static const float Fractions[] = { 1.0f, 0.75f, 0.45f, 0.2f, 0.04f, 0.92f };
+	int32 HeroIndex = 0;
 	for (const TCHAR* Hero : { TEXT("Hans"), TEXT("Gwil"), TEXT("Nemo"), TEXT("Callisto"), TEXT("Rice"), TEXT("Frida") })
 	{
 		const FString Name = Hero;
-		ADD_LATENT_AUTOMATION_COMMAND(FVisualStep_AF([Name]()
+		const float Fraction = Fractions[HeroIndex++];
+		ADD_LATENT_AUTOMATION_COMMAND(FVisualStep_AF([this, Name, Fraction]()
 		{
 			AHeroCharacter_AF* Current = GetHero();
 			UWorld* World = GetPlayWorld();
@@ -1765,10 +1859,16 @@ bool FVisualMenuTest_AF::RunTest(const FString& Parameters)
 			{
 				Current = GameMode->SwitchHero(Current, HeroClass, true);
 			}
-			// A little damage, so the shards show a lost part and the emblem its warning beat.
-			if (Current && Current->GetAbilitySystemComponent())
+			if (!TestNotNull(Name + TEXT(" pawn for the screenshot"), Current)
+				|| !TestTrue(Name + TEXT(" is the active hero"), HeroClass && Current->IsA(HeroClass)))
 			{
-				Current->GetAbilitySystemComponent()->SetNumericAttributeBase(UHealthSet_AF::GetHealthAttribute(), Current->GetMaxHealth() * 0.45f);
+				return;
+			}
+			if (UAbilitySystemComponent_AF* AbilitySystem = Current->GetELAbilitySystem())
+			{
+				// The arena's enemies must not kill the low-health hero between applying the fraction and taking the shot.
+				AbilitySystem->ApplyTimedTags(FGameplayTagContainer(GameplayTags_AF::StateInvulnerable), 3.0f);
+				AbilitySystem->SetNumericAttributeBase(UHealthSet_AF::GetHealthAttribute(), Current->GetMaxHealth() * Fraction);
 			}
 		}));
 		ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(1.0f));

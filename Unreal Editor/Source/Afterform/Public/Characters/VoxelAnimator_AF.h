@@ -205,13 +205,15 @@ namespace VoxelClips_AF
 	AFTERFORM_API extern const FName SkillDeploy;
 	AFTERFORM_API extern const FName SkillDrone;
 
-	/** Commander (Callisto): pointing out the target, planting the banner, giving an order. Staff (Zart): the carpet, the seal, the cancel. */
+	/** Commander (Callisto): pointing out the target, planting the banner, giving an order. Staff (Zart): former prototype motions and the new refill and small anomalies. */
 	AFTERFORM_API extern const FName SkillPoint;
 	AFTERFORM_API extern const FName SkillBanner;
 	AFTERFORM_API extern const FName SkillOrder;
 	AFTERFORM_API extern const FName SkillUnroll;
 	AFTERFORM_API extern const FName SkillSeal;
 	AFTERFORM_API extern const FName SkillCancel;
+	AFTERFORM_API extern const FName SkillRefill;
+	AFTERFORM_API extern const FName SkillSmallAnomalies;
 
 	/** Mech arm (Okin): the dash, the arm raised, Rift Palm. Censer (Frida): the toll of the bell, the veil, taking in the effects. */
 	AFTERFORM_API extern const FName SkillCharge;
@@ -328,6 +330,9 @@ protected:
 	 * Used for reactions, so a flinch works over walking, attacking or standing alike.
 	 */
 	void AddClipDelta(const UAnimSequence* Clip, float Time, float Weight, const TArray<bool>* Mask, TArray<FTransform>& InOut) const;
+
+	/** Adds breathing and a slow look around to a held resting pose of the Interworld (HubSit, HubKneel, HubLean, HubWatch). */
+	void AddRestingLife(TArray<FTransform>& OutLocal) const;
 
 	/** Falls faster than this (cm/s, downward) end with a landing crouch. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Animation", meta = (ClampMin = "0"))

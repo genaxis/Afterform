@@ -7,6 +7,7 @@
 #include "Characters/HeroCharacter_AF.h"
 #include "Core/GameplayTags_AF.h"
 #include "Core/PlayerState_AF.h"
+#include "Data/ArtifactData_AF.h"
 #include "Data/EconomyData_AF.h"
 #include "Data/GameData_AF.h"
 #include "Engine/World.h"
@@ -15,34 +16,22 @@
 #include "World/AbyssTypes_AF.h"
 #include "World/FridaGear_AF.h"
 
-const TArray<EArtifact_AF>& Artifacts_AF::GetAll()
+TArray<EArtifact_AF> Artifacts_AF::GetAll()
 {
-	static const TArray<EArtifact_AF> All = { EArtifact_AF::ExecutionShard, EArtifact_AF::BrokenHalo, EArtifact_AF::VesselOfEchoes, EArtifact_AF::TornCrown,
-		EArtifact_AF::MarkOfFinalStrike, EArtifact_AF::WeakPointSeal, EArtifact_AF::AshOfFirstReturn };
+	TArray<EArtifact_AF> All;
+	for (const FArtifactInfo_AF& Info : GameData_AF::GetArtifacts()->Artifacts)
+	{
+		if (Info.Artifact != EArtifact_AF::None)
+		{
+			All.AddUnique(Info.Artifact);
+		}
+	}
 	return All;
 }
 
 const FArtifactInfo_AF& Artifacts_AF::GetInfo(EArtifact_AF Artifact)
 {
-	static const TMap<EArtifact_AF, FArtifactInfo_AF> Infos = {
-		{ EArtifact_AF::ExecutionShard, { NSLOCTEXT("Afterform", "ArtExecution", "Execution Shard"), NSLOCTEXT("Afterform", "FamAttack", "Attack"),
-			NSLOCTEXT("Afterform", "ArtExecutionText", "Killing an elite releases a short damage wave"), ERarity_AF::Rare, 310, 1 } },
-		{ EArtifact_AF::BrokenHalo, { NSLOCTEXT("Afterform", "ArtHalo", "Broken Halo"), NSLOCTEXT("Afterform", "FamDefense", "Defense"),
-			NSLOCTEXT("Afterform", "ArtHaloText", "The first lethal hit in a dimension leaves you at 1 health, shaken"), ERarity_AF::Rare, 310, 1 } },
-		{ EArtifact_AF::VesselOfEchoes, { NSLOCTEXT("Afterform", "ArtVessel", "Vessel of Echoes"), NSLOCTEXT("Afterform", "FamResource", "Resource"),
-			NSLOCTEXT("Afterform", "ArtVesselText", "Resource gained over the maximum turns into Awakening charge"), ERarity_AF::Common, 120, 0 } },
-		{ EArtifact_AF::TornCrown, { NSLOCTEXT("Afterform", "ArtCrown", "Torn Crown"), NSLOCTEXT("Afterform", "FamCursed", "Cursed"),
-			NSLOCTEXT("Afterform", "ArtCrownText", "+25% damage to elites, but elites attack 30% more often"), ERarity_AF::Cursed, 155, 0 } },
-		{ EArtifact_AF::MarkOfFinalStrike, { NSLOCTEXT("Afterform", "ArtMark", "Mark of the Final Strike"), NSLOCTEXT("Afterform", "FamAttack2", "Attack"),
-			NSLOCTEXT("Afterform", "ArtMarkText", "Finishing an enemy restores 10% of your resource"), ERarity_AF::Uncommon, 190, 0 } },
-		{ EArtifact_AF::WeakPointSeal, { NSLOCTEXT("Afterform", "ArtSeal", "Weak-Point Seal"), NSLOCTEXT("Afterform", "FamAttack3", "Attack"),
-			NSLOCTEXT("Afterform", "ArtSealText", "The first strike on a marked target deals +50% posture damage"), ERarity_AF::Uncommon, 190, 0 } },
-		{ EArtifact_AF::AshOfFirstReturn, { NSLOCTEXT("Afterform", "ArtAsh", "Ash of the First Return"), NSLOCTEXT("Afterform", "FamDefense2", "Defense"),
-			NSLOCTEXT("Afterform", "ArtAshText", "After the second chance nothing can stun you for 6 seconds"), ERarity_AF::Uncommon, 190, 0 } },
-	};
-	static const FArtifactInfo_AF Nothing;
-	const FArtifactInfo_AF* Found = Infos.Find(Artifact);
-	return Found ? *Found : Nothing;
+	return GameData_AF::GetArtifacts()->Find(Artifact);
 }
 
 FText Artifacts_AF::GetRarityName(ERarity_AF Rarity)
@@ -242,6 +231,9 @@ void Artifacts_AF::ReleaseExecutionWave(AHeroCharacter_AF* Hero, const FVector& 
 	{
 		return;
 	}
+	const UArtifactData_AF* Data = GameData_AF::GetArtifacts();
+	const float WaveRadius = Data->WaveRadius;
+	const float WaveDamage = Data->WaveDamage;
 	AFridaPulse_AF::Play(Hero, Location, WaveRadius);
 	for (TActorIterator<AEnemyCharacter_AF> It(Hero->GetWorld()); It; ++It)
 	{

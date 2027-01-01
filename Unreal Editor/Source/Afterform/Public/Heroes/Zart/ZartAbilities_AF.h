@@ -3,52 +3,52 @@
 #include "CoreMinimal.h"
 #include "AbilitySystem/Abilities/AbilityBlock_AF.h"
 #include "AbilitySystem/Abilities/AbilityMelee_AF.h"
-#include "AbilitySystem/Abilities/AbilityMovement_AF.h"
+#include "AbilitySystem/Abilities/AbilityRanged_AF.h"
 #include "ZartAbilities_AF.generated.h"
 
-/**
- * Zart (GDD 12.4, 13.16, 18.17): the anomaly caretaker who switches dangers off instead of outfighting them. Weapons: the
- * pole Nori, the backpack Musta. Resource: Stability (0-5 charges).
- */
+/** Zart's staff attacks, anomaly shot and enhancement input (GDD 12.10). */
 
-/** LMB - Nori: Stabilization Staff (RT_ZART_A01): three strikes of the pole; the third stabilizes the enemies it hits for 4 s. */
+/** LMB - Musta: three staff strikes. */
 UCLASS()
-class AFTERFORM_API UAbilityZartNori_AF : public UAbilityMeleeCombo_AF
+class AFTERFORM_API UAbilityZartMusta_AF : public UAbilityMeleeCombo_AF
 {
 	GENERATED_BODY()
 
 public:
-	UAbilityZartNori_AF();
-
-protected:
-	virtual void OnStrikeImpact(const FMeleeStep_AF& Step) override;
-
-	/** Seconds an enemy stays stabilized. */
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Afterform|Zart", meta = (ClampMin = "0.5"))
-	float StabilizeSeconds = 4.0f;
+	UAbilityZartMusta_AF();
 };
 
-/**
- * Hold LMB - the slam: Nori on the ground all around (6 m, strong against posture). It takes every negative effect off
- * Zart and his allies within 9 m; each one taken gives a charge (RT_ZART_E01 "Stored Stability").
- */
+/** Hold LMB - fires one charged anomaly. */
 UCLASS()
-class AFTERFORM_API UAbilityZartSlam_AF : public UAbilityHeavyAttack_AF
+class AFTERFORM_API UAbilityZartAnomaly_AF : public UAbilityRangedBase_AF
 {
 	GENERATED_BODY()
 
 public:
-	UAbilityZartSlam_AF();
+	UAbilityZartAnomaly_AF();
+
+	virtual void ActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo, const FGameplayEventData* TriggerEventData) override;
+	virtual FText GetFailureHint() const override;
 
 protected:
-	virtual void OnStrikeImpact(const FMeleeStep_AF& Step) override;
+	/** Ordinary anomaly flight and impact. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Afterform|Zart")
+	FShotParameters_AF Shot;
 
-	/** How far the cleansing reaches (cm). */
+	/** Larger anomaly after enhanced Charge Replenishment. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Afterform|Zart")
+	FShotParameters_AF EnhancedShot;
+
+	/** Short recovery after releasing an anomaly. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Afterform|Zart", meta = (ClampMin = "0"))
-	float CleanseRadius = 900.0f;
+	float RecoveryTime = 0.45f;
+
+	/** Ends after the release motion. */
+	UFUNCTION()
+	void OnRecovered();
 };
 
-/** RMB: guard with the pole. */
+/** RMB - staff guard. */
 UCLASS()
 class AFTERFORM_API UAbilityZartGuard_AF : public UAbilityBlock_AF
 {
@@ -58,44 +58,19 @@ public:
 	UAbilityZartGuard_AF();
 };
 
-/** E - Step Between Errors (RT_ZART_M01): a dodge across the edge of a hazard zone or a seal gives a brief shield. */
+/** Side mouse button / LB: holds the modifier of Zart's enhanced skills. */
 UCLASS()
-class AFTERFORM_API UAbilityZartDodge_AF : public UAbilityDodge_AF
+class AFTERFORM_API UAbilityZartEnhance_AF : public UGameplayAbility_AF
 {
 	GENERATED_BODY()
 
 public:
-	UAbilityZartDodge_AF();
+	UAbilityZartEnhance_AF();
 
 	virtual void ActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo, const FGameplayEventData* TriggerEventData) override;
 
 protected:
-	/** Seconds of the shield. */
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Afterform|Zart", meta = (ClampMin = "0"))
-	float ShieldSeconds = 2.0f;
-};
-
-/** Stability (passive, prototype rule): every 4th hit of Nori gives a charge, so he has it where no anomaly is around. */
-UCLASS()
-class AFTERFORM_API UAbilityZartStability_AF : public UGameplayAbility_AF
-{
-	GENERATED_BODY()
-
-public:
-	UAbilityZartStability_AF();
-
-	virtual void ActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo, const FGameplayEventData* TriggerEventData) override;
-
-protected:
-	/** A hit of Zart landed. */
+	/** Clears the modifier on input release. */
 	UFUNCTION()
-	void OnHitConfirmed(FGameplayEventData Payload);
-
-	/** Hits needed for a charge. */
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Afterform|Zart", meta = (ClampMin = "1"))
-	int32 HitsPerCharge = 4;
-
-private:
-	/** Hits counted toward the next charge. */
-	int32 Hits = 0;
+	void OnReleased(float TimeHeld);
 };

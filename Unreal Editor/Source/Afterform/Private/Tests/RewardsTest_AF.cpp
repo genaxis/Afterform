@@ -313,7 +313,7 @@ bool FRewardsTest_AF::RunTest(const FString& Parameters)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FArtifactRulesTest_AF, "Afterform.Map.ArtifactRules",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FArtifactRulesTest_AF, "Deep.Map.ArtifactRules",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
 bool FArtifactRulesTest_AF::RunTest(const FString& Parameters)

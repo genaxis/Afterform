@@ -28,7 +28,7 @@ enum class EMenuPage_AF : uint8
 	/** Games found on the local network and in the store's lobbies. */
 	Browse,
 
-	/** Settings of this machine, in five tabs (Graphics, Controls, Interface, Gameplay, Accessibility). */
+	/** Settings of this machine, in five tabs (Graphics, Controls, Interface, Gameplay, Accessibility). The Controls tab opens the key reference. */
 	Settings,
 
 	/** Asks before a profile is removed for good. */
@@ -192,7 +192,19 @@ enum class EMenuCommand_AF : uint8
 	HostLocal,
 
 	/** Makes the profile of the page the one Continue plays (owner, 2026-11-09: choose, create and remove on the Profiles page). */
-	ChooseProfile
+	ChooseProfile,
+
+	/** Setting: the quality of shadows alone (the heaviest part of the picture). */
+	ShadowQuality,
+
+	/** Setting: the quality of effects alone. */
+	EffectsQuality,
+
+	/** Setting: how far the world is drawn. */
+	ViewDistance,
+
+	/** Setting: the layers of mist under the maps. */
+	Mist
 };
 
 /** One line of a menu page. */
@@ -380,6 +392,18 @@ public:
 
 	/** See LeftArrowBoxes. */
 	TArray<FBox2D> RightArrowBoxes;
+
+	/**
+	 * The scroll bar of a long list as the HUD drew it last (owner, 2026-11-16: the scroll is seen): the arrow up, the arrow
+	 * down and the track between them. Empty boxes while the page fits its window.
+	 */
+	FBox2D ScrollUpBox = FBox2D(ForceInit);
+
+	/** See ScrollUpBox. */
+	FBox2D ScrollDownBox = FBox2D(ForceInit);
+
+	/** See ScrollUpBox. */
+	FBox2D ScrollTrackBox = FBox2D(ForceInit);
 
 	/** Rebuilds the lines of the open page (after a setting changed). */
 	void Refresh(const APlayerController* Owner);

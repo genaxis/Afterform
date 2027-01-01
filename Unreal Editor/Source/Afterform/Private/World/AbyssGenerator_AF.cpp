@@ -1,5 +1,7 @@
 #include "World/AbyssGenerator_AF.h"
 
+#include "Data/DimensionData_AF.h"
+#include "Data/GameData_AF.h"
 #include "Math/RandomStream.h"
 
 namespace AbyssRules_AF
@@ -57,27 +59,6 @@ namespace AbyssRules_AF
 	static constexpr float DamagedChance = 0.25f;
 	static constexpr float DamagedChanceRisky = 0.6f;
 
-	/** Risk, reward and Instability of one portal type (values of the prototype, Afterform_GameData, sheet PORTAL DATA). */
-	struct FTypeRow
-	{
-		EPortalType_AF Type;
-		int32 Risk;
-		int32 Reward;
-		int32 Instability;
-	};
-
-	static const FTypeRow Rows[] =
-	{
-		{ EPortalType_AF::Normal, 1, 1, 0 },
-		{ EPortalType_AF::Elite, 3, 3, 5 },
-		{ EPortalType_AF::Merchant, 1, 2, 0 },
-		{ EPortalType_AF::Treasure, 2, 4, 5 },
-		{ EPortalType_AF::Event, 2, 3, 5 },
-		{ EPortalType_AF::Cursed, 4, 4, 10 },
-		{ EPortalType_AF::Broken, 3, 3, 10 },
-		{ EPortalType_AF::Unstable, 3, 3, 15 }
-	};
-
 	/** Fills a portal from its type and world. All three worlds have dimensions: Eydora three, Mnemora the Archive and the River, Nar-Kael the Entropy Engine. */
 	static FPortalSpec_AF MakeSpec(EPortalWorld_AF World, EPortalType_AF Type, FRandomStream& Random)
 	{
@@ -85,27 +66,29 @@ namespace AbyssRules_AF
 		Spec.World = World;
 		Spec.Type = Type;
 		Spec.Seed = Random.RandHelper(MAX_int32);
-		for (const FTypeRow& Row : Rows)
-		{
-			if (Row.Type == Type)
-			{
-				Spec.RiskTier = Row.Risk;
-				Spec.RewardTier = Row.Reward;
-				Spec.InstabilityDelta = Row.Instability;
-			}
-		}
+		// Risk, reward and Instability of the type, and the dimensions of the world, are data (DA_Dimensions).
+		const UDimensionData_AF* Data = GameData_AF::GetDimensions();
+		const FPortalTypeRow_AF& Row = Data->FindType(Type);
+		Spec.RiskTier = Row.Risk;
+		Spec.RewardTier = Row.Reward;
+		Spec.InstabilityDelta = Row.Instability;
 		// Every portal opens (owner, 2026-11-08: no dead portals in the Abyss).
 		Spec.bActive = true;
-		if (World == EPortalWorld_AF::Eydora)
+		const TArray<int32> Places = Data->GetDrawnOf(World);
+		if (Places.IsEmpty())
 		{
-			Spec.Dimension = Random.RandHelper(AbyssGenerator_AF::EydoraDimensions);
+			// A world without a dimension yet: the portal leads to the first one of the list.
+			Spec.Dimension = Data->Dimensions.IsEmpty() ? 0 : Data->Dimensions[0].Index;
+		}
+		else if (World == EPortalWorld_AF::Eydora)
+		{
+			Spec.Dimension = Places[Random.RandHelper(Places.Num())];
 		}
 		else
 		{
-			// Mnemora's two dimensions follow a high bit of the portal's own seed (its low bits are always zero), Nar-Kael has one: no new random number is drawn, so old
-			// seeds keep their layouts.
-			Spec.Dimension = World == EPortalWorld_AF::Mnemora ? (((Spec.Seed >> 12) & 1) == 0 ? AbyssGenerator_AF::ArchiveDimension : AbyssGenerator_AF::RiverDimension)
-				: AbyssGenerator_AF::EntropyDimension;
+			// The other worlds follow high bits of the portal's own seed (its low bits are always zero): no new random number
+			// is drawn, so old seeds keep their layouts.
+			Spec.Dimension = Places[(Spec.Seed >> 12) % Places.Num()];
 		}
 		Spec.bHidden = false;
 		return Spec;
@@ -317,14 +300,25 @@ FAbyssLayout_AF AbyssGenerator_AF::Build(int32 Seed, float Instability)
 	Specs.Add(MakeSpec(EPortalWorld_AF::Mnemora, EPortalType_AF::Normal, Random));
 	Specs.Add(MakeSpec(EPortalWorld_AF::NarKael, EPortalType_AF::Normal, Random));
 	const EPortalWorld_AF AnyWorld[] = { EPortalWorld_AF::Eydora, EPortalWorld_AF::Mnemora, EPortalWorld_AF::NarKael };
-	const EPortalType_AF Kinds[] = { EPortalType_AF::Normal, EPortalType_AF::Normal, EPortalType_AF::Normal, EPortalType_AF::Elite, EPortalType_AF::Elite,
-		EPortalType_AF::Merchant, EPortalType_AF::Treasure, EPortalType_AF::Event, EPortalType_AF::Cursed };
+	// The scenarios of the extra portals, each as many times as its weight says (DA_Dimensions).
+	TArray<EPortalType_AF> Kinds;
+	for (const FPortalTypeRow_AF& Row : GameData_AF::GetDimensions()->Types)
+	{
+		for (int32 Time = 0; Time < Row.DrawWeight; ++Time)
+		{
+			Kinds.Add(Row.Type);
+		}
+	}
+	if (Kinds.IsEmpty())
+	{
+		Kinds.Add(EPortalType_AF::Normal);
+	}
 	const int32 Count = Random.RandRange(MinPortals, MaxPortals);
 	const float Torn = Instability >= RiskyInstability ? DamagedChanceRisky : DamagedChance;
 	while (Specs.Num() < Count)
 	{
 		const EPortalWorld_AF World = AnyWorld[Random.RandHelper(3)];
-		const EPortalType_AF Type = Random.FRand() < Torn * 0.4f ? EPortalType_AF::Unstable : Kinds[Random.RandHelper(UE_ARRAY_COUNT(Kinds))];
+		const EPortalType_AF Type = Random.FRand() < Torn * 0.4f ? EPortalType_AF::Unstable : Kinds[Random.RandHelper(Kinds.Num())];
 		Specs.Add(MakeSpec(World, Type, Random));
 	}
 	for (int32 Index = Specs.Num() - 1; Index > 0; --Index)
@@ -496,117 +490,50 @@ FAbyssLayout_AF AbyssGenerator_AF::Build(int32 Seed, float Instability)
 	return Layout;
 }
 
+TArray<int32> AbyssGenerator_AF::GetDrawnDimensions()
+{
+	return GameData_AF::GetDimensions()->GetDrawn();
+}
+
 FString AbyssGenerator_AF::GetDimensionMap(int32 Dimension)
 {
-	switch (Dimension)
+	const UDimensionData_AF* Data = GameData_AF::GetDimensions();
+	const FDimensionRow_AF* Row = Data->FindDimension(Dimension);
+	if (!Row && !Data->Dimensions.IsEmpty())
 	{
-	// The open dimensions of 2026-11-07; L_AmberMetropolis and L_SiliconTerraces stay the testers' arenas.
-	case 1:
-		return TEXT("/Game/Afterform/Maps/L_Amber");
-	case 2:
-		return TEXT("/Game/Afterform/Maps/L_Silicon");
-	case 3:
-		// The first dimension of Mnemora (2026-11-07).
-		return TEXT("/Game/Afterform/Maps/L_Archive");
-	case 4:
-		// The first dimension of Nar-Kael (2026-11-08).
-		return TEXT("/Game/Afterform/Maps/L_Entropy");
-	case 5:
-		// The second dimension of Mnemora (2026-11-08).
-		return TEXT("/Game/Afterform/Maps/L_River");
-	case 9:
-		// The finale (GDD 26.4).
-		return TEXT("/Game/Afterform/Maps/L_Heart");
-	default:
-		// The Forge as a dimension of its own since 2026-11-07 (L_TestArena stays the testers' arena).
-		return TEXT("/Game/Afterform/Maps/L_Forge");
+		// An unknown number (an old save): the first dimension of the list.
+		Row = &Data->Dimensions[0];
 	}
+	return Row ? Row->Map.GetLongPackageName() : FString();
 }
 
 FText AbyssGenerator_AF::GetDimensionName(int32 Dimension)
 {
-	switch (Dimension)
-	{
-	case 0:
-		return NSLOCTEXT("Afterform", "DimensionForge", "Forge of Heavenly Chains");
-	case 1:
-		return NSLOCTEXT("Afterform", "DimensionAmber", "Amber Metropolis");
-	case 2:
-		return NSLOCTEXT("Afterform", "DimensionSilicon", "Silicon Terraces");
-	case 3:
-		return NSLOCTEXT("Afterform", "DimensionArchive", "Archive of the Nameless");
-	case 4:
-		return NSLOCTEXT("Afterform", "DimensionEntropy", "Entropy Engine");
-	case 5:
-		return NSLOCTEXT("Afterform", "DimensionRiver", "River of Captured Faces");
-	case 9:
-		return NSLOCTEXT("Afterform", "DimensionHeart", "Heart of the Rift");
-	default:
-		return NSLOCTEXT("Afterform", "DimensionNone", "not open yet");
-	}
+	const UDimensionData_AF* Data = GameData_AF::GetDimensions();
+	const FDimensionRow_AF* Row = Data->FindDimension(Dimension);
+	return Row ? Row->Name : Data->NoDimensionName;
 }
 
 EPortalWorld_AF AbyssGenerator_AF::GetDimensionWorld(int32 Dimension)
 {
-	return Dimension == ArchiveDimension || Dimension == RiverDimension ? EPortalWorld_AF::Mnemora : Dimension == EntropyDimension ? EPortalWorld_AF::NarKael : EPortalWorld_AF::Eydora;
+	const FDimensionRow_AF* Row = GameData_AF::GetDimensions()->FindDimension(Dimension);
+	return Row ? Row->World : EPortalWorld_AF::Eydora;
 }
 
 FText AbyssGenerator_AF::GetWorldName(EPortalWorld_AF World)
 {
-	switch (World)
-	{
-	case EPortalWorld_AF::Mnemora:
-		return NSLOCTEXT("Afterform", "WorldMnemora", "Mnemora");
-	case EPortalWorld_AF::NarKael:
-		return NSLOCTEXT("Afterform", "WorldNarKael", "Nar-Kael");
-	default:
-		return NSLOCTEXT("Afterform", "WorldEydora", "Eydora");
-	}
+	return GameData_AF::GetDimensions()->GetWorldName(World);
 }
 
 FText AbyssGenerator_AF::GetTypeName(EPortalType_AF Type)
 {
-	switch (Type)
-	{
-	case EPortalType_AF::Elite:
-		return NSLOCTEXT("Afterform", "PortalElite", "Elite");
-	case EPortalType_AF::Merchant:
-		return NSLOCTEXT("Afterform", "PortalMerchant", "Merchant");
-	case EPortalType_AF::Treasure:
-		return NSLOCTEXT("Afterform", "PortalTreasure", "Treasure");
-	case EPortalType_AF::Event:
-		return NSLOCTEXT("Afterform", "PortalEvent", "Event");
-	case EPortalType_AF::Cursed:
-		return NSLOCTEXT("Afterform", "PortalCursed", "Cursed");
-	case EPortalType_AF::Broken:
-		return NSLOCTEXT("Afterform", "PortalBroken", "Broken");
-	case EPortalType_AF::Unstable:
-		return NSLOCTEXT("Afterform", "PortalUnstable", "Unstable");
-	default:
-		return NSLOCTEXT("Afterform", "PortalNormal", "Combat");
-	}
+	return GameData_AF::GetDimensions()->FindType(Type).Name;
 }
 
 FText AbyssGenerator_AF::GetTypeEffect(EPortalType_AF Type)
 {
 	// Portals with meaning (owner, 2026-11-08): every scenario changes its dimension in a way the card can promise.
-	switch (Type)
-	{
-	case EPortalType_AF::Elite:
-		return NSLOCTEXT("Afterform", "PortalEffectElite", "Enemies: health x1.5, blows +25%; richer artifacts");
-	case EPortalType_AF::Merchant:
-		return NSLOCTEXT("Afterform", "PortalEffectMerchant", "Shop: prices -30%, a fourth artifact");
-	case EPortalType_AF::Treasure:
-		return NSLOCTEXT("Afterform", "PortalEffectTreasure", "Echoes x1.5, one more artifact to choose");
-	case EPortalType_AF::Event:
-		return NSLOCTEXT("Afterform", "PortalEffectEvent", "A fallen obelisk: raise it for a gift");
-	case EPortalType_AF::Cursed:
-		return NSLOCTEXT("Afterform", "PortalEffectCursed", "Blood Debt: blows +20%, healing halved; rich reward");
-	case EPortalType_AF::Unstable:
-		return NSLOCTEXT("Afterform", "PortalEffectUnstable", "A rule of Nar-Kael holds the whole dimension");
-	default:
-		return FText::GetEmpty();
-	}
+	return GameData_AF::GetDimensions()->FindType(Type).Effect;
 }
 
 TArray<FVector2D> AbyssGenerator_AF::MakePortalOutline(EPortalType_AF Type, int32 Seed)

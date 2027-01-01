@@ -1,26 +1,16 @@
 #include "Heroes/Zart/ZartAbilities_AF.h"
 
-#include "Abilities/Tasks/AbilityTask_WaitGameplayEvent.h"
+#include "Abilities/Tasks/AbilityTask_WaitDelay.h"
+#include "Abilities/Tasks/AbilityTask_WaitInputRelease.h"
 #include "AbilitySystem/AbilitySystemComponent_AF.h"
-#include "AbilitySystemBlueprintLibrary.h"
 #include "Characters/CharacterBase_AF.h"
-#include "Characters/HeroCharacter_AF.h"
-#include "Characters/StatusEffectsComponent_AF.h"
 #include "Core/GameplayTags_AF.h"
-#include "Engine/World.h"
-#include "EngineUtils.h"
-#include "GameFramework/CharacterMovementComponent.h"
-#include "World/StatusZone_AF.h"
-#include "World/ZartGear_AF.h"
+#include "Heroes/Zart/ZartCharacter_AF.h"
 
-// ------------------------------------------------------------------------------------------------
-// Nori
-// ------------------------------------------------------------------------------------------------
-
-UAbilityZartNori_AF::UAbilityZartNori_AF()
+UAbilityZartMusta_AF::UAbilityZartMusta_AF()
 {
-	DisplayName = NSLOCTEXT("Afterform", "ZartNori", "Nori");
-	HudIcon = TEXT("Nori");
+	DisplayName = NSLOCTEXT("Afterform", "ZartMusta", "Musta");
+	HudIcon = TEXT("Musta");
 
 	Steps.Reset();
 	FMeleeStep_AF First;
@@ -30,7 +20,6 @@ UAbilityZartNori_AF::UAbilityZartNori_AF()
 	First.Range = 780.0f;
 	First.Radius = 220.0f;
 	First.HitArc = 50.0f;
-	First.ActiveTime = 0.0f;
 	First.MaxTargets = 3;
 	First.WindupTime = 0.22f;
 	First.RecoveryTime = 0.3f;
@@ -52,73 +41,66 @@ UAbilityZartNori_AF::UAbilityZartNori_AF()
 	Steps.Add(Third);
 }
 
-void UAbilityZartNori_AF::OnStrikeImpact(const FMeleeStep_AF& Step)
+UAbilityZartAnomaly_AF::UAbilityZartAnomaly_AF()
 {
-	if (!CurrentActorInfo || !CurrentActorInfo->IsNetAuthority() || GetCurrentStep() != 2)
-	{
-		return;
-	}
-	for (AActor* Target : FindTargetsInArc(Step.Range, Step.HitArc, 0.0f, Step.HeightReach, Step.MaxTargets))
-	{
-		if (UAbilitySystemComponent_AF* TargetSystem = Cast<UAbilitySystemComponent_AF>(UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(Target)))
-		{
-			TargetSystem->ApplyTimedTags(FGameplayTagContainer(GameplayTags_AF::StateStabilized), StabilizeSeconds, true);
-		}
-	}
+	DisplayName = NSLOCTEXT("Afterform", "ZartAnomaly", "Anomaly");
+	HudIcon = TEXT("Anomaly");
+	SetAssetTags(FGameplayTagContainer(GameplayTags_AF::AbilityAttackHeavy));
+	ActivationBlockedTags.AddTag(GameplayTags_AF::StateDodging);
+
+	Shot.Hit.Damage = 18.0f;
+	Shot.Hit.PostureDamage = 20.0f;
+	Shot.Hit.DamageType = GameplayTags_AF::DamageTypeProjectile;
+	Shot.Speed = 7600.0f;
+	Shot.Radius = 80.0f;
+	Shot.Range = 12000.0f;
+	Shot.Color = FLinearColor(0.8f, 0.7f, 0.35f);
+	Shot.VisualLength = 120.0f;
+	Shot.ResourceOnHit = 1.0f;
+
+	EnhancedShot = Shot;
+	EnhancedShot.Hit.Damage = 36.0f;
+	EnhancedShot.Hit.PostureDamage = 40.0f;
+	EnhancedShot.Radius = 180.0f;
+	EnhancedShot.VisualLength = 260.0f;
+	EnhancedShot.ResourceOnHit = 0.0f;
 }
 
-// ------------------------------------------------------------------------------------------------
-// Slam
-// ------------------------------------------------------------------------------------------------
-
-UAbilityZartSlam_AF::UAbilityZartSlam_AF()
+FText UAbilityZartAnomaly_AF::GetFailureHint() const
 {
-	DisplayName = NSLOCTEXT("Afterform", "ZartSlam", "Slam");
-	HudIcon = TEXT("NoriSlam");
-	Strike.Hit.Damage = 18.0f;
-	Strike.Hit.PostureDamage = 40.0f;
-	Strike.Range = 600.0f;
-	Strike.HitArc = 360.0f;
-	Strike.MaxTargets = 6;
-	Strike.WindupTime = 0.5f;
-	Strike.RecoveryTime = 0.5f;
-	EmpowerResourceCost = 0.0f;
-	CooldownDuration = 10.0f;
-	CooldownTag = GameplayTags_AF::CooldownHeavy;
+	return NSLOCTEXT("Afterform", "ZartNoAnomalyCharges", "No anomaly charges");
 }
 
-void UAbilityZartSlam_AF::OnStrikeImpact(const FMeleeStep_AF& Step)
+void UAbilityZartAnomaly_AF::ActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo, const FGameplayEventData* TriggerEventData)
 {
-	const ACharacterBase_AF* Zart = GetELCharacter();
-	UAbilitySystemComponent_AF* AbilitySystem = GetELAbilitySystem();
-	if (!Zart || !AbilitySystem || !CurrentActorInfo || !CurrentActorInfo->IsNetAuthority())
+	AZartCharacter_AF* Zart = Cast<AZartCharacter_AF>(GetELCharacter());
+	if (!Zart || Zart->GetAnomalyCharges() <= 0 || !CommitAbility(Handle, ActorInfo, ActivationInfo))
 	{
+		EndAbility(Handle, ActorInfo, ActivationInfo, true, true);
 		return;
 	}
-	static const EStatusEffect_AF Effects[] = { EStatusEffect_AF::Burning, EStatusEffect_AF::Poison, EStatusEffect_AF::Weakening,
-		EStatusEffect_AF::Bleeding, EStatusEffect_AF::Shock, EStatusEffect_AF::Distortion };
 
-	int32 Cleansed = 0;
-	for (TActorIterator<AHeroCharacter_AF> It(Zart->GetWorld()); It; ++It)
+	FaceAimDirection();
+	bool bEnhanced = false;
+	if (ActorInfo->IsNetAuthority())
 	{
-		UStatusEffectsComponent_AF* Status = It->GetStatusEffects();
-		if (!Status || !It->IsAlive() || FVector::Dist2D(It->GetActorLocation(), Zart->GetActorLocation()) > CleanseRadius)
-		{
-			continue;
-		}
-		for (const EStatusEffect_AF Effect : Effects)
-		{
-			if (Status->GetEffectTier(Effect) > 0)
-			{
-				Status->ClearEffect(Effect);
-				++Cleansed;
-			}
-		}
+		bEnhanced = Zart->TakeEnhancedAnomaly();
+		Zart->SpendAnomalyCharge();
 	}
-	if (Cleansed > 0)
+	else
 	{
-		AbilitySystem->ChangeResource(static_cast<float>(Cleansed));
+		bEnhanced = Zart->GetAnomalyCharges() > 0 && Zart->IsEnhanceHeld();
 	}
+	FireShot(bEnhanced ? EnhancedShot : Shot);
+	PlayReleaseCosmetic(0.3f);
+	UAbilityTask_WaitDelay* RecoveryTask = UAbilityTask_WaitDelay::WaitDelay(this, RecoveryTime);
+	RecoveryTask->OnFinish.AddDynamic(this, &UAbilityZartAnomaly_AF::OnRecovered);
+	RecoveryTask->ReadyForActivation();
+}
+
+void UAbilityZartAnomaly_AF::OnRecovered()
+{
+	EndAbility(CurrentSpecHandle, CurrentActorInfo, CurrentActivationInfo, true, false);
 }
 
 UAbilityZartGuard_AF::UAbilityZartGuard_AF()
@@ -127,77 +109,31 @@ UAbilityZartGuard_AF::UAbilityZartGuard_AF()
 	HudIcon = TEXT("Shield");
 }
 
-// ------------------------------------------------------------------------------------------------
-// Dodge
-// ------------------------------------------------------------------------------------------------
-
-UAbilityZartDodge_AF::UAbilityZartDodge_AF()
+UAbilityZartEnhance_AF::UAbilityZartEnhance_AF()
 {
-	DisplayName = NSLOCTEXT("Afterform", "ZartDodge", "Step Between Errors");
-	DodgeStyle = EDodgeStyle_AF::Blink;
-	DodgeDistance = 1400.0f;
-	DodgeDuration = 0.18f;
-	CooldownDuration = 4.5f;
-}
-
-void UAbilityZartDodge_AF::ActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo, const FGameplayEventData* TriggerEventData)
-{
-	const ACharacterBase_AF* Zart = GetELCharacter();
-	Super::ActivateAbility(Handle, ActorInfo, ActivationInfo, TriggerEventData);
-	if (!Zart || !IsActive() || !ActorInfo->IsNetAuthority())
-	{
-		return;
-	}
-
-	// Where the dodge goes (the same rule as the dodge itself): does it cross the edge of a seal or of a hazard zone?
-	FVector Direction = Zart->GetCharacterMovement()->GetCurrentAcceleration().GetSafeNormal2D();
-	if (Direction.IsNearlyZero())
-	{
-		Direction = -Zart->GetActorForwardVector().GetSafeNormal2D();
-	}
-	const FVector Start = Zart->GetActorLocation() - FVector(0.0f, 0.0f, Zart->GetSimpleCollisionHalfHeight());
-	const FVector End = Start + Direction * DodgeDistance;
-	bool bCrosses = AZartSeal_AF::IsInsideSeal(GetWorld(), Start) != AZartSeal_AF::IsInsideSeal(GetWorld(), End);
-	for (TActorIterator<AStatusZone_AF> It(GetWorld()); It && !bCrosses; ++It)
-	{
-		bCrosses = !It->bDrains && It->IsInside(Start) != It->IsInside(End);
-	}
-	if (bCrosses)
-	{
-		if (UAbilitySystemComponent_AF* AbilitySystem = GetELAbilitySystem())
-		{
-			AbilitySystem->ApplyTimedTags(FGameplayTagContainer(GameplayTags_AF::StateErrorStep), ShieldSeconds, true);
-		}
-	}
-}
-
-// ------------------------------------------------------------------------------------------------
-// Stability
-// ------------------------------------------------------------------------------------------------
-
-UAbilityZartStability_AF::UAbilityZartStability_AF()
-{
-	DisplayName = NSLOCTEXT("Afterform", "ZartStability", "Stability");
-	ActivationPolicy = EAbilityActivationPolicy_AF::OnSpawn;
-	NetExecutionPolicy = EGameplayAbilityNetExecutionPolicy::ServerOnly;
-	// A passive keeps listening whatever the hero's state is.
+	DisplayName = NSLOCTEXT("Afterform", "ZartEnhance", "Enhance");
 	ActivationBlockedTags.Reset();
 }
 
-void UAbilityZartStability_AF::ActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo, const FGameplayEventData* TriggerEventData)
+void UAbilityZartEnhance_AF::ActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo, const FGameplayEventData* TriggerEventData)
 {
-	Hits = 0;
-	UAbilityTask_WaitGameplayEvent* HitTask = UAbilityTask_WaitGameplayEvent::WaitGameplayEvent(this, GameplayTags_AF::EventHitConfirmed, nullptr, false, true);
-	HitTask->EventReceived.AddDynamic(this, &UAbilityZartStability_AF::OnHitConfirmed);
-	HitTask->ReadyForActivation();
+	AZartCharacter_AF* Zart = Cast<AZartCharacter_AF>(GetELCharacter());
+	if (!Zart || !CommitAbility(Handle, ActorInfo, ActivationInfo))
+	{
+		EndAbility(Handle, ActorInfo, ActivationInfo, true, true);
+		return;
+	}
+	Zart->SetEnhanceHeld(true);
+	UAbilityTask_WaitInputRelease* ReleaseTask = UAbilityTask_WaitInputRelease::WaitInputRelease(this, false);
+	ReleaseTask->OnRelease.AddDynamic(this, &UAbilityZartEnhance_AF::OnReleased);
+	ReleaseTask->ReadyForActivation();
 }
 
-void UAbilityZartStability_AF::OnHitConfirmed(FGameplayEventData Payload)
+void UAbilityZartEnhance_AF::OnReleased(float TimeHeld)
 {
-	UAbilitySystemComponent_AF* AbilitySystem = GetELAbilitySystem();
-	if (AbilitySystem && Payload.EventMagnitude > 0.0f && ++Hits >= HitsPerCharge)
+	if (AZartCharacter_AF* Zart = Cast<AZartCharacter_AF>(GetELCharacter()))
 	{
-		Hits = 0;
-		AbilitySystem->ChangeResource(1.0f);
+		Zart->SetEnhanceHeld(false);
 	}
+	EndAbility(CurrentSpecHandle, CurrentActorInfo, CurrentActivationInfo, true, false);
 }

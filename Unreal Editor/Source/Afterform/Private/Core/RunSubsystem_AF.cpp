@@ -1,5 +1,10 @@
 #include "Core/RunSubsystem_AF.h"
 
+#include "Data/DimensionData_AF.h"
+#include "Data/ArtifactData_AF.h"
+#include "Data/EconomyData_AF.h"
+#include "Data/GameData_AF.h"
+#include "Data/RouteData_AF.h"
 #include "AbilitySystem/Attributes/HealthSet_AF.h"
 #include "AbilitySystem/Attributes/ResourceSet_AF.h"
 #include "AbilitySystem/AbilitySystemComponent_AF.h"
@@ -139,7 +144,8 @@ void URunSubsystem_AF::BeginAttempt()
 	}
 
 	Run = FRunState_AF();
-	Confirmed = FRunState_AF();
+	Run.Tempo = GameData_AF::GetRoute()->StartTempo;
+	Confirmed = Run;
 	Run.RunId = FGuid::NewGuid().ToString(EGuidFormats::Digits);
 	const int32 Fixed = RunSettings_AF::FixedSeed.GetValueOnGameThread();
 	Run.Seed = Fixed > 0 ? Fixed : FMath::RandRange(1, MAX_int32 - 1);
@@ -221,17 +227,18 @@ void URunSubsystem_AF::WriteConfirmed()
 
 void URunSubsystem_AF::ChangeInstability(FRunState_AF& State, float Amount)
 {
+	const URouteData_AF* RouteData = GameData_AF::GetRoute();
 	const float Before = State.Instability;
-	State.Instability = FMath::Clamp(Before + Amount, 0.0f, Route_AF::MaxInstability);
-	if (Before < Route_AF::DangerThreshold && State.Instability >= Route_AF::DangerThreshold)
+	State.Instability = FMath::Clamp(Before + Amount, 0.0f, RouteData->MaxInstability);
+	if (Before < RouteData->DangerThreshold && State.Instability >= RouteData->DangerThreshold)
 	{
-		ChangeTempo(State, Route_AF::TempoDangerCrossed);
+		ChangeTempo(State, RouteData->TempoDangerCrossed);
 	}
 }
 
 void URunSubsystem_AF::ChangeTempo(FRunState_AF& State, int32 Amount)
 {
-	State.Tempo = FMath::Clamp(State.Tempo + Amount, 0, Route_AF::MaxTempo);
+	State.Tempo = FMath::Clamp(State.Tempo + Amount, 0, GameData_AF::GetRoute()->MaxTempo);
 }
 
 void URunSubsystem_AF::AddInstability(float Amount)
@@ -246,23 +253,24 @@ void URunSubsystem_AF::AddTempo(int32 Amount)
 
 void URunSubsystem_AF::NoteGoalDone(float Seconds)
 {
+	const URouteData_AF* RouteData = GameData_AF::GetRoute();
 	NoteStatForEveryone(GetGameInstance()->GetWorld(), EStat_AF::DimensionCleared);
 	bool bSecondChanceSpent = false;
 	for (const TPair<FString, FPlayerRun_AF>& Entry : Run.Players)
 	{
 		bSecondChanceSpent |= Entry.Value.bSecondChanceUsed;
 	}
-	AddTempo((Seconds <= Route_AF::FastGoalSeconds ? Route_AF::TempoFastGoal : 0)
-		+ (Run.EnteredPortal.RiskTier >= Route_AF::RiskyPortalTier ? Route_AF::TempoRiskyPortal : 0)
-		+ (Run.Dimension.Falls == 0 ? Route_AF::TempoNoFall : 0)
-		+ (bSecondChanceSpent ? 0 : Route_AF::TempoNoSecondChance));
+	AddTempo((Seconds <= RouteData->FastGoalSeconds ? RouteData->TempoFastGoal : 0)
+		+ (Run.EnteredPortal.RiskTier >= RouteData->RiskyPortalTier ? RouteData->TempoRiskyPortal : 0)
+		+ (Run.Dimension.Falls == 0 ? RouteData->TempoNoFall : 0)
+		+ (bSecondChanceSpent ? 0 : RouteData->TempoNoSecondChance));
 }
 
 FWallet_AF URunSubsystem_AF::ScaleReward(const FWallet_AF& Reward) const
 {
 	FWallet_AF Scaled = Reward;
-	// A Treasure portal: Echoes are worth half again in its dimension (2026-11-08).
-	const float Treasure = GetDimensionPortalType() == EPortalType_AF::Treasure ? 1.5f : 1.0f;
+	// A Treasure portal: Echoes are worth more in its dimension (2026-11-08; the number is data, DA_Dimensions).
+	const float Treasure = GameData_AF::GetDimensions()->FindType(GetDimensionPortalType()).EchoesScale;
 	Scaled.Echoes = FMath::RoundToInt(Reward.Echoes * Route_AF::GetEchoBonus(GetInstabilityLevel()) * Treasure);
 	return Scaled;
 }
@@ -275,6 +283,7 @@ void URunSubsystem_AF::NoteFall(const APlayerState* Player, EFall_AF Fall)
 	}
 
 	// Only the fall joins the file: the gains since the last confirmed moment stay unconfirmed, their enemies come back with a crash.
+	const URouteData_AF* RouteData = GameData_AF::GetRoute();
 	const FString Key = MakePlayerKey(Player);
 	for (FRunState_AF* State : { &Run, &Confirmed })
 	{
@@ -283,8 +292,8 @@ void URunSubsystem_AF::NoteFall(const APlayerState* Player, EFall_AF Fall)
 		Record.bSecondChanceUsed |= Fall == EFall_AF::SecondChance;
 
 		const bool bRepeated = ++State->Dimension.Falls > 1;
-		ChangeInstability(*State, bRepeated ? Route_AF::RepeatedFallInstability : Route_AF::FallInstability);
-		ChangeTempo(*State, bRepeated ? Route_AF::TempoRepeatedFall : 0);
+		ChangeInstability(*State, bRepeated ? RouteData->RepeatedFallInstability : RouteData->FallInstability);
+		ChangeTempo(*State, bRepeated ? RouteData->TempoRepeatedFall : 0);
 	}
 	WriteConfirmed();
 }
@@ -298,7 +307,7 @@ bool URunSubsystem_AF::IsSecondChanceSpent(const APlayerState* Player) const
 int32 URunSubsystem_AF::PickNextDimension() const
 {
 	TArray<int32> Left;
-	for (int32 Dimension = 0; Dimension < AbyssGenerator_AF::DimensionCount; ++Dimension)
+	for (const int32 Dimension : AbyssGenerator_AF::GetDrawnDimensions())
 	{
 		if (!Run.VisitedDimensions.Contains(Dimension))
 		{
@@ -334,7 +343,7 @@ FPortalSpec_AF URunSubsystem_AF::GetAbyssPortal(const FPortalSpec_AF& Generated)
 	// The same answer on every machine and after a crash: the draw follows the portal's own seed.
 	TArray<int32> SameWorld;
 	TArray<int32> Others;
-	for (int32 Dimension = 0; Dimension < AbyssGenerator_AF::DimensionCount; ++Dimension)
+	for (const int32 Dimension : AbyssGenerator_AF::GetDrawnDimensions())
 	{
 		if (!Run.VisitedDimensions.Contains(Dimension))
 		{
@@ -357,7 +366,7 @@ FPortalSpec_AF URunSubsystem_AF::GetAbyssPortal(const FPortalSpec_AF& Generated)
 void URunSubsystem_AF::FinishAttempt(EAttemptOutcome_AF Outcome)
 {
 	// GDD 19.2: all of the rest after a safe return, a quarter after a defeat; Seals are meta and never go.
-	const float Keep = Outcome == EAttemptOutcome_AF::Defeat ? Artifacts_AF::DefeatKeeps : 1.0f;
+	const float Keep = Outcome == EAttemptOutcome_AF::Defeat ? GameData_AF::GetEconomy()->DefeatKeeps : 1.0f;
 	for (const TPair<FString, FPlayerRun_AF>& Entry : Run.Players)
 	{
 		FWallet_AF Kept;
@@ -637,7 +646,7 @@ void URunSubsystem_AF::NoteEnemyDefeated(AEnemyCharacter_AF* Enemy, AActor* Kill
 	AHeroCharacter_AF* Finisher = KillerState ? KillerState->GetPawn<AHeroCharacter_AF>() : Cast<AHeroCharacter_AF>(Killer);
 	if (Finisher && Artifacts_AF::HeroHas(Finisher, EArtifact_AF::MarkOfFinalStrike))
 	{
-		const float Restored = FMath::Min(Finisher->GetResource() + Finisher->GetMaxResource() * Artifacts_AF::FinalStrikeResource, Finisher->GetMaxResource());
+		const float Restored = FMath::Min(Finisher->GetResource() + Finisher->GetMaxResource() * GameData_AF::GetArtifacts()->FinalStrikeResource, Finisher->GetMaxResource());
 		Finisher->GetELAbilitySystem()->SetNumericAttributeBase(UResourceSet_AF::GetResourceAttribute(), Restored);
 	}
 

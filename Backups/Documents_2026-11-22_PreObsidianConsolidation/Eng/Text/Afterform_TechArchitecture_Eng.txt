@@ -1,0 +1,798 @@
+AFTERFORM — TECHNICAL ARCHITECTURE (STAGE 1: THE FOUNDATION OF COMBAT)
+==================================================
+
+1 What changed and why
+--------------------------------------------------
+The old prototype (Stage 1) was built anew. The reasons:
+- one character class (PlayerCharacter_AF) of about 12,500 lines held the abilities of every hero at once;
+- every node of the Return Tree was a separate actor plus code inside the character: that does not scale to 37 heroes;
+- input went through the outdated ActionMappings, there was no level map, and there was no network model for co-op.
+
+A full copy of the old project: Backups\Everlost_LegacyStage1_2026-10-27.zip
+
+The new foundation is built on the Gameplay Ability System (GAS), the Unreal standard for combat RPGs with co-op.
+The server decides damage, death and resource; the client plays the animation/swing at once (GDD 14.19).
+
+2 How to run
+--------------------------------------------------
+- Open Afterform.uproject. Start map: /Game/Afterform/Maps/L_TestArena.
+- Press Play. Controls (GDD 21.15, with the changes of 2026-10-27):
+  WASD — movement (a jog by default); hold Shift — run; N — turn walking on/off;
+  mouse — camera; Space — jump, and in front of an obstacle (a crate, a fence up to 5.2 m) — climb / vault over;
+  E — dash/dodge (invulnerable for the time of the dash; gamepad: RB or B);
+  middle mouse button — ping a place or an enemy (gamepad: D-pad up);
+  LMB — strike (press again during a strike = the next strike of the series, 3 in all);
+  hold LMB — heavy strike (if there are 30 Resolve, it is spent and the strike is stronger);
+  RMB — stance/block; a stance raised right before a blow = a perfect block (damage 0, the enemy loses posture);
+  F — interact (restore a fallen ally in co-op).
+  Why Shift and not Ctrl: Shift is under the little finger next to WASD and is easy to hold while moving;
+  Left Ctrl is usually taken by crouch/cover, it is better left free.
+- Changing the hero: two pedestals stand near the start point (Hans on the left, Gwil on the right).
+  Walk up to a pedestal and press F. Not allowed while enemies are closer than 45 m (the change is for the test arena only,
+  in the full game the hero is chosen in the Interworld).
+- Gwil's controls:
+  LMB (press and release) — a shot with Kasken;
+  hold LMB — draw: the longer, the stronger; a full draw + 25 Focus = a focus arrow,
+  it pierces up to 3 enemies;
+  RMB — aim: the camera comes closer, enemy weak points are visible; keep the aim on an enemy for about 0.4 s = a mark;
+  V — kick (breaks posture, helps to open the distance); E — dash (longer than Hans's).
+- Co-op: in the editor Play -> Number of Players = 2, Net Mode = Play As Listen Server.
+
+3 Code structure (Source/Afterform)
+--------------------------------------------------
+Core/GameplayTags_AF        — every tag of the game: input, states, events, data, tree nodes.
+Core/Types_AF               — shared types: team, enemy role, starting attributes, the description of an enemy attack.
+Core/GameMode_AF            — rules of death: solo = Return Protocol, co-op = Soul Form, the end of an attempt.
+Core/PlayerState_AF         — holds the hero's ability system (it outlives death and the Soul Form).
+Core/PlayerController_AF    — passes input to the ability system, shows messages in the middle of the screen.
+AbilitySystem/Attributes   — attribute sets: Health (health, posture), Combat (multipliers), Resource (the hero's resource, the ultimate).
+AbilitySystem/Effects      — effects in C++ (damage, resource, healing, temporary tags, the penalty and the scar of a return) and the damage calculation.
+AbilitySystem/Abilities    — shared abilities: jump, dash, strike series, heavy strike, block, resource passive, enemy attack;
+                             AbilityRanged_AF — shooting: aim through the center of the screen, quick shot, draw, aiming stance.
+Heroes/Hans                — Hans's numbers and special rules (Nesk, heavy strike, stance, the rules of Resolve, node RT_HANS_A01).
+Heroes/Gwil                — Gwil: the hero class (a placeholder bow, hints) and the numbers of his abilities (Kasken, aim, kick,
+                             dash, the rules of Focus, node RT_GWIL_A01).
+Characters                 — base character, hero, enemy (with a weak point), the data assets of a hero and an enemy,
+                             VoxelAnimator_AF — procedural poses of a voxel model and its weapons.
+AI/EnemyAIController_AF     — enemy behavior by role (front, heavy, shooter, flanker).
+World                      — attack telegraph, projectile (enemy orbs and heroes' arrows), wave spawner, the shell of a fallen hero,
+                             the hero change pedestal.
+UI/HUD_AF                   — the pixel HUD (see 4.11): compass with pings, hero block, abilities, statuses, allies, Soul Form.
+World/PingMarker_AF         — a player's ping: a diamond and a beam in the world, it follows an enemy, 8 s.
+Tools/AnimationBaker_AF     — the console command Afterform.BakeAnimations: bakes poses into real animations.
+Input/InputConfig_AF        — the keyboard/mouse/gamepad layout, created in code.
+Tests                      — automated tests of the combat logic and an end-to-end test of the arena in PIE.
+
+4 The main rules built into the code
+--------------------------------------------------
+4.1 Damage
+All damage goes through one calculation (DamageExecution_AF) on the server:
+dead/invulnerable -> no damage; dash -> a miss; base damage x AttackPower;
+a hit on the weak point -> damage x2, posture damage x1.5;
+"Exposed" (broken posture) -> +50% damage; a block facing the attacker -> -75..80% damage (posture still suffers);
+a perfect block -> 0; the target's DamageReduction comes last.
+
+4.2 Posture and the "Exposed" state (GDD 14.8)
+Blows take posture away. At zero the target gets State.Open and State.Stunned, and its attack is interrupted.
+After a few calm seconds posture comes back.
+
+4.3 Telegraphs (GDD 14.9)
+Every enemy attack shows on the ground a dark zone = the exact area of the blow and a bright fill = the time before the blow.
+The hitbox is never wider than the telegraph.
+
+4.4 The hero's resource (GDD 12.5)
+There is one attribute for everyone (Resource), the hero gives it its meaning. For Hans it is Resolve:
+a perfect block +25, a normal block +8, damage taken +4, a hit +2; it is spent by the heavy strike.
+For Gwil it is Focus (GDD 12.5, 14.4: scouting, marks, weak points):
+a hit on a weak point +12, marking an enemy +5, any hit +1; starts at 20; it is spent by the focus arrow (25).
+
+4.5 Death (GDD 14.16, 17)
+Solo: the first death — after 1.5 s a return to a safe point, 50% health, 3 s of protection,
+20 s of weakness (-30% damage) and a "scar" (-10% maximum health until the end of the dimension). The second death — the end of the attempt.
+Co-op: the fallen one goes into the Soul Form (does not attack, passes through enemies), a shell with a pillar of light stays where it died;
+a living ally who holds F nearby restores it in 3 s.
+
+4.6 Weak points and marks (GDD 13.2, 14.14)
+Every enemy has a weak point: an offset from the center of the body and a radius (set in the enemy asset, section Weak Point).
+Chain Worker — the mask on the face, Forge Overseer — the furnace on the back (one has to go around), Furnace Shooter — the furnace in the chest,
+Spark Runner — the core on the top of the head.
+An arrow hits the weak point if its line of flight passes through it and the point is turned toward the shooter
+(the furnace on the back cannot be hit through the chest). The server decides this.
+The point is invisible. The hero who aims (RMB) sees it — only on their own screen.
+A mark (State.Marked, 8 s) shows the point to the whole team and makes it 1.5 times larger — that is help for allies in co-op.
+The color of weak points and of Focus is aquamarine; red stays only for the danger of enemies.
+
+4.7 "Hold and release" input
+The heavy attack fires when LMB is held for 0.35 s. Its "release" is taken from the LMB button itself,
+so a drawn bow shoots exactly when the player lets the button go.
+Gwil's quick shot flies when the button is released: if the button is held longer, the draw cancels it.
+
+4.8 World scale (GDD 5.6)
+1 voxel = 10 cm. Hans and Gwil are 58 voxels tall, that is 5.8 m; enemies of the standard size are 4.5–7.5 m.
+So every distance of the game is 3 times a "human" one: the hero's capsule is 126 x 288 cm (radius x half height),
+Hans's speed is 1680 cm/s, a strike of Nesk reaches 5 m, the arena is 240 x 240 m, the camera is 14.4 m behind the hero.
+Time did not change: a strike, a dash and a jump last as long as before, everything is just larger. For that the heroes' gravity is x3.
+In Utilities/CreateTestContent.py the numbers are written in the "human" scale and multiplied by S = 3.
+
+4.9 Voxel models (Assets/Source/MagicaVoxel)
+The source of truth is the merged model from the Merge folder (GDD 5.6.2). The look and the colors come from it.
+The named parts (Head, Forearm_L, Hip_R...) come from the model in the Source folder: by them every voxel is bound to a bone.
+The result is a "jointed" model: every body part rigidly follows its bone. The skeleton (names as in the Unreal Mannequin):
+root, pelvis, spine_01 (belly), spine_02 (chest), neck_01, head; upperarm/lowerarm/hand (_l, _r);
+fingers thumb/index/middle/ring/pinky _01/_02 (_l, _r); thigh/calf/foot/ball (_l, _r); for clothes — crest, cloak, skirt.
+A joint is placed in the center of the shared face of two neighboring parts, the bone's axis runs along the part (the bone "looks" along the arm/leg).
+Qubicle is not needed: the script takes the model straight from MagicaVoxel, with all colors and bones.
+
+Animations: the poses are described in code (VoxelPose_AF) and baked into real UAnimSequence assets by the command
+Afterform.BakeAnimations (folder /Game/Afterform/Art/Animations/<Hero>). They can be opened and edited in the editor.
+Clips: Idle, Walk, Jog, Run, Fall, Dodge, Mantle (climbing), Stunned, Death, Soul, Ping; sword — AttackLight1-3, AttackHeavy, Guard;
+bow — Aim, Draw, Release, Kick; enemies — Punch, Slam, WindupPunch, WindupSlam (the windup during the telegraph).
+VoxelAnimator_AF blends the clips: walk/jog/run by speed, actions on the upper body, large states on the whole body.
+Weapons (Nesk, Kasken, the Dexo quiver) are separate models attached to bones; Gwil's arrow flies as an arrow model.
+Colors are kept in vertex colors; the shared material M_Voxel: matte, Glow parts shine (GDD 5.5).
+
+Enemy models (Chain Worker, Forge Overseer, Furnace Shooter, Spark Runner) are made by the script Utilities/MakeEnemyModels.py:
+it writes real .vox files (Source with named parts and Merge) into Assets/Source/MagicaVoxel/Enemies — they can be opened
+and finished in MagicaVoxel. The size of each model = the enemy's capsule, the weak point sits where the data expects it.
+
+How to update the models after an edit in MagicaVoxel (editor closed):
+1) python -I Utilities/VoxToGltf.py — converts .vox into .glb (Intermediate/VoxelExport);
+2) UnrealEditor-Cmd.exe Afterform.uproject -run=pythonscript -script="<path>/Utilities/ImportVoxelModels.py" — import into Content/Afterform/Art;
+3) if needed Utilities/CreateTestContent.py — writes the models into the data of heroes and enemies;
+4) UnrealEditor-Cmd.exe Afterform.uproject -ExecCmds="Afterform.BakeAnimations,Quit" -unattended -nullrhi — bake the animations again
+   (a must after a change of the skeleton). Commands in -ExecCmds are separated by a comma.
+A new hero: add lines to MODELS in both scripts and to the hero's data (BodyModel, PoseStyle, Weapons), then bake the animations.
+
+4.10 Movement: run, walk, climbing, ping
+The jog is the normal state. Shift (hold) — run x1.45; N — walking mode x0.42. In the stance, the aim and the draw
+the run does not work. Speed is computed on every machine from replicated flags, so the client and the server agree.
+Climbing (UAbilityMantle_AF, on every hero's jump button): a wall is looked for in front of the hero, then its top.
+If the top is higher than a step and not higher than 5.2 m and the capsule fits on top — the hero climbs up; if the obstacle is thin
+(a fence) — the hero vaults over and lands behind it. The jump does not fire at that moment.
+Ping (middle button): a ray from the camera; if it hit an enemy the ping follows it, otherwise it marks a point.
+Every player has one active ping (a new one replaces the old one), 8 s of life, the player's color; red is left to danger.
+On the test arena a low and a high crate, a fence and a wall that is too high (to check the limit) stand near the start.
+
+4.11 HUD (GDD 21)
+It is drawn on the Canvas by a "pixel grid": every frame, bar and icon is a multiple of the UI pixel (3 screen pixels at 1080p),
+so the art stays crisp. The font is the owner's Omegapixel (with Cyrillic), the 16x16 icons are drawn by Utilities/MakeUIArt.py,
+the health heart is the owner's sprite Heart.png. Import: Utilities/ImportUIArt.py (folder /Game/Afterform/UI).
+- The compass at the top: cardinal points, pings (far — only the direction and the type, medium — plus the distance,
+  near — the exact point in the world with a frame, a name and the distance), allies, shells of the fallen.
+- The hero block at the bottom left: the heart, health with marks every 10 and a "trail" of recent damage, posture, the resource
+  (a flash on spending/gaining, golden notches = the price of abilities), the seal of the second chance.
+  Critical levels: below 50% — the heart beats, below 25% — a pulse, cracks, a shaking frame and red edges of the screen.
+- Statuses above the block: icon, name, seconds left; the walking and running modes.
+- Abilities at the bottom: icon, key, cooldown (a shutter + seconds), "not enough resource" (the price in red),
+  "blocked by a state" (a red cross), "active" (gold), an empty slot (a lock). A separate seal of the ultimate (Z).
+- Allies on the left: name, health, Soul Form, distance. In the Soul Form — its own turquoise block: the distance to the shell,
+  the progress of the return, the limits.
+- The controls hint is shown for 15 s after the hero appears.
+
+4.12 Negative effects: Burning, Poison, Weakening (GDD 14.12, 14.20)
+Code: Characters/StatusEffectsComponent_AF (every character has one), World/StatusZone_AF (a dangerous zone).
+The numbers of the tiers come from Documents/*/Excel/Afterform_NegativeEffectsAndInteraction (sheet Tiers), the prototype's values are in GDD 14.12.
+- Buildup 0–300: blows and zones add to it; 100 / 200 / 300 = tier I / II / III. A tier is a temporary tag
+  (Status.Burning.Tier2 and the like) on the ability system, so it replicates and outlives a change of hero.
+- A higher tier is applied with its own duration; the same or a lower one only refreshes the duration
+  (Poison III not more often than once in 5 s). The buildup falls off 3 s after the last exposure.
+- Damage over time: Burning 3/5/7 per s (tick 0.5 s), Poison 1.5/2.5/4 per s (tick 1 s). Together — not more than 1.35x the strongest.
+  This damage cannot be dodged or blocked (type Damage.Type.Status), but the protection after a return stops it.
+- Poison: healing −15/−30/−50 %, from tier II resource gain −15 %. Weakening: outgoing damage −15/−25/−35 %,
+  incoming +0/+10/+20 %, at III healing −20 %. All healing penalties together — not more than −55 %.
+- Interactions: Burning speeds up the ticks of Poison; Weakening raises the buildup of Poison by 10 % and fire by 10 %.
+  In the HUD such an effect is marked with a small golden diamond.
+- Counterplay: a roll (E) lowers Burning by a tier (once in 2 s; at II+ it first gives a tick of fire); Weakening is removed
+  when the enemy that applied it dies; Poison stops growing outside the toxic zone. Death removes everything.
+- A dodge, a perfect block and the protection of a return save from the effect of a blow, a normal block halves the buildup.
+- Sources on the arena: Forge Overseer (Burning 110 per blow), Furnace Shooter (Burning 55 per orb), Spark Runner
+  (Burning 35), Chain Worker (Weakening 45); the toxic vent ToxicVent (Poison 45 per second, radius 9 m).
+  The values are in the attack of the enemy asset (StatusEffect, StatusBuildup).
+- HUD: an effect plate with the icon, the tier (I/II/III), the seconds and a buildup bar; tier III blinks,
+  the edges of the screen: heat for Burning III, a green "breath" for Poison III. Above enemies — effect icons with the tier.
+- There are no antidotes, water or curse cleansing yet: they come together with consumables.
+
+4.13 Elite: Chain Herald (GDD 15, ELITE_001)
+- An enemy can have several attacks: Attack (the main one — the AI approaches for it) and ExtraAttacks. The AI picks an attack that
+  reaches the target and does not repeat the same one twice in a row if it has a choice (AEnemyAIController_AF::ChooseAttack).
+- Attack placement (Placement): InFront — in front of the enemy / around it (a circle with Reach 0); OnTargets — markers on the ground:
+  one under every hero in range, the rest (up to MarkerCount) around the target within MarkerScatter, in a ring,
+  with gaps to get out. The blow lands exactly in the drawn circles; a hero in two circles is hit once.
+- The Herald: 150 health, 7.8 m tall. A chain sweep around itself (radius 7.8 m, 1.2 s, 18 damage, Weakening 70);
+  markers (3 circles of radius 3.3 m, 1.5 s, 12 damage, Burning 50). The weak point is the lock seal on the chest.
+  It stands apart (SpawnerElite), far from the start: the player decides when to go to it.
+- An elite in the HUD: wider bars, a golden frame, a golden name between two golden diamonds (flag bElite in the data).
+- The windup of the animation depends on the chosen attack: a circle around — both hands over the head, markers and lines — one hand;
+  the chosen attack replicates, so clients see the same windup.
+
+4.14 Mini-boss: Warden of the Celestial Chain (GDD 15, BOSS_001)
+- Phases in the enemy data (EnemyData_AF -> Phases, struct FBossPhase_AF): name, health threshold, its own attacks, anchors
+  (count, anchor data, distance), a dangerous zone (radius, effect). A phase turns on on the server when health
+  falls below the threshold (AEnemyCharacter_AF::UpdatePhase): it interrupts the attack, a pause of 2.5 s, an announcement to all players.
+- A new attack placement Radial: lines from the enemy like the spokes of a wheel, the first one at the target (the chain corridor).
+- The anchors of a phase (GDD 7.7) are motionless enemies with a static voxel model (StaticModel); while at least one stands,
+  the boss is invulnerable (State.Invulnerable). The last anchor is broken — the boss is exposed and stunned for 4 s.
+- The boss's dangerous zone burns only low (1.5 m) and does not touch enemies: the island platforms near the boss are safe.
+- Boss rules (role MiniBoss/Boss): they do not walk, only turn; effect buildup x0.5, effect damage x0.6;
+  "Exposed" for 1.5 s and a stun of 0.6 s after posture breaks.
+- The Warden: 600 health, 13.8 m, the weak point is the seal on the forehead of the mask. Phases:
+  1 Chain corridor (100–66%): 4 spokes of 33 m, a sweep around itself (Weakening);
+  2 Hooks and anchors (66–33%): 3 anchors at 22 m, hook markers (Burning), 3 spokes;
+  3 Tension (33–0%): the center of the arena burns in a radius of 21 m, 6 fast spokes, hooks, a sweep.
+- The boss arena is the far corner of the map (center 84 m, −84 m): a dark circle of 66 m, stones along the edge, 3 island platforms.
+- HUD: the boss bar under the compass (name, health with golden marks of the phases, posture, "2 / 3 HOOKS AND ANCHORS",
+  "ANCHORED: BREAK 3 CHAIN ANCHORS" / "EXPOSED - STRIKE NOW") while the hero is within the arena. There is no normal bar above the boss.
+  While the anchors stand, the health bar is a cold blue (invulnerable).
+
+4.15 Dimension boss: Talos Varlo (GDD 15, register BOSSENEMY_2)
+- New attack properties: LeaveZoneSeconds/Radius/Effect/Buildup — after the blow dangerous zones stay on the ground
+  (a circle — one zone in the center, a line and spokes — a row of zones along them); PullStrength — the chain grab pulls a caught
+  hero toward the enemy in an arc and stops them a few meters away (a dodge saves).
+- A phase with overheating armor (FBossPhase_AF: bOverheatingArmor, ArmorDamageReduction, HeatPerAttack, OverheatWindow):
+  the armor absorbs 65% of damage, the weak point is closed (a shot into it does not count); every blow of the boss gives +34 heat;
+  at 100 the furnaces overheat: 5 s without armor, "Exposed", stunned, the weak point is open and marked for the whole team.
+- Weapons of enemies: EnemyData_AF -> Weapons (as for heroes). The weapon flag bAlongArm — the weapon continues the arm:
+  the hammer hangs with the arm lowered and flies up over the head in the windup.
+- The enemy flag bStationary: stands in place (the Warden); Talos walks (slowly).
+- Talos: 1200 health, 14.6 m, the weak point is the furnace in the chest. Phases:
+  1 Forge hammer (100–65%): a hammer blow along a line, a blow on the ground with fire for 8 s;
+  2 Chain grip (65–35%): a chain of 30 m with a pull, 3 burning spokes for 7 s, a hammer blow;
+  3 Overheated armor (35–0%): the hammer, the blow with fire, the chain; the armor and the overheating of the furnaces.
+- Talos's arena is the opposite corner of the map (center −85.5 m, −85.5 m), inside it an old column as cover from the chain.
+- HUD: on the boss bar a line "FURNACES" with a heat bar (marks every third), "ARMORED…" / "OVERHEATED - STRIKE THE FURNACE".
+- The content register (Excel, both versions): the Warden and Talos have their health and strongest blow filled in
+  (Utilities/EditRegister.py, Utilities/GddUpdates/BossRegister_2026_10_28.py).
+
+4.16 Dimension Guardian: Aspect of Tarvel: Unbreakable Chain (GDD 15, 15.12, register GUARDIANENEMY_2)
+- A new enemy role Guardian (EEnemyRole_AF::Guardian). IsBoss() includes guardians (the boss bar, the boss rules),
+  IsGuardian() — only them. On the bar, above the name, the caption "DIMENSION GUARDIAN".
+- "Stamina" of the GDD = the hero's posture: a block spends it, a break exposes the hero. The Weight of the Chain (enemy data
+  bChainWeightAura): the server gives every hero within the aggro radius the tag State.ChainWeight (on the ASC in the PlayerState);
+  with it posture starts to recover ChainWeightDelayScale = 2 times later and ChainWeightRegenScale = 0.35
+  times as fast (CharacterBase_AF::Tick). The guardian's death or leaving the ground removes the tag. HUD: "CHAIN WEIGHT…".
+- The rhythm of attacks (FEnemyAttack_AF: RepeatCount, RepeatInterval): the first blow is followed by RepeatCount more blows,
+  each aimed at the target anew, with a telegraph of RepeatInterval seconds; the recovery comes only after the last one.
+  The ability's cooldown counts the whole series. It works for every placement (in front, markers, spokes).
+- Re-forging of anchors (FBossPhase_AF::bReforgeAnchors): when the window of vulnerability after the anchors broke (4 s) has ended
+  and the phase is still the same, the anchors rise again (ReforgeAnchors). A new phase cancels the re-forging.
+  The anchor code is moved into AEnemyCharacter_AF::SpawnAnchors. HUD: "EXPOSED - STRIKE BEFORE THE CHAIN RE-FORGES",
+  the number of anchors is named after the name of their data ("CHAIN LINKS").
+- The landmark (data LandmarkModel, LandmarkScale): a static voxel model above the enemy — Tarvel has
+  SM_TarvelBeacon (10 m) x12 = a pillar of light 120 m tall, 6 m wide. HeartLight is a warm light in front of the weak point,
+  so that the colossus reads even against the sun. Both go out at death (by the tag State.Dead on every machine).
+- Tarvel: 18.8 m (the model tarvel() in MakeEnemyModels.py: chain mail links, bound people woven in, a shining
+  heart link, a halo), 1500 health, 600 posture, stands in place. Phases:
+  1 The chain holds (100–66%): a rhythm of 4 chain blows along a line, a binding chain with a pull, a blow of the weight around itself;
+  2 Re-forged links (66–33%): 4 Chain Links (DA_EnemyTarvelLink) with re-forging; falling links (3 markers x3),
+    a rhythm of 4 blows, the chain;
+  3 Unbreakable (33–0%): a rhythm of 6 blows, 5 spokes x3, the blow of the weight, the chain.
+  The damage is small (6–18), the posture damage is large (20–45): it breaks by pressure, not by damage.
+- The guardian's ground is beyond the north edge of the map (an extension of the floor, center 0 m, 165 m); the pillar is seen from the start.
+
+4.17 The rest of the Forge roster: Bleeding, Anchor Acolyte, Celestial Hook-Executioner, the fall
+- Bleeding (EStatusEffect_AF::Bleeding, tags Status.Bleeding.TierN, numbers — the table of effects):
+  it wounds only during activity (IsActiveForBleeding: a run faster than 0.6 of the normal speed, Shift, a dash, an attack,
+  climbing) — 1.5 / 3 / 4.5 per second; a dash (NotifyDodge) and a blow taken (NotifyHitTaken from HandleDamageTaken,
+  except damage over time) — one tick once in 0.5 s, at III — a burst of 8 damage once in 2 s. Healing −20% / −35%.
+  3 s of calm lower the tier, but not below I. Open wounds: Poison builds up 20% faster.
+  It is part of the shared limit of damage over time (1.35x). HUD: the icon Blood (MakeUIArt.py), dark red edges at III.
+- Anchor Acolyte (COMMONENEMY_8, DA_EnemyAnchorAcolyte): data SupportAuraRadius / SupportAuraTargets.
+  The server puts State.Fortified on the nearest allies (not supports) — damage from blows x0.7 in UDamageExecution_AF.
+  The tether chains (TetherMeshes) are drawn by every machine itself from the replicated positions. The AI of the Support role keeps
+  close to an ally and at a distance from the hero. The acolyte's death removes the fortification.
+  The shared aura code: AEnemyCharacter_AF::SyncAuraTag (the Weight of the Chain is made with it too).
+- The fall: AFallZone_AF — an invisible volume of the abyss under the map (in the test arena under the whole area).
+  A hero loses 15% health (does not die from the fall) and returns to the last ground (LastSafeLocation,
+  updated every tick on the ground) with 1.5 s of invulnerability; an enemy dies.
+- Celestial Hook-Executioner (ELITEENEMY_4, DA_EnemyHookExecutioner, an elite): the attack property bDragToEdge + DragDistance —
+  a caught hero is thrown toward the nearest edge (UAbilityEnemyAttack_AF::FindNearestEdge: 16 directions, a trace
+  down every 1.5 m against WorldStatic), over the edge if it is closer than 21 m; without an edge — the usual pull. The harpoon: 10 damage
+  and Bleeding 70; the cleaver around: 16 damage and Bleeding 60. The weapon SM_HarpoonHook (bAlongArm).
+  It stands 12 m from the west edge of the arena (center −108 m, 12 m).
+- Register: ELITEENEMY_4 — 170 / 16; COMMONENEMY_8 was already 45 / 6 (matches the prototype).
+
+4.18 Amber Metropolis: Shock, common enemies and elites (GDD 15.9, DIMENSION_2)
+- A separate map L_AmberMetropolis (CreateTestContent.py: create_amber_enemies, create_amber_map): a square of
+  210 x 210 m, amber and graphite cover blocks, turquoise veins, a live puddle (a Shock zone) and two grounding
+  rods (AStatusZone_AF with bDrains: takes buildup away through UStatusEffectsComponent_AF::ReduceBuildup).
+- Shock (EStatusEffect_AF::Shock, tags Status.Shock.TierN): discharges once in 2 / 1.5 s put State.Jolted on for 0.15 / 0.25 s —
+  it is in the ActivationBlockedTags of every ability (UGameplayAbility_AF). From tier II a discharge has a 35% chance to cancel
+  an ability with the tag Ability.Attack.Heavy (heavy strike, bow draw). Reaching III — ShockStun: State.Stunned for 1 s
+  (bosses 0.3 s), State.ShockImmune for 3 s more (no stunlock), State.ShockDrain for 10 s — cooldowns x1.3
+  (GetCooldownMultiplier in ApplyCooldown). Resource −10%. An interruption by Shock is a tick of Bleeding (once in 2 s) and of Poison
+  (once in 3 s). HUD: the icon Shock, a blue-white flash of the edges at a discharge, a blue-yellow crackle at III.
+- New attack properties of FEnemyAttack_AF: bChargeForward (the Bruiser rushes along its line: LaunchCharacter),
+  TrackTime (the Sniper: the line follows the target, then locks; the length of the lock is not shortened),
+  SummonData / SummonLifetime / MaxSummons (the Terminal Warden raises enemies at the places of the markers and links pairs:
+  AEnemyCharacter_AF::SetLinkPartner, the replicated LinkPartner, the cable is drawn by UpdateTethers), the placement ToPartner
+  (a line from the terminal to its partner), MarkSeconds (the Moth puts State.Signaled on: attacks at the target lead it —
+  PredictTargetLocation, the preparation of ranged attacks x0.75).
+- Enemies: Amber Bruiser (COMMONENEMY_1) 70 / 12, Volt Spearman (COMMONENEMY_2) 40 / 9, Signal Moth
+  (COMMONENEMY_3) 25 / 3, Street Spark Hound (COMMONENEMY_4) 30 / 6 — four-legged: the front paws are the arms
+  of the shared skeleton, Terminal Warden (ELITEENEMY_1) 180 / 15, the terminal DA_EnemyTerminal (a static model
+  SM_Terminal, 30 health), Glass-Line Sniper (ELITEENEMY_2) 120 / 24, stands on a platform (bStationary).
+- Enemies have bRunPhysicsWithNoController on: movement (a rush, the fall of a body) works without an AI controller too.
+
+4.33 Heroes Callisto and Zart (GDD 18.4, 18.17)
+- Models: SK_Callisto, SM_Lasta, SM_Jata, SM_Dirp, SM_Morf, SM_Firo (Art/Characters/Callisto); SK_Zart, SM_Nori,
+  SM_Musta, SM_MustaCarpet (Art/Characters/Zart). Styles EVoxelPoseStyle_AF::Commander and Staff.
+- Callisto's model has no head (by design) and six arms: Arm_L_1/2 and Arm_R_1/2 are floating hands behind the back, VoxToGltf gives them
+  rigid bones float_l1, float_l2, float_r1, float_r2 (children of spine_02). The forearm of the right arm is named Arm_R_0 inside
+  Arm_R_0 in the file — that is handled too. The real arms hold Lasta and Dirp, the floating ones Jata, Firo and Morf.
+- FWeaponModel_AF::Swap (EWeaponSwap_AF): for the time of the heavy windup Lasta and Jata behind the back are hidden, Jata appears in the hand.
+- Callisto: ACallistoCharacter_AF (Heroes/Callisto). The Command Target is the tag State.CommandTarget and the hero's CommandTarget;
+  UAbilitySystemComponent_AF::ApplyHitSpecToTarget calls NoteHitOnTarget, so allies' hits count too (every
+  second one = a charge). Orders: UAbilityCallistoOrderBase_AF (Firo: CheckCost/ApplyCost, a repeat of the same form is free once),
+  CallistoRules_AF::CarryOut, the memory of the last three is the Archive of War (State.Order.Empowered, x1.5). Jata: State.CommandWindow
+  (x1.3). Shield Pivot: State.ShieldPivot for 1 s after a block, the dash is free, the stance faces the enemy. ACallistoBanner_AF:
+  State.Marked for enemies, State.UnderBanner for allies (ChangeResource x1.5, except Rice's Heat).
+- Zart: AZartCharacter_AF (Heroes/Zart). World/ZartGear_AF: AZartSeal_AF (AStatusZone_AF::Tick asks SuppressesZone, a zone
+  goes out if its center is inside; State.Sealed — buildup twice as slow in AddBuildup; +1 Stability for every zone;
+  bProtocol: State.ClosedProtocol, decoys break), AZartCarpet_AF (State.SafePassage: a zone lets the hero pass, speed).
+  Stabilization: State.Stabilized + UAbilityEnemyAttack_AF::GetStatusScale (0, a boss 0.5). Cancel: CancelAbilities of an enemy in
+  State.Telegraphing, EndAbility removes the telegraphs.
+- HUD: pips Seal and Ring, the badges CommandTarget, Jata, Stabilized on the plates. Pedestals at X ±2250 (10 per map).
+
+4.32 Heroes Spite and Umas (GDD 18.10, 18.11)
+- Models: SK_Spite, SM_Moka (bag), SM_Kumo (grenade) in Art/Characters/Spite; SK_Umas, SM_Lefo (rifle, GRIPS),
+  SM_Gibson (bag), SM_Exima (drone) in Art/Characters/Umas. New styles EVoxelPoseStyle_AF::Thrower and Rifle.
+- Spite: ASpiteCharacter_AF (Heroes/Spite). World/SpiteTricks_AF: SpiteRules_AF (ChaosBurst — five tricks, NotifyFooled ->
+  Event.DecoyFooled, DetonateAll), ASpiteDecoy_AF (silhouette, doll, mini-doll; a copy of the body as in AAfterimage_AF),
+  ASpiteGrenade_AF (an arc with gravity x3, one bounce), ASpiteSpring_AF, ASpiteBurst_AF (replicated sparks).
+- Decoys and the AI: AEnemyAIController_AF first asks ASpiteDecoy_AF::FindLureFor, then FindTargetError, then the hero.
+  CombatTarget is a plain AActor, so attacks aim at the decoy; an attack that began = NoteAttacked (a blow on the doll and +Trick).
+  Bosses are not fooled; an elite is drawn only by the doll.
+- Target Error: State.TargetError on an enemy; UAbilityEnemyAttack_AF::OnRelease strikes the marked target inside the area
+  of the telegraph, AProjectile_AF allows an enemy projectile to hit the marked one.
+- Umas: AUmasCharacter_AF (Heroes/Umas). Breath is the passive UAbilityUmasBreath_AF (step 0.1 s; keeps State.Positioned near
+  AUmasKit_AF). UAbilityUmasShot_AF (UAbilityGunShot_AF::IsHeavyShot — the strong recoil of a precise shot, the decision is made
+  before Breath is spent). Q removes State.Unseen with the next shot. C — AUmasDrone_AF: marks (State.Marked) and breaks IsDecoy;
+  while it flies, the model on the back is hidden. In.bAltMode for Rifle = on one knee at the module (clip Draw).
+- HUD: pips EResourcePip_AF::Mask and Drop, the badge TargetError on the plate. Pedestals at X ±1800 (8 per map).
+- Register: the Russian file was saved again in Excel on 2026-10-30 (codes CHARACTER_3000N, health in E); the English one is as before.
+
+4.31 Heroes Nemo and Rice (GDD 18.6, 18.9)
+- Models: SK_Nemo, SM_Vex, SM_Spek (Art/Characters/Nemo), SK_Rice, SM_Lexon, SM_Deacon (= Dikon),
+  SM_Cessil (= the Sessil pack) (Art/Characters/Rice); asset names follow the art files, texts use the names of the GDD. The weapons
+  are not modeled along +Z: FWeaponModel_AF::LongAxis (EWeaponAxis_AF PlusX for Spek and Vex, MinusY for the pistols) and
+  bAlongArm (Vex and the pistols continue the forearm).
+- Nemo: ANemoCharacter_AF (Heroes/Nemo), style EVoxelPoseStyle_AF::Hybrid. The protocol = the replicated loose tag
+  State.VexMode (UAbilityNemoSwitch_AF, ServerOnly). LMB / hold / RMB carry two abilities each: Vex's have
+  ActivationRequiredTags VexMode, Spek's have ActivationBlockedTags + HiddenInModes VexMode; the HUD and FindAbilitySpecByInputTag
+  take the one shown for the mode (UGameplayAbility_AF::IsShownFor). Cross Protocol: a switch within 1.5 s after
+  a hit -> State.ProtocolSurge (x1.5 damage and posture damage in UDamageExecution_AF), removed by the first hit (the passive
+  UAbilityNemoCells_AF: 3 hits of Vex = a cell, in the Overload 2 and +1/s). Vex — UAbilityNemoVexShot_AF (a new base
+  UAbilityGunShot_AF: a shot from the hand, ModifyShot / OnShotFired / GetInterval), the beam VexBeam (ChargedShot for 1 cell),
+  the aim. Spek — the combo, the Cut with an arc (a cell -> NemoRules_AF::SendArc: StrikeAlongLine 10 m + the red line
+  ALancerLine_AF Flash), the parry. Q UAbilityNemoServoStep_AF (root motion 8 m, the capsule does not collide with Pawn,
+  AAfterimage_AF — a flickering red copy of the body, State.Unseen for 1.5 s — AEnemyAIController_AF does not pick such a target).
+  X UAbilityNemoTrueLine_AF (IsDecoy decoys break, up to 3 enemies get State.Computed: x1.3 damage, the badge Computed on
+  the plate). Z UAbilityNemoShellOverload_AF.
+- Rice: ARiceCharacter_AF (Heroes/Rice), style Akimbo. Heat rises: RiceRules_AF::AddHeat (half while hovering; at 100
+  State.Overheated for 2 s, it blocks shots), the passive UAbilityRiceHeat_AF (every 0.1 s: after a pause of 0.5 s -25/s; after
+  a pause of 0.6 s with Heat 70+ -> State.ColdRelease = Cold Trigger, x1.6 on the next shot). The shot UAbilityRiceShot_AF
+  (the hands in turn), the stream RiceStream (WhileInputActive on a held LMB), the aim, the kick (as Gwil's). Q
+  UAbilityRiceJetShift_AF = Sessil: Reactive Shift (root motion 9 m, in the air State.Hovering for 1.2 s; the Tick of
+  ARiceCharacter_AF removes gravity while hovering), X RiceCrossfire = Cross Volley (10 bullets in a 90° fan along the aim,
+  +30), C RiceAmberBurst = Amber Burst (needs 20, 8 homing shots, damage from Heat, Heat -> 0),
+  Z RiceAmberRain (a rise + hovering for 8 s, shooting x1.5 faster).
+- A change of hero (APlayerState_AF::ResetHeroKit) removes the states of the kits: VexMode, ProtocolSurge, Unseen, Overheated,
+  ColdRelease, Hovering and the Awakenings of Nemo and Rice.
+- HUD: icons load on demand (AHUD_AF::DrawIcon), the list at launch is no longer needed (before, the icons of Gark and
+  Lancer did not show in the slots). Resource pips EResourcePip_AF::Cell (Nemo), Flame (Rice, "COOL" and red from 70%).
+  Icons of MakeUIArt.py: Blaster, BlasterBeam, Saber, SaberArc, Protocol, Servo, TrueLine, ShellOverload, Computed, Pistols,
+  PistolsStream, Jet, Crossfire, AmberBurst, AmberRain, Overheat, ColdRelease. The states are in StatusCatalog_AF.
+- Content: CreateTestContent.py create_nemo/create_rice, BP_HeroNemo/Rice, pedestals at X ±1350 (6 per map).
+  Baking: Nemo 24 clips (with SkillServo, SkillScan), Rice 22 (with SkillJet, SkillFan, SkillBurst).
+
+4.30 Heroes Gark and Lancer (GDD 18.5, 18.8)
+- Models: VoxToGltf.py (SK_Gark, SM_Trion, SK_Lancer, SM_Raito, SM_LancerDragon) -> ImportVoxelModels.py
+  (the variable EL_IMPORT_ONLY — import only the listed ones). Lancer's parts in Source have no names, only layers: VoxReader
+  names them "~Layer#node", VoxToGltf.name_unnamed_parts names them by the layer and the place in the T-pose (like named parts).
+- Height: Gark and Lancer are about 7.6 m; AHeroCharacter_AF::SetupVoxelModel fits the capsule to the height of the model if the model is
+  more than 5% taller than the standard capsule (the radius grows up to 170), and lifts the hero.
+- Gark: AGarkCharacter_AF (Heroes/Gark), style Sword (Trion is held like Nesk). GarkRules_AF::ExecutionThreshold
+  (common 25%, elite 15%, boss/Guardian 0; State.Sentenced +10%; State.Awakening.LastSentence 40%/25%), CanExecute;
+  UAbilityGarkSkill_AF::TryExecute (an unblockable blow of 3 x health + 100, +20 Sentence, in the Awakening it clears
+  the cooldown of Q). The kit: UAbilityGarkTrionCombo_AF / HeavyBlow / Guard, the passive UAbilityGarkSentence_AF (EventHitConfirmed:
+  a wounded target below 50% +6, a sentenced one +10, the death of a sentenced one heals; a perfect block +10), Q UAbilityGarkStep_AF (root
+  motion to the chosen victim, clip SkillAnvil), X UAbilityGarkMask_AF (ServerOnly, FindAimedTarget, State.Sentenced for 8 s),
+  C UAbilityGarkVerdict_AF (like Sundering: 30 + up to 70), Z UAbilityGarkLastSentence_AF. HUD: AHeroCharacter_AF::
+  GetExecutionThreshold -> a mark of the threshold on the enemy's bar, a skull above those who can be executed, such enemies always have a plate.
+- Lancer: ALancerCharacter_AF (Heroes/Lancer), a new style EVoxelPoseStyle_AF::Spear (thrusts instead of swings, a brace,
+  VoxelPose_AF::SpearCarryHand/CarryHand/HasHandWeapon; clips SkillLunge, SkillPlant, SkillThrow, Awaken). The kit:
+  UAbilityLancerThrusts_AF / Pierce (OnStrikeImpact -> LancerRules_AF::LeaveTrail in the Awakening), Brace, the passive
+  UAbilityLancerImpulse_AF (a hit from 5.6 m +8, up close +2). Q UAbilityLancerLunge_AF (root motion 12 m, a blow along the way —
+  FindAlongPath), X UAbilityLancerHoldLine_AF (ALancerLine_AF Barrier: throws back behind the line, State.Slowed), C
+  UAbilityLancerThrow_AF (a line along the aim, a wall stops it, AFlyingModel_AF with the spear, a pull by root motion),
+  Z UAbilityLancerSkyPierce_AF (the dragon AFlyingModel_AF + a blow along a path of 30 m; State.Awakening.SkyPierce -> trails of ALancerLine_AF
+  Trail, damage through ALancerLine_AF::DealHeroDamage from the hero's ASC).
+- The hook UAbilityMeleeCombo_AF/HeavyAttack::OnStrikeImpact — on every machine at the moment of the blow.
+- Icons: MakeUIArt.py (Poleaxe, Execution, Sentence, Verdict, LastSentence, Execute, Spear, SpearHeavy, Lunge,
+  HoldLine, ThrowSpear, SkyPierce); resource pips EResourcePip_AF::Blade (Gark), Spearhead (Lancer).
+- Content: CreateTestContent.py create_gark/create_lancer, BP_HeroGark/Lancer, make_hero_pedestals (4 pedestals on
+  every map). Baking: Afterform.BakeAnimations (Gark 23, Lancer 22 clips).
+
+4.29 Interface: the crowd, states, the cursor, the font (GDD 21.4, 21.6, 21.15, 21.18, 21.22)
+- The crowd: bodies in a crowd are stable (test Afterform.Visual.Crowd: 40 enemies, 90 frames — no flicker, no jumps); the plates
+  flickered (before, they were stacked as a "tower" and rearranged every frame). Now AHUD_AF::DrawEnemyPlates shows a plate
+  only for important enemies (at the crosshair, wounded within PlateHurtMemory 4 s, in a windup, elites, marked ones), not more than
+  MaxEnemyPlates 6, the near ones first; a plate stays on its enemy, visibility is smooth (FPlateMemory_AF::Fade), and the
+  "recent loss" (GhostHealth) is there too. A name — only for the focus and elites (an elite has a crown).
+- Bars: DrawShardBar (a slanted shard, rows shift by 1 UI pixel every other row), DrawShardRow (the hero's health in
+  tens), DrawResourcePips (the resource as pips of 10; the shape — AHeroCharacter_AF::GetResourcePip: Hans Diamond, Gwil Arrowhead).
+- States: StatusCatalog_AF::Gather (UI/StatusCatalog_AF) gathers effects (DescribeEffect: icon, name, color, a description with
+  the numbers of the tier) and tag states (buff/debuff/mode, description) with the time from GetActiveEffectsTimeRemainingAndDuration.
+  DrawStatusRow draws tiles without text (a frame and a notch by kind, tier dots, a bar of time or buildup).
+- The cursor: APlayerController_AF::InputKey — left Alt: a hold or a short press (FreeCursorTapTime 0.25 s) ->
+  SetFreeCursor: the cursor, SetIgnoreLookInput, FInputModeGameAndUI. HUD: IsCursorOver -> PendingTooltip -> DrawTooltip
+  on top of everything (state tiles and ability cells; the text of an ability — from GetControlsHint).
+- Scale: UpdateScale — Unit = 2 x TextScale (a stroke of the font = a line of a frame), TextScale by the height of the screen (/850) or the cvar
+  Afterform.HUDScale. Text with an outline (8 shifts + 1 down) instead of a shadow. The font: MakeUIArt.py GLYPH_OVERRIDES (б, ф, Ф)
+  over the Omegapixel sheet, then ImportUIArt.py.
+- The hint when the hero appears (DrawControlsHint) — only its Q/X/C/Z, F2 and Alt, under the line F1/F2.
+
+4.28 The heroes' gold standard, stage 3: interface and animation (GDD 21.5, 21.22, 14.7)
+- The answer to a press: UAbilitySystemComponent_AF::ProcessAbilityInput calls, for fresh presses of E/Q/X/C/Z,
+  NoteAbilityPress -> LastAbilityFeedback (InputTag, Text, bRefused, Time; only for the local player). The reason of a refusal —
+  FindRefusalReason (the charge of the Awakening, cooldown, resource, stun, Jolted) or UGameplayAbility_AF::GetFailureHint
+  (Dexo: "No enemy for Dexo"). "It fired" = the spec is active, the cooldown started, or a server ability was pressed on
+  a client. HUD: DrawAbilityBar writes the text above the cell (AbilityFeedbackDuration 1.4 s), a refusal — a red frame for 0.35 s.
+- Damage numbers: ClientNotifyHit(..., Target) adds up the hits on one target within DamageNumberMergeTime 0.6 s into one
+  number (Hits, StartTime for the rise, Time for the life); different targets — with the shift Side.
+- Enemy plates: AHUD_AF::DrawEnemyPlates — gathers the plates, the focus = the one nearest to the center of the screen, a name only for elites,
+  the focus and those closer than PlateNameDistance 2800; the layout goes from near to far, an overlapping one rises higher; far ones are paler.
+- Skill motions: VoxelClips_AF SkillAnvil / SkillBridge / SkillSunder (sword), SkillEbb / SkillDexo / SkillSnare (bow),
+  Awaken (by weapon style); the poses are in VoxelPose_AF::BuildMotion (FVoxelPoseInput_AF Motion/MotionAlpha), baked by
+  Afterform.BakeAnimations. UVoxelAnimator_AF::PlayMotion(Clip, Duration, bHoldLastFrame): a layer over everything except death,
+  the soul, climbing and the stun; IsUpperBodyMotion (Dexo) — only the upper body. The sword runs along the arm while the layer is visible. Abilities
+  call UGameplayAbility_AF::PlayMotionEverywhere -> ACharacterBase_AF::PlayMotion / MulticastPlayMotion (bOwnerPlayedIt =
+  false for server abilities, so that the owner sees it too).
+- Reactions: the clips HitReact 0.3 s / HitStagger 0.55 s / Land 0.32 s for every character (BuildReactions) are laid on by
+  AddClipDelta (the difference from the first frame), so they work over a run and over blows. ACharacterBase_AF::PlayHitReaction from
+  PlayHitImpact: Heavy/Crushing — a step back; bosses (AEnemyCharacter_AF) — only a flinch from Crushing. Not during
+  an enemy's windup (WindupTime) and not during a skill motion. Landing: a fall faster than LandSpeed 1100 -> a crouch,
+  its depth by the speed.
+
+4.27 The heroes' gold standard, stage 2: the camera (GDD 4.2)
+- AHeroCharacter_AF::UpdateCameraFraming (every frame, only for the local player): FindFramedBoss — the nearest living boss
+  in whose arena (AggroRange x1.1) the hero stands, the same one as for the boss bar; FramingScale goes smoothly (FramingSpeed 2.5) to
+  BossArmScale 1.4 / GuardianArmScale 1.6, the camera arm = DefaultArmLength (1440) x FramingScale, SocketOffset rises
+  by BossCameraLift 180. Aiming (State.Aiming) matters more: AimArmLength 780, AimFieldOfView 70.
+- Field of view: +SprintFieldOfView 6 during a run, a pulse of +AwakeningFieldOfView 12 for 0.8 s when an Awakening begins.
+- Pitch limits: APlayerController_AF::BeginPlay sets the camera's ViewPitchMin/Max = CameraPitchMin -70 / CameraPitchMax 40.
+- The capsules of heroes and enemies ignore the channel ECC_Camera (bodies do not pull the camera in); the camera arm has bDoCollisionTest,
+  ProbeSize 36.
+- Threats off screen: AHUD_AF::DrawOffscreenThreats — real telegraphs (style Danger, not hidden) closer than
+  ThreatMarkerDistance 4500 to the hero, whose center (ATelegraphActor_AF::GetAreaCenter) is off screen, get a red
+  marker at the edge on their side; the pulse is faster with GetFillAlpha.
+- The F2 reference (AHUD_AF::DrawControlsReference): one window for all pages (width 72% of the screen, height — that of the longest
+  page, not taller than the screen), the key column by the widest key, the text wraps (WrapPixelText); a page
+  that does not fit by height is laid out in two columns.
+
+4.26 The heroes' gold standard, stage 1: hitboxes and the feel of a blow
+- Hitboxes: UGameplayAbility_AF::FindTargetsInArc — a sector (Range, HitArc, the turn CenterYaw, HeightReach), the target's capsule
+  is counted (the radius and an angular margin). FMeleeStep_AF: Range = the depth of the sector, HitArc, ActiveTime (a sweep: three slices
+  over ActiveTime/2, the starting side — by the sign of SwingArc; every target once — StrikeHitActors), HeightReach. The combo
+  (UAbilityMeleeCombo_AF::HitSweepSlice), the heavy strike, the Anvil, Gwil's kick — through the sector. TurnTowardBestTarget —
+  soft aiming at the start of a blow. Debug: the areas are drawn by DrawAttackArcForDebug (F1, line 5).
+- The feel of a blow: UAbilitySystemComponent_AF::ApplyHitSpecToTarget finds the weight (ClassifyImpact: EImpactWeight_AF None /
+  Blocked / Light / Medium / Heavy / Crushing), knocks enemies back (ApplyKnockback, not bosses and not stationary ones) and calls
+  ACharacterBase_AF::MulticastHitImpact -> PlayHitImpact on every machine: a freeze frame (BeginHitStop: CustomTimeDilation
+  0.03 for a time by the weight, for the target and for an attacker up close), a flash of the body (TintColor/TintAmount on GetBodyMeshForEffects),
+  sparks AImpactBurst_AF (a local actor, ISM cubes), a push of the local player's camera (AHeroCharacter_AF::AddCameraTrauma,
+  Perlin noise from the square of the "trauma", cvar Afterform.CameraShake).
+- Damage numbers: APlayerController_AF::ClientNotifyHit(bWeakPoint, Damage, Location, bBrokeGuard) keeps DamageNumbers,
+  AHUD_AF::DrawDamageNumbers draws them; cvar Afterform.DamageNumbers.
+
+4.25 The controls reference (GDD 21.15 / 21.16)
+- ControlsReference_AF::BuildPages (UI/ControlsReference_AF) builds 5 pages — Movement, Combat, Team and world, Menu,
+  Gamepad — from the hero's real layout (UInputConfig_AF: the keys of every action from the IMC, a hold — "Hold") and its
+  abilities (the name and the icon from the spec by the input tag). Actions planned by the GDD (Tab, R, RB+LB...) are marked bPlanned.
+- APlayerController_AF: F2 / Esc / Menu of the gamepad open and close the reference; in a solo game — a pause (SetPause); while
+  it is open, presses do not reach the hero (releases pass); paging — the arrows, A / D, the wheel, 1-5. It is drawn by
+  AHUD_AF::DrawControlsReference. Key rebinding (21.17) — later.
+
+4.24 Debug tools (for development only, not in Shipping)
+- UDebugSubsystem_AF (Core/DebugSubsystem_AF): a subsystem of the game world (PIE and the game) with switches that
+  the game code asks. They act on the machine that owns the world (a solo game, the host); on a pure client only
+  the visual ones work (telegraphs, attack areas, collision).
+- The F1 panel (APlayerController_AF::InputKey catches F1 before the engine's debug bindings; while the panel is open, the digits
+  1..0 run its lines; it is drawn by AHUD_AF::DrawDebugPanel):
+  1 freeze enemies (the AI stands, attacks and projectiles are cancelled, the lanes, the terrace field, the signals, the cascade, the silhouettes and
+  the shuffle wait); 2 immortality (State.Invulnerable on heroes: no damage, no effect buildup); 3 no cooldowns
+  and costs (UGameplayAbility_AF::IsFreeForDebug, heroes only); 4 enemy telegraphs (hide the drawing, the area of the blow is the same);
+  5 the heroes' attack areas (DrawAttackAreaForDebug in FindTargetsInFront / FindTargetsAround); 6 capsules and weak points
+  (AHUD_AF::DrawCollisionOverlay); 7 game speed x1 / x0.5 / x0.25; 8 refill the heroes; 9 kill all enemies;
+  0 teleport to the next boss.
+- Console: Afterform.Debug.Panel / Freeze / God / Free / Telegraphs / HeroAreas / Collision [0|1], Speed [x], Refill,
+  KillAll, NextBoss, Spawn <Name after DA_Enemy> [Count], BossPhase <N> (the nearest boss, phases only forward).
+
+4.23 Architect of False Steps and Saint Parallax (GDD 15.9, MINIBOSSENEMY_3, BOSSENEMY_3; prototype)
+- The terrace field (ATerraceField_AF): 5 x 4 platforms of 15 m on three levels (a step of 3 m), the blocks with collision move as a whole
+  (a hero on a platform rides with it); the levels and the marks (ETerraceMark_AF) replicate. Phase fields of FBossPhase_AF:
+  TerraceMode (ETerraceMode_AF: FalseStairs / Fracture / TruePath), TerraceFieldOffset, TerraceInterval / Warning,
+  TerraceFalseMarks, TerraceShifts, TerraceDamage / Distortion (+ ExposeWindow). A false step/path flickers and strikes
+  (unblockable, a dash saves), the real ones are an even cyan; Fracture — amber platforms change their level; TruePath —
+  the boss is invulnerable, a hero at the end of the real path when the warning ends calls AEnemyCharacter_AF::ExposeOnTruePath.
+- Projections (Saint Parallax): phase fields Projections, ProjectionDamageScale, bProjectionsLookReal,
+  ProjectionShuffleInterval, ProjectionRingRadius. A projection is an enemy with bDecoy and no AI (AutoPossessAI Disabled), 1 health,
+  no shadow; AEnemyCharacter_AF::MirrorAttack starts the same attack for every projection (from TryStartAttack), damage × the share, without
+  effects; ShuffleProjections swaps the boss and the projections on the ring around HomeLocation and brings back the broken ones.
+  The data bLensLight — the cold light of the central lens only on the real body. Projections do not update phases, have no
+  boss bar and do not announce a victory.
+- The map: the Architect's workshop east of the terraces (a stage of 9 m, the field south of it), the Saint's hall to the west (a circle,
+  a ring of 27 m).
+- Register: MINIBOSSENEMY_3 — 700 / 16, BOSSENEMY_3 — 1400 / 20.
+
+4.22 Silicon Terraces and Distortion (GDD 14.12, 15.9; prototype, an interpretation of the GDD)
+- The map L_SiliconTerraces (CreateTestContent.py: create_silicon_enemies / create_silicon_map): a sand floor and two
+  terraces (+6 m and +12 m) with ramps, glass plates, prismatic pillars, a mirage field (AStatusZone_AF with
+  Distortion) and two rift stabilizers (the same zone with bDrains).
+- Distortion (EStatusEffect_AF::Distortion, tags Status.Distortion.Tier1-3): no damage, 6 / 8 / 10 s.
+  UStatusEffectsComponent_AF::GetDodgeVeer — a dash (UAbilityDodge_AF::VeerDirection) veers 20 / 30 / 45 degrees
+  to the right, if there is no ground at its end — to the left, otherwise straight (the same on the client and the server). GetInputDelay —
+  from tier II presses of OnInputTriggered abilities wait 0.2 / 0.35 s in UAbilitySystemComponent_AF::ProcessAbilityInput
+  (DelayedActivations; a key released during the wait is passed to the ability at once). HUD: violet edges and
+  shifted slices (DrawDistortionSlices), at III the enemy plates shift.
+- Telegraphs got a style (ETelegraphStyle_AF): Danger, FalseDanger (a decoy: pale violet, flickers),
+  SafeIsland / FalseIsland (the islands of the mirage field). The real danger is always cleaner.
+- New attack fields of FEnemyAttack_AF: bLeap / LeapTime (the Leaper: a marker under the target, a ballistic jump LeapToMarker),
+  bCopyNearestAlly / CopyHealthScale / CopyDamageScale (the Seed: a copy of the nearest ally — SetMirrorCopy,
+  FindMirrorTarget), the placements MirageField (a field on the target, IslandRadius, FalseIslands; a hero on a real island
+  is not hit) and FromSide (a line from a point to the side of the target), bRefracted (spends the caught shots, damage for each).
+  RepeatCount for projectiles — a volley along one locked line (FireVolleyShot); the projectiles fly level from the chest.
+- New fields of the enemy data: DecoyInterval / DecoyLifetime / MaxDecoys (the Walker leaves a false silhouette — an enemy with the flag
+  bDecoy: 1 health, attacks without damage, flickers), bZigzag (the AI walks in a zigzag), RefractArc / MaxRefractCharges
+  (the Refractor: an AProjectile_AF into the front arc of the shield — TryRefract instead of damage; HUD "REFRACTED xN").
+- Enemies: Prismatic Walker (COMMONENEMY_10) 60 / 11, Terrace Needlecaster (COMMONENEMY_11) 40 / 5 (×3 in a volley),
+  Mirror Seed (COMMONENEMY_12) 25 / 3, Silicon Leaper (COMMONENEMY_13) 30 / 7, Cartographer of Mirages
+  (ELITEENEMY_5) 150 / 14, Obsidian Refractor (ELITEENEMY_6) 200 / 24.
+
+4.21 Dimension Guardian Aspect of Lumar: Amber Chain (GDD 15.9, 15.12, GUARDIANENEMY_1)
+- The Amber Domain (data bAmberDomain): heroes within the aggro radius carry State.AmberDomain. Every action that begins
+  (AbilityActivatedCallbacks, the hero subscribes in InitializeFromPlayerState) loads its own key
+  (AHeroCharacter_AF: SlotOverload / SlotLock, 9 keys LMB..Z, replicated): LMB 10, HOLD 25, RMB 12, V 15, E 30,
+  Q/X/C 35, Z 0, multiplied by the phase's OverloadScale; a rest of 1.2 s — a fall of 15/s. 100 — a short circuit: damage (the tag
+  Damage.Type.Status — cannot be dodged) + Shock, the key is locked for 3.5 s (UGameplayAbility_AF::CanActivateAbility).
+  HUD: an amber load bar on the slot, a red cross on a locked one; a domain line on the boss bar.
+- Phases (fields of FBossPhase_AF): OverloadScale, ResourceDrainPerSecond (Network Drain, together with 3 anchor nodes
+  DA_EnemyLumarNode), CascadeChargeTime / CascadeDamage (Amber Chain: the charge grows, damage to the heart lowers it,
+  at 100 — a telegraph over the whole domain for 2 s and an unblockable blow; an Awakening in the domain — NotifyAwakeningInDomain:
+  the charge to zero, the heart Open for 4 s). HUD: the CASCADE scale and "AMBER CASCADE - DODGE NOW".
+- Models: SM_LumarHeart (static, the Handle at the bottom — it hangs from the center of the capsule), SM_LumarBeacon (the pillar),
+  SM_AmberNode. The arena is beyond the north edge of the Metropolis square.
+- Register: GUARDIANENEMY_1 — 1600 / 30 (Amber Cascade).
+
+4.20 Conductor of the Thirteenth Line and Mother Traffic Core (GDD 15.9, MINIBOSSENEMY_1, BOSSENEMY_1)
+- Signal lanes (ASignalLanes_AF): a field of parallel lanes, the boss spawns it by the phase fields bSignalLanes, LaneCount,
+  LiveLanes, FalseLanes, bSwapLanes, LaneInterval, LaneWarning, LaneFieldOffset/Size, damage and Shock per second.
+  The lane states (Dark / Warning / Live / FalseSignal) replicate; a live lane hits the hero twice a second
+  (unblockable damage + Shock). A change of schedule — the next schedule is the opposite of the last one; a new phase starts
+  its own schedule. A false signal flickers dimly, its posts are dark, it does not go live. The boss's death removes the field.
+- Traffic signals (AEnemyCharacter_AF: ActiveSignals — a bit mask, AdvanceSignal, UpdateTrafficSignals):
+  the phase field SignalsAtOnce (1 — in order red, yellow, green; 2 — in pairs), SignalDuration, bSignalExposes
+  (Network Overload: invulnerable, a random order, a clean signal — Open for ExposeWindow). The AI picks an attack only
+  if its FEnemyAttack_AF::RequiredSignal is lit (IsAttackAllowed). Red: a hero for whom IsRunningUnderSignal is true
+  (faster than 0.65 of the normal speed, Shift, a dash) takes damage and Shock, the signal counts as broken; yellow: a hit
+  of an attack with RequiredSignal Yellow breaks the signal; green: heroes in the area get State.GreenWave (speed x1.3), hounds
+  alive by the end of the green break the signal. The signal lens SignalLamp + a light show the lit signal; HUD —
+  a line of signals on the boss bar. Signals are announced only to heroes nearby.
+- The map: the Conductor's street east of the square (a field of 108 x 108 m, 8 lanes), the Core's crossroads to the west (66 m,
+  traffic light posts). The Core is the static model SM_TrafficCore with the Handle at the bottom: the origin of the model is in the center of the capsule,
+  so the node hangs above the ground.
+- Register: MINIBOSSENEMY_1 — 650 / 16, BOSSENEMY_1 — 1300 / 20.
+
+4.19 Active abilities and the Awakening of Hans and Gwil (prototype, GDD 14.2, 18.2, 18.3)
+- Keys: Q, X, C — active abilities (the tag Ability.Skill, cooldowns Cooldown.Skill.Q/X/C), Z — the Awakening
+  (UAbilityAwakening_AF: needs a full ultimate charge, spends all of it, puts State.Awakening.* on for its time). E stays the dash.
+  A posture break, death and a stun by Shock interrupt Ability.Skill.
+- The ultimate charge (UAbilitySystemComponent_AF::ApplyHitSpecToTarget): 0.4 per point of health the hero takes off, +5 for a weak
+  point, +10 for a posture break; +5 for a perfect block (UAbilityBlock_AF, Hans's stance). It does not build during an Awakening.
+  HUD: the Z seal fills from the bottom, a full one flickers, during an Awakening it is white; the icon is the ability's HudIcon.
+- Fracture (ACharacterBase_AF::AddFracture): 3 stacks -> State.CarapaceCrack for 5 s (damage and posture damage x1.25 in
+  UDamageExecution_AF), the stacks fall off after 8 s.
+- Hans (Heroes/Hans/HansSkills_AF): Q Anvil Strike (a rush by LaunchCharacter, a blow along a line, +1 Fracture), X Stand on the
+  Bridge (State.Blocking + State.AllRoundGuard — a block from every side, the first blow is a perfect block, allies behind the back
+  get State.Sheltered: damage x0.7), C Sundering (spends 30-60 Resolve, a blow around through FindTargetsAround),
+  Z Grace of the Fall (AChainZone_AF: State.ChainBound — a slow of x0.7 in the enemy's tick; Hans's blow on a bound enemy during
+  the Awakening adds a Fracture in UGameplayAbility_AF::ApplyHitToTarget). The model of the zone's post is SM_ChainZonePost.
+- Gwil (Heroes/Gwil/GwilSkills_AF): Q Ebb (a jump back, an arrow with SlowSeconds -> State.Slowed), X Dexo Volley
+  (ServerOnly; homing arrows AProjectile_AF::SetHomingTarget at the weak point component, FireShotAlong),
+  C Coral Snare (ASnareTrap_AF: a common enemy gets State.Rooted — the AI does not walk but attacks; an elite gets State.Slowed; it marks
+  everyone; the model SM_CoralSnare), Z Constellation Kasken (40% of the damage on a marked target — CarryLinkedDamage to the other
+  marked ones, the tag Damage.Linked is not passed further; drawn shots mark, the draw x0.7, the focus arrow is free;
+  the lines are drawn by AGwilCharacter_AF::UpdateConstellationLines).
+
+5 How to add content
+--------------------------------------------------
+5.1 A new enemy
+Content Browser -> Miscellaneous -> Data Asset -> EnemyData_AF. Fill in the role, the attributes, the attack (shape, size, timings,
+placement, effect and buildup), the weak point, the color and the scale; for an elite — the Elite flag and the extra attacks (Extra Attacks).
+Name the asset in a spawner on the map (EnemySpawner_AF -> Wave). No code is needed.
+The voxel model: a function in Utilities/MakeEnemyModels.py (or your own .vox in Assets/Source/MagicaVoxel/Enemies),
+lines in MODELS of VoxToGltf.py and ImportVoxelModels.py, BakeEnemy in Tools/AnimationBaker_AF.cpp.
+
+5.2 A new hero (the example is Gwil, Heroes/Gwil)
+1) Create subclasses of the shared abilities with the hero's numbers (like GwilAbilities_AF) or new abilities.
+2) Create the hero's C++ class — a child of HeroCharacter_AF (like GwilCharacter_AF): in the constructor the list of abilities
+   with their keys (DefaultAbilities), the starting attributes, the look of the placeholder weapon, the controls hint.
+   Without C++ there is another way: gather the abilities in a Data Asset AbilitySet_AF and name it in HeroData -> AbilitySets.
+3) Create a Data Asset HeroData_AF: name, resource, color, attributes, the list of sets.
+4) Create a Blueprint child of the hero class and name the HeroData in it.
+5) Put a pedestal HeroSwitchPoint_AF with this Blueprint on the arena, so that the hero can be chosen.
+
+5.3 A node of the Return Tree
+A node = a small AbilitySet_AF. It grants the node's tag (for example ReturnTree.Hans.A01) and/or new abilities.
+An ability checks the tag through OwnerHasTag and changes its behavior. An example: DA_AbilitySetHansA01 —
+the third strike of Nesk becomes wide and hits up to 3 enemies. To turn it on: add this set to DA_HeroHans -> AbilitySets.
+A second example: DA_AbilitySetGwilA01 (RT_GWIL_A01 "Kasken Returned") — an arrow of a full draw
+that hit a weak point returns 15 Focus. It is turned on the same way, through DA_HeroGwil -> AbilitySets.
+
+5.4 Rebuilding the test content
+Utilities/CreateTestContent.py creates the enemy assets (with weak points), the data of Hans and Gwil, the tree nodes,
+the blueprints, the materials and the arena map with the hero pedestals.
+Run it with the editor closed:
+UnrealEditor-Cmd.exe Afterform.uproject -run=pythonscript -script="<path>\Utilities\CreateTestContent.py" -unattended -nosplash
+
+6 Automated tests
+--------------------------------------------------
+In the editor: Tools -> Session Frontend -> Automation -> filter "Afterform" -> Start Tests.
+Afterform.Combat.DamageAndPosture          — damage, posture, "Exposed", death.
+Afterform.Combat.BlockDodgeInvulnerability — block, perfect block, a blow in the back, an unblockable blow, dash, the protection of a return.
+Afterform.Combat.ResourceAndTimedTags      — the resource and its limits, cooldowns, the scar of a return.
+Afterform.Combat.WeakPoints                — the geometry of a weak point, the mark, a point on the back, double damage.
+Afterform.Map.TestArenaPlay                — a run of the arena in PIE: Hans, 9 enemies, a strike with Nesk; a change to Gwil,
+                                            an arrow into a weak point (damage x2, Focus), a mark by aiming; the pressure of the AI.
+Afterform.Combat.StatusEffects             — buildup and tiers of effects, damage over time and its limit, a roll against Burning,
+                                            Weakening and its source, the healing penalty, cleansing, death removes the effects;
+                                            Bleeding: silence without activity, damage on an attack, a tick from a dash, a burst at III
+                                            once in 2 s, +20% to Poison, calm lowers it to I.
+Afterform.Map.EliteChainHerald             — the elite: two attacks, three markers (one under the hero), the blow of a marker with Burning,
+                                            the sweep around the Herald with Weakening.
+Afterform.Map.AmberMetropolis             — the Metropolis: six enemies with models; Shock III stuns for 1 s, then immunity;
+                                            the discharges of Shock I; a grounding rod removes Shock; the Bruiser's rush; the Moth's mark;
+                                            the Sniper's line follows the hero, after the lock it does not; the Warden's terminals
+                                            are linked, the current between them gives Shock, the Warden's death turns them off.
+Afterform.Map.HeroAbilities               — abilities: both heroes have Q, X, C, Z taken; the Anvil (rush, damage,
+                                            Fracture, cooldown, ultimate charge); 3 Fractures = the Crack (+25%); Sundering spends
+                                            60 Resolve and hits on two sides; the stance blocks a blow from behind (the first one is
+                                            perfect); Grace of the Fall: the zone, a bound enemy is slowed, a blow gives a Fracture;
+                                            Ebb jumps back and slows; Dexo Volley at the marked one; the snare roots
+                                            and marks; the Constellation carries 40% of the damage, the charge does not grow during an Awakening.
+Afterform.Map.MiniBossConductor           — the Conductor: 8 lanes, 3 are warned and go live, a dark one is safe, a live one wounds
+                                            and gives Shock; a change of schedule swaps the live and the safe ones; 2 false signals do not
+                                            go live; death removes the field.
+Afterform.Map.BossTrafficCore             — the Core: one signal, a run under red wounds and breaks the signal, attacks by the signal,
+                                            green speeds the hero up and calls two hounds; at 66% — two signals; at 33% —
+                                            sealed, a broken signal does not open it, a clean one does; death puts the signals out.
+Afterform.Map.GuardianLumar               — Lumar: the domain; three dashes load the key, the fourth shorts it (a blow, the key locked,
+                                            the key does not fire); at 66% — 3 nodes seal the heart, the domain drinks the resource;
+                                            at 33% — the cascade builds, an Awakening breaks it and opens the heart, a full cascade
+                                            hits the hero; death removes the domain.
+Afterform.Map.SiliconTerraces             — the Terraces: six enemies with models; the tiers of Distortion; a dash veers 30 degrees,
+                                            at an edge — away from the drop; the press delay; a stabilizer removes it, the mirage field builds it;
+                                            the Walker's false silhouette (1 health, an attack without damage, a pale telegraph); a volley of
+                                            three needles, a hero on a higher terrace is safe; the Seed's copy (35% health)
+                                            vanishes with the Seed's death; the Leaper's jump with Distortion; the Cartographer's field:
+                                            a real island saves, a false one does not; the Refractor catches up to 3 shots in the shield
+                                            (not in the back) and returns them as a line from the side.
+Afterform.Map.MiniBossArchitect           — the Architect: the terrace field; a false step strikes with Distortion, a real one is safe;
+                                            at 66% a platform changes its level; at 33% sealed, the false path strikes, the end
+                                            of the real path opens it for 5 s, then it is sealed again; death removes the field.
+Afterform.Map.BossSaintParallax           — the Saint: a projection without AI on the ring repeats the attack palely and without damage; at 66% —
+                                            three projections, a quarter of the damage without effects; a broken one comes back at
+                                            the shuffle, the Saint always changes place (takes a slot of the ring far from
+                                            the old one); at 33% — four, they look real;
+                                            death removes the projections.
+Afterform.Map.HitFeel                     — Nesk's sector hits an enemy in front, but not at the side (90°) and not behind; a flash and a damage
+                                            number; a heavy hit: a freeze frame for the target and for Hans, sparks, a camera push,
+                                            all of it short; CameraShake 0 removes the push; a heavy strike knocks the enemy back.
+Afterform.Map.GarkLancer                  — Gark: the thresholds (25 / 15 / boss 0), Executioner's Step goes to a wounded one and executes it
+                                            (+20 Sentence), the Mask sentences (+10% threshold), the Verdict executes a wounded one and hits
+                                            the rest, spending all Sentence; the Final Sentence: 40% (+10) / 25% / 0. Lancer:
+                                            a thrust of 8 m and Impulse for the tip, Thrust Through Ash, Hold the Line (a knockback and
+                                            a slow), Thrown Raito (pierces two, pulls), Skyward Pierce
+                                            (a blow of 18 m, a trail from a thrust).
+Afterform.Map.CallistoZart                — Callisto: the first thrust names the Target, hits give an Order, Jata opens the window,
+                                            the Assault and a repeat through Firo (free once), the Order "Target" moves the mark,
+                                            Morf, the Archive of War. Zart: the third blow stabilizes, the slam on the ground removes effects and
+                                            gives charges, the carpet and the seal protect from a zone, a dash over an edge, the Cancel of an attack,
+                                            the Closed Protocol.
+Afterform.Map.SpiteUmas                   — Spite: a silhouette after a dodge fools an enemy with AI (+Trick), throws of Moka, Kumo
+                                            spends 5 charges, the spring catches an enemy, the doll draws, Target Error: an ally
+                                            hits the marked one, the Final Joke blows up the decoys. Umas: Breath grows while standing
+                                            and falls in motion, a shot without aim is weak, a precise one x3, Relocate Cover hides until
+                                            the shot, the module, the drone marks and breaks a decoy, One Line holds Breath.
+Afterform.Map.NemoRice                    — Nemo: C changes the protocol and the abilities of the keys, 3 hits of Vex = a cell,
+                                            a switch right after a hit gives the Cross Protocol (the first cut x1.5),
+                                            the Cut with an arc hits at 9 m for a cell, Servo Step through an enemy (the copy, Unseen),
+                                            True Line breaks a decoy and computes an enemy, the Overload fills the cells.
+                                            Rice: a shot heats, Cold Trigger (a crit), 100 Heat jams, Reactive
+                                            Shift (a dash, hovering in the air), Cross Volley at two enemies, Amber
+                                            Burst spends Heat, Amber Rain lifts. The checks are at the point (0, -5000):
+                                            a stone of the arena stands at (6000, -6000).
+Afterform.Visual.Crowd                   — 40 enemies in front of the hero: bodies do not blink or jump, not more than 6 plates; three
+                                            state tiles (Burning, Distortion, Shelter), the cursor (Alt) on the first ->
+                                            the tooltip "Burning ..."; the cursor hides. Shots 50_Crowd*, 51_StatusTooltip.
+Afterform.Map.HeroAbilities (addition)    — after Q the HUD names "Anvil Strike"; a second Q during the cooldown is refused with
+                                            "ready in ...". MovementAndPing: heroes have the clips Awaken, HitReact,
+                                            HitStagger, Land and the motions of their skills, enemies have HitReact and HitStagger.
+Afterform.Map.Camera                      — the camera: pitch -70 / 40, the bodies of the hero and of enemies do not pull the camera in, the arm has
+                                            a collision test; outside an arena the distance is normal, in the hall of Saint Parallax
+                                            the camera pulls back more than 1.3 times and rises, after leaving
+                                            it returns; an Awakening widens the view.
+Afterform.Map.ControlsReference           — the reference: 5 pages from the real layout (W A S D, Hold Shift, E — Dodge, Hold LMB —
+                                            Heavy Strike, Q — Anvil Strike with the icon, Z, MMB, Tab is marked, gamepad A); F2
+                                            opens it and pauses, the arrows / digits / A page in a circle, E does not reach
+                                            the hero, F2 closes it and ends the pause.
+Afterform.Map.DebugTools                  — debug: F1 opens the panel, 1 freezes (an enemy does not approach or attack),
+                                            with the panel closed the digits do not touch the switches; after the unfreeze the enemy
+                                            approaches; immortality without damage and effects; without cooldowns two dashes in a row;
+                                            hidden telegraphs are not drawn; speed x0.5 / x0.25 / x1; a teleport to
+                                            the Architect, BossPhase 2, a Spawn of two Leapers, KillAll leaves no one alive.
+Afterform.Map.BossTalos                    — Talos by phases: the blow on the ground wounds and leaves fire; the chain pulls the hero;
+                                            the armor absorbs damage and closes the weak point, the overheat removes the armor and opens it.
+Afterform.Map.ForgeRoster                 — the Acolyte links the Overseer (Fortified, damage x0.7), the acolyte's death removes it;
+                                            the search for an edge at the west border; the Executioner's harpoon throws the hero off the edge,
+                                            the fall costs 15% health and returns to the ground; Bleeding from the hook.
+Afterform.Map.GuardianTarvel              — Tarvel: the landmark pillar; on the ground the Weight of the Chain (posture hardly grows for 3 s);
+                                            a rhythm of 4 blows; at 66% — 4 links, invulnerability, breaking the links exposes it,
+                                            after 4 s the links are re-forged; at 33% — no links; death removes the weight
+                                            and puts the pillar out.
+Afterform.Map.MiniBossWarden              — the Warden by phases: 4 spokes (the first one at the hero) and a blow; at 66% — 3 anchors and
+                                            invulnerability, breaking the anchors exposes the boss; at 33% — fire in the center
+                                            (for heroes only); the victory removes the fire.
+Afterform.Map.HeroSwitchControls         — Hans -> Gwil -> Hans -> Gwil: after every change W moves the hero, E makes a dash
+                                            (real key presses through the controller).
+Afterform.Map.MovementAndPing             — climbing a low and a high crate, vaulting a fence, a refusal at a high wall,
+                                            after climbing the hero runs at full speed again (the bug of 2026-10-28),
+                                            run (Shift), walk (N), ping; every hero and enemy has baked clips,
+                                            enemies on the arena show voxel models.
+Afterform.Art.VoxelModels                  — hero models: bones, height 580 cm, colors, material, weapons.
+Afterform.Visual.HeroModels                — shots of the heroes, a lineup of enemies (with the attack windup) and HUD states
+                                            (pings, low health, Soul Form) in Saved/Screenshots/Afterform.
+                                            Needs rendering: run without -nullrhi (with -RenderOffscreen), otherwise it is skipped.
+Afterform.Visual.HeroAbilities             — the Awakening of Hans (the chain zone) and of Gwil (the lines of Focus, the snare) with the HUD.
+Afterform.Visual.AmberMetropolis           — a lineup of the Metropolis enemies and the square with the HUD (Shock II, a mark, terminals, the cable).
+Afterform.Visual.SiliconTerraces           — a lineup of the Terraces enemies and the sand floor with the HUD (Distortion II, the mirage field with
+                                            islands, the Refractor with caught shots, false silhouettes), the Architect's terrace
+                                            field and the Saint's rays with projections from above.
+
+7 What is next (a proposal)
+--------------------------------------------------
+- Finish the enemy models by hand in MagicaVoxel (now they are put together from blocks by a script).
+- Animations: the poses are described in code and baked; next — hand editing of keys in the editor on the same bones.
+- The lighting of the arena by GDD 4.5 (cold stone, turquoise): now the light is warm and bright, heroes are harder to read.
+- The three basic negative effects of the MVP: Burning, Poison, Weakening (buildup 0–300, three tiers).
+- An elite enemy (Chain Herald) and a mini-boss (Warden of the Celestial Chain).
+- Enemy navigation through NavMesh + StateTree for open dimensions.
+- Instability, curses and the goal of a dimension in the HUD — when the systems themselves appear.
+
+Open design questions:
+- the GDD does not describe the three active abilities (E/Q/X) or the ultimate of either Hans or Gwil —
+  the slots in the HUD are empty for now, they were not invented without the owner;
+- RT_GWIL_A01 in the GDD reads as "holding the attack charges a precise shot + Focus for a weak point".
+  The bow draw is made basic (GDD 14.2: the heavy attack "pierces weak points"), and the node gives the return of Focus.
+  If the draw must be opened only by the node — that is changed in one place;
+- Gwil's soul form (highlighting of caches and traps, GDD 12.7, RT_GWIL_S01) is not made yet.
+
+8 Layers (the owner's architecture rules, 2026-11-14)
+--------------------------------------------------
+The rules themselves: the note Architecture of the Obsidian vault GDD_Afterform. The architecture is data-driven and layered.
+Where each layer lives in Source/Afterform:
+Data        Data/GameData_AF (the door of the layer: GetHeroes, FindHero, GetEconomy), Data/EconomyData_AF,
+            Characters/CharacterData_AF (hero and enemy data), the assets under /Game/Afterform/Data.
+Game Logic  Core, AbilitySystem, Heroes, AI, the server side of World.
+View        Characters/VoxelAnimator_AF, VoxelPose_AF, WeaponTrail_AF, CameraArm_AF, the cosmetic actors of World.
+Input       Input (InputConfig_AF, PadInput_AF).
+UI          UI (HUD_AF, Menu_AF...): reads the state of the game and sends commands through the player controller.
+Save/Load   Core/SaveData_AF, Core/SaveSubsystem_AF: the state of the simulation, never actors.
+Utils       Core/Language_AF, SessionSubsystem_AF, AudioSubsystem_AF, DebugSubsystem_AF, Tools, the scripts of Utilities.
+
+Forbidden:
+- content written into code. A number, a name, a list or a look that is content goes into a config structure: a field of
+  the hero or enemy data it belongs to, or a data asset of its own under /Game/Afterform/Data with a getter in GameData_AF;
+- a new system or mechanic that repeats one that exists.
+
+What is moved and what still waits: Afterform_DevNotes, the section "Work of 2026-11-14".

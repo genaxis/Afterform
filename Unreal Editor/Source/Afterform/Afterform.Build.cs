@@ -39,7 +39,8 @@ public class Afterform : ModuleRules
 			"OnlineSubsystemUtils",
 			"Sockets",
 			"ApplicationCore",
-			"AssetRegistry"
+			"AssetRegistry",
+			"RHI"
 		});
 
 		// Editor-only: Play In Editor automation tests and imported art checks (Private/Tests).

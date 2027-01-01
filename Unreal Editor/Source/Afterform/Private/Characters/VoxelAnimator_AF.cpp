@@ -75,6 +75,8 @@ namespace VoxelClips_AF
 	const FName SkillUnroll(TEXT("SkillUnroll"));
 	const FName SkillSeal(TEXT("SkillSeal"));
 	const FName SkillCancel(TEXT("SkillCancel"));
+	const FName SkillRefill(TEXT("SkillRefill"));
+	const FName SkillSmallAnomalies(TEXT("SkillSmallAnomalies"));
 	const FName SkillCharge(TEXT("SkillCharge"));
 	const FName SkillRaise(TEXT("SkillRaise"));
 	const FName SkillPalm(TEXT("SkillPalm"));
@@ -689,7 +691,12 @@ void UVoxelAnimator_AF::PoseFromClips(const FVoxelPoseInput_AF& In, TArray<FTran
 	{
 		// A sword sweeps and a spear thrusts, but both use the same clip names (each baked in its own style).
 		// Nemo's blaster shot is a "swing" without an arc (the recoil of the left hand).
-		if (Style == EVoxelPoseStyle_AF::Hybrid && FMath::IsNearlyZero(In.SwingArc) && !In.bSwingHeavy)
+		if (Style == EVoxelPoseStyle_AF::Staff && !In.bSwingHeavy && FMath::Abs(In.SwingArc) >= 25.0f)
+		{
+			// Zart's third staff strike has a distinct finishing pose; its narrow gameplay arc stays unchanged.
+			Action = VoxelClips_AF::AttackLight3;
+		}
+		else if (Style == EVoxelPoseStyle_AF::Hybrid && FMath::IsNearlyZero(In.SwingArc) && !In.bSwingHeavy)
 		{
 			Action = VoxelClips_AF::Release;
 		}
@@ -866,6 +873,13 @@ void UVoxelAnimator_AF::PoseFromClips(const FVoxelPoseInput_AF& In, TArray<FTran
 		TArray<FTransform> MotionPose;
 		SampleClip(MotionClip, Time, MotionPose);
 		BlendInto(OutLocal, MotionPose, MotionWeight, VoxelPose_AF::IsUpperBodyMotion(Motion) ? &UpperBodyMask : nullptr);
+
+		// A hero resting in the Interworld is alive in its pose (2026-11-15): it breathes and now and then looks around.
+		const bool bResting = Motion == VoxelClips_AF::HubSit || Motion == VoxelClips_AF::HubKneel || Motion == VoxelClips_AF::HubLean || Motion == VoxelClips_AF::HubWatch;
+		if (bResting && bMotionPlaying && MotionElapsed >= Length && Body)
+		{
+			AddRestingLife(OutLocal);
+		}
 	}
 
 	// ---------- Reactions, added on top: a flinch or stagger from a hit, a crouch after a landing ----------
@@ -889,6 +903,49 @@ void UVoxelAnimator_AF::PoseFromClips(const FVoxelPoseInput_AF& In, TArray<FTran
 			OutLocal[Chest].SetRotation((OutLocal[Chest].GetRotation() * Bend).GetNormalized());
 		}
 	}
+}
+
+namespace RestingLife_AF
+{
+	/** One breath (seconds) and how far it lifts the chest and the shoulders line (degrees). */
+	static constexpr float BreathTime = 4.4f;
+	static constexpr float BreathChest = 2.2f;
+	static constexpr float BreathBelly = 1.1f;
+
+	/** The head: how far it turns and nods on its slow look around (degrees), and the two rhythms of the look (seconds). */
+	static constexpr float LookTurn = 13.0f;
+	static constexpr float LookNod = 4.0f;
+	static constexpr float LookSlow = 17.0f;
+	static constexpr float LookFast = 7.3f;
+}
+
+void UVoxelAnimator_AF::AddRestingLife(TArray<FTransform>& OutLocal) const
+{
+	// Every resident has a rhythm of its own, so the hub never breathes in step.
+	const float Shift = GetOwner() ? float(GetOwner()->GetUniqueID() % 977) * 0.61f : 0.0f;
+	const float Time = (GetWorld() ? GetWorld()->GetTimeSeconds() : 0.0f) + Shift;
+	const float Breath = FMath::Sin(Time * UE_TWO_PI / RestingLife_AF::BreathTime);
+	// Two slow waves of different lengths: the head rests on one side for a while, then drifts to the other.
+	const float Look = FMath::Sin(Time * UE_TWO_PI / RestingLife_AF::LookSlow) * 0.7f + FMath::Sin(Time * UE_TWO_PI / RestingLife_AF::LookFast + 1.3f) * 0.3f;
+	const float Nod = FMath::Sin(Time * UE_TWO_PI / (RestingLife_AF::LookSlow * 0.61f) + 0.6f);
+
+	// A turn about an axis of the model (X left, Z up), added to a bone in the bone's own space.
+	const auto AddTurn = [this, &OutLocal](FName Bone, const FVector& ModelAxis, float Degrees)
+	{
+		const int32 Index = Body->GetBoneIndex(Bone);
+		if (Index != INDEX_NONE && OutLocal.IsValidIndex(Index))
+		{
+			const FVector AxisInBone = RefComponentRotations[Index].Inverse().RotateVector(ModelAxis);
+			OutLocal[Index].SetRotation((OutLocal[Index].GetRotation() * FQuat(AxisInBone, FMath::DegreesToRadians(Degrees))).GetNormalized());
+		}
+	};
+	const FVector Left(1.0f, 0.0f, 0.0f);
+	const FVector Up(0.0f, 0.0f, 1.0f);
+	AddTurn(VoxelPose_AF::Bones::Spine01, Left, Breath * RestingLife_AF::BreathBelly);
+	AddTurn(VoxelPose_AF::Bones::Spine02, Left, Breath * RestingLife_AF::BreathChest);
+	// The head stays level while the chest rises, and looks around on its own.
+	AddTurn(VoxelPose_AF::Bones::Head, Left, -Breath * (RestingLife_AF::BreathBelly + RestingLife_AF::BreathChest) + Nod * RestingLife_AF::LookNod);
+	AddTurn(VoxelPose_AF::Bones::Head, Up, Look * RestingLife_AF::LookTurn);
 }
 
 void UVoxelAnimator_AF::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)

@@ -52,7 +52,7 @@ bool FLedgeStep_AF::Update()
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLedgeTest_AF, "Afterform.Map.EnemiesKeepToTheGround",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLedgeTest_AF, "Deep.Map.EnemiesKeepToTheGround",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
 bool FLedgeTest_AF::RunTest(const FString& Parameters)

@@ -1,5 +1,7 @@
 #include "Characters/EnemyCharacter_AF.h"
 
+#include "Data/DimensionData_AF.h"
+#include "Data/GameData_AF.h"
 #include "AI/EnemyAIController_AF.h"
 #include "AbilitySystem/Abilities/AbilityEnemyAttack_AF.h"
 #include "AbilitySystem/Attributes/CombatSet_AF.h"
@@ -606,13 +608,14 @@ void AEnemyCharacter_AF::DestroyShards()
 void AEnemyCharacter_AF::ApplyPortalEmpowerment()
 {
 	const URunSubsystem_AF* Run = URunSubsystem_AF::Get(this);
-	if (!HasAuthority() || !Run || Run->GetDimensionPortalType() != EPortalType_AF::Elite || !EnemyData || (!EnemyData->BodyModel && !EnemyData->StaticBody)
+	const float HealthScale = Run ? GameData_AF::GetDimensions()->FindType(Run->GetDimensionPortalType()).EnemyHealthScale : 1.0f;
+	if (!HasAuthority() || HealthScale <= 1.0f || !EnemyData || (!EnemyData->BodyModel && !EnemyData->StaticBody)
 		|| IsBoss() || bDecoy || bMirrorCopy || !EnemyAbilitySystem)
 	{
 		return;
 	}
-	// The enemies of an Elite portal: half again the health, blows 25% stronger (State.Empowered, in the damage).
-	const float Health = GetMaxHealth() * 1.5f;
+	// The enemies of an Elite portal: more health (DA_Dimensions), blows 25% stronger (State.Empowered, in the damage).
+	const float Health = GetMaxHealth() * HealthScale;
 	EnemyAbilitySystem->SetNumericAttributeBase(UHealthSet_AF::GetMaxHealthAttribute(), Health);
 	EnemyAbilitySystem->SetNumericAttributeBase(UHealthSet_AF::GetHealthAttribute(), Health);
 	EnemyAbilitySystem->SetLooseGameplayTagCount(GameplayTags_AF::StateEmpowered, 1, EGameplayTagReplicationState::TagOnly);

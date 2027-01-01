@@ -21,7 +21,7 @@ namespace SaveKinds_AF
 	/** Settings of this machine that exist so far: all are console values. */
 	static const TCHAR* const SettingNames[] = { TEXT("Afterform.CameraShake"), TEXT("Afterform.DamageNumbers"), TEXT("Afterform.HUDScale"),
 		TEXT("Afterform.Prompts"), TEXT("Afterform.Pad.DeadZone"), TEXT("Afterform.Pad.LookSpeed"), TEXT("Afterform.Pad.InvertY"),
-		TEXT("Afterform.Camera.FOV"), TEXT("Afterform.Outline"), TEXT("Afterform.Camera.Dither"), TEXT("Afterform.HitStop") };
+		TEXT("Afterform.Camera.FOV"), TEXT("Afterform.Outline"), TEXT("Afterform.Camera.Dither"), TEXT("Afterform.HitStop"), TEXT("Afterform.Mist") };
 
 	/** Seconds between two writes of changed statistics while nothing else writes the profile. */
 	static constexpr double StatsWriteInterval = 60.0;

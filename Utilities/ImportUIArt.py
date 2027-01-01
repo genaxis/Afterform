@@ -50,7 +50,9 @@ def make_pixel_perfect(texture):
 def main():
     count = 0
     for file_name in sorted(os.listdir(SOURCE)):
-        if not file_name.lower().endswith(".png"):
+        # Files of the old "EL" names (T_ELIcon_*, T_ELPixelFont) still lie in the export folder as history: nothing reads
+        # them, and importing them made 128 stray textures under UI (2026-11-16).
+        if not file_name.lower().endswith(".png") or file_name.startswith("T_EL"):
             continue
         destination = ROOT + "/Icons" if file_name.startswith("T_Icon_") else ROOT
         texture = import_texture(os.path.join(SOURCE, file_name), destination)

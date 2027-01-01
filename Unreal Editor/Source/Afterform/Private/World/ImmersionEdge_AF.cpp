@@ -1,6 +1,11 @@
 #include "World/ImmersionEdge_AF.h"
 
 #include "Characters/HeroCharacter_AF.h"
+#include "Components/InstancedStaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "Materials/MaterialInterface.h"
+#include "Net/UnrealNetwork.h"
 #include "Core/GameMode_AF.h"
 #include "Core/PlayerController_AF.h"
 #include "TimerManager.h"
@@ -19,6 +24,18 @@ AImmersionEdge_AF::AImmersionEdge_AF()
 {
 	PrimaryActorTick.bCanEverTick = true;
 	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
+	// The counter of the seal reaches every machine.
+	bReplicates = true;
+	bAlwaysRelevant = true;
+}
+
+void AImmersionEdge_AF::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	DOREPLIFETIME(AImmersionEdge_AF, SealReady);
+	DOREPLIFETIME(AImmersionEdge_AF, SealTotal);
+	DOREPLIFETIME(AImmersionEdge_AF, bSealOpen);
+	DOREPLIFETIME(AImmersionEdge_AF, SealCharge);
 }
 
 void AImmersionEdge_AF::BeginPlay()
@@ -29,6 +46,7 @@ void AImmersionEdge_AF::BeginPlay()
 	GetWorld()->SpawnActor<AObelisk_AF>(AObelisk_AF::StaticClass(), FTransform(ObeliskSpot));
 	// Clouds, souls, sparks and debris: the hub is alive on every machine (cosmetic, 2026-11-02).
 	GetWorld()->SpawnActor<AHubAmbience_AF>(AHubAmbience_AF::StaticClass(), FTransform::Identity);
+	BuildSeal();
 	if (HasAuthority())
 	{
 		FTimerHandle Timer;
@@ -149,7 +167,7 @@ void AImmersionEdge_AF::ShowNotes()
 	{
 		return;
 	}
-	const FText Waiting = NSLOCTEXT("Afterform", "AttemptWaits", "An unfinished attempt waits at the portal. A jump from the Edge gives it up.");
+	const FText Waiting = NSLOCTEXT("Afterform", "AttemptWaits", "An unfinished attempt waits at the portal. Opening the Well gives it up.");
 	const FText& Note = Save->GetLoadNote();
 	if (Run->HasSavedAttempt() || !Note.IsEmpty())
 	{
@@ -158,9 +176,176 @@ void AImmersionEdge_AF::ShowNotes()
 	}
 }
 
+namespace WellSeal_AF
+{
+	/** The engine's cube, 100 cm a side. */
+	static const TCHAR* CubePath = TEXT("/Engine/BasicShapes/Cube.Cube");
+
+	/** The stone of the seal: the turquoise of the souls, its glow set per sector. */
+	static const TCHAR* MaterialPath = TEXT("/Game/Afterform/Materials/MI_SoulTrace.MI_SoulTrace");
+
+	/** The most sectors the seal is cut into: the most players of a game. */
+	static constexpr int32 MaxSectors = 4;
+
+	/** A hero counts as standing on the seal from this far under its top to this far over it (cm). */
+	static constexpr float Below = 150.0f;
+	static constexpr float Above = 1400.0f;
+
+	/** The fall of the slabs: the ring opens from the middle outward in RippleTime, a slab falls with this pull (cm/s2) for FallTime. */
+	static constexpr float RippleTime = 0.7f;
+	static constexpr float FallPull = 2600.0f;
+	static constexpr float FallTime = 2.4f;
+
+	/** How fast a sector's glow follows its goal (per second). */
+	static constexpr float GlowSpeed = 5.0f;
+}
+
+bool AImmersionEdge_AF::IsOnSeal(const FVector& Where) const
+{
+	const FVector Middle = GetActorLocation();
+	return FVector::Dist2D(Where, Middle) <= SealRadius && Where.Z >= SealTop - WellSeal_AF::Below && Where.Z <= SealTop + WellSeal_AF::Above;
+}
+
+void AImmersionEdge_AF::BuildSeal()
+{
+	UStaticMesh* Cube = LoadObject<UStaticMesh>(nullptr, WellSeal_AF::CubePath);
+	UMaterialInterface* Material = LoadObject<UMaterialInterface>(nullptr, WellSeal_AF::MaterialPath);
+	if (!Cube)
+	{
+		return;
+	}
+	// The components are made once; a new number of players only lays the slabs again.
+	while (Sectors.Num() < WellSeal_AF::MaxSectors)
+	{
+		UInstancedStaticMeshComponent* Sector = NewObject<UInstancedStaticMeshComponent>(this);
+		Sector->SetStaticMesh(Cube);
+		Sector->SetMobility(EComponentMobility::Movable);
+		Sector->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+		Sector->SetCollisionResponseToAllChannels(ECR_Block);
+		Sector->SetCanEverAffectNavigation(false);
+		Sector->SetCastShadow(false);
+		Sector->SetUsingAbsoluteLocation(true);
+		Sector->SetUsingAbsoluteRotation(true);
+		Sector->SetupAttachment(RootComponent);
+		Sector->RegisterComponent();
+		UMaterialInstanceDynamic* Glow = Material ? UMaterialInstanceDynamic::Create(Material, this) : nullptr;
+		if (Glow)
+		{
+			Glow->SetScalarParameterValue(TEXT("FlatGlow"), DimGlow);
+			Sector->SetMaterial(0, Glow);
+		}
+		Sectors.Add(Sector);
+		SectorGlows.Add(Glow);
+		ShownGlow.Add(DimGlow);
+	}
+
+	BuiltSectors = FMath::Clamp(int32(SealTotal), 1, WellSeal_AF::MaxSectors);
+	SlabPlaces.Reset();
+	SlabPlaces.SetNum(WellSeal_AF::MaxSectors);
+	for (UInstancedStaticMeshComponent* Sector : Sectors)
+	{
+		Sector->ClearInstances();
+	}
+	if (bSealOpen && OpenSeconds > WellSeal_AF::FallTime)
+	{
+		return;
+	}
+
+	// A round floor of square slabs; a thin gap between the sectors shows where one ends.
+	const FVector Middle(GetActorLocation().X, GetActorLocation().Y, SealTop - SlabThickness * 0.5f);
+	const int32 Reach = FMath::CeilToInt(SealRadius / SlabSize);
+	const FVector Scale(SlabSize * 0.96f / 100.0f, SlabSize * 0.96f / 100.0f, SlabThickness / 100.0f);
+	for (int32 X = -Reach; X <= Reach; ++X)
+	{
+		for (int32 Y = -Reach; Y <= Reach; ++Y)
+		{
+			const FVector2D Offset((X + 0.5f) * SlabSize, (Y + 0.5f) * SlabSize);
+			if (Offset.Size() > SealRadius)
+			{
+				continue;
+			}
+			// Sectors are counted from the south (the side the player comes from), clockwise.
+			const float Angle = FMath::Fmod(FMath::RadiansToDegrees(FMath::Atan2(Offset.Y, Offset.X)) + 450.0f, 360.0f);
+			const int32 Index = FMath::Clamp(int32(Angle / (360.0f / BuiltSectors)), 0, BuiltSectors - 1);
+			SlabPlaces[Index].Add(FTransform(FRotator::ZeroRotator, Middle + FVector(Offset.X, Offset.Y, 0.0f), Scale));
+		}
+	}
+	for (int32 Index = 0; Index < BuiltSectors; ++Index)
+	{
+		Sectors[Index]->AddInstances(SlabPlaces[Index], false, true);
+	}
+}
+
+void AImmersionEdge_AF::OnRepSeal()
+{
+	if (BuiltSectors != FMath::Clamp(int32(SealTotal), 1, WellSeal_AF::MaxSectors))
+	{
+		BuildSeal();
+	}
+}
+
+void AImmersionEdge_AF::UpdateSealLook(float DeltaSeconds)
+{
+	if (Sectors.Num() == 0 || BuiltSectors <= 0)
+	{
+		return;
+	}
+
+	// The counter: one sector per player on the seal. With more players than sectors the last sector waits for everyone.
+	const int32 Lit = SealReady >= SealTotal ? BuiltSectors : FMath::Min(int32(SealReady), BuiltSectors - 1);
+	for (int32 Index = 0; Index < BuiltSectors; ++Index)
+	{
+		// The full seal grows brighter while it holds: the players see the moment of the fall coming.
+		const float Goal = Index < Lit ? FMath::Lerp(LitGlow, FullGlow, FMath::Square(SealCharge)) : DimGlow;
+		ShownGlow[Index] = FMath::FInterpTo(ShownGlow[Index], Goal, DeltaSeconds, WellSeal_AF::GlowSpeed);
+		if (SectorGlows[Index])
+		{
+			SectorGlows[Index]->SetScalarParameterValue(TEXT("FlatGlow"), ShownGlow[Index]);
+		}
+	}
+
+	if (!bSealOpen || OpenSeconds > WellSeal_AF::FallTime + WellSeal_AF::RippleTime)
+	{
+		return;
+	}
+	if (OpenSeconds <= 0.0f)
+	{
+		// Nothing holds the heroes any more.
+		for (UInstancedStaticMeshComponent* Sector : Sectors)
+		{
+			Sector->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		}
+	}
+	OpenSeconds += DeltaSeconds;
+
+	// The slabs let go from the middle outward and fall into the Well, turning a little as they go.
+	const FVector Middle = GetActorLocation();
+	for (int32 Index = 0; Index < BuiltSectors; ++Index)
+	{
+		const TArray<FTransform>& Places = SlabPlaces[Index];
+		for (int32 Slab = 0; Slab < Places.Num(); ++Slab)
+		{
+			const float Start = FVector::Dist2D(Places[Slab].GetLocation(), Middle) / SealRadius * WellSeal_AF::RippleTime;
+			const float Time = FMath::Max(OpenSeconds - Start, 0.0f);
+			FTransform Place = Places[Slab];
+			Place.AddToTranslation(FVector(0.0f, 0.0f, -0.5f * WellSeal_AF::FallPull * Time * Time));
+			Place.SetRotation(FRotator(Time * 40.0f * ((Slab % 3) - 1), 0.0f, Time * 55.0f * ((Slab % 2) * 2 - 1)).Quaternion());
+			Sectors[Index]->UpdateInstanceTransform(Slab, Place, true, Slab == Places.Num() - 1, true);
+		}
+	}
+	if (OpenSeconds > WellSeal_AF::FallTime + WellSeal_AF::RippleTime)
+	{
+		for (UInstancedStaticMeshComponent* Sector : Sectors)
+		{
+			Sector->SetVisibility(false);
+		}
+	}
+}
+
 void AImmersionEdge_AF::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
+	UpdateSealLook(DeltaSeconds);
 
 	AGameMode_AF* GameMode = HasAuthority() && !bJumped ? GetWorld()->GetAuthGameMode<AGameMode_AF>() : nullptr;
 	if (!GameMode)
@@ -168,9 +353,8 @@ void AImmersionEdge_AF::Tick(float DeltaSeconds)
 		return;
 	}
 
-	// Count the players' heroes: who fell into the rift, who stands ready at the end of the bridge.
+	// Count the players' heroes: who stands on the seal, who is already inside the Well.
 	const FBox Area = FBox::BuildAABB(GetActorLocation(), Extent);
-	const FBox ReadyArea = FBox::BuildAABB(ReadySpot, ReadyExtent);
 	TArray<AHeroCharacter_AF*> Jumpers;
 	int32 Total = 0;
 	int32 Ready = 0;
@@ -187,22 +371,37 @@ void AImmersionEdge_AF::Tick(float DeltaSeconds)
 			Jumpers.Add(*It);
 			++Ready;
 		}
-		else if (ReadyArea.IsInside(Where) || (Where.Z > Area.Min.Z && Area.IsInsideXY(Where)))
+		else if (IsOnSeal(Where) || (Where.Z > Area.Min.Z && Where.Z < SealTop && Area.IsInsideXY(Where)))
 		{
-			// Standing by the Well, or already on the way down over it (the air between the two boxes counts too: a second
-			// jumper caught there sent the first one back).
+			// On the seal, or on the way down through the Well (the air between the seal and the box counts too).
 			++Ready;
 		}
 	}
+	SealTotal = uint8(FMath::Clamp(Total, 1, 255));
+	SealReady = uint8(FMath::Clamp(Ready, 0, 255));
+	OnRepSeal();
 	NoteReady(Ready, Total);
+
+	// The full seal holds for a moment, then opens; a player who steps off in that moment stops it.
+	if (!bSealOpen)
+	{
+		SealCharge = Total > 0 && Ready >= Total ? FMath::Min(SealCharge + DeltaSeconds / FMath::Max(OpenDelay, 0.01f), 1.0f) : 0.0f;
+		if (SealCharge >= 1.0f)
+		{
+			bSealOpen = true;
+			GameMode->BroadcastMessage(NSLOCTEXT("Afterform", "EdgeOpens", "The seal of the Well gives way."), 3.0f);
+		}
+	}
 	if (Jumpers.Num() == 0)
 	{
 		return;
 	}
 
-	if (Ready >= Total)
+	if (bSealOpen || Ready >= Total)
 	{
+		// The seal is gone under the whole team: the first hero deep in the Well takes everyone along.
 		bJumped = true;
+		bSealOpen = true;
 		if (URunSubsystem_AF* Run = URunSubsystem_AF::Get(this))
 		{
 			Run->BeginAttempt();
@@ -211,13 +410,13 @@ void AImmersionEdge_AF::Tick(float DeltaSeconds)
 		return;
 	}
 
-	// Too early: the others are not at the edge yet. The jumper goes back onto the bridge and everyone is told.
+	// Inside the Well under a closed seal (it cannot happen on foot): back to the island, and everyone is told.
 	for (AHeroCharacter_AF* Hero : Jumpers)
 	{
 		Hero->GetCharacterMovement()->StopMovementImmediately();
 		Hero->TeleportTo(WaitSpot, Hero->GetActorRotation(), false, true);
 	}
-	GameMode->BroadcastMessage(FText::Format(NSLOCTEXT("Afterform", "EdgeNotReady", "The team is not at the Well yet: {0} of {1}. Everyone stands by the Well, then jump."),
+	GameMode->BroadcastMessage(FText::Format(NSLOCTEXT("Afterform", "EdgeNotReady", "The seal of the Well is whole: {0} of {1} stand on it. It opens when the whole team does."),
 		FText::AsNumber(Ready - Jumpers.Num()), FText::AsNumber(Total)), 4.0f);
 	LastReady = Ready - Jumpers.Num();
 }
@@ -235,7 +434,7 @@ void AImmersionEdge_AF::NoteReady(int32 Ready, int32 Total)
 	{
 		return;
 	}
-	const FText Line = Ready >= Total ? NSLOCTEXT("Afterform", "EdgeAllReady", "Everyone is at the Well: jump in to begin the attempt.")
-		: FText::Format(NSLOCTEXT("Afterform", "EdgeWaiting", "At the Well: {0} of {1}. The jump opens when everyone stands here."), FText::AsNumber(Ready), FText::AsNumber(Total));
+	const FText Line = Ready >= Total ? NSLOCTEXT("Afterform", "EdgeAllReady", "The whole team stands on the seal of the Well: it is about to open.")
+		: FText::Format(NSLOCTEXT("Afterform", "EdgeWaiting", "On the seal of the Well: {0} of {1}. It opens when the whole team stands on it."), FText::AsNumber(Ready), FText::AsNumber(Total));
 	GameMode->BroadcastMessage(Line, 4.0f);
 }

@@ -68,6 +68,8 @@ UInputConfig_AF* UInputConfig_AF::CreateDefaultConfig(UObject* Outer)
 	Config->AddAbilityAction(TEXT("IA_AbilityThree"), GameplayTags_AF::InputTagAbilityThree, { EKeys::X, EKeys::Gamepad_LeftShoulder });
 	Config->AddAbilityAction(TEXT("IA_Special"), GameplayTags_AF::InputTagSpecial, { EKeys::C, EKeys::Gamepad_DPad_Down });
 	Config->AddAbilityAction(TEXT("IA_Ultimate"), GameplayTags_AF::InputTagUltimate, { EKeys::Z, EKeys::Gamepad_FaceButton_Top });
+	Config->AddAbilityAction(TEXT("IA_ZartEnhance"), GameplayTags_AF::InputTagZartEnhance, { EKeys::ThumbMouseButton, EKeys::Gamepad_LeftShoulder });
+	Config->AddAbilityAction(TEXT("IA_ZartAwakening"), GameplayTags_AF::InputTagZartAwakening, { EKeys::R, EKeys::Gamepad_FaceButton_Top });
 	Config->AddAbilityAction(TEXT("IA_Interact"), GameplayTags_AF::InputTagInteract, { EKeys::F, EKeys::Gamepad_FaceButton_Left });
 
 	return Config;

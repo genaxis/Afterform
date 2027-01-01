@@ -112,7 +112,7 @@ bool FDebugStep_AF::Update()
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDebugToolsTest_AF, "Afterform.Map.DebugTools",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDebugToolsTest_AF, "Deep.Map.DebugTools",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
 bool FDebugToolsTest_AF::RunTest(const FString& Parameters)

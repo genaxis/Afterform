@@ -1,5 +1,8 @@
 #include "Core/GameMode_AF.h"
 
+#include "Data/ArtifactData_AF.h"
+#include "Data/EconomyData_AF.h"
+#include "Data/GameData_AF.h"
 #include "AbilitySystem/AbilitySystemComponent_AF.h"
 #include "AbilitySystem/Effects/GameplayEffects_AF.h"
 #include "AbilitySystem/Attributes/HealthSet_AF.h"
@@ -9,6 +12,7 @@
 #include "Core/PlayerController_AF.h"
 #include "Core/PlayerState_AF.h"
 #include "Core/RunSubsystem_AF.h"
+#include "Core/SessionSubsystem_AF.h"
 #include "Engine/World.h"
 #include "Afterform.h"
 #include "GameFramework/GameStateBase.h"
@@ -53,11 +57,41 @@ void AGameMode_AF::HandleStartingNewPlayer_Implementation(APlayerController* New
 		}
 	}
 
-	// GDD 22.13: a player whose thread was severed comes back as the hero left, and everyone is told.
+	// GDD 22.13: a player whose thread was severed comes back as the hero left, and everyone is told in the team chat;
+	// so is a guest who comes into this game for the first time (a map change brings every guest in again: not a join).
 	const APlayerState* Arrived = NewPlayer ? NewPlayer->PlayerState.Get() : nullptr;
-	if (Arrived && SeveredKeys.Remove(URunSubsystem_AF::GetPlayerKey(Arrived)) > 0)
+	if (Arrived && !NewPlayer->IsLocalController())
 	{
-		BroadcastMessage(FText::Format(NSLOCTEXT("Afterform", "ThreadRestored", "{0} is back: the thread holds again"), FText::FromString(Arrived->GetPlayerName())), 4.0f);
+		const FString Key = URunSubsystem_AF::GetPlayerKey(Arrived);
+		USessionSubsystem_AF* Sessions = USessionSubsystem_AF::Get(this);
+		const bool bNew = Sessions && Sessions->NoteTeamMember(Key);
+		if (SeveredKeys.Remove(Key) > 0)
+		{
+			TellTeam(ETeamEvent_AF::Returned, Arrived);
+		}
+		else if (bNew)
+		{
+			TellTeam(ETeamEvent_AF::Joined, Arrived);
+		}
+	}
+}
+
+namespace LoginTools_AF
+{
+	/** Test tool: this many next guests are refused at the door (each refusal takes one off). */
+	static TAutoConsoleVariable<int32> CVarRejectLogins(TEXT("Afterform.Net.RejectLogins"), 0,
+		TEXT("Test tool: the host refuses this many next connections, as a host that is still loading does over Steam."));
+}
+
+void AGameMode_AF::PreLogin(const FString& Options, const FString& Address, const FUniqueNetIdRepl& UniqueId, FString& ErrorMessage)
+{
+	Super::PreLogin(Options, Address, UniqueId, ErrorMessage);
+	const int32 Left = LoginTools_AF::CVarRejectLogins.GetValueOnGameThread();
+	if (ErrorMessage.IsEmpty() && Left > 0)
+	{
+		LoginTools_AF::CVarRejectLogins->Set(Left - 1, ECVF_SetByConsole);
+		ErrorMessage = TEXT("Connection rejected (Afterform.Net.RejectLogins)");
+		UE_LOG(LogAfterform, Display, TEXT("A guest was turned away on purpose: %d refusals left"), Left - 1);
 	}
 }
 
@@ -69,7 +103,7 @@ void AGameMode_AF::Logout(AController* Exiting)
 	{
 		// GDD 22.14: the hero was written down as it left (APlayerController_AF::PawnLeavingGame); rejoining brings it back.
 		SeveredKeys.Add(URunSubsystem_AF::GetPlayerKey(Gone));
-		BroadcastMessage(FText::Format(NSLOCTEXT("Afterform", "ThreadSevered", "{0}: the thread is severed. Rejoining brings the hero back as it left."), FText::FromString(Gone->GetPlayerName())), 5.0f);
+		TellTeam(ETeamEvent_AF::Left, Gone);
 	}
 	Super::Logout(Exiting);
 }
@@ -320,7 +354,7 @@ void AGameMode_AF::FinishReturnProtocol(TWeakObjectPtr<AHeroCharacter_AF> WeakHe
 	// The Ash of the First Return: nothing can stun the hero for a moment.
 	if (PlayerState_AF->HasArtifact(EArtifact_AF::AshOfFirstReturn))
 	{
-		AbilitySystem->ApplyTimedTags(FGameplayTagContainer(GameplayTags_AF::StateStandFirst), Artifacts_AF::AshSeconds);
+		AbilitySystem->ApplyTimedTags(FGameplayTagContainer(GameplayTags_AF::StateStandFirst), GameData_AF::GetArtifacts()->AshSeconds);
 	}
 
 	if (APlayerController_AF* PlayerController = Cast<APlayerController_AF>(Hero->GetController()))
@@ -372,6 +406,7 @@ void AGameMode_AF::StartSoulForm(AHeroCharacter_AF* Hero)
 	{
 		PlayerController->ClientShowMessage(NSLOCTEXT("Afterform", "SoulFormStart", "Soul Form. An ally can restore you by holding Interact at your shell."), 6.0f);
 	}
+	TellTeam(ETeamEvent_AF::Fell, Hero->GetPlayerState());
 }
 
 void AGameMode_AF::EndAttempt()
@@ -409,6 +444,21 @@ void AGameMode_AF::BroadcastMessage(const FText& Message, float Duration) const
 		if (APlayerController_AF* PlayerController = Cast<APlayerController_AF>(It->Get()))
 		{
 			PlayerController->ClientShowMessage(Message, Duration);
+		}
+	}
+}
+
+void AGameMode_AF::TellTeam(ETeamEvent_AF Event, const APlayerState* Who, const APlayerState* Other) const
+{
+	if (!Who || bDiving)
+	{
+		return;
+	}
+	for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
+	{
+		if (APlayerController_AF* PlayerController = Cast<APlayerController_AF>(It->Get()))
+		{
+			PlayerController->ClientHearTeamEvent(Event, Who->GetPlayerName(), Who->GetPlayerId(), Other ? Other->GetPlayerName() : FString());
 		}
 	}
 }

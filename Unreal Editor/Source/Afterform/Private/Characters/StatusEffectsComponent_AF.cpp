@@ -167,12 +167,22 @@ FStatusTierInfo_AF UStatusEffectsComponent_AF::GetTierInfo(EStatusEffect_AF Effe
 
 float UStatusEffectsComponent_AF::GetDodgeVeer(const UAbilitySystemComponent* AbilitySystem)
 {
-	return StatusRules_AF::DistortionDodgeVeer[GetTier(AbilitySystem, EStatusEffect_AF::Distortion)];
+	return GetDodgeVeerForTier(GetTier(AbilitySystem, EStatusEffect_AF::Distortion));
 }
 
 float UStatusEffectsComponent_AF::GetInputDelay(const UAbilitySystemComponent* AbilitySystem)
 {
-	return StatusRules_AF::DistortionInputDelay[GetTier(AbilitySystem, EStatusEffect_AF::Distortion)];
+	return GetInputDelayForTier(GetTier(AbilitySystem, EStatusEffect_AF::Distortion));
+}
+
+float UStatusEffectsComponent_AF::GetDodgeVeerForTier(int32 Tier)
+{
+	return StatusRules_AF::DistortionDodgeVeer[FMath::Clamp(Tier, 0, 3)];
+}
+
+float UStatusEffectsComponent_AF::GetInputDelayForTier(int32 Tier)
+{
+	return StatusRules_AF::DistortionInputDelay[FMath::Clamp(Tier, 0, 3)];
 }
 
 int32 UStatusEffectsComponent_AF::GetTier(const UAbilitySystemComponent* AbilitySystem, EStatusEffect_AF Effect)
@@ -193,8 +203,13 @@ int32 UStatusEffectsComponent_AF::GetTier(const UAbilitySystemComponent* Ability
 
 float UStatusEffectsComponent_AF::GetOutgoingDamageMultiplier(const UAbilitySystemComponent* AbilitySystem)
 {
-	static const float Multipliers[] = { 1.0f, 0.85f, 0.75f, 0.65f };
-	return Multipliers[GetTier(AbilitySystem, EStatusEffect_AF::Weakening)];
+	return GetWeakeningDamageMultiplierForTier(GetTier(AbilitySystem, EStatusEffect_AF::Weakening));
+}
+
+float UStatusEffectsComponent_AF::GetWeakeningDamageMultiplierForTier(int32 Tier)
+{
+	static constexpr float Multipliers[] = { 1.0f, 0.85f, 0.75f, 0.65f };
+	return Multipliers[FMath::Clamp(Tier, 0, 3)];
 }
 
 float UStatusEffectsComponent_AF::GetIncomingDamageMultiplier(const UAbilitySystemComponent* AbilitySystem, bool bFire)
@@ -289,7 +304,9 @@ void UStatusEffectsComponent_AF::AddBuildup(EStatusEffect_AF Effect, float Amoun
 
 	// Prayer Veil keeps out the effect it took off; Okin's raised arm keeps the team in one world.
 	if ((Effect == VeiledEffect && GetWorld()->GetTimeSeconds() < VeiledUntil)
-		|| (Effect == EStatusEffect_AF::Distortion && GetOwnerAbilitySystem()->HasMatchingGameplayTag(GameplayTags_AF::StateArmCover)))
+		|| (Effect == EStatusEffect_AF::Distortion && GetOwnerAbilitySystem()->HasMatchingGameplayTag(GameplayTags_AF::StateArmCover))
+		|| ((Effect == EStatusEffect_AF::Weakening || Effect == EStatusEffect_AF::Distortion)
+			&& GetOwnerAbilitySystem()->HasMatchingGameplayTag(GameplayTags_AF::StateAnomalyBlessing)))
 	{
 		return;
 	}

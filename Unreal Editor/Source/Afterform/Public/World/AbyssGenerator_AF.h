@@ -154,22 +154,10 @@ namespace AbyssGenerator_AF
 
 
 	/**
-	 * Number of dimensions an attempt can draw: 0-2 of Eydora, 3 = the Archive of the Nameless and 5 = the River of Captured
-	 * Faces (Mnemora), 4 = the Entropy Engine (Nar-Kael). The Heart of the Rift (HeartDimension) stands apart: no draw reaches it.
+	 * The numbers of the dimensions the portals of the Abyss may lead to. The list is data: UDimensionData_AF (DA_Dimensions).
+	 * The Heart of the Rift (HeartDimension) stands apart: no draw reaches it.
 	 */
-	static constexpr int32 DimensionCount = 6;
-
-	/** Number of Eydora's dimensions (the first ones of the list). */
-	static constexpr int32 EydoraDimensions = 3;
-
-	/** The dimension of Mnemora that exists as a map (the Archive of the Nameless). */
-	static constexpr int32 ArchiveDimension = 3;
-
-	/** The dimension of Nar-Kael that exists as a map (the Entropy Engine). */
-	static constexpr int32 EntropyDimension = 4;
-
-	/** The second dimension of Mnemora (the River of Captured Faces, 2026-11-08). */
-	static constexpr int32 RiverDimension = 5;
+	AFTERFORM_API TArray<int32> GetDrawnDimensions();
 
 	/** The Heart of the Rift (GDD 26.4): the finale, entered only from the Interworld. */
 	static constexpr int32 HeartDimension = 9;

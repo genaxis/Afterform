@@ -137,6 +137,7 @@ namespace ControlsReference_AF
 			Page.Rows.Add({ InteractKeys, LOCTEXT("ActionInteractGeneral", "Interact: hero shells, portals, rewards, the Obelisk").ToString() });
 			Page.Rows.Add({ TEXT("Hold ") + InteractKeys, LOCTEXT("ActionRestoreAFallenAllyFromItsSoulShell", "Restore a fallen ally from its soul shell").ToString() });
 			Page.Rows.Add({ Config ? KeysOf(Config, Config->PingAction, false) : TEXT("MMB"), LOCTEXT("ActionPingAPlaceOrAnEnemyTheTeamSeesIt", "Ping a place or an enemy (the team sees it)").ToString() });
+			Page.Rows.Add({ TEXT("Enter"), LOCTEXT("ActionWriteToTheTeam", "Write to the team (co-op)").ToString() });
 			Pages.Add(Page);
 		}
 

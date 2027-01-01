@@ -120,7 +120,7 @@ bool FCombatDamageTest_AF::RunTest(const FString& Parameters)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCombatDefenseTest_AF, "Afterform.Combat.BlockDodgeInvulnerability",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCombatDefenseTest_AF, "Deep.Combat.BlockDodgeInvulnerability",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
 bool FCombatDefenseTest_AF::RunTest(const FString& Parameters)
@@ -173,7 +173,7 @@ bool FCombatDefenseTest_AF::RunTest(const FString& Parameters)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FResourceAndCooldownTest_AF, "Afterform.Combat.ResourceAndTimedTags",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FResourceAndCooldownTest_AF, "Deep.Combat.ResourceAndTimedTags",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
 bool FResourceAndCooldownTest_AF::RunTest(const FString& Parameters)
@@ -220,7 +220,7 @@ bool FResourceAndCooldownTest_AF::RunTest(const FString& Parameters)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FWeakPointTest_AF, "Afterform.Combat.WeakPoints",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FWeakPointTest_AF, "Deep.Combat.WeakPoints",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
 bool FWeakPointTest_AF::RunTest(const FString& Parameters)

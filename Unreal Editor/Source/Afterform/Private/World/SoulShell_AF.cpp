@@ -3,6 +3,7 @@
 #include "Characters/HeroCharacter_AF.h"
 #include "Components/StaticMeshComponent.h"
 #include "Core/GameMode_AF.h"
+#include "Core/PlayerController_AF.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "Materials/MaterialInstanceDynamic.h"
@@ -86,6 +87,7 @@ void ASoulShell_AF::Tick(float DeltaSeconds)
 	}
 
 	bool bSomeoneRestoring = false;
+	const AHeroCharacter_AF* Restorer = nullptr;
 	if (const AGameMode_AF* GameMode = GetWorld()->GetAuthGameMode<AGameMode_AF>())
 	{
 		for (const AHeroCharacter_AF* Ally : GameMode->GetAllHeroes())
@@ -97,6 +99,7 @@ void ASoulShell_AF::Tick(float DeltaSeconds)
 			if (Ally && Ally != OwnerHero && Ally->IsAlive() && bHolds && FVector::Dist2D(Ally->GetActorLocation(), GetActorLocation()) <= RestoreRadius)
 			{
 				bSomeoneRestoring = true;
+				Restorer = Ally;
 				break;
 			}
 		}
@@ -108,6 +111,11 @@ void ASoulShell_AF::Tick(float DeltaSeconds)
 	if (RestoreProgress >= 1.0f)
 	{
 		OwnerHero->ReviveAt(GetActorLocation(), RestoreHealthFraction);
+		// The team chat tells who brought whom back (owner, 2026-11-16).
+		if (const AGameMode_AF* GameMode = GetWorld()->GetAuthGameMode<AGameMode_AF>())
+		{
+			GameMode->TellTeam(ETeamEvent_AF::Restored, OwnerHero->GetPlayerState(), Restorer ? Restorer->GetPlayerState() : nullptr);
+		}
 		Destroy();
 	}
 }

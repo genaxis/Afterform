@@ -153,14 +153,14 @@ namespace AnimationBaker_AF
 			Clips.Add({ VoxelClips_AF::Awaken, 0.8f, Motion(VoxelClips_AF::Awaken) });
 			break;
 		case EVoxelPoseStyle_AF::Staff:
-			// Thrusts of the pole, the slam (heavy), the guard; the carpet, the seal, the cancel.
+			// Two probing thrusts, a turning finishing thrust, the slam (heavy), the guard; the carpet, the seal, the cancel.
 			Clips.Add({ VoxelClips_AF::AttackLight1, 0.45f, Swing(20.0f, false) });
 			Clips.Add({ VoxelClips_AF::AttackLight2, 0.45f, Swing(-20.0f, false) });
+			Clips.Add({ VoxelClips_AF::AttackLight3, 0.62f, Swing(30.0f, false) });
 			Clips.Add({ VoxelClips_AF::AttackHeavy, 1.0f, Swing(0.0f, true) });
 			Clips.Add({ VoxelClips_AF::Guard, BreathPeriod, Stance(&FVoxelPoseInput_AF::bBlocking) });
-			Clips.Add({ VoxelClips_AF::SkillUnroll, 0.7f, Motion(VoxelClips_AF::SkillUnroll) });
-			Clips.Add({ VoxelClips_AF::SkillSeal, 0.7f, Motion(VoxelClips_AF::SkillSeal) });
-			Clips.Add({ VoxelClips_AF::SkillCancel, 0.6f, Motion(VoxelClips_AF::SkillCancel) });
+			Clips.Add({ VoxelClips_AF::SkillRefill, 0.7f, Motion(VoxelClips_AF::SkillRefill) });
+			Clips.Add({ VoxelClips_AF::SkillSmallAnomalies, 0.75f, Motion(VoxelClips_AF::SkillSmallAnomalies) });
 			Clips.Add({ VoxelClips_AF::Awaken, 0.8f, Motion(VoxelClips_AF::Awaken) });
 			break;
 		case EVoxelPoseStyle_AF::MechArm:

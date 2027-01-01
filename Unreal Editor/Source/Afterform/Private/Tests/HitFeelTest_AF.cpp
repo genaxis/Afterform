@@ -86,7 +86,7 @@ bool FHitFeelStep_AF::Update()
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHitFeelTest_AF, "Afterform.Map.HitFeel",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHitFeelTest_AF, "Deep.Map.HitFeel",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
 bool FHitFeelTest_AF::RunTest(const FString& Parameters)

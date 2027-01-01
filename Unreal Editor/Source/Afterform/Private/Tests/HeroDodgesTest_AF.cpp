@@ -58,7 +58,7 @@ bool FDodgeStep_AF::Update()
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHeroDodgesTest_AF, "Afterform.Map.HeroDodges",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHeroDodgesTest_AF, "Deep.Map.HeroDodges",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
 bool FHeroDodgesTest_AF::RunTest(const FString& Parameters)

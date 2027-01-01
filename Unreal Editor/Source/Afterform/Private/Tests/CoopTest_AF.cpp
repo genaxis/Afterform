@@ -14,6 +14,7 @@
 #include "Core/DebugSubsystem_AF.h"
 #include "Core/GameMode_AF.h"
 #include "Core/GameplayTags_AF.h"
+#include "Core/PlayerController_AF.h"
 #include "Core/PlayerState_AF.h"
 #include "Core/RunSubsystem_AF.h"
 #include "Editor/UnrealEdEngine.h"
@@ -148,7 +149,12 @@ namespace CoopTestUtils_AF
 	static ADimensionGoal_AF* GetGoal(bool bHost)
 	{
 		UWorld* World = FindWorld(bHost);
-		for (TActorIterator<ADimensionGoal_AF> It(World); World && It; ++It)
+		if (!World)
+		{
+			// A guest between two connections has no client world for a moment.
+			return nullptr;
+		}
+		for (TActorIterator<ADimensionGoal_AF> It(World); It; ++It)
 		{
 			return *It;
 		}
@@ -178,7 +184,7 @@ namespace CoopTestUtils_AF
 	static AAbyssPortal_AF* FindPortal(EPortalAction_AF Action)
 	{
 		UWorld* World = FindWorld(true);
-		for (TActorIterator<AAbyssPortal_AF> It(World); World && It; ++It)
+		for (TActorIterator<AAbyssPortal_AF> It(World ? World : GWorld.GetReference()); World && It; ++It)
 		{
 			if (It->GetSpec().Action == Action && It->GetState() == EPortalState_AF::Active)
 			{
@@ -193,7 +199,7 @@ namespace CoopTestUtils_AF
 	{
 		TArray<ARewardShard_AF*> Found;
 		UWorld* World = FindWorld(true);
-		for (TActorIterator<ARewardShard_AF> It(World); World && It; ++It)
+		for (TActorIterator<ARewardShard_AF> It(World ? World : GWorld.GetReference()); World && It; ++It)
 		{
 			if (Test(*It))
 			{
@@ -707,6 +713,147 @@ bool FCoopFindGameTest_AF::RunTest(const FString& Parameters)
 		}
 	}));
 	ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
+	return true;
+}
+
+/**
+ * A guest follows its host through refusals (owner's co-op test of 2026-11-14 over Steam: the host was still loading the next
+ * map, Steam's relay turned the guest away, and the guest stayed behind in its own hub). A plain socket waits instead, so the
+ * tests of this network never saw it: here the host turns the guest away twice on purpose (Afterform.Net.RejectLogins).
+ */
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCoopFollowHostTest_AF, "Deep.Map.CoopFollowHost",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FCoopFollowHostTest_AF::RunTest(const FString& Parameters)
+{
+	IConsoleVariable* SeedVariable = IConsoleManager::Get().FindConsoleVariable(TEXT("Afterform.Run.Seed"));
+	IConsoleVariable* Reject = IConsoleManager::Get().FindConsoleVariable(TEXT("Afterform.Net.RejectLogins"));
+	if (!TestNotNull(TEXT("Seed setting"), SeedVariable) || !TestNotNull(TEXT("The refusal tool"), Reject))
+	{
+		return false;
+	}
+	SeedVariable->Set(83);
+	// The engine reports each refusal as an error of the network: here they are the point of the test.
+	AddExpectedError(TEXT("BroadcastNetworkFailure"), EAutomationExpectedErrorFlags::Contains, 0);
+	TSharedRef<int32> RefusalsBefore = MakeShared<int32>(0);
+
+	ADD_LATENT_AUTOMATION_COMMAND(FEditorLoadMap(TEXT("/Game/Afterform/Maps/L_Abyss")));
+	ADD_LATENT_AUTOMATION_COMMAND(FStartCoopSession_AF());
+	ADD_LATENT_AUTOMATION_COMMAND(FCoopWait_AF(this, TEXT("both in the Abyss"), []() { return BothOnMap(TEXT("L_Abyss")) && FindPortal(EPortalAction_AF::Enter) != nullptr; }, 0.0));
+	ADD_LATENT_AUTOMATION_COMMAND(FCoopStep_AF([Reject, RefusalsBefore]()
+	{
+		Protect();
+		const USessionSubsystem_AF* Guest = USessionSubsystem_AF::Get(FindWorld(false));
+		*RefusalsBefore = Guest ? Guest->GetRefusals() : 0;
+		// The next two guests at the door are turned away: the host "is still loading".
+		Reject->Set(2);
+		UseTogether(FindPortal(EPortalAction_AF::Enter));
+	}));
+	// The guest is thrown back into its own hub twice and comes again each time; then it stands in the dimension with the host.
+	ADD_LATENT_AUTOMATION_COMMAND(FCoopWait_AF(this, TEXT("the guest reaches the host's dimension after two refusals"), [Reject]()
+	{
+		return Reject->GetInt() == 0 && InDimension(1);
+	}, 0.0));
+	ADD_LATENT_AUTOMATION_COMMAND(FCoopStep_AF([this, SeedVariable, Reject, RefusalsBefore]()
+	{
+		TestEqual(TEXT("Both refusals were spent"), Reject->GetInt(), 0);
+		const USessionSubsystem_AF* Guest = USessionSubsystem_AF::Get(FindWorld(false));
+		TestTrue(TEXT("The guest met the refusals and tried again"), Guest && Guest->GetRefusals() >= *RefusalsBefore + 2);
+		TestFalse(TEXT("The guest is not following any more: it arrived"), Guest && Guest->IsFollowingHost() && FindWorld(false) == nullptr);
+		TestNotNull(TEXT("The guest's hero stands on the host"), GetGuestHero());
+		SeedVariable->Set(0);
+		Reject->Set(0);
+	}));
+	ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(1.0f));
+	return true;
+}
+
+// The team chat (GDD 21.12): the guest types a line and sends it, both machines hear it once, with the writer's name;
+// a line that is dropped (Esc) reaches nobody. With rendering the windows are saved (C5*).
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCoopChatTest_AF, "Deep.Map.CoopChat",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FCoopChatTest_AF::RunTest(const FString& Parameters)
+{
+	ADD_LATENT_AUTOMATION_COMMAND(FEditorLoadMap(TEXT("/Game/Afterform/Maps/L_Interworld")));
+	ADD_LATENT_AUTOMATION_COMMAND(FStartCoopSession_AF());
+	ADD_LATENT_AUTOMATION_COMMAND(FCoopWait_AF(this, TEXT("both in the hub"), []() { return BothOnMap(TEXT("L_Interworld")); }, 0.0));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(1.0f));
+	ADD_LATENT_AUTOMATION_COMMAND(FCoopStep_AF([this]()
+	{
+		APlayerController_AF* Guest = FindWorld(false) ? Cast<APlayerController_AF>(FindWorld(false)->GetFirstPlayerController()) : nullptr;
+		if (!TestNotNull(TEXT("The guest's own controller"), Guest))
+		{
+			return;
+		}
+		TestTrue(TEXT("In a game with a host there is somebody to write to"), Guest->CanChat());
+		// A line that is dropped: typed, then closed without sending.
+		Guest->SetChatOpen(true);
+		for (const TCHAR Letter : FString(TEXT("never sent")))
+		{
+			Guest->HandleMenuChar(Letter);
+		}
+		Guest->SetChatOpen(false, false);
+		// The line that is sent: every typed letter is taken by the chat, not by the game.
+		Guest->SetChatOpen(true);
+		TestTrue(TEXT("The line is being typed"), Guest->IsChatOpen());
+		for (const TCHAR Letter : FString(TEXT("To the Well!")))
+		{
+			TestTrue(TEXT("A typed letter goes into the line"), Guest->HandleMenuChar(Letter));
+		}
+		TestEqual(TEXT("The line as typed"), Guest->GetChatDraft(), FString(TEXT("To the Well!")));
+	}));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.3f));
+	ADD_LATENT_AUTOMATION_COMMAND(FCoopShot_AF(false, TEXT("C50_ChatTyping")));
+	ADD_LATENT_AUTOMATION_COMMAND(FCoopStep_AF([]()
+	{
+		if (APlayerController_AF* Guest = FindWorld(false) ? Cast<APlayerController_AF>(FindWorld(false)->GetFirstPlayerController()) : nullptr)
+		{
+			Guest->SetChatOpen(false, true);
+		}
+	}));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(1.0f));
+	ADD_LATENT_AUTOMATION_COMMAND(FCoopShot_AF(true, TEXT("C51_ChatHeard")));
+	ADD_LATENT_AUTOMATION_COMMAND(FCoopStep_AF([this]()
+	{
+		for (const bool bHost : { true, false })
+		{
+			const APlayerController_AF* Player = FindWorld(bHost) ? Cast<APlayerController_AF>(FindWorld(bHost)->GetFirstPlayerController()) : nullptr;
+			if (!TestNotNull(TEXT("A controller of this machine"), Player))
+			{
+				continue;
+			}
+			// Lines that a player wrote; the others are events of the team (the guest joining).
+			TArray<APlayerController_AF::FChatLine_AF> Written;
+			int32 Joins = 0;
+			for (const APlayerController_AF::FChatLine_AF& Line : Player->GetChatLines())
+			{
+				if (Line.bEvent)
+				{
+					Joins += Line.Text.Contains(Line.Author) ? 1 : 0;
+				}
+				else
+				{
+					Written.Add(Line);
+				}
+			}
+			TestEqual(FString::Printf(TEXT("One line heard (%s)"), bHost ? TEXT("host") : TEXT("guest")), Written.Num(), 1);
+			if (Written.Num() == 1)
+			{
+				TestEqual(TEXT("The line as it was sent"), Written[0].Text, FString(TEXT("To the Well!")));
+				TestFalse(TEXT("The line carries the writer's name"), Written[0].Author.IsEmpty());
+			}
+			if (bHost)
+			{
+				// The team's events come through the same panel: the host was told that the guest joined.
+				TestEqual(TEXT("The host's chat tells that the guest joined"), Joins, 1);
+			}
+			TestFalse(TEXT("Nobody is typing any more"), Player->IsChatOpen());
+		}
+	}));
+	ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(1.0f));
 	return true;
 }
 

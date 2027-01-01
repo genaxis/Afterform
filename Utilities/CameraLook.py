@@ -151,17 +151,16 @@ def add_occlusion_dither(material, collection=None, x=-600, y=1100):
 OUTLINE_CODE = """
 // The silhouette of a near object: a neighbour pixel much farther away means this pixel is the object's edge. The line takes the
 // object's own color, darker (Darken), and fades between FadeStart and FadeEnd (cm) so far edges never shimmer.
-float2 uv = GetDefaultSceneTextureUV(Parameters, 14);
-// The line is Width times one pixel of a 720-line picture thick (owner, 2026-11-12: a little wider than one), and looked for
-// in eight directions, so its corners are as thick as its sides.
+float2 uv = GetDefaultSceneTextureUV(Parameters, PPI_PostProcessInput0);
 float2 texel = View.BufferSizeAndInvSize.zw * max(1.0, floor(View.BufferSizeAndInvSize.y / 720.0 * Width + 0.5));
-float depth = SceneTextureLookup(uv, 1, false).r;
-float3 color = SceneTextureLookup(uv, 14, false).rgb;
+float depth = SceneTextureLookup(uv, PPI_SceneDepth, false).r;
+float3 color = InputColor.rgb;
 float edge = 0.0;
 float2 steps[8] = { float2(1, 0), float2(-1, 0), float2(0, 1), float2(0, -1), float2(0.7, 0.7), float2(-0.7, 0.7), float2(0.7, -0.7), float2(-0.7, -0.7) };
 for (int i = 0; i < 8; ++i)
 {
-    float other = SceneTextureLookup(uv + steps[i] * texel, 1, false).r;
+    float2 neighborUV = uv + steps[i] * texel;
+    float other = SceneTextureLookup(neighborUV, PPI_SceneDepth, false).r;
     edge = max(edge, (other - depth) > max(depth * Threshold, 60.0) ? 1.0 : 0.0);
 }
 float fade = 1.0 - saturate((depth - FadeStart) / max(FadeEnd - FadeStart, 1.0));
@@ -189,6 +188,8 @@ def create_outline():
     # A scene texture node switches the lookups on; its value is multiplied by zero in the code.
     scene = graph.create_material_expression(material, unreal.MaterialExpressionSceneTexture, -900, 0)
     scene.set_editor_property("scene_texture_id", unreal.SceneTextureId.PPI_POST_PROCESS_INPUT0)
+    depth_scene = graph.create_material_expression(material, unreal.MaterialExpressionSceneTexture, -900, -100)
+    depth_scene.set_editor_property("scene_texture_id", unreal.SceneTextureId.PPI_SCENE_DEPTH)
 
     def value(name, default, y):
         node = graph.create_material_expression(material, unreal.MaterialExpressionScalarParameter, -900, y)
@@ -202,7 +203,7 @@ def create_outline():
     fade_end = value("FadeEnd", 10000.0, 500)
     width = value("Width", 1.8, 600)
     line = custom(material, OUTLINE_CODE,
-                  {"Dummy": (scene, "Color"), "Darken": (darken, ""), "Threshold": (threshold, ""), "FadeStart": (fade_start, ""), "FadeEnd": (fade_end, ""),
+                  {"InputColor": (scene, "Color"), "Dummy": (scene, "Color"), "Darken": (darken, ""), "Threshold": (threshold, ""), "FadeStart": (fade_start, ""), "FadeEnd": (fade_end, ""),
                    "Width": (width, "")},
                   -500, 0, unreal.CustomMaterialOutputType.CMOT_FLOAT3)
     graph.connect_material_property(line, "", unreal.MaterialProperty.MP_EMISSIVE_COLOR)

@@ -1,0 +1,34 @@
+How to check Afterform co-op
+
+On one computer, from the editor
+1. Open the project, map L_Interworld.
+2. Arrow next to the Play button, Multiplayer Options: Number of Players = 2, Net Mode = Play As Listen Server.
+3. Press Play: a second window opens, that is the guest.
+4. Take turns in each window: the guest has its own controls, hero and wallet.
+What to look at: the seal of the Well has two sectors, each lights when its player stands on it, and it opens only when both stand on it, then both land in the Abyss; a portal charges while more than half of the living hold F; each has their own crystals of the free reward; there is one shop, purchases are personal; a fallen hero becomes a soul and an ally restores it by holding F at the shell.
+
+On two computers
+This needs a built game (task PRG-09). From the editor two computers connect only with identical copies of the project. No console is needed.
+1. The host: main menu, Co-op, Host a game. The Co-op page and the pause menu show the host's addresses.
+2. The guest: main menu, Co-op, Games nearby, and picks the host's computer in the list (Search again refreshes it).
+3. If the list stays empty: Co-op, Join by address, type the host's address or paste it with Ctrl + V, Enter. Windows may ask once to let the game through its firewall: allow it on both computers.
+
+Over the internet, through Steam
+Steam must run on both computers before the game starts (the game uses Steam's test application until it has its own page).
+1. The host: main menu, Co-op, Host a game. That opens a Steam lobby; friends are invited from the pause menu, Invite friends (Steam).
+2. The guest: accepts the invite, or main menu, Co-op, Find a game, and picks the host in the list.
+What to look at since build 176: when the host leads the team to another map (the fall into the Well, every portal), the guest
+goes dark for a few seconds, may read "The host is opening the way: joining again...", and then stands on the new map beside
+the host. In build 175 the guest fell back into its own hub at this point. If it happens again, send the Saved/Logs of both computers.
+
+Over the internet, without Steam
+"Host on this network" does not use Steam: the guest connects to the host directly, port UDP 7777. Two free ways:
+1. A virtual local network: both install one free program of this kind (for example Radmin VPN or ZeroTier) and join one network. The host's address comes from that program. No router setup is needed.
+   With such a network the host's game shows under Games nearby too.
+2. Port forwarding: the host's router sends UDP 7777 to the host's computer, and the guest uses Join by address with the host's external address. It fails when the provider gives no external address.
+
+What does not work yet
+A party leader. Soul Ether and Return Sparks. The guest's hero choice is not remembered between launches. A co-op attempt is not saved to disk: when the host crashes it is lost, what was banked stays.
+
+What to write down on an error
+The form Afterform_BugReport. For network errors add who was the host, the rough ping and the Saved/Logs files of both computers.

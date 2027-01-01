@@ -18,25 +18,29 @@ from EditExcel import Workbook  # noqa: E402
 
 DOCUMENTS = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "Documents")
 
-# (note of the vault, the heading the new paragraph goes in front of, the paragraph)
+# (chapter number, next heading, paragraph, marker from a later revision)
 NOTES = {
     "Rus": [
-        ("22 Сетевой дизайн.md", "## 22.19 ",
+        (22, "## 22.19 ",
          "Прототип (2026-11-14): в Междумирье попытку начинает прыжок в Колодец, когда вся команда стоит у Колодца или уже летит в него. "
          "Когда хост ведёт команду на другую карту, гость идёт за ним сам: если хост ещё не готов принять подключение, гость ждёт в тумане "
-         "с сообщением \"Хост открывает путь: подключаемся снова...\" и повторяет попытку каждые 2 секунды, до полутора минут."),
-        ("21 Интерфейс, управление и доступность.md", "## 21.25 ",
+         "с сообщением \"Хост открывает путь: подключаемся снова...\" и повторяет попытку каждые 2 секунды, до полутора минут.",
+         "отверстие Колодца закрыто печатью"),
+        (21, "## 21.25 ",
          "Прототип (2026-11-14): при первом запуске игра один раз измеряет компьютер и сама ставит уровень качества графики, "
-         "чтобы слабый компьютер не начинал с самого тяжёлого уровня; разрешение картинки остаётся полным. Дальше уровень меняет только игрок в настройках."),
+         "чтобы слабый компьютер не начинал с самого тяжёлого уровня; разрешение картинки остаётся полным. Дальше уровень меняет только игрок в настройках.",
+         "игра один раз измеряет компьютер"),
     ],
     "Eng": [
-        ("22 Network Design.md", "## 22.19 ",
+        (22, "## 22.19 ",
          "Prototype (2026-11-14): in the Interworld a jump into the Well begins the attempt once the whole team stands by the Well or is already falling into it. "
          "When the host leads the team to another map, a guest follows by itself: if the host is not ready to take the connection yet, the guest waits in the mist "
-         "with the message \"The host is opening the way: joining again...\" and tries again every 2 seconds, for up to a minute and a half."),
-        ("21 UI, Controls and Accessibility.md", "## 21.25 ",
+         "with the message \"The host is opening the way: joining again...\" and tries again every 2 seconds, for up to a minute and a half.",
+         "the opening of the Well is closed by a seal"),
+        (21, "## 21.25 ",
          "Prototype (2026-11-14): at the first start the game measures the computer once and sets the graphics quality level itself, "
-         "so a weak computer does not begin at the heaviest level; the picture keeps its full resolution. After that only the player changes the level in the settings."),
+         "so a weak computer does not begin at the heaviest level; the picture keeps its full resolution. After that only the player changes the level in the settings.",
+         "the game measures the computer once"),
     ],
 }
 
@@ -54,12 +58,12 @@ DECISIONS = {
 }
 
 
-def add_paragraph(path, heading, paragraph):
+def add_paragraph(path, heading, paragraph, superseded_by):
     """Puts the paragraph in front of the heading that starts with `heading`, once."""
     text = io.open(path, encoding="utf-8", newline="").read()
     ending = "\r\n" if "\r\n" in text else "\n"
     text = text.replace("\r\n", "\n")
-    if paragraph in text:
+    if paragraph in text or superseded_by in text:
         return "unchanged: " + os.path.basename(path)
     place = text.index("\n" + heading)
     text = text[:place].rstrip("\n") + "\n\n" + paragraph + "\n" + text[place:]
@@ -69,8 +73,8 @@ def add_paragraph(path, heading, paragraph):
 
 def main():
     for language in ("Eng", "Rus"):
-        for note, heading, paragraph in NOTES[language]:
-            print(add_paragraph(os.path.join(ProjectPaths.OBSIDIAN_VAULT, "GDD", language, note), heading, paragraph))
+        for chapter, heading, paragraph, superseded_by in NOTES[language]:
+            print(add_paragraph(ProjectPaths.gdd_chapter(language, chapter), heading, paragraph, superseded_by))
         book = Workbook(os.path.join(DOCUMENTS, language, "Excel", "Afterform_ProjectTracker_%s.xlsx" % language))
         for row in DECISIONS[language]:
             book.add_row("DECISIONS", list(row))

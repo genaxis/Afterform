@@ -1081,6 +1081,68 @@ TREE_LOOKS = {
 }
 
 
+# The hero's own look of the HUD (owner, 2026-11-16: every hero has an interface of its own theme, the rest is common):
+# five tones from light to dark (0-255, as the screen shows them) and the rim around the heart (UHeroData_AF::HudTheme).
+# The heart, the arc of health, the resource strip and the ability slots are drawn in them.
+HUD_THEMES = {
+    "Hans": ((244, 230, 196), (240, 164, 64), (186, 58, 40), (96, 26, 26), (34, 14, 16), "CHAIN"),
+    "Gwil": ((246, 232, 210), (244, 132, 112), (46, 156, 156), (20, 72, 82), (10, 28, 34), "CORAL"),
+    "Gark": ((236, 226, 214), (214, 70, 80), (118, 42, 62), (58, 24, 38), (20, 10, 16), "STITCHES"),
+    "Lancer": ((250, 236, 200), (255, 146, 48), (200, 72, 30), (92, 30, 20), (30, 12, 10), "FLAME"),
+    "Nemo": ((222, 242, 252), (96, 206, 244), (60, 96, 208), (32, 32, 104), (12, 12, 38), "MACHINE"),
+    "Rice": ((252, 240, 200), (255, 196, 60), (212, 110, 30), (100, 48, 20), (34, 18, 10), "STUDS"),
+    "Spite": ((240, 250, 220), (176, 222, 84), (176, 60, 150), (80, 30, 80), (26, 12, 30), "STITCHES"),
+    "Umas": ((234, 240, 226), (150, 204, 222), (88, 122, 92), (44, 60, 46), (16, 22, 18), "PLAIN"),
+    "Callisto": ((250, 240, 210), (238, 198, 92), (122, 82, 160), (56, 36, 88), (20, 14, 34), "STUDS"),
+    "Zart": ((232, 238, 250), (172, 142, 250), (82, 72, 172), (38, 32, 90), (14, 12, 34), "STUDS"),
+    "Okin": ((236, 232, 224), (222, 142, 82), (120, 110, 110), (60, 54, 56), (22, 20, 22), "MACHINE"),
+    "Frida": ((250, 238, 206), (244, 194, 84), (150, 104, 70), (74, 48, 38), (30, 20, 18), "FLAME"),
+}
+
+
+# Existing health emblems used to seed the hero assets. Colors are already linear, as the HUD used them.
+HEALTH_EMBLEMS = {
+    "Hans": ("VitalHans", "Knight's Heart", (0.78, 0.08, 0.1), False),
+    "Gwil": ("VitalGwil", "Coral Heart", (0.95, 0.42, 0.32), False),
+    "Gark": ("VitalGarkScar", "Scarred Heart", (0.55, 0.08, 0.1), False),
+    "Lancer": ("VitalLancerHeart", "Dragon Heart", (0.92, 0.38, 0.1), False),
+    "Nemo": ("VitalNemo", "Power Core", (0.25, 0.82, 0.95), True),
+    "Rice": ("VitalRiceHeart", "Hot Heart", (0.92, 0.32, 0.12), False),
+    "Spite": ("VitalSpiteHeart", "Clockwork Heart", (0.88, 0.16, 0.42), False),
+    "Umas": ("VitalUmas", "Lungs", (0.92, 0.48, 0.56), False),
+    "Zart": ("VitalZartHeart", "Sealed Heart", (0.22, 0.78, 0.64), True),
+    "Callisto": ("VitalCallistoHeart", "Gilded Heart", (0.95, 0.72, 0.28), False),
+    "Okin": ("VitalOkin", "Gear Heart", (0.72, 0.2, 0.2), True),
+    "Frida": ("VitalFridaFlame", "Inner Flame", (0.98, 0.78, 0.36), False),
+}
+
+
+def set_health_emblem(hero, name):
+    """Seeds a hero's health emblem with its existing icon, localized title, color and arc cut."""
+    key, title, color, straight = HEALTH_EMBLEMS[name]
+    set_struct(hero, "health_emblem", {
+        "icon": "Vital" + name, "title": unreal.NSLOCTEXT("AfterformHUD", key, title),
+        "color": unreal.LinearColor(*color, 1.0), "straight": straight,
+    })
+
+
+def set_hud_theme(hero, name):
+    """Writes the hero's own look of the HUD into its data."""
+    light, bright, middle, deep, dark, rim = HUD_THEMES[name]
+
+    def tone(rgb):
+        # The table holds the tones as the screen shows them; the HUD's canvas takes linear colors and turns them back.
+        def linear(value):
+            value /= 255.0
+            return value / 12.92 if value <= 0.04045 else ((value + 0.055) / 1.055) ** 2.4
+        return unreal.LinearColor(linear(rgb[0]), linear(rgb[1]), linear(rgb[2]), 1.0)
+
+    set_struct(hero, "hud_theme", {
+        "themed": True, "light": tone(light), "bright": tone(bright), "middle": tone(middle), "deep": tone(deep),
+        "dark": tone(dark), "rim": getattr(unreal.HudRim_AF, rim),
+    })
+
+
 def set_tree_look(hero, name):
     """Writes the look of the hero's Return Tree into its data."""
     trunk, marks, height, girth, wind, lean, rise, crown = TREE_LOOKS[name]
@@ -1097,6 +1159,8 @@ def create_hans():
 
     hans = make_data_asset("DA_HeroHans", DATA_HEROES, unreal.HeroData_AF)
     set_tree_look(hans, "Hans")
+    set_hud_theme(hans, "Hans")
+    set_health_emblem(hans, "Hans")
     hans.set_editor_property("hero_code", "HERO_001")
     hans.set_editor_property("display_name", "Hans")
     hans.set_editor_property("role", "Heavy swordsman: blocking, frontline pressure, broken armor")
@@ -1128,6 +1192,8 @@ def create_gwil():
 
     gwil = make_data_asset("DA_HeroGwil", DATA_HEROES, unreal.HeroData_AF)
     set_tree_look(gwil, "Gwil")
+    set_hud_theme(gwil, "Gwil")
+    set_health_emblem(gwil, "Gwil")
     gwil.set_editor_property("hero_code", "HERO_002")
     gwil.set_editor_property("display_name", "Gwil")
     gwil.set_editor_property("role", "Scout archer: weak points, ranged pressure")
@@ -1158,6 +1224,8 @@ def create_gwil():
 def create_gark():
     gark = make_data_asset("DA_HeroGark", DATA_HEROES, unreal.HeroData_AF)
     set_tree_look(gark, "Gark")
+    set_hud_theme(gark, "Gark")
+    set_health_emblem(gark, "Gark")
     gark.set_editor_property("hero_code", "CHARACTER_4")
     gark.set_editor_property("display_name", "Gark")
     gark.set_editor_property("role", "Executioner: finishing wounded targets")
@@ -1180,6 +1248,8 @@ def create_gark():
 def create_lancer():
     lancer = make_data_asset("DA_HeroLancer", DATA_HEROES, unreal.HeroData_AF)
     set_tree_look(lancer, "Lancer")
+    set_hud_theme(lancer, "Lancer")
+    set_health_emblem(lancer, "Lancer")
     lancer.set_editor_property("hero_code", "CHARACTER_7")
     lancer.set_editor_property("display_name", "Lancer")
     lancer.set_editor_property("role", "Spearman: linear pressure, range control")
@@ -1206,6 +1276,8 @@ def create_lancer():
 def create_nemo():
     nemo = make_data_asset("DA_HeroNemo", DATA_HEROES, unreal.HeroData_AF)
     set_tree_look(nemo, "Nemo")
+    set_hud_theme(nemo, "Nemo")
+    set_health_emblem(nemo, "Nemo")
     nemo.set_editor_property("hero_code", "CHARACTER_5")
     nemo.set_editor_property("display_name", "Nemo")
     nemo.set_editor_property("role", "Hybrid robot: blaster and saber, false targets")
@@ -1232,6 +1304,8 @@ def create_nemo():
 def create_rice():
     rice = make_data_asset("DA_HeroRice", DATA_HEROES, unreal.HeroData_AF)
     set_tree_look(rice, "Rice")
+    set_hud_theme(rice, "Rice")
+    set_health_emblem(rice, "Rice")
     rice.set_editor_property("hero_code", "CHARACTER_8")
     rice.set_editor_property("display_name", "Rice")
     rice.set_editor_property("role", "Acrobat gunslinger: two pistols, heat control, air mobility")
@@ -1263,6 +1337,8 @@ def create_rice():
 def create_spite():
     spite = make_data_asset("DA_HeroSpite", DATA_HEROES, unreal.HeroData_AF)
     set_tree_look(spite, "Spite")
+    set_hud_theme(spite, "Spite")
+    set_health_emblem(spite, "Spite")
     spite.set_editor_property("hero_code", "CHARACTER_9")
     spite.set_editor_property("display_name", "Spite")
     spite.set_editor_property("role", "Jester: traps, chaos, decoys")
@@ -1286,6 +1362,8 @@ def create_spite():
 def create_umas():
     umas = make_data_asset("DA_HeroUmas", DATA_HEROES, unreal.HeroData_AF)
     set_tree_look(umas, "Umas")
+    set_hud_theme(umas, "Umas")
+    set_health_emblem(umas, "Umas")
     umas.set_editor_property("hero_code", "CHARACTER_10")
     umas.set_editor_property("display_name", "Umas")
     umas.set_editor_property("role", "Sniper: position setup, long-range execution")
@@ -1316,6 +1394,8 @@ def create_umas():
 def create_callisto():
     callisto = make_data_asset("DA_HeroCallisto", DATA_HEROES, unreal.HeroData_AF)
     set_tree_look(callisto, "Callisto")
+    set_hud_theme(callisto, "Callisto")
+    set_health_emblem(callisto, "Callisto")
     callisto.set_editor_property("hero_code", "CHARACTER_3")
     callisto.set_editor_property("display_name", "Callisto")
     callisto.set_editor_property("role", "Hybrid commander: orders, marks, team windows")
@@ -1349,6 +1429,8 @@ def create_callisto():
 def create_zart():
     zart = make_data_asset("DA_HeroZart", DATA_HEROES, unreal.HeroData_AF)
     set_tree_look(zart, "Zart")
+    set_hud_theme(zart, "Zart")
+    set_health_emblem(zart, "Zart")
     zart.set_editor_property("hero_code", "CHARACTER_16")
     zart.set_editor_property("display_name", "Zart")
     zart.set_editor_property("role", "Anomaly caretaker: stabilization, hazard control")
@@ -1377,6 +1459,8 @@ def create_zart():
 def create_okin():
     okin = make_data_asset("DA_HeroOkin", DATA_HEROES, unreal.HeroData_AF)
     set_tree_look(okin, "Okin")
+    set_hud_theme(okin, "Okin")
+    set_health_emblem(okin, "Okin")
     okin.set_editor_property("hero_code", "CHARACTER_26")
     okin.set_editor_property("display_name", "Okin")
     okin.set_editor_property("role", "Leader: mechanical arm, team pressure")
@@ -1397,6 +1481,8 @@ def create_okin():
 def create_frida():
     frida = make_data_asset("DA_HeroFrida", DATA_HEROES, unreal.HeroData_AF)
     set_tree_look(frida, "Frida")
+    set_hud_theme(frida, "Frida")
+    set_health_emblem(frida, "Frida")
     frida.set_editor_property("hero_code", "CHARACTER_6")
     frida.set_editor_property("display_name", "Frida")
     frida.set_editor_property("role", "Cleansing priestess: protection, status counterplay")
@@ -1594,7 +1680,7 @@ def create_interworld_map(dummy, hero_blueprints, enemy_blueprint, mode_blueprin
         resident.set_actor_label("Resident" + name)
 
     for x, y, text in ((104.0, -24.0, "Return Tree: press the use key at the trunk"), (-104.0, -22.0, "Trial Ground: echo dummies"),
-                       (0.0, -26.0, "The Well: jump in to begin the attempt")):
+                       (0.0, -26.0, "The Well: stand on its seal to begin the attempt")):
         label = spawn(unreal.HubLabel_AF, M(x, y, 7.0))
         label.set_editor_property("label_text", text)
         label.set_actor_label("Label" + str(int(x)) + "_" + str(int(y)))
@@ -1608,7 +1694,6 @@ def create_interworld_map(dummy, hero_blueprints, enemy_blueprint, mode_blueprin
     edge = spawn(unreal.ImmersionEdge_AF, M(0.0, 0.0, -22.0))
     edge.set_editor_property("extent", unreal.Vector(1700.0, 1700.0, 700.0))
     edge.set_editor_property("ready_spot", unreal.Vector(0.0, 0.0, 600.0))
-    edge.set_editor_property("ready_extent", unreal.Vector(3400.0, 3400.0, 1600.0))
     edge.set_editor_property("wait_spot", unreal.Vector(0.0, -2700.0, 400.0))
     edge.set_editor_property("obelisk_spot", unreal.Vector(10400.0, 0.0, 0.0))
     edge.set_editor_property("resume_spot", unreal.Vector(-3000.0, 4000.0, 0.0))
@@ -2085,6 +2170,11 @@ def create_silicon_map(silicon, hero_blueprints, enemy_blueprint, mode_blueprint
 def main():
     # The config assets of the Data layer that are not tied to a hero or an enemy (the reward economy).
     CreateGameConfigs.create_economy()
+    CreateGameConfigs.create_artifacts()
+    CreateGameConfigs.create_dimensions()
+    CreateGameConfigs.create_achievements()
+    CreateGameConfigs.create_route()
+    CreateGameConfigs.create_statuses()
     enemies = create_enemies()
     amber = create_amber_enemies()
     silicon = create_silicon_enemies()

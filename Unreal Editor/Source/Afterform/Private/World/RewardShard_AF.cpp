@@ -1,4 +1,6 @@
 #include "World/RewardShard_AF.h"
+#include "Data/GameData_AF.h"
+#include "Data/RouteData_AF.h"
 
 #include "AbilitySystem/Attributes/HealthSet_AF.h"
 #include "AbilitySystem/Attributes/ResourceSet_AF.h"
@@ -249,7 +251,7 @@ void ARewardShard_AF::TryTake(AHeroCharacter_AF* Hero, APlayerState_AF* Player)
 		bKeepOnSale = Goal && Goal->RerollShop(this);
 		break;
 	case EOfferKind_AF::Stabilize:
-		Run->AddInstability(-Route_AF::StabilizeAmount);
+		Run->AddInstability(-GameData_AF::GetRoute()->StabilizeAmount);
 		break;
 	default:
 		Run->AddArtifact(Player, Offer.Artifact);

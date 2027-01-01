@@ -115,7 +115,7 @@ namespace VoxelModelTestUtils_AF
 	}
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FVoxelModelTest_AF, "Afterform.Art.VoxelModels",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FVoxelModelTest_AF, "Deep.Art.VoxelModels",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
 bool FVoxelModelTest_AF::RunTest(const FString& Parameters)

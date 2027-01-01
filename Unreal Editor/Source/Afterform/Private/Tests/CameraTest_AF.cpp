@@ -74,7 +74,7 @@ bool FCameraStep_AF::Update()
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCameraTest_AF, "Afterform.Map.Camera",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCameraTest_AF, "Deep.Map.Camera",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
 bool FCameraTest_AF::RunTest(const FString& Parameters)

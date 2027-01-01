@@ -172,61 +172,52 @@ struct FRarityOdds_AF
 	int32 Cursed = 0;
 };
 
-/** What the player sees and pays for one artifact. */
+/** The card of one artifact: what the player sees and pays (a row of UArtifactData_AF, asset DA_Artifacts). */
+USTRUCT(BlueprintType)
 struct FArtifactInfo_AF
 {
+	GENERATED_BODY()
+
+	/** Which artifact this card belongs to. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Artifacts")
+	EArtifact_AF Artifact = EArtifact_AF::None;
+
 	/** Name on the card. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Artifacts")
 	FText Name;
 
 	/** Family of GDD 16.1. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Artifacts")
 	FText Family;
 
 	/** What it does, in one line. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Artifacts")
 	FText Effect;
 
 	/** Rarity. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Artifacts")
 	ERarity_AF Rarity = ERarity_AF::Common;
 
 	/** Price in a shop, Echoes (ECONOMY 19.11.2). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Artifacts", meta = (ClampMin = "0"))
 	int32 Echoes = 0;
 
 	/** Price in a shop, Memories. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Artifacts", meta = (ClampMin = "0"))
 	int32 Memories = 0;
 };
 
-/** Numbers and rules of the artifacts and rewards. All values: Afterform_GameData, sheets ARTIFACTS and ECONOMY. */
+/**
+ * Rules of the artifacts and rewards (Game Logic). The cards, prices and numbers are data: UArtifactData_AF (DA_Artifacts) and
+ * UEconomyData_AF (DA_Economy), read through GameData_AF.
+ */
 namespace Artifacts_AF
 {
-	/** Damage multiplier of the Torn Crown against elites. */
-	inline constexpr float TornCrownDamage = 1.25f;
-
-	/** Cooldown multiplier of elites while anyone wears the Torn Crown: the new window of danger. */
-	inline constexpr float TornCrownEliteCooldown = 0.7f;
-
-	/** Posture multiplier of the first strike under the Weak-Point Seal. */
-	inline constexpr float SealPostureDamage = 1.5f;
-
-	/** Share of maximum resource given back by the Mark of the Final Strike. */
-	inline constexpr float FinalStrikeResource = 0.1f;
-
-	/** Radius (cm) and damage of the wave of the Execution Shard. */
-	inline constexpr float WaveRadius = 1800.0f;
-	inline constexpr float WaveDamage = 30.0f;
-
-	/** Awakening charge (of 100) the Vessel of Echoes gives for one full bar of resource over the maximum. */
-	inline constexpr float OverflowChargePerBar = 25.0f;
-
-	/** Seconds of the Ash of the First Return. */
-	inline constexpr float AshSeconds = 6.0f;
-
-	/** Share of the run's currencies that stays after a defeat (GDD 19.2). */
-	inline constexpr float DefeatKeeps = 0.25f;
-
 	/** Card of an artifact. */
 	AFTERFORM_API const FArtifactInfo_AF& GetInfo(EArtifact_AF Artifact);
 
-	/** Every artifact that exists. */
-	AFTERFORM_API const TArray<EArtifact_AF>& GetAll();
+	/** Every artifact that exists, in the order of DA_Artifacts. */
+	AFTERFORM_API TArray<EArtifact_AF> GetAll();
 
 	/** Name of a rarity. */
 	AFTERFORM_API FText GetRarityName(ERarity_AF Rarity);

@@ -37,6 +37,7 @@ bool FAbyssGenerationTest_AF::RunTest(const FString& Parameters)
 	int32 DifferentPlaces = 0;
 	int32 Damaged[2] = { 0, 0 };
 	TSet<int32> MnemoraDimensions;
+	const TArray<int32> DrawnDimensions = AbyssGenerator_AF::GetDrawnDimensions();
 	// 200 seeds: a field of thousands of blocks is heavier to check than the old floor.
 	for (int32 Seed = 1; Seed <= 200; ++Seed)
 	{
@@ -70,7 +71,7 @@ bool FAbyssGenerationTest_AF::RunTest(const FString& Parameters)
 				{
 					AddError(FString::Printf(TEXT("Seed %d: a broken, closed or hidden portal was generated (type %d)"), Seed, int32(Spec.Type)));
 				}
-				if (Spec.bActive && (Spec.Dimension < 0 || Spec.Dimension >= AbyssGenerator_AF::DimensionCount))
+				if (Spec.bActive && !DrawnDimensions.Contains(Spec.Dimension))
 				{
 					AddError(FString::Printf(TEXT("Seed %d: an open portal leads nowhere (world %d, dimension %d)"), Seed, int32(Spec.World), Spec.Dimension));
 				}
@@ -206,7 +207,7 @@ bool FAbyssGenerationTest_AF::RunTest(const FString& Parameters)
 	TestTrue(TEXT("The Abyss changes from run to run"), DifferentPlaces > 390);
 	AddInfo(FString::Printf(TEXT("Damaged portals in 200 runs: %d calm, %d at high Instability"), Damaged[0], Damaged[1]));
 	TestTrue(TEXT("Instability brings more damaged portals"), Damaged[1] > Damaged[0]);
-	TestTrue(TEXT("Mnemora leads to the Archive and to the River"), MnemoraDimensions.Contains(AbyssGenerator_AF::ArchiveDimension) && MnemoraDimensions.Contains(AbyssGenerator_AF::RiverDimension) && MnemoraDimensions.Num() == 2);
+	TestTrue(TEXT("Mnemora leads to the Archive and to the River"), MnemoraDimensions.Contains(3) && MnemoraDimensions.Contains(5) && MnemoraDimensions.Num() == 2);
 	for (const EPortalType_AF Type : { EPortalType_AF::Elite, EPortalType_AF::Merchant, EPortalType_AF::Treasure, EPortalType_AF::Event, EPortalType_AF::Cursed, EPortalType_AF::Unstable })
 	{
 		TestFalse(TEXT("Every scenario promises its effect"), AbyssGenerator_AF::GetTypeEffect(Type).IsEmpty());

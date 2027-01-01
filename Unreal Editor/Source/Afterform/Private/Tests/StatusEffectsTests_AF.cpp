@@ -11,8 +11,10 @@
 #include "Characters/EnemyCharacter_AF.h"
 #include "Characters/StatusEffectsComponent_AF.h"
 #include "Core/GameplayTags_AF.h"
+#include "Data/GameData_AF.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
+#include "UI/StatusCatalog_AF.h"
 
 namespace StatusTestUtils_AF
 {
@@ -64,6 +66,37 @@ namespace StatusTestUtils_AF
 		Spec.Data->SetSetByCallerMagnitude(GameplayTags_AF::DataPosture, 0.0f);
 		SourceAbilitySystem->ApplyGameplayEffectSpecToTarget(*Spec.Data.Get(), Target->GetAbilitySystemComponent());
 	}
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FStatusPresentationTest_AF, "Afterform.Combat.StatusPresentation",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FStatusPresentationTest_AF::RunTest(const FString& Parameters)
+{
+	const UStatusData_AF* Data = GameData_AF::GetStatuses();
+	TestFalse(TEXT("The HUD loads the saved status asset"), Data->HasAnyFlags(RF_ClassDefaultObject));
+
+	TSet<FGameplayTag> Tags;
+	for (const FTaggedStatusLook_AF& Entry : Data->TaggedStates)
+	{
+		TestTrue(TEXT("The status has a valid unique tag"), Entry.Tag.IsValid() && !Tags.Contains(Entry.Tag));
+		Tags.Add(Entry.Tag);
+	}
+	for (EStatusEffect_AF Effect : UStatusEffectsComponent_AF::GetHandledEffects())
+	{
+		TestNotNull(TEXT("Every tiered effect has a look in the asset"), Data->FindEffect(Effect));
+	}
+
+	const FActiveStatus_AF Distortion = StatusCatalog_AF::DescribeEffect(EStatusEffect_AF::Distortion, 2);
+	TestEqual(TEXT("Distortion II uses the asset icon"), Distortion.Icon, FName(TEXT("Distortion")));
+	TestTrue(TEXT("Distortion II formats its dodge angle and input delay"),
+		Distortion.Description.ToString().Contains(FText::AsNumber(30).ToString())
+		&& Distortion.Description.ToString().Contains(FText::AsNumber(0.2f).ToString()));
+
+	const FActiveStatus_AF Weakening = StatusCatalog_AF::DescribeEffect(EStatusEffect_AF::Weakening, 3);
+	TestTrue(TEXT("Weakening III formats outgoing damage as a percentage"),
+		Weakening.Description.ToString().Contains(FText::AsNumber(65).ToString()));
+	return true;
 }
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FStatusEffectsTest_AF, "Afterform.Combat.StatusEffects",

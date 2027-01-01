@@ -693,18 +693,38 @@ namespace VoxelPose_AF
 					SetLeg(Out, true, Turn(LeftAxis, 12.0f * Stop), 8.0f * Stop);
 					GripLeft = 5.0f;
 				}
+				else if (Motion == VoxelClips_AF::SkillRefill)
+				{
+					const float Drink = Envelope(A, 0.15f, 0.35f, 0.55f, 0.8f);
+					SetArm(Out, true, FQuat::Slerp(Free, Turn(UpAxis, -18.0f) * ForwardArm(true, 58.0f), Drink), 92.0f * Drink);
+					SetArm(Out, false, Carry, SpearCarryElbow);
+					Out.Rotations.Add(Head, Turn(LeftAxis, -14.0f * Drink));
+					Out.Rotations.Add(Spine02, Turn(LeftAxis, -6.0f * Drink));
+					GripLeft = 55.0f;
+				}
+				else if (Motion == VoxelClips_AF::SkillSmallAnomalies)
+				{
+					const float Gather = Ramp(0.0f, 0.3f, A) * (1.0f - Ramp(0.35f, 0.5f, A));
+					const float Send = Ramp(0.45f, 0.65f, A) * (1.0f - Ramp(0.88f, 1.0f, A));
+					SetArm(Out, true, FQuat::Slerp(FQuat::Slerp(Free, Turn(UpAxis, 28.0f) * ForwardArm(true, 15.0f), Gather), Turn(UpAxis, 32.0f) * ForwardArm(true, 12.0f), Send), 15.0f);
+					SetArm(Out, false, FQuat::Slerp(FQuat::Slerp(Carry, Turn(UpAxis, -24.0f) * ForwardArm(false, 18.0f), Gather), Turn(UpAxis, -30.0f) * ForwardArm(false, 12.0f), Send), 15.0f);
+					Out.Rotations.Add(Spine02, Turn(LeftAxis, 8.0f * Gather - 10.0f * Send));
+					SetLeg(Out, true, Turn(ForwardAxis, -8.0f * Send) * Turn(LeftAxis, 12.0f * Send), 18.0f * Send);
+					SetLeg(Out, false, Turn(ForwardAxis, 8.0f * Send) * Turn(LeftAxis, -8.0f * Send), 14.0f * Send);
+					GripLeft = GripRight = 20.0f;
+				}
 				else if (Motion == VoxelClips_AF::Awaken)
 				{
-					// Closed Protocol: a dip, then Nori raised over the head in both hands.
 					const float Dip = StartDip(A, 0.3f);
-					const float Raise = Ramp(0.2f, 0.55f, A);
-					SetArm(Out, false, FQuat::Slerp(Carry, Turn(UpAxis, -20.0f) * ForwardArm(false, 105.0f), Raise), 15.0f);
-					SetArm(Out, true, FQuat::Slerp(Free, Turn(UpAxis, 20.0f) * ForwardArm(true, 105.0f), Raise), 15.0f);
-					Out.Rotations.Add(Spine01, Turn(LeftAxis, 8.0f * Raise));
-					Out.Rotations.Add(Head, Turn(LeftAxis, 20.0f * Raise));
+					const float Send = Ramp(0.2f, 0.55f, A);
+					SetArm(Out, false, FQuat::Slerp(Carry, Turn(UpAxis, -38.0f) * ForwardArm(false, 48.0f), Send), 20.0f);
+					SetArm(Out, true, FQuat::Slerp(Free, Turn(UpAxis, 38.0f) * ForwardArm(true, 48.0f), Send), 20.0f);
+					Out.Rotations.Add(Spine01, Turn(LeftAxis, 10.0f * Send));
+					Out.Rotations.Add(Head, Turn(LeftAxis, 22.0f * Send));
 					SetLeg(Out, true, Turn(ForwardAxis, -10.0f), 30.0f * Dip);
 					SetLeg(Out, false, Turn(ForwardAxis, 10.0f), 30.0f * Dip);
 					Out.PelvisOffset = FVector(0.0f, 0.0f, -30.0f * Dip);
+					GripLeft = GripRight = 18.0f;
 				}
 				return;
 			}
@@ -1376,18 +1396,42 @@ namespace VoxelPose_AF
 				Out.PelvisOffset += FVector(0.0f, 0.0f, -25.0f * Extend * (Weight - 0.6f));
 				GripLeft = 80.0f;
 
-				if (In.Style == EVoxelPoseStyle_AF::Staff && In.bSwingHeavy)
+				if (In.Style == EVoxelPoseStyle_AF::Staff && !In.bSwingHeavy && FMath::Abs(In.SwingArc) >= 25.0f)
 				{
-					// Zart's heavy blow: Nori raised overhead in both hands and slammed on the ground, knees bent.
-					const float Pitch = FMath::Lerp(110.0f, -50.0f, Ramp(0.45f, 0.65f, A));
-					const float Slam = Ramp(0.5f, 0.68f, A) * (1.0f - Ramp(0.85f, 1.0f, A));
-					SetArm(Out, false, Turn(UpAxis, -8.0f) * ForwardArm(false, Pitch), 8.0f);
-					SetArm(Out, true, Turn(UpAxis, 20.0f) * ForwardArm(true, Pitch), 20.0f);
-					Out.Rotations.Add(Spine01, Turn(LeftAxis, FMath::Lerp(10.0f, -22.0f, Ramp(0.45f, 0.65f, A))));
-					Out.Rotations.Add(Spine02, Turn(LeftAxis, -6.0f * Slam));
-					SetLeg(Out, true, Turn(LeftAxis, 28.0f * Slam), 42.0f * Slam);
-					SetLeg(Out, false, Turn(LeftAxis, 12.0f * Slam), 42.0f * Slam);
-					Out.PelvisOffset = FVector(0.0f, 0.0f, -45.0f * Slam);
+					// Zart completes the combo with a measured turning thrust: prepare, drive the staff, then recover to a controlled stance.
+					const float Draw = Ramp(0.0f, 0.26f, A) * (1.0f - Ramp(0.26f, 0.38f, A));
+					const float Drive = Ramp(0.30f, 0.46f, A) * (1.0f - Ramp(0.68f, 0.88f, A));
+					const float Settle = Ramp(0.78f, 1.0f, A);
+					FQuat Right = FQuat::Slerp(HangingArm(false, SpearCarryHang, SpearCarrySwing), HangingArm(false, 48.0f, -48.0f), Draw);
+					Right = FQuat::Slerp(Right, Turn(UpAxis, -4.0f) * ForwardArm(false, -12.0f), Drive);
+					SetArm(Out, false, FQuat::Slerp(Right, HangingArm(false, SpearCarryHang, SpearCarrySwing), Settle), 22.0f * Draw);
+					FQuat Left = FQuat::Slerp(HangingArm(true, RelaxedArmAngle, 0.0f), Turn(UpAxis, 22.0f) * ForwardArm(true, -12.0f), Drive);
+					SetArm(Out, true, FQuat::Slerp(Left, HangingArm(true, RelaxedArmAngle, 0.0f), Settle), 34.0f * Drive);
+					Out.Rotations.Add(Spine01, Turn(UpAxis, -20.0f * Draw + 16.0f * Drive) * Turn(LeftAxis, -9.0f * Drive));
+					Out.Rotations.Add(Spine02, Turn(UpAxis, -26.0f * Draw + 18.0f * Drive) * Turn(LeftAxis, -5.0f * Drive));
+					SetLeg(Out, true, Turn(LeftAxis, 28.0f * Drive), 32.0f * Drive);
+					SetLeg(Out, false, Turn(LeftAxis, -14.0f * Drive), 12.0f * Drive);
+					Out.PelvisOffset = FVector(0.0f, 0.0f, -32.0f * Drive);
+					GripLeft = 80.0f;
+				}
+				else if (In.Style == EVoxelPoseStyle_AF::Staff && In.bSwingHeavy)
+				{
+					// Zart loads the staff before the slam, hits with the knees and chest, then settles instead of snapping back.
+					const float Load = StartDip(A, 0.30f);
+					const float Raise = Ramp(0.08f, 0.38f, A);
+					const float Slam = Ramp(0.48f, 0.64f, A) * (1.0f - Ramp(0.78f, 0.96f, A));
+					const float Settle = Ramp(0.78f, 1.0f, A);
+					FQuat Right = FQuat::Slerp(HangingArm(false, SpearCarryHang, SpearCarrySwing), Turn(UpAxis, -8.0f) * ForwardArm(false, 112.0f), Raise);
+					Right = FQuat::Slerp(Right, Turn(UpAxis, -8.0f) * ForwardArm(false, -52.0f), Slam);
+					SetArm(Out, false, FQuat::Slerp(Right, HangingArm(false, SpearCarryHang, SpearCarrySwing), Settle), 10.0f);
+					FQuat Left = FQuat::Slerp(HangingArm(true, RelaxedArmAngle, 0.0f), Turn(UpAxis, 20.0f) * ForwardArm(true, 112.0f), Raise);
+					Left = FQuat::Slerp(Left, Turn(UpAxis, 20.0f) * ForwardArm(true, -52.0f), Slam);
+					SetArm(Out, true, FQuat::Slerp(Left, HangingArm(true, RelaxedArmAngle, 0.0f), Settle), 20.0f);
+					Out.Rotations.Add(Spine01, Turn(LeftAxis, 10.0f * Raise - 28.0f * Slam));
+					Out.Rotations.Add(Spine02, Turn(LeftAxis, 6.0f * Raise - 12.0f * Slam));
+					SetLeg(Out, true, Turn(LeftAxis, 18.0f * Load + 32.0f * Slam), 30.0f * Load + 48.0f * Slam);
+					SetLeg(Out, false, Turn(LeftAxis, 14.0f * Load + 16.0f * Slam), 30.0f * Load + 48.0f * Slam);
+					Out.PelvisOffset = FVector(0.0f, 0.0f, -20.0f * Load - 52.0f * Slam);
 				}
 			}
 		}

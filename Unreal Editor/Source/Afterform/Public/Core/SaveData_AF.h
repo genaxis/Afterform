@@ -120,8 +120,9 @@ struct FRunState_AF
 	TArray<int32> SpentSites;
 
 	/** Transition Tempo, 0..100 (GDD 9.7). */
+	// Serialized defaults also apply to older saves that omitted this property. BeginAttempt reads the current tuning.
 	UPROPERTY(BlueprintReadOnly, Category = "Afterform|Run")
-	int32 Tempo = Route_AF::StartTempo;
+	int32 Tempo = 20;
 
 	/** Route Instability, 0..100 (GDD 9.8). */
 	UPROPERTY(BlueprintReadOnly, Category = "Afterform|Run")

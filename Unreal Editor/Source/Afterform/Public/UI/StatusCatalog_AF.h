@@ -1,18 +1,9 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "GameplayTagContainer.h"
-#include "Core/Types_AF.h"
+#include "Data/StatusData_AF.h"
 
 class AHeroCharacter_AF;
-
-/** What kind of state it is: good for the hero, bad, or just a mode. The HUD frames each kind differently. */
-enum class EStatusKind_AF : uint8
-{
-	Buff,
-	Debuff,
-	Mode
-};
 
 /** One state the hero has right now, ready for the HUD: what to draw and what to say about it. */
 struct AFTERFORM_API FActiveStatus_AF

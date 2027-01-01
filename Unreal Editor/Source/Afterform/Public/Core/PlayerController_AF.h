@@ -8,6 +8,22 @@
 
 class UAbilitySystemComponent_AF;
 
+/** What happened to a player of the team: a line of the team chat that nobody typed (owner, 2026-11-16). */
+UENUM()
+enum class ETeamEvent_AF : uint8
+{
+	/** A new player came into the game. */
+	Joined,
+	/** A player left the game or lost the connection. */
+	Left,
+	/** A player who left came back. */
+	Returned,
+	/** A hero fell and its soul waits at its shell. */
+	Fell,
+	/** An ally brought a fallen hero back into its shell. */
+	Restored
+};
+
 /**
  * Afterform player controller.
  * Feeds collected ability input into the ability system once per frame,
@@ -65,8 +81,63 @@ public:
 	/** Guest: the host leads everyone to another map; the session subsystem learns where, so a refused connection is tried again. */
 	virtual void PreClientTravel(const FString& PendingURL, ETravelType TravelType, bool bIsSeamlessTravel) override;
 
-	/** A typed character (UGameViewport_AF): the nickname page writes it; true when it was used. */
+	/** A typed character (UGameViewport_AF): the nickname page or the line of the team chat writes it; true when it was used. */
 	bool HandleMenuChar(TCHAR Typed);
+
+	/** One line of the team chat as this machine keeps it (GDD 21.12). */
+	struct FChatLine_AF
+	{
+		/** Name of the player who wrote it. */
+		FString Author;
+
+		/** That player's color (the color of their pings). */
+		FLinearColor Color = FLinearColor::White;
+
+		/** What was written. */
+		FString Text;
+
+		/** True for a line about the team (ETeamEvent_AF) rather than one a player wrote: no "name:" before it. */
+		bool bEvent = false;
+
+		/** Real time (seconds) the line arrived. */
+		double Time = 0.0;
+	};
+
+	/** Longest line a player can write, in characters. */
+	static constexpr int32 MaxChatLength = 120;
+
+	/** How many lines of the chat this machine remembers. */
+	static constexpr int32 MaxChatLines = 30;
+
+	/** Server: this player writes a line to the whole team. */
+	UFUNCTION(Server, Reliable)
+	void ServerSayToTeam(const FString& Text);
+
+	/** A line of the team chat arrives at this machine. */
+	UFUNCTION(Client, Reliable)
+	void ClientHearTeam(const FString& Author, int32 AuthorId, const FString& Text);
+
+	/**
+	 * Something happened to a player of the team (Who); Other is the second player when there is one (who restored the
+	 * fallen one). The line is written here, in this machine's language.
+	 */
+	UFUNCTION(Client, Reliable)
+	void ClientHearTeamEvent(ETeamEvent_AF Event, const FString& Who, int32 WhoId, const FString& Other);
+
+	/** The lines of the team chat this machine has heard, oldest first. */
+	const TArray<FChatLine_AF>& GetChatLines() const { return ChatLines; }
+
+	/** True while the player is typing a line for the team. */
+	bool IsChatOpen() const { return bChatOpen; }
+
+	/** The line being typed. */
+	const FString& GetChatDraft() const { return ChatDraft; }
+
+	/** True when there is somebody to write to: a game with a host and guests, not a game alone. */
+	bool CanChat() const;
+
+	/** Starts or ends the typing of a line; ending with bSend sends what was typed to the team. */
+	void SetChatOpen(bool bOpen, bool bSend = false);
 
 	virtual void PlayerTick(float DeltaTime) override;
 
@@ -283,6 +354,15 @@ private:
 	/** True while LT is held in a menu: the gamepad's "what does this setting do" (Left Alt on a keyboard). */
 	bool bPadDescribe = false;
 
+	/** The lines of the team chat heard on this machine, oldest first. */
+	TArray<FChatLine_AF> ChatLines;
+
+	/** True while a line for the team is being typed: key presses go to the line, not to the hero. */
+	bool bChatOpen = false;
+
+	/** The line being typed. */
+	FString ChatDraft;
+
 	/** Plays a save: opens it and starts the Interworld (or just closes the menu when that save is already in play). */
 	void StartGame(int32 Slot);
 
@@ -291,6 +371,25 @@ private:
 
 	/** The map of the Interworld, where every game starts. */
 	static const TCHAR* HubMap;
+
+	/** Holds the mist of an arrival until the graphics card has prepared what the new map draws, then lets it clear. */
+	void UpdateArrivalMist(float DeltaTime);
+
+	/** True while the mist of an arrival waits for the graphics card. */
+	bool bWarmingUp = false;
+
+	/** Seconds the mist of this arrival has waited. */
+	float WarmSeconds = 0.0f;
+
+	/** Seconds in a row the graphics card has had nothing left to prepare. */
+	float QuietSeconds = 0.0f;
+
+	/** Seconds since the queue of the graphics card last got shorter. */
+	float StallSeconds = 0.0f;
+
+	/** The queue of the graphics card when the wait began (-1 = not looked at yet) and the shortest it has been since. */
+	int32 WarmStartCount = -1;
+	int32 WarmLowestCount = 0;
 
 	/** Portals the player at this machine marked only for themselves (local, never sent). */
 	TSet<TWeakObjectPtr<AActor>> PersonalMarks;

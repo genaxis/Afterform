@@ -84,6 +84,15 @@ public:
 	/** Distortion: seconds an ability press waits before the ability starts (0 below tier II, 0.2, 0.35). */
 	static float GetInputDelay(const UAbilitySystemComponent* AbilitySystem);
 
+	/** Distortion dodge deviation in degrees at a given tier (0..3). */
+	static float GetDodgeVeerForTier(int32 Tier);
+
+	/** Distortion input delay in seconds at a given tier (0..3). */
+	static float GetInputDelayForTier(int32 Tier);
+
+	/** Outgoing damage multiplier of Weakening at a given tier (0..3). */
+	static float GetWeakeningDamageMultiplierForTier(int32 Tier);
+
 	/** Server: adds buildup of an effect. Source is the character or object that caused it (for Weakening counterplay). */
 	UFUNCTION(BlueprintCallable, Category = "Afterform|Status")
 	void AddBuildup(EStatusEffect_AF Effect, float Amount, AActor* Source = nullptr);

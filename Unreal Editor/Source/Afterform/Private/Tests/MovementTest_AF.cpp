@@ -104,7 +104,7 @@ bool FMoveForwardStep_AF::Update()
 	return FPlatformTime::Seconds() - StartTime >= Duration;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FMovementTest_AF, "Afterform.Map.MovementAndPing",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FMovementTest_AF, "Deep.Map.MovementAndPing",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
 bool FMovementTest_AF::RunTest(const FString& Parameters)

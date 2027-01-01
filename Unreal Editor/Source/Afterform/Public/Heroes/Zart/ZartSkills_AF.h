@@ -5,107 +5,78 @@
 #include "AbilitySystem/Abilities/AbilityRanged_AF.h"
 #include "ZartSkills_AF.generated.h"
 
-/** Zart's active abilities and Awakening (prototype kit, written into GDD 18.17). */
+/** Zart's active abilities and Awakening (GDD 12.10). */
 
-/**
- * Q - Musta's Carpet (RT_ZART_M02 "Bypass the Rule", RT_ZART_A04 "Zero Error"): the carpet rolls out 14 m ahead for 8 s: a
- * safe passage. Heroes on it run faster and hazard zones do nothing to them; enemies on it are slowed.
- */
+/** E - refills all anomaly charges; its enhanced cast prepares one large anomaly. */
 UCLASS()
-class AFTERFORM_API UAbilityZartCarpet_AF : public UGameplayAbility_AF
+class AFTERFORM_API UAbilityZartRefill_AF : public UGameplayAbility_AF
 {
 	GENERATED_BODY()
 
 public:
-	UAbilityZartCarpet_AF();
+	UAbilityZartRefill_AF();
 
 	virtual void ActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo, const FGameplayEventData* TriggerEventData) override;
 
 protected:
-	/** The carpet leaves the pack. */
+	/** Ends after drinking the flask. */
 	UFUNCTION()
-	void OnRolled();
+	void OnFinished();
 };
 
-/**
- * X - Musta: Pack-Borne Seal (RT_ZART_A02): a seal of 8 m on the crosshair (up to 20 m) for 10 s. On the edge of a hazard
- * zone it holds 5 s longer (RT_ZART_A03 "Archival Fixation"). At 5 Stability it spends them all and is half again as wide
- * (RT_ZART_E02 "Rule Against Chaos").
- */
+/** C - sends small anomalies to the aimed enemy; each one returns and heals for damage it dealt. */
 UCLASS()
-class AFTERFORM_API UAbilityZartSeal_AF : public UAbilityRangedBase_AF
+class AFTERFORM_API UAbilityZartSmallAnomalies_AF : public UAbilityRangedBase_AF
 {
 	GENERATED_BODY()
 
 public:
-	UAbilityZartSeal_AF();
-
-	virtual void ActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo, const FGameplayEventData* TriggerEventData) override;
-
-protected:
-	/** The seal is set. */
-	UFUNCTION()
-	void OnSet();
-
-	/** How far it reaches (cm), its radius (cm) and how long it holds (s). */
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Afterform|Zart", meta = (ClampMin = "100"))
-	float SealRange = 2000.0f;
-
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Afterform|Zart", meta = (ClampMin = "100"))
-	float SealRadius = 800.0f;
-
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Afterform|Zart", meta = (ClampMin = "0.5"))
-	float SealSeconds = 10.0f;
-
-private:
-	/** Where the seal lies (the ground). */
-	FVector Landing = FVector::ZeroVector;
-};
-
-/**
- * C - Cancel (Zart's special action, a prototype reading of GDD 13.16): for 2 Stability the attack an enemy under the
- * crosshair (up to 20 m) is winding up never happens. A boss cannot be stopped: it is stabilized instead.
- */
-UCLASS()
-class AFTERFORM_API UAbilityZartCancel_AF : public UAbilityRangedBase_AF
-{
-	GENERATED_BODY()
-
-public:
-	UAbilityZartCancel_AF();
+	UAbilityZartSmallAnomalies_AF();
 
 	virtual void ActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo, const FGameplayEventData* TriggerEventData) override;
 	virtual FText GetFailureHint() const override;
 
 protected:
-	/** The pose is over. */
+	/** Launches the anomalies after the casting motion. */
 	UFUNCTION()
-	void OnFinished();
+	void OnReleased();
 
-	/** How far it reaches (cm), seconds a boss stays stabilized. */
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Afterform|Zart", meta = (ClampMin = "100"))
-	float CancelRange = 2000.0f;
+	/** One small anomaly. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Afterform|Zart")
+	FShotParameters_AF Shot;
 
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Afterform|Zart", meta = (ClampMin = "0.5"))
-	float StabilizeSeconds = 4.0f;
+	/** Number of anomalies in the temporary prototype version. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Afterform|Zart", meta = (ClampMin = "1"))
+	int32 AnomalyCount = 3;
+
+	/** Damage returned as health by each ordinary anomaly. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Afterform|Zart", meta = (ClampMin = "0"))
+	float HealingPerDamage = 0.25f;
+
+	/** Seconds a launched anomaly can pursue its target before disappearing. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Afterform|Zart", meta = (ClampMin = "0.1"))
+	float TargetLifetime = 10.0f;
+
+private:
+	/** Enemy chosen when the cast starts. */
+	TWeakObjectPtr<class ACharacterBase_AF> Target;
+
+	/** True when the enhanced cast was paid for. */
+	bool bEnhanced = false;
 };
 
-/**
- * Z - Awakening "Closed Protocol" (RT_ZART_P01): the great seal of 15 m around Zart for 10 s: everything a seal does, and
- * decoys and projections inside break, heroes inside take 20% less damage.
- */
+/** R - summons two anomalies around Zart or the ally under the crosshair. */
 UCLASS()
-class AFTERFORM_API UAbilityZartProtocol_AF : public UAbilityAwakening_AF
+class AFTERFORM_API UAbilityZartSummon_AF : public UAbilityAwakening_AF
 {
 	GENERATED_BODY()
 
 public:
-	UAbilityZartProtocol_AF();
+	UAbilityZartSummon_AF();
 
 protected:
 	virtual void OnAwaken() override;
 
-	/** Radius of the great seal (cm). */
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Afterform|Zart", meta = (ClampMin = "100"))
-	float ProtocolRadius = 1500.0f;
+	/** Finds a living ally under the crosshair; Zart is the fallback. */
+	class AHeroCharacter_AF* FindAimedAlly() const;
 };

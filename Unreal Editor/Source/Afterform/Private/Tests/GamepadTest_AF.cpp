@@ -84,7 +84,7 @@ bool FPadStep_AF::Update()
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGamepadTest_AF, "Afterform.Map.Gamepad",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGamepadTest_AF, "Deep.Map.Gamepad",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
 bool FGamepadTest_AF::RunTest(const FString& Parameters)

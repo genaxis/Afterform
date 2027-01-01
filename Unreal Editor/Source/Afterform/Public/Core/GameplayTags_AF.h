@@ -26,6 +26,8 @@ namespace GameplayTags_AF
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(InputTagAbilityThree);
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(InputTagSpecial);
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(InputTagUltimate);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(InputTagZartEnhance);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(InputTagZartAwakening);
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(InputTagInteract);
 
 	// ---------- Ability identity: what kind of action an ability is ----------
@@ -118,6 +120,8 @@ namespace GameplayTags_AF
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StateSealed);
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StateClosedProtocol);
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StateAwakeningClosedProtocol);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StateAwakeningSummonAnomalies);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StateAnomalyBlessing);
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StateToriaMark);
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StateStandFirst);
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(StatePointingArm);
@@ -202,6 +206,7 @@ namespace GameplayTags_AF
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(CooldownBlock);
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(CooldownMelee);
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(CooldownEnemyAttack);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(CooldownSkillE);
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(CooldownSkillQ);
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(CooldownSkillX);
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(CooldownSkillC);

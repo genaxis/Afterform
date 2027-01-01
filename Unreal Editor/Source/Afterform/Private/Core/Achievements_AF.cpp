@@ -1,26 +1,40 @@
 #include "Core/Achievements_AF.h"
 
 #include "Core/SaveData_AF.h"
+#include "Data/GameData_AF.h"
 
 namespace Achievements_AF
 {
 	const TArray<FAchievement_AF>& GetAll()
 	{
-		// Built on first use, so the texts follow the language of the moment they are first shown; FText changes with a switch.
-		static const TArray<FAchievement_AF> All = {
-			{ TEXT("FirstStrike"), NSLOCTEXT("Afterform", "AchFirstStrike", "First Strike"), NSLOCTEXT("Afterform", "AchFirstStrikeDesc", "Defeat an enemy"), 1 },
-			{ TEXT("HundredForms"), NSLOCTEXT("Afterform", "AchHundredForms", "A Hundred Broken Forms"), NSLOCTEXT("Afterform", "AchHundredFormsDesc", "Defeat 100 enemies"), 100 },
-			{ TEXT("ThousandForms"), NSLOCTEXT("Afterform", "AchThousandForms", "A Thousand Broken Forms"), NSLOCTEXT("Afterform", "AchThousandFormsDesc", "Defeat 1000 enemies"), 1000 },
-			{ TEXT("EliteHunter"), NSLOCTEXT("Afterform", "AchEliteHunter", "Elite Hunter"), NSLOCTEXT("Afterform", "AchEliteHunterDesc", "Defeat 10 elites"), 10 },
-			{ TEXT("BossBreaker"), NSLOCTEXT("Afterform", "AchBossBreaker", "Breaker of Masters"), NSLOCTEXT("Afterform", "AchBossBreakerDesc", "Defeat a boss"), 1 },
-			{ TEXT("LawBreaker"), NSLOCTEXT("Afterform", "AchLawBreaker", "Law Breaker"), NSLOCTEXT("Afterform", "AchLawBreakerDesc", "Defeat a Dimension Guardian"), 1 },
-			{ TEXT("WorldWalker"), NSLOCTEXT("Afterform", "AchWorldWalker", "Walker of Worlds"), NSLOCTEXT("Afterform", "AchWorldWalkerDesc", "Reach the goal of 10 dimensions"), 10 },
-			{ TEXT("Collector"), NSLOCTEXT("Afterform", "AchCollector", "Collector of Remains"), NSLOCTEXT("Afterform", "AchCollectorDesc", "Take 25 artifacts"), 25 },
-			{ TEXT("WayHome"), NSLOCTEXT("Afterform", "AchWayHome", "The Way Home"), NSLOCTEXT("Afterform", "AchWayHomeDesc", "Come back from an attempt alive"), 1 },
-			{ TEXT("Stubborn"), NSLOCTEXT("Afterform", "AchStubborn", "Stubborn Soul"), NSLOCTEXT("Afterform", "AchStubbornDesc", "Fall 10 times and keep going"), 10 },
-			{ TEXT("HeartClosed"), NSLOCTEXT("Afterform", "AchHeartClosed", "The Closed Heart"), NSLOCTEXT("Afterform", "AchHeartClosedDesc", "Close the Heart of the Rift"), 1 },
-		};
-		return All;
+		return GameData_AF::GetAchievements()->Achievements;
+	}
+
+	/** Reads the configured profile counter for an achievement. */
+	static int32 ReadProgress(const UProfileSave_AF& Profile, EAchievementProgress_AF Counter)
+	{
+		switch (Counter)
+		{
+		case EAchievementProgress_AF::EnemiesDefeated:
+			return Profile.Stats.EnemiesDefeated;
+		case EAchievementProgress_AF::ElitesDefeated:
+			return Profile.Stats.ElitesDefeated;
+		case EAchievementProgress_AF::BossesDefeated:
+			return Profile.Stats.BossesDefeated;
+		case EAchievementProgress_AF::GuardiansDefeated:
+			return Profile.GuardiansDefeated.Num();
+		case EAchievementProgress_AF::DimensionsCleared:
+			return Profile.Stats.DimensionsCleared;
+		case EAchievementProgress_AF::ArtifactsTaken:
+			return Profile.Stats.ArtifactsTaken;
+		case EAchievementProgress_AF::SafeReturns:
+			return Profile.Returns + Profile.Victories;
+		case EAchievementProgress_AF::Deaths:
+			return Profile.Stats.Deaths;
+		case EAchievementProgress_AF::FinalesWon:
+			return Profile.FinalesWon;
+		}
+		return 0;
 	}
 
 	int32 GetProgress(const UProfileSave_AF* Profile, FName Id)
@@ -29,44 +43,11 @@ namespace Achievements_AF
 		{
 			return 0;
 		}
-		const FProfileStats_AF& Stats = Profile->Stats;
-		if (Id == TEXT("FirstStrike") || Id == TEXT("HundredForms") || Id == TEXT("ThousandForms"))
+		const FAchievement_AF* Achievement = GetAll().FindByPredicate([Id](const FAchievement_AF& Each)
 		{
-			return Stats.EnemiesDefeated;
-		}
-		if (Id == TEXT("EliteHunter"))
-		{
-			return Stats.ElitesDefeated;
-		}
-		if (Id == TEXT("BossBreaker"))
-		{
-			return Stats.BossesDefeated;
-		}
-		if (Id == TEXT("LawBreaker"))
-		{
-			return Profile->GuardiansDefeated.Num();
-		}
-		if (Id == TEXT("WorldWalker"))
-		{
-			return Stats.DimensionsCleared;
-		}
-		if (Id == TEXT("Collector"))
-		{
-			return Stats.ArtifactsTaken;
-		}
-		if (Id == TEXT("WayHome"))
-		{
-			return Profile->Returns + Profile->Victories;
-		}
-		if (Id == TEXT("Stubborn"))
-		{
-			return Stats.Deaths;
-		}
-		if (Id == TEXT("HeartClosed"))
-		{
-			return Profile->FinalesWon;
-		}
-		return 0;
+			return Each.Id == Id;
+		});
+		return Achievement ? ReadProgress(*Profile, Achievement->Progress) : 0;
 	}
 
 	TArray<const FAchievement_AF*> Update(UProfileSave_AF* Profile)
@@ -78,7 +59,8 @@ namespace Achievements_AF
 		}
 		for (const FAchievement_AF& Each : GetAll())
 		{
-			if (!Profile->Achievements.Contains(Each.Id) && GetProgress(Profile, Each.Id) >= Each.Goal)
+			if (!Each.Id.IsNone() && Each.Goal > 0 && !Profile->Achievements.Contains(Each.Id)
+				&& ReadProgress(*Profile, Each.Progress) >= Each.Goal)
 			{
 				Profile->Achievements.Add(Each.Id);
 				New.Add(&Each);

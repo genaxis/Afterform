@@ -1,4 +1,6 @@
 #include "UI/HUD_AF.h"
+#include "Data/GameData_AF.h"
+#include "Data/RouteData_AF.h"
 
 #include "AbilitySystem/Abilities/AbilityRanged_AF.h"
 #include "AbilitySystem/Abilities/GameplayAbility_AF.h"
@@ -154,12 +156,16 @@ namespace HUDStyle_AF
 		int32 GapBefore;
 	};
 
-	/** Font atlas cell size and the gap the Omegapixel sheet leaves between letters (texels). */
-	static constexpr int32 CellWidth = 14;
-	static constexpr int32 CellHeight = 24;
-	static constexpr int32 CapTop = 5;
+	/**
+	 * The font atlas (GLYPH:STATE Micro with the game's Russian letters, Utilities/MakeUIArt.py): the size of a cell, the
+	 * row of the cell where capitals start, the gap between letters and the width of a space, all in texels.
+	 * One pixel of the font is two texels, so at text scale 1 a letter's stroke is as thick as a frame's line.
+	 */
+	static constexpr int32 CellWidth = 18;
+	static constexpr int32 CellHeight = 22;
+	static constexpr int32 CapTop = 6;
 	static constexpr int32 LetterSpacing = 2;
-	static constexpr int32 SpaceWidth = 5;
+	static constexpr int32 SpaceWidth = 6;
 
 	/** Same color with alpha multiplied. */
 	static FLinearColor Faded(const FLinearColor& Color, float Alpha)
@@ -198,36 +204,6 @@ namespace HUDStyle_AF
 		default:
 			return { TEXT("Curse"), TEXT("WEAKENED"), FLinearColor(0.68f, 0.45f, 0.95f) };
 		}
-	}
-
-	/** How one hero shows health (decision of 2026-11-02): its emblem (T_Icon_Vital<Hero>), the color and cut of its shards. */
-	struct FVitalLook
-	{
-		/** The emblem's name and what it is. */
-		FText Name;
-
-		/** Color of the health shards. */
-		FLinearColor Color;
-
-		/** True for straight segments (machines and seals) instead of slanted blades. */
-		bool bStraight = false;
-	};
-
-	/** The look of a hero's health by the hero's English name; heroes without one of their own use Hans's. */
-	static FVitalLook GetVitalLook(const FString& Hero)
-	{
-		if (Hero == TEXT("Gwil")) return { LOCTEXT("VitalGwil", "Coral Heart"), FLinearColor(0.95f, 0.42f, 0.32f) };
-		if (Hero == TEXT("Gark")) return { LOCTEXT("VitalGarkScar", "Scarred Heart"), FLinearColor(0.55f, 0.08f, 0.1f) };
-		if (Hero == TEXT("Lancer")) return { LOCTEXT("VitalLancerHeart", "Dragon Heart"), FLinearColor(0.92f, 0.38f, 0.1f) };
-		if (Hero == TEXT("Nemo")) return { LOCTEXT("VitalNemo", "Power Core"), FLinearColor(0.25f, 0.82f, 0.95f), true };
-		if (Hero == TEXT("Rice")) return { LOCTEXT("VitalRiceHeart", "Hot Heart"), FLinearColor(0.92f, 0.32f, 0.12f) };
-		if (Hero == TEXT("Spite")) return { LOCTEXT("VitalSpiteHeart", "Clockwork Heart"), FLinearColor(0.88f, 0.16f, 0.42f) };
-		if (Hero == TEXT("Umas")) return { LOCTEXT("VitalUmas", "Lungs"), FLinearColor(0.92f, 0.48f, 0.56f) };
-		if (Hero == TEXT("Zart")) return { LOCTEXT("VitalZartHeart", "Sealed Heart"), FLinearColor(0.22f, 0.78f, 0.64f), true };
-		if (Hero == TEXT("Callisto")) return { LOCTEXT("VitalCallistoHeart", "Gilded Heart"), FLinearColor(0.95f, 0.72f, 0.28f) };
-		if (Hero == TEXT("Okin")) return { LOCTEXT("VitalOkin", "Gear Heart"), FLinearColor(0.72f, 0.2f, 0.2f), true };
-		if (Hero == TEXT("Frida")) return { LOCTEXT("VitalFridaFlame", "Inner Flame"), FLinearColor(0.98f, 0.78f, 0.36f) };
-		return { LOCTEXT("VitalHans", "Knight's Heart"), Health };
 	}
 
 	/** Roman numeral of a tier (the GDD names tiers I, II, III). */
@@ -296,7 +272,7 @@ namespace HUDScaleSettings_AF
 
 void AHUD_AF::UpdateScale()
 {
-	// One grid for text and frames: the font's strokes are two font pixels wide, so a UI pixel is always two font pixels
+	// One grid for text and frames: a pixel of the font is two texels of its atlas, so a UI pixel is always two texels
 	// (a letter's stroke is exactly as thick as a frame's line - no thin text in chunky frames).
 	// By screen height: 1x text up to ~1270 px (720p, 1080p), 2x at 1440p, 3x at 4K.
 	const int32 Fixed = HUDScaleSettings_AF::CVarHudScale.GetValueOnGameThread();
@@ -324,6 +300,7 @@ void AHUD_AF::DrawHUD()
 	DrawOpacity = 1.0f;
 	PendingTooltip = FHudTooltip_AF();
 	StatusTileRects.Reset();
+	FBox2D PortalCard(ForceInit);
 
 	// Under the main menu the world is a backdrop: no hero interface.
 	const APlayerController_AF* MenuOwner = Cast<APlayerController_AF>(GetOwningPlayerController());
@@ -339,7 +316,7 @@ void AHUD_AF::DrawHUD()
 			DrawWorldMarkers(Hero);
 		}
 		DrawHeroCard(Hero);
-		DrawPortalCard(Hero);
+		PortalCard = DrawPortalCard(Hero);
 		DrawGoalPanel();
 		DrawOfferCard(Hero);
 		DrawTreeCard(Hero);
@@ -364,10 +341,11 @@ void AHUD_AF::DrawHUD()
 			DrawAbilityBar(Hero);
 		}
 		DrawAllies(Hero);
+		DrawChat();
 		DrawControlsHint(Hero);
 	}
 
-	DrawCenterMessage();
+	DrawCenterMessage(PortalCard);
 	// What the cursor points at (Left Alt), above everything but the menus.
 	DrawTooltip();
 	LastTooltip = PendingTooltip;
@@ -829,32 +807,34 @@ void AHUD_AF::DrawPixelText(const FString& Text, float X, float Y, const FLinear
 
 void AHUD_AF::DrawFrame(float X, float Y, float Width, float Height, const FLinearColor& Border, const FLinearColor& Fill)
 {
+	// The common interface "Seam of Worlds" (owner, 2026-11-16): every panel is a piece of dark glass cut out of the space
+	// between worlds, edged by a thin seam of light with cut corners. The seam is brightest in the middle of the top edge,
+	// as if the light leaked through there. Border gives the seam's color (gold for a picked line, red for danger...).
 	const float U = Unit;
 	X = Snap(X);
 	Y = Snap(Y);
 	Width = Snap(Width);
 	Height = Snap(Height);
-	const FLinearColor Ink = HUDStyle_AF::Faded(HUDStyle_AF::Ink, DrawOpacity);
-	const FLinearColor Light = HUDStyle_AF::Faded(Border, DrawOpacity);
-	const FLinearColor Dark = HUDStyle_AF::Faded(HUDStyle_AF::Shaded(Border, 0.55f), DrawOpacity);
+	const FLinearColor Seam = HUDStyle_AF::Faded(HUDStyle_AF::Shaded(Border, 0.7f), DrawOpacity);
+	const FLinearColor Bright = HUDStyle_AF::Faded(Border, DrawOpacity);
+	const FLinearColor Glint = HUDStyle_AF::Faded(FLinearColor::LerpUsingHSV(Border, FLinearColor::White, 0.45f), DrawOpacity);
 
-	// Fill, then the dark outline with cut corners, then the bevel (light top-left, dark bottom-right).
 	DrawRect(HUDStyle_AF::Faded(Fill, DrawOpacity), X + U, Y + U, Width - 2.0f * U, Height - 2.0f * U);
-	DrawRect(Ink, X + U, Y, Width - 2.0f * U, U);
-	DrawRect(Ink, X + U, Y + Height - U, Width - 2.0f * U, U);
-	DrawRect(Ink, X, Y + U, U, Height - 2.0f * U);
-	DrawRect(Ink, X + Width - U, Y + U, U, Height - 2.0f * U);
-	DrawRect(Light, X + 2.0f * U, Y + U, Width - 4.0f * U, U);
-	DrawRect(Light, X + U, Y + 2.0f * U, U, Height - 4.0f * U);
-	DrawRect(Dark, X + 2.0f * U, Y + Height - 2.0f * U, Width - 4.0f * U, U);
-	DrawRect(Dark, X + Width - 2.0f * U, Y + 2.0f * U, U, Height - 4.0f * U);
-
-	// Small "seal" studs in the corners (GDD 21: ritual frames).
-	const FLinearColor Stud = HUDStyle_AF::Faded(FLinearColor::LerpUsingHSV(Border, FLinearColor::White, 0.35f), DrawOpacity);
-	DrawRect(Stud, X + U, Y + U, U, U);
-	DrawRect(Stud, X + Width - 2.0f * U, Y + U, U, U);
-	DrawRect(Stud, X + U, Y + Height - 2.0f * U, U, U);
-	DrawRect(Stud, X + Width - 2.0f * U, Y + Height - 2.0f * U, U, U);
+	// The seam, its corners cut by one step.
+	DrawRect(Seam, X + 2.0f * U, Y, Width - 4.0f * U, U);
+	DrawRect(Seam, X + 2.0f * U, Y + Height - U, Width - 4.0f * U, U);
+	DrawRect(Seam, X, Y + 2.0f * U, U, Height - 4.0f * U);
+	DrawRect(Seam, X + Width - U, Y + 2.0f * U, U, Height - 4.0f * U);
+	DrawRect(Seam, X + U, Y + U, U, U);
+	DrawRect(Seam, X + Width - 2.0f * U, Y + U, U, U);
+	DrawRect(Seam, X + U, Y + Height - 2.0f * U, U, U);
+	DrawRect(Seam, X + Width - 2.0f * U, Y + Height - 2.0f * U, U, U);
+	// The light in the seam: brighter over the middle half of the top edge, brightest over its middle sixth.
+	if (Width > 12.0f * U)
+	{
+		DrawRect(Bright, Snap(X + Width * 0.25f), Y, Snap(Width * 0.5f), U);
+		DrawRect(Glint, Snap(X + Width * 5.0f / 12.0f), Y, Snap(Width / 6.0f), U);
+	}
 }
 
 void AHUD_AF::DrawPixelBar(float X, float Y, float Width, float Height, float Fraction, const FLinearColor& Color, float GhostFraction, float SegmentFraction)
@@ -1407,9 +1387,11 @@ void AHUD_AF::DrawMenu()
 	const bool bLeftLayout = !Menu.IsInGame() && Canvas->ClipX > Canvas->ClipY * 1.2f;
 	const float Width = Snap(FMath::Clamp(Canvas->ClipX * 0.6f, FMath::Min(320.0f * U, Canvas->ClipX - 16.0f * U), Canvas->ClipX - 16.0f * U));
 	const float X = Snap(bLeftLayout ? Canvas->ClipX * 0.04f : (Canvas->ClipX - Width) * 0.5f);
-	const float Inner = Width - 2.0f * Margin - 8.0f * U;
+	// A long list keeps a scroll bar at its right edge (owner, 2026-11-16): the lines give it room.
+	const float ScrollGutter = bScroll ? 9.0f * U : 0.0f;
+	const float Inner = Width - 2.0f * Margin - 8.0f * U - ScrollGutter;
 	const float TextLeft = X + Margin + 4.0f * U;
-	const float TextRight = X + Width - Margin - 4.0f * U;
+	const float TextRight = X + Width - Margin - 4.0f * U - ScrollGutter;
 
 	// One text size for everything on every page (owner, 2026-11-09): lines, values, details, tabs and hints. Only the page
 	// title and the name of the game keep their own sizes. What does not fit is wrapped, never written smaller.
@@ -1424,16 +1406,19 @@ void AHUD_AF::DrawMenu()
 	{
 		return Item.bKeyValue ? HudText_AF::KeyCap(Item.Value.ToString()) : Item.Value.ToString();
 	};
-	// The settings of the page share one value column, so their arrows stand one under the other.
+	// The settings of the page share one value column, so their arrows stand one under the other; a slider's bar fills the
+	// same column (owner, 2026-11-16: the bar stands beside the setting's name, not under the whole line).
 	float MostValue = 0.0f;
+	bool bAnySlider = false;
 	for (const FMenuItem_AF& Item : Items)
 	{
 		if (Item.bAdjustable && !Item.bSlider)
 		{
 			MostValue = FMath::Max(MostValue, MeasurePixelText(ValueText(Item), S) + (Item.Flag.IsEmpty() ? 0.0f : 18.0f * S));
 		}
+		bAnySlider |= Item.bSlider;
 	}
-	const float ArrowSpan = 2.0f * ArrowWidth + 2.0f * Gap + MostValue;
+	const float ArrowSpan = FMath::Max(2.0f * ArrowWidth + 2.0f * Gap + MostValue, bAnySlider ? 120.0f * S : 0.0f);
 
 	// Each shown line: its label and detail cut into rows that fit, and its height.
 	struct FRowLook
@@ -1451,12 +1436,7 @@ void AHUD_AF::DrawMenu()
 		const FMenuItem_AF& Item = Items[Index];
 		FRowLook& Look = Looks[Index];
 		float RightPart = 0.0f;
-		if (Item.bSlider)
-		{
-			// The whole line is the bar: its name on the left, its value on the right, both inside.
-			RightPart = MeasurePixelText(ValueText(Item), S) + 2.0f * Gap;
-		}
-		else if (Item.bAdjustable)
+		if (Item.bAdjustable || Item.bSlider)
 		{
 			RightPart = ArrowSpan;
 		}
@@ -1474,7 +1454,7 @@ void AHUD_AF::DrawMenu()
 			const FString Detail = Item.Detail.ToString();
 			Look.Detail = MeasurePixelText(Detail, S) <= Inner ? TArray<FString>{ Detail } : WrapPixelText(Detail, Inner, S);
 		}
-		Look.Height = Snap(FMath::Max(Look.Label.Num(), 1) * Line + Look.Detail.Num() * Line + (Look.Detail.IsEmpty() ? 6.0f : 9.0f) * U + (Item.bSlider ? 4.0f * U : 0.0f));
+		Look.Height = Snap(FMath::Max(Look.Label.Num(), 1) * Line + Look.Detail.Num() * Line + (Look.Detail.IsEmpty() ? 6.0f : 9.0f) * U);
 		RowsHeight += Look.Height;
 	}
 	// A page with tabs keeps the height of its fullest tab, so the window stands still when the tab changes.
@@ -1632,29 +1612,30 @@ void AHUD_AF::DrawMenu()
 		}
 		const bool bPicked = Index == Menu.GetSelected();
 		const FLinearColor Color = !Item.bEnabled ? HUDStyle_AF::Shaded(HUDStyle_AF::Dim, 0.7f) : bPicked ? HUDStyle_AF::Gold : HUDStyle_AF::Text;
-		if (bPicked && Item.bEnabled && !Item.bSlider)
+		if (bPicked && Item.bEnabled)
 		{
-			DrawFrame(X + Margin * 0.5f, RowTop, Width - Margin, Row - 2.0f * U, HUDStyle_AF::SlotBorder, FLinearColor(0.12f, 0.1f, 0.16f, 0.95f));
+			DrawFrame(X + Margin * 0.5f, RowTop, Width - Margin - ScrollGutter, Row - 2.0f * U, HUDStyle_AF::SlotBorder, FLinearColor(0.12f, 0.1f, 0.16f, 0.95f));
 		}
-		const float TextY = RowTop + (Item.bSlider ? 5.0f : 3.0f) * U;
+		const float TextY = RowTop + 3.0f * U;
 		if (Item.bSlider)
 		{
-			// The slider is the line itself (owner, 2026-11-12): one bar across it, filled to the setting, the name and the value
-			// written on it. A press anywhere on the bar puts the value there, and it follows the mouse while the button is held.
-			const float BarX = Snap(X + Margin * 0.5f);
-			const float BarWidth = Snap(Width - Margin);
-			const float BarHeight = Snap(Row - 3.0f * U);
+			// The bar of a slider fills the value column beside the setting's name (owner, 2026-11-16), filled to the setting with
+			// the value written on it. A press anywhere on the bar puts the value there, and it follows the mouse while held.
+			const float BarX = Snap(TextRight - ArrowSpan);
+			const float BarWidth = Snap(ArrowSpan);
+			const float BarTop = Snap(RowTop + U);
+			const float BarHeight = Snap(Row - 4.0f * U);
 			const bool bDragged = PlayerController->GetDraggedSlider() == Index;
 			const FLinearColor Edge = bPicked || bDragged ? HUDStyle_AF::Gold : HUDStyle_AF::SlotBorder;
-			DrawFrame(BarX, RowTop, BarWidth, BarHeight, Edge, FLinearColor(0.045f, 0.04f, 0.065f, 0.98f));
+			DrawFrame(BarX, BarTop, BarWidth, BarHeight, Edge, FLinearColor(0.045f, 0.04f, 0.065f, 0.98f));
 			const float Room = BarWidth - 4.0f * U;
 			const float Filled = Snap(Room * FMath::Clamp(Item.SliderFraction, 0.0f, 1.0f));
 			const FLinearColor Fill = bPicked || bDragged ? FLinearColor(0.42f, 0.3f, 0.1f, 1.0f) : FLinearColor(0.16f, 0.3f, 0.32f, 1.0f);
-			DrawRect(Fill, BarX + 2.0f * U, RowTop + 2.0f * U, Filled, BarHeight - 4.0f * U);
+			DrawRect(Fill, BarX + 2.0f * U, BarTop + 2.0f * U, Filled, BarHeight - 4.0f * U);
 			// The handle: a bright bar at the end of the fill, a little taller than it.
 			const float HandleX = Snap(FMath::Clamp(BarX + 2.0f * U + Filled - U, BarX + 2.0f * U, BarX + BarWidth - 4.0f * U));
-			DrawRect(bPicked || bDragged ? HUDStyle_AF::Text : HUDStyle_AF::Soul, HandleX, RowTop + U, 2.0f * U, BarHeight - 2.0f * U);
-			Menu.SliderBoxes[Index] = FBox2D(FVector2D(BarX + 2.0f * U, RowTop), FVector2D(BarX + BarWidth - 2.0f * U, RowTop + BarHeight));
+			DrawRect(bPicked || bDragged ? HUDStyle_AF::Text : HUDStyle_AF::Soul, HandleX, BarTop + U, 2.0f * U, BarHeight - 2.0f * U);
+			Menu.SliderBoxes[Index] = FBox2D(FVector2D(BarX + 2.0f * U, BarTop), FVector2D(BarX + BarWidth - 2.0f * U, BarTop + BarHeight));
 		}
 		for (int32 Part = 0; Part < Look.Label.Num(); ++Part)
 		{
@@ -1671,14 +1652,14 @@ void AHUD_AF::DrawMenu()
 		const FLinearColor ValueColor = bPicked ? HUDStyle_AF::Gold : HUDStyle_AF::Soul;
 		if (Item.bSlider)
 		{
-			DrawPixelText(ValueText(Item), TextRight, TextY, bPicked ? HUDStyle_AF::Text : ValueColor, S, ETextAlign::Right);
+			DrawPixelText(ValueText(Item), Snap(TextRight - ArrowSpan * 0.5f), TextY, bPicked ? HUDStyle_AF::Text : ValueColor, S, ETextAlign::Center);
 		}
 		else if (Item.bAdjustable)
 		{
 			// "<  value  >": the arrows change the setting (owner, 2026-11-09), the value sits in the middle of the column.
 			const float RightArrowLeft = TextRight - ArrowWidth;
 			const float LeftArrowLeft = TextRight - ArrowSpan;
-			const FBox2D RightBox(FVector2D(RightArrowLeft - Gap, RowTop), FVector2D(X + Width - U, RowTop + Row));
+			const FBox2D RightBox(FVector2D(RightArrowLeft - Gap, RowTop), FVector2D(X + Width - U - ScrollGutter, RowTop + Row));
 			const FBox2D LeftBox(FVector2D(LeftArrowLeft - Gap, RowTop), FVector2D(LeftArrowLeft + ArrowWidth + Gap, RowTop + Row));
 			Menu.LeftArrowBoxes[Index] = LeftBox;
 			Menu.RightArrowBoxes[Index] = RightBox;
@@ -1687,7 +1668,7 @@ void AHUD_AF::DrawMenu()
 			DrawPixelText(TEXT("<"), LeftArrowLeft, TextY, bLeftHover ? HUDStyle_AF::Text : ValueColor, S);
 			DrawPixelText(TEXT(">"), RightArrowLeft, TextY, bRightHover ? HUDStyle_AF::Text : ValueColor, S);
 			const FString Value = ValueText(Item);
-			const float Middle = Snap(TextRight - ArrowWidth - Gap - MostValue * 0.5f);
+			const float Middle = Snap(TextRight - ArrowSpan * 0.5f);
 			if (!Item.Flag.IsEmpty())
 			{
 				// The flag before the language's name.
@@ -1731,16 +1712,50 @@ void AHUD_AF::DrawMenu()
 		Y += Row;
 	}
 
-	// More lines above or below the window.
-	if (bScroll)
+	// The scroll bar of a long list (owner, 2026-11-16: the scroll is seen, its two arrows are of one size): an arrow up, the
+	// track with a thumb as long as the share of the list in view, an arrow down. The arrows are drawn, not letters, so they
+	// are mirror images; an arrow with nothing more that way is dim.
+	Menu.ScrollUpBox = FBox2D(ForceInit);
+	Menu.ScrollDownBox = FBox2D(ForceInit);
+	Menu.ScrollTrackBox = FBox2D(ForceInit);
+	if (bScroll && Y > RowsTop + 20.0f * U)
 	{
-		if (First > 0)
+		const float BarLeft = Snap(X + Width - Margin * 0.5f - 8.0f * U);
+		const float BarWidth = 7.0f * U;
+		const float ArrowHeight = 4.0f * U;
+		const float BarTop = Snap(RowsTop + U);
+		const float BarBottom = Snap(Y - 3.0f * U);
+		// Rows of 1, 3, 5, 7 UI pixels: a triangle on the pixel grid, the same both ways.
+		const auto DrawArrow = [&](float Top, bool bUp, bool bLit, bool bHover)
 		{
-			DrawPixelText(TEXT("^"), TextRight + 2.0f * U, RowsTop, HUDStyle_AF::Dim, S, ETextAlign::Right);
-		}
-		if (Last < Items.Num())
+			const FLinearColor ArrowColor = !bLit ? HUDStyle_AF::Shaded(HUDStyle_AF::Dim, 0.5f) : bHover ? HUDStyle_AF::Text : HUDStyle_AF::Gold;
+			for (int32 Step = 0; Step < 4; ++Step)
+			{
+				const float RowY = bUp ? Top + Step * U : Top + (3 - Step) * U;
+				DrawRect(ArrowColor, BarLeft + (3 - Step) * U, RowY, (2 * Step + 1) * U, U);
+			}
+		};
+		const FBox2D UpBox(FVector2D(BarLeft - U, BarTop - U), FVector2D(BarLeft + BarWidth + U, BarTop + ArrowHeight + U));
+		const FBox2D DownBox(FVector2D(BarLeft - U, BarBottom - ArrowHeight - U), FVector2D(BarLeft + BarWidth + U, BarBottom + U));
+		Menu.ScrollUpBox = UpBox;
+		Menu.ScrollDownBox = DownBox;
+		DrawArrow(BarTop, true, First > 0, bMouse && UpBox.IsInside(Mouse));
+		DrawArrow(BarBottom - ArrowHeight, false, Last < Items.Num(), bMouse && DownBox.IsInside(Mouse));
+		const float TrackTop = BarTop + ArrowHeight + 2.0f * U;
+		const float TrackHeight = Snap(BarBottom - ArrowHeight - 2.0f * U - TrackTop);
+		if (TrackHeight > 4.0f * U)
 		{
-			DrawPixelText(TEXT("v"), TextRight + 2.0f * U, Y - Line, HUDStyle_AF::Dim, S, ETextAlign::Right);
+			Menu.ScrollTrackBox = FBox2D(FVector2D(BarLeft - U, TrackTop), FVector2D(BarLeft + BarWidth + U, TrackTop + TrackHeight));
+			// The track: a dark groove between two thin rails; the thumb: as long as the share of the list in view.
+			DrawRect(HUDStyle_AF::SlotBorder, BarLeft + U, TrackTop, U, TrackHeight);
+			DrawRect(HUDStyle_AF::SlotBorder, BarLeft + 5.0f * U, TrackTop, U, TrackHeight);
+			DrawRect(HUDStyle_AF::Ink, BarLeft + 2.0f * U, TrackTop, 3.0f * U, TrackHeight);
+			const float Shown = float(FMenu_AF::VisibleLines) / FMath::Max(Items.Num(), 1);
+			const float ThumbHeight = Snap(FMath::Max(TrackHeight * Shown, 4.0f * U));
+			const float Hidden = FMath::Max(Items.Num() - FMenu_AF::VisibleLines, 1);
+			const float ThumbTop = Snap(TrackTop + (TrackHeight - ThumbHeight) * FMath::Clamp(First / Hidden, 0.0f, 1.0f));
+			const bool bTrackHover = bMouse && Menu.ScrollTrackBox.IsInside(Mouse);
+			DrawRect(bTrackHover ? HUDStyle_AF::Text : HUDStyle_AF::Gold, BarLeft + 2.0f * U, ThumbTop, 3.0f * U, ThumbHeight);
 		}
 	}
 
@@ -2361,19 +2376,334 @@ void AHUD_AF::DrawWorldPings(const AHeroCharacter_AF* Hero)
 // Hero block, statuses, abilities
 // ---------------------------------------------------------------------------------------------------------------------
 
+void AHUD_AF::DrawArcBand(float CenterX, float CenterY, float InnerRadius, float OuterRadius, float StartAngle, float EndAngle,
+	TFunctionRef<FLinearColor(float Along, float Across)> Paint)
+{
+	const float U = Unit;
+	CenterX = Snap(CenterX);
+	CenterY = Snap(CenterY);
+	const int32 Reach = FMath::CeilToInt(OuterRadius) + 1;
+	const float Span = FMath::Max(EndAngle - StartAngle, 0.01f);
+	const float Thickness = FMath::Max(OuterRadius - InnerRadius, 0.01f);
+	for (int32 Row = -Reach; Row < Reach; ++Row)
+	{
+		// Pixels of one color that follow each other on a row are drawn as one rectangle.
+		int32 RunStart = 0;
+		FLinearColor RunColor = FLinearColor::Transparent;
+		bool bRun = false;
+		auto EndRun = [&](int32 Column)
+		{
+			if (bRun)
+			{
+				DrawRect(HUDStyle_AF::Faded(RunColor, DrawOpacity), CenterX + RunStart * U, CenterY + Row * U, (Column - RunStart) * U, U);
+				bRun = false;
+			}
+		};
+		for (int32 Column = -Reach; Column < Reach; ++Column)
+		{
+			const float OffsetX = Column + 0.5f;
+			const float OffsetY = Row + 0.5f;
+			const float Distance = FMath::Sqrt(OffsetX * OffsetX + OffsetY * OffsetY);
+			FLinearColor Color = FLinearColor::Transparent;
+			if (Distance >= InnerRadius && Distance < OuterRadius)
+			{
+				const float Angle = FMath::RadiansToDegrees(FMath::Atan2(OffsetX, -OffsetY));
+				if (Angle >= StartAngle && Angle <= EndAngle)
+				{
+					Color = Paint((Angle - StartAngle) / Span, (Distance - InnerRadius) / Thickness);
+				}
+			}
+			if (Color.A <= 0.0f)
+			{
+				EndRun(Column);
+			}
+			else if (!bRun || !Color.Equals(RunColor, 0.002f))
+			{
+				EndRun(Column);
+				bRun = true;
+				RunStart = Column;
+				RunColor = Color;
+			}
+		}
+		EndRun(Reach);
+	}
+}
+
+namespace ArcText_AF
+{
+	/** Texels added to the advance of each letter written along an arc: one for the bold stroke, one for the wider outline. */
+	static constexpr int32 BoldExtra = 2;
+}
+
+float AHUD_AF::GetArcTextAngle(const FString& Text, float Radius, int32 Scale) const
+{
+	const float Width = MeasurePixelText(Text, Scale) + Text.Len() * ArcText_AF::BoldExtra * Scale;
+	return FMath::RadiansToDegrees(Width / FMath::Max(Radius * Unit, 1.0f));
+}
+
+void AHUD_AF::DrawPixelTextAlongArc(const FString& Text, float CenterX, float CenterY, float Radius, float StartAngle, const FLinearColor& Color, int32 Scale)
+{
+	if (Text.IsEmpty() || !FontTexture || Glyphs.IsEmpty())
+	{
+		return;
+	}
+	const FLinearColor DrawColor = HUDStyle_AF::Faded(Color, DrawOpacity);
+	const float RadiusPixels = FMath::Max(Radius * Unit, 1.0f);
+	const float AtlasWidth = FontTexture->GetSurfaceWidth();
+	const float AtlasHeight = FontTexture->GetSurfaceHeight();
+	// Every letter turns around the middle of the capitals (row CapTop + 6 of its cell), which lies on the ring.
+	const float PivotRow = HUDStyle_AF::CapTop + 6.0f;
+	const float CellHeight = HUDStyle_AF::CellHeight * Scale;
+
+	// Turned letters lose their thin strokes on the pixel grid, so these are written bold and with a thick outline (owner,
+	// 2026-11-16: the numbers must read well): every letter is drawn twice, one texel apart along its line, and the outline
+	// is a whole font pixel (two texels) wide around that. The outline passes come first; all of them turn with the letter.
+	TArray<FVector2D> Passes;
+	TArray<bool> OutlinePasses;
+	for (int32 OffsetY = -2; OffsetY <= 2; ++OffsetY)
+	{
+		for (int32 OffsetX = -2; OffsetX <= 3; ++OffsetX)
+		{
+			Passes.Add(FVector2D(OffsetX, OffsetY));
+			OutlinePasses.Add(true);
+		}
+	}
+	Passes.Add(FVector2D(0.0f, 0.0f));
+	OutlinePasses.Add(false);
+	Passes.Add(FVector2D(1.0f, 0.0f));
+	OutlinePasses.Add(false);
+	for (int32 Pass = 0; Pass < Passes.Num(); ++Pass)
+	{
+		const bool bOutline = OutlinePasses[Pass];
+		const FVector2D Offset = Passes[Pass] * Scale;
+		const FLinearColor PassColor = bOutline ? HUDStyle_AF::Faded(HUDStyle_AF::Ink, 0.95f * DrawColor.A) : DrawColor;
+		float Cursor = 0.0f;
+		for (const TCHAR Character : Text)
+		{
+			if (Character == TEXT(' '))
+			{
+				Cursor += HUDStyle_AF::SpaceWidth * Scale;
+				continue;
+			}
+			const FPixelGlyph_AF* Glyph = Glyphs.Find(Character);
+			Glyph = Glyph ? Glyph : Glyphs.Find(TEXT('?'));
+			if (!Glyph)
+			{
+				continue;
+			}
+			const float GlyphWidth = Glyph->Width * Scale;
+			// Where the middle of this letter lies on the ring, and the ring's direction there.
+			const float Angle = StartAngle + FMath::RadiansToDegrees((Cursor + GlyphWidth * 0.5f) / RadiusPixels);
+			const float Radians = FMath::DegreesToRadians(Angle);
+			const float Sin = FMath::Sin(Radians);
+			const float Cos = FMath::Cos(Radians);
+			// The outline offset is given along the letter, so it turns with it.
+			const float PivotX = CenterX + Sin * RadiusPixels + Offset.X * Cos - Offset.Y * Sin;
+			const float PivotY = CenterY - Cos * RadiusPixels + Offset.X * Sin + Offset.Y * Cos;
+			DrawTexture(FontTexture, PivotX - GlyphWidth * 0.5f, PivotY - PivotRow * Scale, GlyphWidth, CellHeight,
+				Glyph->AtlasX / AtlasWidth, Glyph->AtlasY / AtlasHeight, Glyph->Width / AtlasWidth, HUDStyle_AF::CellHeight / AtlasHeight,
+				PassColor, BLEND_Translucent, 1.0f, false, Angle, FVector2D(0.5f, PivotRow / HUDStyle_AF::CellHeight));
+			// A bold letter is one texel wider; the outline needs one font pixel more between letters.
+			Cursor += (Glyph->Width + HUDStyle_AF::LetterSpacing + ArcText_AF::BoldExtra) * Scale;
+		}
+	}
+}
+
+namespace HeroTheme_AF
+{
+	/** The emblem from the hero's data. Native pawns without assigned data use the matching hero asset if available. */
+	static const FHealthEmblem_AF& GetEmblem(const AHeroCharacter_AF* Hero)
+	{
+		const UHeroData_AF* Data = Hero ? Hero->GetHeroData() : nullptr;
+		if (Hero && !Data)
+		{
+			Data = GameData_AF::FindHero(Hero->GetDisplayName().BuildSourceString());
+		}
+		return (Data ? Data : GetDefault<UHeroData_AF>())->HealthEmblem;
+	}
+
+	/** The hero's own look of the HUD: from its data, or built from the color of its health emblem when it has none. */
+	static FHudTheme_AF Get(const AHeroCharacter_AF* Hero)
+	{
+		const UHeroData_AF* Data = Hero ? Hero->GetHeroData() : nullptr;
+		if (Data && Data->HudTheme.bThemed)
+		{
+			return Data->HudTheme;
+		}
+		const FLinearColor Base = GetEmblem(Hero).Color;
+		FHudTheme_AF Theme;
+		Theme.Light = FLinearColor::LerpUsingHSV(Base, FLinearColor::White, 0.6f);
+		Theme.Bright = Base;
+		Theme.Middle = HUDStyle_AF::Shaded(Base, 0.6f);
+		Theme.Deep = HUDStyle_AF::Shaded(Base, 0.3f);
+		Theme.Dark = HUDStyle_AF::Shaded(Base, 0.1f);
+		return Theme;
+	}
+
+	/** The color of the rim around the heart at one place: Angle in degrees (0 = up, clockwise), Across 0 inner .. 1 outer. */
+	static FLinearColor RimColor(const FHudTheme_AF& Theme, float Angle, float Across)
+	{
+		const float Turn = Angle + 180.0f;
+		const FLinearColor Band = Across > 0.5f ? Theme.Middle : Theme.Deep;
+		switch (Theme.Rim)
+		{
+		case EHudRim_AF::Chain:
+			// Links of a chain: a gap of ink between links, every second link dark.
+			if (FMath::Fmod(Turn, 14.0f) < 1.6f)
+			{
+				return HUDStyle_AF::Ink;
+			}
+			return FMath::FloorToInt(Turn / 14.0f) % 2 == 0 ? (Across > 0.5f ? Theme.Light : Theme.Bright) : Theme.Deep;
+		case EHudRim_AF::Coral:
+			// Small branches of coral rise out of the band.
+			return FMath::Fmod(Turn, 30.0f) < 7.0f && Across > 0.35f ? Theme.Bright : Band;
+		case EHudRim_AF::Machine:
+			// Segments cut by notches, a bolt every sixty degrees.
+			if (FMath::Fmod(Turn, 20.0f) < 2.5f)
+			{
+				return HUDStyle_AF::Ink;
+			}
+			return FMath::Fmod(Turn + 5.0f, 60.0f) < 5.0f ? Theme.Light : Band;
+		case EHudRim_AF::Flame:
+			// Tongues of flame: bright and dark stretches one after the other.
+			return FMath::Fmod(Turn, 24.0f) < 10.0f ? (Across > 0.5f ? Theme.Light : Theme.Bright) : (Across > 0.5f ? Theme.Bright : Theme.Middle);
+		case EHudRim_AF::Studs:
+			// Round studs every forty-five degrees.
+			if (FMath::Fmod(Turn + 3.5f, 45.0f) < 7.0f)
+			{
+				return Across > 0.3f && Across < 0.8f ? Theme.Light : Theme.Bright;
+			}
+			return Band;
+		case EHudRim_AF::Stitches:
+			// Stitches across the band, like a scar sewn up.
+			return FMath::Fmod(Turn, 15.0f) < 3.0f && Across > 0.2f && Across < 0.85f ? Theme.Light : Band;
+		default:
+			return Band;
+		}
+	}
+
+	/** True where the background of an ability slot is in its light tone: pixel (Column, Row) of a Size x Size slot. */
+	static bool IsLitInPattern(int32 Pattern, int32 Column, int32 Row, int32 Size)
+	{
+		switch (Pattern % 4)
+		{
+		case 0:
+			// A diagonal split: the upper left half lit.
+			return Column + Row < Size;
+		case 1:
+		{
+			// A halo behind the picture.
+			const float OffsetX = Column + 0.5f - Size * 0.5f;
+			const float OffsetY = Row + 0.5f - Size * 0.5f;
+			return FMath::Sqrt(OffsetX * OffsetX + OffsetY * OffsetY) < Size * 0.36f;
+		}
+		case 2:
+			// Slanted stripes four pixels wide.
+			return ((Column - Row + 64) / 4) % 2 == 0;
+		default:
+			// Rays from the lower left corner.
+			return FMath::FloorToInt(FMath::RadiansToDegrees(FMath::Atan2(float(Size - Row), float(Column + 1))) / 11.0f) % 2 == 0;
+		}
+	}
+}
+
+void AHUD_AF::DrawThemedSlot(float X, float Y, int32 Size, const FHudTheme_AF& Theme, int32 Pattern, const FLinearColor& EdgeColor)
+{
+	const float U = Unit;
+	X = Snap(X);
+	Y = Snap(Y);
+	DrawRect(HUDStyle_AF::Faded(HUDStyle_AF::Ink, DrawOpacity), X - U, Y - U, (Size + 2) * U, (Size + 2) * U);
+	// The background row by row; pixels of one tone that follow each other are one rectangle.
+	for (int32 Row = 0; Row < Size; ++Row)
+	{
+		int32 RunStart = 0;
+		bool bRunLit = HeroTheme_AF::IsLitInPattern(Pattern, 0, Row, Size);
+		for (int32 Column = 1; Column <= Size; ++Column)
+		{
+			const bool bLit = Column < Size && HeroTheme_AF::IsLitInPattern(Pattern, Column, Row, Size);
+			if (Column == Size || bLit != bRunLit)
+			{
+				DrawRect(HUDStyle_AF::Faded(bRunLit ? Theme.Middle : Theme.Deep, DrawOpacity), X + RunStart * U, Y + Row * U, (Column - RunStart) * U, U);
+				RunStart = Column;
+				bRunLit = bLit;
+			}
+		}
+	}
+	const FLinearColor Edge = HUDStyle_AF::Faded(EdgeColor, DrawOpacity);
+	DrawRect(Edge, X, Y, Size * U, U);
+	DrawRect(Edge, X, Y + (Size - 1) * U, Size * U, U);
+	DrawRect(Edge, X, Y + U, U, (Size - 2) * U);
+	DrawRect(Edge, X + (Size - 1) * U, Y + U, U, (Size - 2) * U);
+}
+
+bool AHUD_AF::DrawIconOutlined(FName Name, float X, float Y, float Size, const FLinearColor& Tint, const FLinearColor& OutlineColor)
+{
+	const float U = Unit;
+	// The shadow a little lower, then the outline all around, then the picture.
+	if (!DrawIcon(Name, X + U, Y + 2.0f * U, Size, HUDStyle_AF::Faded(OutlineColor, 0.5f * Tint.A)))
+	{
+		return false;
+	}
+	const FLinearColor Outline = HUDStyle_AF::Faded(OutlineColor, Tint.A);
+	DrawIcon(Name, X - U, Y, Size, Outline);
+	DrawIcon(Name, X + U, Y, Size, Outline);
+	DrawIcon(Name, X, Y - U, Size, Outline);
+	DrawIcon(Name, X, Y + U, Size, Outline);
+	DrawIcon(Name, X, Y, Size, Tint);
+	return true;
+}
+
+bool AHUD_AF::DrawThemedIcon(FName Name, float X, float Y, float Size, const FHudTheme_AF& Theme, const FLinearColor& Tint)
+{
+	if (Name.IsNone())
+	{
+		return false;
+	}
+	const FName Gray(*(Name.ToString() + TEXT("_Gray")));
+	if (DrawIconOutlined(Gray, X, Y, Size, Theme.Light * Tint, Theme.Dark))
+	{
+		return true;
+	}
+	return DrawIcon(Name, X, Y, Size, Tint);
+}
+
+namespace VitalBlock_AF
+{
+	/**
+	 * The arcs of the hero block, in UI pixels from the middle of the emblem. The emblem is drawn at one and a half times
+	 * its texture (owner, 2026-11-16: a larger heart): 32 texels over 48 UI pixels, three screen pixels per texel at text
+	 * scale 1, so its pixels stay square and even.
+	 */
+	static constexpr float EmblemSize = 48.0f;
+	static constexpr float SocketRadius = 27.0f;
+	static constexpr float PostureInner = 30.0f;
+	static constexpr float PostureOuter = 32.0f;
+	static constexpr float HealthInner = 35.0f;
+	static constexpr float HealthOuter = 45.0f;
+	static constexpr float ShieldOuter = 48.0f;
+	static constexpr float StatusRadius = 58.0f;
+
+	/** The arcs run from the lower left over the top to the lower right (degrees, 0 = up, clockwise). */
+	static constexpr float ArcStart = -105.0f;
+	static constexpr float ArcEnd = 105.0f;
+
+	/** Room between the number of health and the edge it rides on, or an end of the arc (UI pixels along the arc). */
+	static constexpr float NumberGap = 4.5f;
+}
+
 void AHUD_AF::DrawHeroBlock(const AHeroCharacter_AF* Hero)
 {
+	using namespace VitalBlock_AF;
 	const UWorld* World = GetWorld();
 	const float Now = World->GetTimeSeconds();
 	const float DeltaSeconds = World->GetDeltaSeconds();
 	const float U = Unit;
-	const float LineHeight = 18.0f * TextScale;
 
 	const float MaxHealth = FMath::Max(Hero->GetMaxHealth(), 1.0f);
 	const float Health = Hero->GetHealth();
-	const float HealthFraction = Health / MaxHealth;
+	const float HealthFraction = FMath::Clamp(Health / MaxHealth, 0.0f, 1.0f);
 
-	// Damage memory for the ghost part and the frame shake.
+	// Damage memory for the ghost part and the shake.
 	if (LastHealth >= 0.0f && Health < LastHealth - 0.01f)
 	{
 		LastDamageTime = Now;
@@ -2387,98 +2717,161 @@ void AHUD_AF::DrawHeroBlock(const AHeroCharacter_AF* Hero)
 	{
 		GhostHealth = FMath::FInterpConstantTo(GhostHealth, Health, DeltaSeconds, MaxHealth * 0.6f);
 	}
+	const float GhostFraction = FMath::Clamp(GhostHealth / MaxHealth, 0.0f, 1.0f);
 
 	// Critical levels (GDD 21.3): warning below half, danger below a quarter.
 	const bool bWarning = HealthFraction < 0.5f;
 	const bool bDanger = HealthFraction < 0.25f;
 	const float Pulse = 0.5f + 0.5f * FMath::Sin(Now * (bDanger ? 9.0f : 5.0f));
 
-	const float Width = HeroBlockWidth * U;
-	const float Height = 31.0f * U + 2.0f * LineHeight;
-	float X = 8.0f * U;
-	const FString HeroKey = Hero->GetDisplayName().BuildSourceString();
-	const HUDStyle_AF::FVitalLook Vital = HUDStyle_AF::GetVitalLook(HeroKey);
-	const float Y = Snap(Canvas->ClipY - 8.0f * U - Height);
+	const FHealthEmblem_AF& Vital = HeroTheme_AF::GetEmblem(Hero);
+
+	// The middle of the emblem: the ring of states around it touches the left margin of the screen.
+	float CenterX = Snap(8.0f * U + HeroBlockWidth * U * 0.5f);
+	const float CenterY = Snap(Canvas->ClipY - 8.0f * U - (SocketRadius + 7.0f) * U);
 	if (Now - LastDamageTime < 0.3f)
 	{
-		// Short frame shake on every hit.
-		X += (FMath::Sin(Now * 70.0f) > 0.0f ? 1.0f : -1.0f) * U;
+		// A short shake on every hit.
+		CenterX += (FMath::Sin(Now * 70.0f) > 0.0f ? 1.0f : -1.0f) * U;
 	}
 
-	FLinearColor Border = HUDStyle_AF::PanelBorder;
-	if (bDanger)
-	{
-		Border = FLinearColor::LerpUsingHSV(HUDStyle_AF::Health, HUDStyle_AF::Danger, Pulse);
-	}
-	else if (bWarning)
-	{
-		Border = FLinearColor::LerpUsingHSV(HUDStyle_AF::PanelBorder, HUDStyle_AF::Health, 0.55f);
-	}
-	DrawFrame(X, Y, Width, Height, Border, HUDStyle_AF::PanelFill);
-
-	if (bDanger)
-	{
-		// Cracks running into the frame from the top-right corner.
-		const FLinearColor Crack = HUDStyle_AF::Faded(HUDStyle_AF::Ink, DrawOpacity);
-		for (int32 Step = 0; Step < 6; ++Step)
+	// The socket: a dark round plate in a rim of the hero's own look (owner, 2026-11-16: every hero has an interface of its
+	// own theme), the rim turning red and beating when the hero is close to death.
+	const FHudTheme_AF Theme = HeroTheme_AF::Get(Hero);
+	const int32 Socket = FMath::RoundToInt(SocketRadius);
+	DrawDisc(CenterX, CenterY, Socket + 1, HUDStyle_AF::Ink);
+	DrawArcBand(CenterX, CenterY, SocketRadius - 2.5f, SocketRadius + 0.5f, -180.0f, 180.0f,
+		[&](float Along, float Across)
 		{
-			DrawRect(Crack, X + Width - (10.0f + Step * 2.0f) * U, Y + (1.0f + Step) * U, 2.0f * U, U);
-		}
-		for (int32 Step = 0; Step < 4; ++Step)
+			FLinearColor Color = HeroTheme_AF::RimColor(Theme, -180.0f + Along * 360.0f, Across);
+			if (bDanger)
+			{
+				Color = FLinearColor::LerpUsingHSV(Color, HUDStyle_AF::Danger, 0.35f + 0.5f * Pulse);
+			}
+			else if (bWarning)
+			{
+				Color = FLinearColor::LerpUsingHSV(Color, HUDStyle_AF::Health, 0.3f);
+			}
+			return Color;
+		});
+	DrawDisc(CenterX, CenterY, Socket - 3, FLinearColor(0.035f, 0.03f, 0.05f, 0.92f));
+
+	// Posture: the thin arc right over the socket, gold while it holds, flashing red when it is about to break.
+	const float PostureFraction = FMath::Clamp(Hero->GetPosture() / FMath::Max(Hero->GetMaxPosture(), 1.0f), 0.0f, 1.0f);
+	const FLinearColor PostureColor = PostureFraction < 0.25f ? FLinearColor::LerpUsingHSV(HUDStyle_AF::Posture, HUDStyle_AF::Danger, Pulse) : HUDStyle_AF::Posture;
+	DrawArcBand(CenterX, CenterY, PostureInner - 1.0f, PostureOuter + 1.0f, ArcStart - 2.5f, ArcEnd + 2.5f,
+		[](float, float) { return HUDStyle_AF::Ink; });
+	DrawArcBand(CenterX, CenterY, PostureInner, PostureOuter, ArcStart, ArcEnd,
+		[&](float Along, float Across)
 		{
-			DrawRect(Crack, X + (30.0f + Step) * U, Y + Height - (2.0f + Step) * U, U, U);
-		}
-	}
+			// Posture fills the same way as health: from the right end to the left.
+			// A full arc is lit to its very end (the last pixel stands at Place 1, which "less than 1" never took in).
+			const bool bLit = PostureFraction >= 0.999f || 1.0f - Along < PostureFraction;
+			return bLit ? (Across > 0.5f ? FLinearColor::LerpUsingHSV(PostureColor, FLinearColor::White, 0.4f) : PostureColor) : HUDStyle_AF::Trough;
+		});
 
-	// The hero's own emblem of health (32 x 32, one texel per UI pixel): it beats faster the lower the health.
-	const float HeartPeriod = bDanger ? 0.45f : (bWarning ? 0.9f : 0.0f);
-	const bool bBeat = HeartPeriod > 0.0f && FMath::Fmod(Now, HeartPeriod) < 0.12f;
-	const float HeartSize = (bBeat ? 34.0f : 32.0f) * U;
-	const float HeartX = X + 3.0f * U + (32.0f * U - HeartSize) * 0.5f;
-	const float HeartY = Y + Snap((Height - 32.0f * U) * 0.5f) + (32.0f * U - HeartSize) * 0.5f;
-	if (!DrawIcon(FName(TEXT("Vital") + HeroKey), HeartX, HeartY, HeartSize) && !DrawIcon(TEXT("Heart"), HeartX, HeartY, HeartSize))
-	{
-		DrawDiamond(HeartX + HeartSize * 0.5f, HeartY + HeartSize * 0.5f, 7, Vital.Color);
-	}
-	if (IsCursorOver(HeartX, HeartY, HeartSize, HeartSize))
-	{
-		PendingTooltip.bValid = true;
-		PendingTooltip.Title = Vital.Name.ToString();
-		PendingTooltip.TitleColor = Vital.Color;
-		PendingTooltip.Subtitle = LOCTEXT("VitalSubtitle", "Health").ToString();
-		PendingTooltip.Body = LOCTEXT("VitalBody", "The emblem of this hero's <k>health</>. Below half it <d>beats</>, below a quarter it beats fast and the frame <d>cracks</>. At zero the hero falls: alone the <p>second chance</> may catch it, in co-op the hero becomes a <p>soul</> an ally can restore.").ToString();
-		PendingTooltip.Anchor = FVector2D(HeartX, HeartY - 2.0f * U);
-	}
+	// Health: the wide arc, whole (owner, 2026-11-16). What is lost darkens from the left end, what is left stays bright
+	// at the right end; a lost piece stays pale for a moment, then drains. A dark cut marks the edge between them.
+	const float MiddleRadius = (HealthInner + HealthOuter) * 0.5f;
+	const float ArcLength = FMath::DegreesToRadians(ArcEnd - ArcStart) * MiddleRadius;
+	// Blades lean (the cut is slanted), machines and seals are cut straight.
+	const float Slant = Vital.bStraight ? 0.0f : 3.0f / ArcLength;
+	const float HalfGap = 0.55f / ArcLength;
+	const bool bCut = HealthFraction > 0.0f && HealthFraction < 1.0f;
+	// The arc in the hero's own tones: what is left bright with a light outer edge, what is lost deep.
+	const FLinearColor HealthColor = bDanger ? FLinearColor::LerpUsingHSV(Theme.Bright, FLinearColor(1.0f, 0.45f, 0.35f), Pulse) : Theme.Bright;
+	const FLinearColor HealthLight = FLinearColor::LerpUsingHSV(HealthColor, Theme.Light, 0.6f);
+	const FLinearColor HealthDark = Theme.Middle;
+	const FLinearColor EmptyDark = Theme.Deep;
+	DrawArcBand(CenterX, CenterY, HealthInner - 1.0f, HealthOuter + 1.0f, ArcStart - 1.8f, ArcEnd + 1.8f,
+		[](float, float) { return HUDStyle_AF::Ink; });
+	DrawArcBand(CenterX, CenterY, HealthInner, HealthOuter, ArcStart, ArcEnd,
+		[&](float Along, float Across)
+		{
+			const float Place = FMath::Clamp(1.0f - Along + Slant * (Across - 0.5f), 0.0f, 1.0f);
+			// The cut on the edge of what is left.
+			if (bCut && FMath::Abs(Place - HealthFraction) < HalfGap)
+			{
+				return HUDStyle_AF::Ink;
+			}
+			// Full health fills the arc to its very end: the end pixels stand at Place 1 (owner, 2026-11-16: they looked empty).
+			if (HealthFraction >= 0.999f || Place < HealthFraction)
+			{
+				return Across > 0.82f ? HealthLight : (Across < 0.18f ? HealthDark : HealthColor);
+			}
+			if (Place < GhostFraction)
+			{
+				return HUDStyle_AF::HealthGhost;
+			}
+			return Across > 0.82f ? HUDStyle_AF::Shaded(EmptyDark, 1.6f) : EmptyDark;
+		});
 
-	const float ContentX = X + 38.0f * U;
-	const float ContentWidth = Width - 42.0f * U;
-	const float ContentRight = ContentX + ContentWidth;
-
-	// Row 1: name and health numbers.
-	float RowY = Y + 4.0f * U;
-	DrawPixelText(Hero->GetDisplayName().ToString(), ContentX, RowY, HUDStyle_AF::Gold, TextScale);
-	DrawPixelText(FString::Printf(TEXT("%d / %d"), FMath::CeilToInt(Health), FMath::RoundToInt(MaxHealth)), ContentRight, RowY,
-		bDanger ? HUDStyle_AF::Danger : HUDStyle_AF::Text, TextScale, ETextAlign::Right);
-
-	// Row 2: health as a row of blood-crystal shards, 10 points each (GDD 21: shards and crystals): lost shards turn
-	// pale and drain away after a moment; at low health the shards pulse.
-	RowY += LineHeight + 3.0f * U;
-	const FLinearColor HealthColor = bDanger ? FLinearColor::LerpUsingHSV(Vital.Color, FLinearColor(1.0f, 0.45f, 0.35f), Pulse) : Vital.Color;
-	DrawShardRow(ContentX, RowY, ContentWidth - 3.0f * U, 6.0f * U, Health, MaxHealth, 10.0f, HealthColor, GhostHealth, Vital.bStraight);
-
-	// A shield: a pale band over the top of the health shards, as long as the shield is big.
+	// A shield: a pale band on the outer edge of the health arc, as long as the shield is big.
 	const float Shield = Hero->GetShield();
 	if (Shield > 0.0f)
 	{
-		DrawShardBar(ContentX, RowY - 2.0f * U, ContentWidth - 3.0f * U, U, FMath::Min(Shield / MaxHealth, 1.0f), FLinearColor(0.95f, 0.9f, 0.7f));
+		const float ShieldFraction = FMath::Min(Shield / MaxHealth, 1.0f);
+		DrawArcBand(CenterX, CenterY, HealthOuter + 1.0f, ShieldOuter, ArcStart, ArcEnd,
+			[&](float Along, float Across)
+			{
+				return 1.0f - Along < ShieldFraction ? (Across > 0.5f ? HUDStyle_AF::Ink : FLinearColor(0.95f, 0.9f, 0.7f)) : FLinearColor::Transparent;
+			});
 	}
 
-	// Row 3: posture, one thin golden shard under the health.
-	RowY += 9.0f * U;
-	DrawShardBar(ContentX, RowY, ContentWidth - U, 2.0f * U, Hero->GetPosture() / FMath::Max(Hero->GetMaxPosture(), 1.0f), HUDStyle_AF::Posture);
+	// The health as "now/most" written along the arc (owner, 2026-11-16: the numbers live in the arc, nothing under it): it
+	// begins just past the edge of what is left and rides with that edge as health changes. Near the right end it stops
+	// so its last letter stays on the arc; at zero it stands at the right end over the dark arc.
+	{
+		const FString Number = FString::Printf(TEXT("%d/%d"), FMath::CeilToInt(Health), FMath::RoundToInt(MaxHealth));
+		const float Span = ArcEnd - ArcStart;
+		const float TextAngle = GetArcTextAngle(Number, MiddleRadius, TextScale);
+		const float GapAngle = FMath::RadiansToDegrees(NumberGap / MiddleRadius);
+		const float EdgeAngle = ArcStart + (1.0f - HealthFraction) * Span;
+		const float NumberStart = FMath::Clamp(EdgeAngle + GapAngle, ArcStart + GapAngle, ArcEnd - GapAngle - TextAngle);
+		DrawPixelTextAlongArc(Number, CenterX, CenterY, MiddleRadius, NumberStart, bDanger ? FLinearColor::White : HUDStyle_AF::Text, TextScale);
+	}
 
-	// Row 4: personal resource, flashing on gain or spending (GDD 21.4).
-	RowY += 5.0f * U;
+	// The hero's own emblem of health (32 x 32 texels over EmblemSize UI pixels): it beats faster the lower the health.
+	const float HeartPeriod = bDanger ? 0.45f : (bWarning ? 0.9f : 0.0f);
+	const bool bBeat = HeartPeriod > 0.0f && FMath::Fmod(Now, HeartPeriod) < 0.12f;
+	const float HeartSize = (bBeat ? EmblemSize + 3.0f : EmblemSize) * U;
+	const float HeartX = CenterX - HeartSize * 0.5f;
+	const float HeartY = CenterY - HeartSize * 0.5f;
+	if (!DrawIcon(Vital.Icon, HeartX, HeartY, HeartSize) && !DrawIcon(TEXT("Heart"), HeartX, HeartY, HeartSize))
+	{
+		DrawDiamond(CenterX, CenterY, 7, Vital.Color);
+	}
+	if (IsCursorOver(CenterX - HealthOuter * U, CenterY - HealthOuter * U, 2.0f * HealthOuter * U, (HealthOuter + SocketRadius) * U))
+	{
+		PendingTooltip.bValid = true;
+		PendingTooltip.Title = (Vital.Title.IsEmpty() ? LOCTEXT("VitalHans", "Knight's Heart") : Vital.Title).ToString();
+		PendingTooltip.TitleColor = Vital.Color;
+		PendingTooltip.Subtitle = FText::Format(LOCTEXT("VitalSubtitleNumbers", "Health {0} of {1}"), HudText_AF::Num(FMath::CeilToInt(Health)), HudText_AF::Num(FMath::RoundToInt(MaxHealth))).ToString();
+		PendingTooltip.Body = LOCTEXT("VitalBodyEdge", "The emblem of this hero's <k>health</>. The wide arc is health: what is lost darkens from the left, and the number on the edge is the health left; the thin arc under it is <k>posture</>. Below half the emblem <d>beats</>, below a quarter it beats fast and its rim <d>burns red</>. At zero the hero falls: alone the <p>second chance</> may catch it, in co-op the hero becomes a <p>soul</> an ally can restore.").ToString();
+		PendingTooltip.Anchor = FVector2D(CenterX - HealthOuter * U, CenterY - (StatusRadius + 10.0f) * U);
+	}
+
+	// Nothing under the ends of the arcs any more (owner, 2026-11-16): no hero's name, the health is in the arc itself.
+
+	if (const APlayerState_AF* PlayerState_AF = Hero->GetPlayerState<APlayerState_AF>())
+	{
+		// Second chance (Return Protocol): a soul seal hanging under the socket, lit while it is still available.
+		const bool bUsed = PlayerState_AF->IsSecondChanceUsed();
+		const float SealSize = 16.0f * TextScale;
+		const float SealY = CenterY + (SocketRadius + 1.0f) * U;
+		DrawDisc(CenterX, SealY, 5, HUDStyle_AF::Ink);
+		DrawIcon(TEXT("Soul"), CenterX - SealSize * 0.5f + U * 0.5f, SealY - 4.0f * U + U * 0.5f, SealSize, bUsed ? FLinearColor(0.25f, 0.25f, 0.3f, 0.7f) : FLinearColor::White);
+	}
+
+	DrawStatusArc(Hero, CenterX, CenterY, (Shield > 0.0f ? StatusRadius + 2.0f : StatusRadius) * U);
+}
+
+void AHUD_AF::DrawResourceBar(const AHeroCharacter_AF* Hero, float X, float Y, float Width, float Height)
+{
+	const float Now = GetWorld()->GetTimeSeconds();
+	const float U = Unit;
+
+	// The resource flashes on gain or spending (GDD 21.4).
 	const float Resource = Hero->GetResource();
 	const float MaxResource = FMath::Max(Hero->GetMaxResource(), 1.0f);
 	if (LastResource >= 0.0f && !FMath::IsNearlyEqual(Resource, LastResource, 0.01f))
@@ -2493,33 +2886,29 @@ void AHUD_AF::DrawHeroBlock(const AHeroCharacter_AF* Hero)
 	{
 		ResourceColor = FLinearColor::LerpUsingHSV(ResourceColor, bResourceGained ? FLinearColor::White : HUDStyle_AF::Danger, Flash * 0.7f);
 	}
-	// The resource in the hero's own pips (10 points each): diamonds of Resolve, arrowheads of Focus.
-	DrawResourcePips(Hero, ContentX, RowY - U, ContentWidth, Resource, MaxResource, ResourceColor);
 
-	// (What the resource buys is on the ability slots: their costs and their tooltips.)
-
-	// Row 5: resource name and value, second chance seal.
-	RowY += 7.0f * U;
 	// A rising resource (Rice's Heat) is "cool" at zero and turns red near its top, where it overheats.
 	const bool bHeat = Hero->GetResourcePip() == EResourcePip_AF::Flame;
-	const FString ResourceText = Resource < 1.0f
-		? FText::Format(bHeat ? LOCTEXT("ResourceCool", "{0} COOL") : LOCTEXT("ResourceEmpty", "{0} EMPTY"), Hero->GetResourceName().ToUpper()).ToString()
-		: FString::Printf(TEXT("%s %d / %d"), *Hero->GetResourceName().ToUpper().ToString(), FMath::FloorToInt(Resource), FMath::RoundToInt(MaxResource));
-	const FLinearColor ResourceTextColor = Resource < 1.0f ? HUDStyle_AF::Dim : (bHeat && Resource >= MaxResource * 0.7f ? HUDStyle_AF::Danger : Hero->GetResourceColor());
-	DrawPixelText(ResourceText, ContentX, RowY, ResourceTextColor, TextScale);
+	const bool bHot = bHeat && Resource >= MaxResource * 0.7f;
+	// The strip in the hero's own tones (owner, 2026-11-16): the darkest as its backing, the middle as its seam.
+	const FHudTheme_AF Theme = HeroTheme_AF::Get(Hero);
+	DrawFrame(X, Y, Width, Height, bHot ? HUDStyle_AF::Danger : Theme.Middle, FLinearColor(Theme.Dark.R, Theme.Dark.G, Theme.Dark.B, 0.9f));
 
-	if (const APlayerState_AF* PlayerState_AF = Hero->GetPlayerState<APlayerState_AF>())
-	{
-		// Second chance (Return Protocol): a lit soul seal while it is still available.
-		const bool bUsed = PlayerState_AF->IsSecondChanceUsed();
-		const float SealSize = 16.0f * TextScale;
-		DrawIcon(TEXT("Soul"), ContentRight - SealSize, RowY - 2.0f * TextScale, SealSize, bUsed ? FLinearColor(0.25f, 0.25f, 0.3f, 0.7f) : FLinearColor::White);
-	}
-
-	DrawStatusRow(Hero, Y - 3.0f * U);
+	// The name on the left, the value on the right, the hero's own pips between them (diamonds of Resolve, arrowheads of Focus).
+	const float TextY = Y + Snap((Height - 6.0f * U) * 0.5f);
+	const FString Name = Hero->GetResourceName().ToUpper().ToString();
+	const FString Value = Resource < 1.0f
+		? (bHeat ? LOCTEXT("ResourceCoolShort", "COOL") : LOCTEXT("ResourceEmptyShort", "EMPTY")).ToString()
+		: FString::Printf(TEXT("%d/%d"), FMath::FloorToInt(Resource), FMath::RoundToInt(MaxResource));
+	const FLinearColor TextColor = Resource < 1.0f ? HUDStyle_AF::Dim : (bHot ? HUDStyle_AF::Danger : Theme.Bright);
+	DrawPixelText(Name, X + 5.0f * U, TextY, TextColor, TextScale);
+	DrawPixelText(Value, X + Width - 5.0f * U, TextY, TextColor, TextScale, ETextAlign::Right);
+	const float NameWidth = Snap(MeasurePixelText(Name, TextScale)) + 9.0f * U;
+	const float ValueWidth = Snap(MeasurePixelText(TEXT("000/000"), TextScale)) + 9.0f * U;
+	DrawResourcePips(Hero, X + NameWidth, Y + Snap((Height - 5.0f * U) * 0.5f), Width - NameWidth - ValueWidth, Resource, MaxResource, ResourceColor);
 }
 
-void AHUD_AF::DrawStatusRow(const AHeroCharacter_AF* Hero, float Bottom)
+void AHUD_AF::DrawStatusArc(const AHeroCharacter_AF* Hero, float CenterX, float CenterY, float Radius)
 {
 	// GDD 21.6: icons only, no words on the screen. What a tile is reads from its shape and color; the details are in a
 	// tooltip when the cursor (Left Alt) points at it.
@@ -2527,16 +2916,28 @@ void AHUD_AF::DrawStatusRow(const AHeroCharacter_AF* Hero, float Bottom)
 	//   mode: a plain dim frame.
 	// - Tier: 1-3 pips over the top edge. Time left: a strip along the bottom that drains (it blinks in the last 2 s).
 	// - A negative effect still building up (no tier yet) is dimmed and its strip shows the buildup instead.
+	// The tiles stand along an arc around the hero's emblem: the first at its left side, the next ones over the top to the
+	// right side; when the arc is full a second, wider arc starts.
 	const TArray<FActiveStatus_AF> Statuses = StatusCatalog_AF::Gather(Hero);
 	const float Now = GetWorld()->GetTimeSeconds();
 	const float U = Unit;
 	const float IconSize = 16.0f * TextScale;
 	const float Tile = Snap(IconSize + 4.0f * U);
-	const float Y = Snap(Bottom - Tile - 3.0f * U);
-	float X = 8.0f * U;
+	float RingRadius = Radius;
+	float Angle = -90.0f;
 
 	for (const FActiveStatus_AF& Status : Statuses)
 	{
+		// The place of this tile on the arc, then the step to the next one (a tile and a gap of arc length).
+		const float X = Snap(CenterX + FMath::Sin(FMath::DegreesToRadians(Angle)) * RingRadius - Tile * 0.5f);
+		const float Y = Snap(CenterY - FMath::Cos(FMath::DegreesToRadians(Angle)) * RingRadius - Tile * 0.5f);
+		Angle += FMath::RadiansToDegrees((Tile + 4.0f * U) / RingRadius);
+		if (Angle > 90.0f)
+		{
+			RingRadius += Tile + 6.0f * U;
+			Angle = -90.0f;
+		}
+
 		// Only negative effects have a buildup: one without a tier yet is still building.
 		const bool bEffectBuilding = Status.Kind == EStatusKind_AF::Debuff && Status.Tier == 0 && Status.Buildup > 0.0f;
 		const bool bEnding = Status.Duration > 0.0f && Status.TimeLeft < 2.0f;
@@ -2544,8 +2945,8 @@ void AHUD_AF::DrawStatusRow(const AHeroCharacter_AF* Hero, float Bottom)
 		const FLinearColor KindColor = Status.Kind == EStatusKind_AF::Buff ? HUDStyle_AF::Gold : Status.Kind == EStatusKind_AF::Mode ? HUDStyle_AF::Dim : Status.Color;
 		const FLinearColor Border = bEffectBuilding ? HUDStyle_AF::Shaded(KindColor, 0.5f) : (bBright ? KindColor : HUDStyle_AF::Shaded(KindColor, 0.5f));
 
-		DrawFrame(X, Y, Tile, Tile, Border, HUDStyle_AF::PanelFill);
-		DrawIcon(Status.Icon, X + 2.0f * U, Y + 2.0f * U, IconSize, bEffectBuilding ? FLinearColor(0.55f, 0.55f, 0.6f, 0.8f) : FLinearColor::White);
+		// No frame (owner, 2026-11-16): the picture with a dark outline and a shadow; the kind still shows by its notch.
+		DrawIconOutlined(Status.Icon, X + 2.0f * U, Y + 2.0f * U, IconSize, bEffectBuilding ? FLinearColor(0.55f, 0.55f, 0.6f, 0.8f) : FLinearColor::White, HUDStyle_AF::Ink);
 
 		// The kind as a shape, not only a color (GDD 21.19): a notch pointing down under a debuff, up over a buff.
 		const float MidX = Snap(X + Tile * 0.5f);
@@ -2604,7 +3005,6 @@ void AHUD_AF::DrawStatusRow(const AHeroCharacter_AF* Hero, float Bottom)
 			PendingTooltip.Body = Status.Description.ToString();
 			PendingTooltip.Anchor = FVector2D(X, Y - 2.0f * U);
 		}
-		X += Tile + 3.0f * U;
 	}
 }
 
@@ -2664,8 +3064,19 @@ void AHUD_AF::DrawAbilityBar(const AHeroCharacter_AF* Hero)
 	// Centered, but never on top of the hero block on narrow screens.
 	const float HeroBlockRight = 8.0f * U + HeroBlockWidth * U + 6.0f * U;
 	float X = Snap(FMath::Max((Canvas->ClipX - TotalWidth) * 0.5f, HeroBlockRight));
-	const float Y = Snap(Canvas->ClipY - 8.0f * U - LineHeight - 2.0f * U - SlotSize);
+	const float Y = Snap(Canvas->ClipY - 11.0f * U - LineHeight - 2.0f * U - SlotSize);
 
+	// One plinth under all the slots (the owner's sketch of 2026-11-15), and the hero's resource as a strip over it.
+	const float PlinthX = X - 5.0f * U;
+	const float PlinthY = Y - 5.0f * U;
+	const float PlinthWidth = TotalWidth + 8.0f * U;
+	const float ResourceHeight = 13.0f * U;
+	DrawFrame(PlinthX, PlinthY, PlinthWidth, Snap(Canvas->ClipY - 5.0f * U) - PlinthY, HUDStyle_AF::PanelBorder, HUDStyle_AF::PanelFill);
+	DrawResourceBar(Hero, PlinthX, PlinthY - ResourceHeight - U, PlinthWidth, ResourceHeight);
+
+	// The hero's own look of the slots and the seal (owner, 2026-11-16); each slot has a background pattern of its own.
+	const FHudTheme_AF Theme = HeroTheme_AF::Get(Hero);
+	int32 SlotIndex = 0;
 	const bool bBlocked = Hero->HasGameplayTag(GameplayTags_AF::StateStunned) || Hero->HasGameplayTag(GameplayTags_AF::StateDead) || Hero->HasGameplayTag(GameplayTags_AF::StateMantling);
 
 	// The last press of an ability key: its name over the slot when it started, the reason in red when it did not.
@@ -2773,8 +3184,11 @@ void AHUD_AF::DrawAbilityBar(const AHeroCharacter_AF* Hero)
 			Border = HUDStyle_AF::Danger;
 		}
 
-		DrawFrame(X, Y, SlotSize, SlotSize, Border, HUDStyle_AF::PanelFill);
-		if (Ability->GetHudIcon().IsNone() || !DrawIcon(Ability->GetHudIcon(), X + 3.0f * U, Y + 3.0f * U, 16.0f * U, Tint))
+		// A slot in its usual state has an edge of the hero's light tone, faint; a state of its own (active, blocked...) colors it.
+		const FLinearColor Edge = Border.Equals(HUDStyle_AF::SlotBorder) ? FLinearColor::LerpUsingHSV(Theme.Middle, Theme.Light, 0.35f) : Border;
+		DrawThemedSlot(X, Y, 22, Theme, SlotIndex * 3 + 1, Edge);
+		++SlotIndex;
+		if (!DrawThemedIcon(Ability->GetHudIcon(), X + 3.0f * U, Y + 3.0f * U, 16.0f * U, Theme, Tint))
 		{
 			DrawPixelText(Ability->GetDisplayName().ToString().Left(2), X + SlotSize * 0.5f, Y + Snap((SlotSize - 14.0f * TextScale) * 0.5f), Tint, TextScale, ETextAlign::Center);
 		}
@@ -2834,22 +3248,24 @@ void AHUD_AF::DrawAbilityBar(const AHeroCharacter_AF* Hero)
 	const float SealCenterX = X + SealRadius * U;
 	const float SealCenterY = Y + SlotSize * 0.5f;
 	const FGameplayAbilitySpec* UltimateSpec = AbilitySystem->FindAbilitySpecByInputTag(GameplayTags_AF::InputTagUltimate);
+	const FGameplayTag UltimateInput = UltimateSpec ? GameplayTags_AF::InputTagUltimate : GameplayTags_AF::InputTagZartAwakening;
+	UltimateSpec = UltimateSpec ? UltimateSpec : AbilitySystem->FindAbilitySpecByInputTag(UltimateInput);
 	const UGameplayAbility_AF* Ultimate = UltimateSpec ? Cast<UGameplayAbility_AF>(UltimateSpec->Ability) : nullptr;
 	const float MaxCharge = Hero->GetMaxUltimateCharge();
 	const float Charge = UltimateSpec && MaxCharge > 0.0f ? FMath::Clamp(Hero->GetUltimateCharge() / MaxCharge, 0.0f, 1.0f) : 0.0f;
 	const bool bAwakened = AbilitySystem->IsAwakened();
-	FLinearColor SealColor = UltimateSpec ? HUDStyle_AF::Gold : HUDStyle_AF::Shaded(HUDStyle_AF::Gold, 0.45f);
+	FLinearColor SealColor = UltimateSpec ? Theme.Bright : HUDStyle_AF::Shaded(Theme.Bright, 0.45f);
 	if (bAwakened)
 	{
 		SealColor = FLinearColor::White;
 	}
 	else if (Charge >= 1.0f)
 	{
-		SealColor = FLinearColor::LerpUsingHSV(HUDStyle_AF::Gold, FLinearColor::White, 0.35f + 0.35f * FMath::Sin(Now * 8.0f));
+		SealColor = FLinearColor::LerpUsingHSV(Theme.Bright, Theme.Light, 0.35f + 0.35f * FMath::Sin(Now * 8.0f));
 	}
 	DrawDiamond(SealCenterX, SealCenterY, SealRadius + 1, HUDStyle_AF::Ink);
 	DrawDiamond(SealCenterX, SealCenterY, SealRadius, SealColor);
-	DrawDiamond(SealCenterX, SealCenterY, SealRadius - 2, FLinearColor(0.05f, 0.04f, 0.06f, 0.92f));
+	DrawDiamond(SealCenterX, SealCenterY, SealRadius - 2, FLinearColor(Theme.Dark.R, Theme.Dark.G, Theme.Dark.B, 0.95f));
 	if (Charge > 0.0f)
 	{
 		// Charge rises from the bottom row by row.
@@ -2858,7 +3274,7 @@ void AHUD_AF::DrawAbilityBar(const AHeroCharacter_AF* Hero)
 		for (int32 Row = Inner; Row > Inner - FilledRows; --Row)
 		{
 			const int32 Half = Inner - FMath::Abs(Row);
-			DrawRect(HUDStyle_AF::Gold, Snap(SealCenterX) - Half * U, Snap(SealCenterY) + Row * U, (2 * Half + 1) * U, U);
+			DrawRect(Theme.Middle, Snap(SealCenterX) - Half * U, Snap(SealCenterY) + Row * U, (2 * Half + 1) * U, U);
 		}
 	}
 	if (!UltimateSpec)
@@ -2869,20 +3285,20 @@ void AHUD_AF::DrawAbilityBar(const AHeroCharacter_AF* Hero)
 	{
 		const FName UltimateIcon = Ultimate && !Ultimate->GetHudIcon().IsNone() ? Ultimate->GetHudIcon() : FName(TEXT("Ultimate"));
 		const FLinearColor IconTint = Charge >= 1.0f || bAwakened ? FLinearColor::White : FLinearColor(0.55f, 0.55f, 0.6f);
-		if (!DrawIcon(UltimateIcon, SealCenterX - 8.0f * U + U, SealCenterY - 8.0f * U + U, 16.0f * U, IconTint))
+		if (!DrawThemedIcon(UltimateIcon, SealCenterX - 8.0f * U + U, SealCenterY - 8.0f * U + U, 16.0f * U, Theme, IconTint))
 		{
 			DrawIcon(TEXT("Ultimate"), SealCenterX - 8.0f * U + U, SealCenterY - 8.0f * U + U, 16.0f * U, IconTint);
 		}
 	}
-	const FString UltimateKey = bPadPrompts ? ControlsReference_AF::KeyFor(Hero, GameplayTags_AF::InputTagUltimate, true) : FString(TEXT("Z"));
+	const FString UltimateKey = bPadPrompts ? ControlsReference_AF::KeyFor(Hero, UltimateInput, true) : ControlsReference_AF::KeyFor(Hero, UltimateInput, false);
 	DrawKeyGlyph(UltimateKey, SealCenterX + U * 0.5f, Y + SlotSize + 2.0f * U, UltimateSpec ? HUDStyle_AF::Gold : HUDStyle_AF::Dim);
-	PointAtSlot(Ultimate, TEXT("Z"), UltimateKey, SealCenterX - SealRadius * U, SealCenterY - SealRadius * U, (2.0f * SealRadius + 1.0f) * U);
+	PointAtSlot(Ultimate, UltimateKey, UltimateKey, SealCenterX - SealRadius * U, SealCenterY - SealRadius * U, (2.0f * SealRadius + 1.0f) * U);
 	if (PendingTooltip.bValid && Ultimate && PendingTooltip.Title == Ultimate->GetDisplayName().ToString())
 	{
 		PendingTooltip.Subtitle = FText::Format(LOCTEXT("AwakeningCharge", "Key {0} - Awakening {1}%"), FText::FromString(HudText_AF::KeyCap(UltimateKey)), FMath::FloorToInt(Charge * 100.0f)).ToString();
 	}
 
-	if (bFeedbackShown && Feedback.InputTag == GameplayTags_AF::InputTagUltimate)
+	if (bFeedbackShown && (Feedback.InputTag == GameplayTags_AF::InputTagUltimate || Feedback.InputTag == GameplayTags_AF::InputTagZartAwakening))
 	{
 		FeedbackX = SealCenterX;
 	}
@@ -2894,7 +3310,7 @@ void AHUD_AF::DrawAbilityBar(const AHeroCharacter_AF* Hero)
 		const float CenterX = FMath::Clamp(FeedbackX, HalfWidth + 4.0f * U, Canvas->ClipX - HalfWidth - 4.0f * U);
 		const float Life = FeedbackAge / AbilityFeedbackDuration;
 		DrawOpacity = Life < 0.66f ? 1.0f : FMath::Clamp((1.0f - Life) / 0.34f, 0.0f, 1.0f);
-		const float TextY = Y - 6.0f * U - LineHeight - Snap(4.0f * U * FMath::Min(Life * 3.0f, 1.0f));
+		const float TextY = Y - 22.0f * U - LineHeight - Snap(4.0f * U * FMath::Min(Life * 3.0f, 1.0f));
 		DrawPixelText(Text, Snap(CenterX), TextY, Feedback.bRefused ? HUDStyle_AF::Danger : HUDStyle_AF::Gold, TextScale, ETextAlign::Center);
 		DrawOpacity = 1.0f;
 	}
@@ -2918,8 +3334,8 @@ void AHUD_AF::DrawSoulBlock(const AHeroCharacter_AF* Hero)
 	const float ContentX = X + 22.0f * U;
 	const float ContentRight = X + Width - 4.0f * U;
 	float RowY = Y + 4.0f * U;
+	// No hero's name here either (owner, 2026-11-16: the hero's name is not shown on the HUD).
 	DrawPixelText(LOCTEXT("SoulForm", "SOUL FORM").ToString(), ContentX, RowY, HUDStyle_AF::Soul, TextScale);
-	DrawPixelText(Hero->GetDisplayName().ToString(), ContentRight, RowY, HUDStyle_AF::Dim, TextScale, ETextAlign::Right);
 
 	// Own shell: distance and how far the allies got with the restoration.
 	const ASoulShell_AF* OwnShell = nullptr;
@@ -2995,6 +3411,106 @@ void AHUD_AF::DrawAllies(const AHeroCharacter_AF* Hero)
 		DrawPixelText(Right, ContentRight, Y + 3.0f * U, bSoul ? HUDStyle_AF::Soul : HUDStyle_AF::Dim, TextScale, ETextAlign::Right);
 		DrawPixelBar(ContentX, Y + 5.0f * U + LineHeight, ContentRight - ContentX, 2.0f * U, bSoul ? 0.0f : HealthFraction, HUDStyle_AF::Health);
 		Y += Height + 3.0f * U;
+	}
+}
+
+void AHUD_AF::DrawChat()
+{
+	const APlayerController_AF* Player = Cast<APlayerController_AF>(GetOwningPlayerController());
+	if (!Player)
+	{
+		return;
+	}
+	const double Now = FPlatformTime::Seconds();
+	const bool bOpen = Player->IsChatOpen();
+	const float U = Unit;
+	const float LineHeight = 18.0f * TextScale;
+	const float Width = 150.0f * U;
+	const float X = Snap(Canvas->ClipX - Width - 6.0f * U);
+	const float TextWidth = Width - 10.0f * U;
+
+	// The rows to show, newest at the bottom: every line still alive (all remembered ones while a line is typed),
+	// wrapped to the panel, until the panel is full.
+	struct FChatRow
+	{
+		FString Text;
+		FString Author;
+		FLinearColor Color;
+		FLinearColor TextColor = FLinearColor::White;
+		float Alpha = 1.0f;
+	};
+	TArray<FChatRow> Rows;
+	const TArray<APlayerController_AF::FChatLine_AF>& Lines = Player->GetChatLines();
+	for (int32 Index = Lines.Num() - 1; Index >= 0 && Rows.Num() < MaxChatRows; --Index)
+	{
+		const APlayerController_AF::FChatLine_AF& Line = Lines[Index];
+		const float Age = Now - Line.Time;
+		if (!bOpen && Age > ChatLineLife)
+		{
+			break;
+		}
+		// A written line is "name: text"; a line about the team already begins with the player's name and a colon
+		// (ClientHearTeamEvent), and is drawn dimmer, so talk and events read apart.
+		const FString Author = (Line.bEvent ? Line.Author : Line.Author.Left(16)) + TEXT(":");
+		const TArray<FString> Wrapped = WrapPixelText(Line.bEvent ? Line.Text : Author + TEXT(" ") + Line.Text, TextWidth, TextScale);
+		for (int32 Part = Wrapped.Num() - 1; Part >= 0 && Rows.Num() < MaxChatRows; --Part)
+		{
+			FChatRow Row;
+			Row.Text = Wrapped[Part];
+			Row.Author = Part == 0 && Row.Text.StartsWith(Author) ? Author : FString();
+			Row.Color = Line.Color;
+			Row.TextColor = Line.bEvent ? HUDStyle_AF::Dim : HUDStyle_AF::Text;
+			// A line fades over its last second and a half.
+			Row.Alpha = bOpen ? 1.0f : FMath::Clamp((ChatLineLife - Age) / 1.5f, 0.0f, 1.0f);
+			Rows.Insert(Row, 0);
+		}
+	}
+	if (Rows.IsEmpty() && !bOpen)
+	{
+		return;
+	}
+
+	// The panel grows upward from a fixed bottom line, so new lines never push the typed one around.
+	const float InputHeight = bOpen ? LineHeight + 3.0f * U : 0.0f;
+	const float Height = Snap(Rows.Num() * LineHeight + InputHeight + 7.0f * U);
+	const float Bottom = Snap(Canvas->ClipY * 0.6f);
+	const float Y = Bottom - Height;
+	// No frame (owner, 2026-11-16): the lines stand over the world with their outlines; only the typed line has a rule over it.
+
+	float RowY = Y + 4.0f * U;
+	for (const FChatRow& Row : Rows)
+	{
+		DrawOpacity = Row.Alpha;
+		DrawPixelText(Row.Text, X + 5.0f * U, RowY, Row.TextColor, TextScale);
+		if (!Row.Author.IsEmpty())
+		{
+			// The writer's name in the writer's color, over the same letters.
+			DrawPixelText(Row.Author, X + 5.0f * U, RowY, Row.Color, TextScale);
+		}
+		RowY += LineHeight;
+	}
+	DrawOpacity = 1.0f;
+
+	if (bOpen)
+	{
+		// The line being typed: its end stays in view when it is longer than the panel; the caret blinks.
+		const FString Prompt = LOCTEXT("ChatSay", "SAY").ToString() + TEXT(": ");
+		const float PromptWidth = MeasurePixelText(Prompt, TextScale) + 2.0f * TextScale;
+		FString Shown = Player->GetChatDraft();
+		while (Shown.Len() > 1 && MeasurePixelText(Shown, TextScale) > TextWidth - PromptWidth - 6.0f * U)
+		{
+			Shown.RightChopInline(1);
+		}
+		const float InputY = Y + Height - LineHeight - 3.0f * U;
+		DrawRect(HUDStyle_AF::Faded(HUDStyle_AF::Gold, 0.5f), X + 4.0f * U, InputY - 2.0f * U, Width - 8.0f * U, U);
+		DrawPixelText(Prompt, X + 5.0f * U, InputY, HUDStyle_AF::Gold, TextScale);
+		DrawPixelText(Shown, X + 5.0f * U + PromptWidth, InputY, HUDStyle_AF::Text, TextScale);
+		if (FMath::Fmod(Now, 1.0) < 0.55)
+		{
+			const float CaretX = X + 5.0f * U + PromptWidth + MeasurePixelText(Shown, TextScale) + (Shown.IsEmpty() ? 0.0f : 2.0f * TextScale);
+			DrawRect(HUDStyle_AF::Text, Snap(CaretX), InputY, U, 6.0f * U);
+		}
+		DrawPixelText(LOCTEXT("ChatHint", "Enter: send   Esc: close").ToString(), X + Width - 2.0f * U, Bottom + 3.0f * U, HUDStyle_AF::Dim, TextScale, ETextAlign::Right);
 	}
 }
 
@@ -3406,7 +3922,7 @@ void AHUD_AF::DrawHeroCard(const AHeroCharacter_AF* Hero)
 	}
 }
 
-void AHUD_AF::DrawPortalCard(const AHeroCharacter_AF* Hero)
+FBox2D AHUD_AF::DrawPortalCard(const AHeroCharacter_AF* Hero)
 {
 	const AAbyssPortal_AF* Nearest = nullptr;
 	float NearestDistance = TNumericLimits<float>::Max();
@@ -3434,7 +3950,7 @@ void AHUD_AF::DrawPortalCard(const AHeroCharacter_AF* Hero)
 	}
 	if (!Nearest)
 	{
-		return;
+		return FBox2D(ForceInit);
 	}
 
 	const FPortalSpec_AF& Spec = Nearest->GetSpec();
@@ -3479,7 +3995,7 @@ void AHUD_AF::DrawPortalCard(const AHeroCharacter_AF* Hero)
 		// GDD 23.14: the attempt goes on from its last confirmed moment, and the card names the price of leaving it.
 		Lines.Emplace(FText::Format(LOCTEXT("CardDimension", "Dimension: {0}"), AbyssGenerator_AF::GetDimensionName(Spec.Dimension)).ToString(), HUDStyle_AF::Text);
 		Lines.Emplace(FText::Format(LOCTEXT("CardDepth", "Depth: {0}"), Spec.Depth).ToString(), HUDStyle_AF::Text);
-		Lines.Emplace(LOCTEXT("AJumpFromTheEdgeGivesItUpAQuarterIsKept", "A jump from the Edge gives it up: a quarter is kept").ToString(), HUDStyle_AF::Danger);
+		Lines.Emplace(LOCTEXT("AJumpFromTheEdgeGivesItUpAQuarterIsKept", "Opening the Well gives it up: a quarter is kept").ToString(), HUDStyle_AF::Danger);
 	}
 	else
 	{
@@ -3541,6 +4057,7 @@ void AHUD_AF::DrawPortalCard(const AHeroCharacter_AF* Hero)
 	{
 		DrawShardBar(X + 4.0f * U, LineY + 2.0f * U, Width - 8.0f * U, 4.0f * U, Nearest->GetCharge(), HUDStyle_AF::Soul, 0.0f);
 	}
+	return FBox2D(FVector2D(X, Y), FVector2D(X + Width, Y + Height));
 }
 
 void AHUD_AF::DrawGoalPanel()
@@ -3606,13 +4123,14 @@ void AHUD_AF::DrawGoalPanel()
 	// Tempo reads as clarity, Instability as damage (GDD 9.9): two bars; the rest is under Alt.
 	const float ScaleY = Y + 5.0f * U + LineHeight * (3.0f + EffectRows);
 	const float ScaleWidth = Snap((Width - 11.0f * U) * 0.5f);
+	const URouteData_AF* RouteData = GameData_AF::GetRoute();
 	const ETempoLevel_AF TempoLevel = Route_AF::GetTempoLevel(Goal->GetTempo());
 	const EInstabilityLevel_AF Level = Route_AF::GetInstabilityLevel(Goal->GetInstability());
-	DrawRouteScale(TEXT("Tempo"), X + 4.0f * U, ScaleY, ScaleWidth, Goal->GetTempo() / (float)Route_AF::MaxTempo, HUDStyle_AF::Soul,
-		FText::Format(LOCTEXT("TempoTitle", "Tempo: {0}"), Route_AF::GetTempoName(TempoLevel)).ToString(), FText::Format(LOCTEXT("ScaleOf", "{0} of {1}"), Goal->GetTempo(), Route_AF::MaxTempo).ToString(),
+	DrawRouteScale(TEXT("Tempo"), X + 4.0f * U, ScaleY, ScaleWidth, Goal->GetTempo() / (float)RouteData->MaxTempo, HUDStyle_AF::Soul,
+		FText::Format(LOCTEXT("TempoTitle", "Tempo: {0}"), Route_AF::GetTempoName(TempoLevel)).ToString(), FText::Format(LOCTEXT("ScaleOf", "{0} of {1}"), Goal->GetTempo(), RouteData->MaxTempo).ToString(),
 		Route_AF::GetTempoEffect(TempoLevel).ToString());
-	DrawRouteScale(TEXT("Instability"), X + 7.0f * U + ScaleWidth, ScaleY, ScaleWidth, Goal->GetInstability() / Route_AF::MaxInstability, HUDStyle_AF::Danger,
-		FText::Format(LOCTEXT("InstabilityTitle", "Instability: {0}"), Route_AF::GetInstabilityName(Level)).ToString(), FText::Format(LOCTEXT("ScaleOf", "{0} of {1}"), FMath::FloorToInt(Goal->GetInstability()), FMath::RoundToInt(Route_AF::MaxInstability)).ToString(),
+	DrawRouteScale(TEXT("Instability"), X + 7.0f * U + ScaleWidth, ScaleY, ScaleWidth, Goal->GetInstability() / RouteData->MaxInstability, HUDStyle_AF::Danger,
+		FText::Format(LOCTEXT("InstabilityTitle", "Instability: {0}"), Route_AF::GetInstabilityName(Level)).ToString(), FText::Format(LOCTEXT("ScaleOf", "{0} of {1}"), FMath::FloorToInt(Goal->GetInstability()), FMath::RoundToInt(RouteData->MaxInstability)).ToString(),
 		Route_AF::GetInstabilityEffect(Level).ToString());
 
 	if (const AHeroCharacter_AF* Hero = Cast<AHeroCharacter_AF>(Pawn))
@@ -3994,7 +4512,7 @@ void AHUD_AF::DrawDistortionSlices(int32 Tier)
 	}
 }
 
-void AHUD_AF::DrawCenterMessage()
+void AHUD_AF::DrawCenterMessage(const FBox2D& PortalCard)
 {
 	const APlayerController_AF* PlayerController = Cast<APlayerController_AF>(GetOwningPlayerController());
 	if (!PlayerController || !GetWorld() || GetWorld()->GetTimeSeconds() > PlayerController->GetCenterMessageEndTime())
@@ -4002,9 +4520,34 @@ void AHUD_AF::DrawCenterMessage()
 		return;
 	}
 
+	const FString Message = PlayerController->GetCenterMessage().ToString();
+	const int32 Scale = FMath::Max(1, Unit - 1);
+	const float X = Canvas->ClipX * 0.5f;
+	float Y = Canvas->ClipY * 0.38f;
+	if (PortalCard.bIsValid)
+	{
+		// Include the outline so every row of the portal card stays clear.
+		float Width = MeasurePixelText(Message, Scale);
+		float Above = (HUDStyle_AF::CapTop + 1.0f) * Scale;
+		float Below = (HUDStyle_AF::CellHeight - HUDStyle_AF::CapTop + 2.0f) * Scale;
+		if (!FontTexture || Glyphs.IsEmpty())
+		{
+			GetTextSize(Message, Width, Below, GEngine->GetSmallFont(), Scale);
+			Above = 0.0f;
+		}
+		const float HalfWidth = Width * 0.5f + Scale;
+		const FBox2D MessageBounds(FVector2D(X - HalfWidth, Y - Above), FVector2D(X + HalfWidth, Y + Below));
+		if (PortalCard.Intersect(MessageBounds))
+		{
+			const float Gap = 2.0f * Unit;
+			const float UnderCard = PortalCard.Max.Y + Gap + Above;
+			Y = UnderCard + Below <= Canvas->ClipY ? UnderCard : PortalCard.Min.Y - Gap - Below;
+		}
+	}
+
 	// Fades out during its last half second.
 	DrawOpacity = FMath::Clamp((PlayerController->GetCenterMessageEndTime() - GetWorld()->GetTimeSeconds()) / 0.5f, 0.0f, 1.0f);
-	DrawPixelText(PlayerController->GetCenterMessage().ToString(), Canvas->ClipX * 0.5f, Canvas->ClipY * 0.38f, HUDStyle_AF::Text, FMath::Max(1, Unit - 1), ETextAlign::Center);
+	DrawPixelText(Message, X, Y, HUDStyle_AF::Text, Scale, ETextAlign::Center);
 	DrawOpacity = 1.0f;
 }
 

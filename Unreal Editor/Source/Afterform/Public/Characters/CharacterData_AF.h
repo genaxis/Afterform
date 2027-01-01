@@ -367,6 +367,95 @@ struct AFTERFORM_API FBossPhase_AF
 	float ShardChargeTime = 6.0f;
 };
 
+/** How the rim around a hero's heart in the HUD looks (owner, 2026-11-16: every hero has an interface of its own theme). */
+UENUM(BlueprintType)
+enum class EHudRim_AF : uint8
+{
+	/** A plain band. */
+	Plain,
+
+	/** Links of a chain, every second one dark. */
+	Chain,
+
+	/** A band with small branches of coral. */
+	Coral,
+
+	/** Segments with notches and bolts. */
+	Machine,
+
+	/** Tongues of flame along the band. */
+	Flame,
+
+	/** Round studs, like a gilded or sealed rim. */
+	Studs,
+
+	/** Stitches across the band, like a scar sewn up. */
+	Stitches
+};
+
+/**
+ * The hero's own look of the HUD (owner, 2026-11-16): the hero block, the resource strip and the ability slots are drawn
+ * in these five tones and with this rim; everything else of the HUD is the common interface. Five tones from light to
+ * dark, stored as linear colors like every color of the HUD (the editor's color picker shows them as the screen does;
+ * Utilities/CreateTestContent.py turns its table of screen tones into linear ones).
+ */
+USTRUCT(BlueprintType)
+struct FHudTheme_AF
+{
+	GENERATED_BODY()
+
+	/** False until the theme is filled in: the HUD then builds one from the color of the health emblem. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|HUD")
+	bool bThemed = false;
+
+	/** The lightest tone: the pictures of the abilities, the light edge of the arc of health. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|HUD")
+	FLinearColor Light = FLinearColor(0.95f, 0.9f, 0.78f);
+
+	/** The bright tone: the health that is left, the names, the Awakening. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|HUD")
+	FLinearColor Bright = FLinearColor(0.85f, 0.25f, 0.2f);
+
+	/** The middle tone: the lit half of the slots' backgrounds, the rim. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|HUD")
+	FLinearColor Middle = FLinearColor(0.55f, 0.15f, 0.14f);
+
+	/** The deep tone: the lost health, the dark half of the slots' backgrounds. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|HUD")
+	FLinearColor Deep = FLinearColor(0.3f, 0.08f, 0.08f);
+
+	/** The darkest tone: the outlines of the pictures, the backing of the resource strip. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|HUD")
+	FLinearColor Dark = FLinearColor(0.1f, 0.04f, 0.05f);
+
+	/** How the rim around the heart looks. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|HUD")
+	EHudRim_AF Rim = EHudRim_AF::Plain;
+};
+
+/** The emblem and health arc in one hero's HUD (GDD 21.3). */
+USTRUCT(BlueprintType)
+struct FHealthEmblem_AF
+{
+	GENERATED_BODY()
+
+	/** Icon name (T_Icon_<Icon>). An empty or missing icon uses the standard heart icon. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|HUD")
+	FName Icon;
+
+	/** Localized title of the emblem's tooltip. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|HUD")
+	FText Title;
+
+	/** Tooltip title color, also used to build the HUD palette when the hero has no theme. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|HUD")
+	FLinearColor Color = FLinearColor(0.78f, 0.08f, 0.1f);
+
+	/** The border between filled and empty health is straight instead of slanted. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|HUD")
+	bool bStraight = false;
+};
+
 /** What crowns a hero's Return Tree. */
 UENUM(BlueprintType)
 enum class ETreeCrown_AF : uint8
@@ -482,6 +571,14 @@ public:
 	/** The look of the hero's Return Tree at the Obelisk. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Afterform|Hero")
 	FTreeLook_AF TreeLook;
+
+	/** The hero's own look of the HUD: the tones and the rim of the hero block, the resource strip and the ability slots. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Afterform|Hero")
+	FHudTheme_AF HudTheme;
+
+	/** Icon, tooltip and health arc cut of this hero. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Afterform|Hero")
+	FHealthEmblem_AF HealthEmblem;
 
 	/** Starting attributes. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Afterform|Hero")

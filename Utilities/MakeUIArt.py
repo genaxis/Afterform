@@ -1,7 +1,8 @@
 """Builds the pixel-art HUD textures (run with: python -I Utilities/MakeUIArt.py).
 
-1. Font: turns the Omegapixel glyph sheet (Assets/Source/Aseprite/Fonts) into a white-on-transparent atlas and
-   writes the glyph table Source/Afterform/Private/UI/PixelFontGlyphs_AF.inl (cell and width of every letter).
+1. Font: GLYPH:STATE Micro (Assets/Source/Fonts/GlyphstateMicro, its BMFont files) plus the Russian letters of
+   Utilities/PixelFontCyrillic.py become a white-on-transparent atlas and the glyph table
+   Source/Afterform/Private/UI/PixelFontGlyphs_AF.inl (cell and width of every letter).
 2. Icons: draws the 16x16 ability and status icons below (shapes + automatic dark outline).
 
 Output PNGs go to Assets/Export/Aseprite/UI_HUD; Utilities/ImportUIArt.py brings them into /Game/Afterform/UI.
@@ -17,81 +18,16 @@ from PngFile import read_png, write_png  # noqa: E402
 import ProjectPaths  # noqa: E402
 PROJECT = ProjectPaths.PROJECT
 ASSET = ProjectPaths.ASSETS
-FONT_SHEET = os.path.join(ASSET, r"Source\Aseprite\Fonts\Omegapixel\Regular\Face_Omegapixel_Regular.png")
-FONT_GLYPHS = [
-    "АаБбВвГгДдЕеЁёЖжЗзИи",
-    "ЙйКкЛлМмНнОоПпРрСсТт",
-    "УуФфХхЦцЧчШшЩщЪъЬьЫы",
-    "ЭэЮюЯяAaBbCcDdEeFfGg",
-    "HhIiJjKkLlMmNnOoPpQq",
-    "RrSsTtUuVvWwXxYyZz01",
-    "23456789?!@#$&.,;:'\"",
-    "`~(){}[]<>№^*_-+=/\\|",
-    "%",
-]
-CELL_WIDTH = 14
-CELL_HEIGHT = 24
-
-# Afterform edit of the font: letters redrawn in the font's own style (2-pixel strokes, one-pixel rounded corners) where
-# the original read oddly in the game. Each entry: the first row it starts at (5 = top of capitals, 8 = top of small
-# letters) and its rows, "#" = lit. The rest of the cell is cleared.
-GLYPH_OVERRIDES = {
-    # "б" was the same shape as the digit 6: now its top stroke runs to the right and hooks down.
-    "б": (5, [
-        "..######",
-        ".#######",
-        "##....##",
-        "##......",
-        "##......",
-        "#######.",
-        "########",
-        "##....##",
-        "##....##",
-        "##....##",
-        "##....##",
-        "##....##",
-        "########",
-        ".######.",
-    ]),
-    # "ф" was a lollipop (the oval on top of a short stick): now the stem crosses the oval and goes above and below.
-    "ф": (5, [
-        "....##....",
-        "....##....",
-        "....##....",
-        ".########.",
-        "##########",
-        "##..##..##",
-        "##..##..##",
-        "##..##..##",
-        "##..##..##",
-        "##..##..##",
-        "##..##..##",
-        "##..##..##",
-        "##########",
-        ".########.",
-        "....##....",
-        "....##....",
-        "....##....",
-        "....##....",
-    ]),
-    # "Ф": the stem now goes through the whole oval, from the top to the baseline.
-    "Ф": (5, [
-        "....##....",
-        ".########.",
-        "##########",
-        "##..##..##",
-        "##..##..##",
-        "##..##..##",
-        "##..##..##",
-        "##..##..##",
-        "##########",
-        ".########.",
-        "....##....",
-        "....##....",
-        "....##....",
-        "....##....",
-    ]),
-}
+FONT_FOLDER = os.path.join(ASSET, r"Source\Fonts\GlyphstateMicro\bmfont")
+FONT_TABLE = os.path.join(FONT_FOLDER, "glyphstate_micro.fnt")
+FONT_SHEET = os.path.join(FONT_FOLDER, "glyphstate_micro.png")
+# The line of the font is 11 rows tall and its widest letter 9 columns; the game's atlas holds every letter twice as
+# large (one font pixel = one pixel of the interface = two screen pixels at the smallest text size).
+LINE_ROWS = 11
+FONT_ZOOM = 2
+CELL_WIDTH = 9 * FONT_ZOOM
+CELL_HEIGHT = LINE_ROWS * FONT_ZOOM
+ATLAS_COLUMNS = 32
 OUTPUT = os.path.join(ASSET, r"Export\Aseprite\UI_HUD")
 GLYPH_TABLE = os.path.join(PROJECT, r"Source\Afterform\Private\UI\PixelFontGlyphs_AF.inl")
 
@@ -1753,50 +1689,137 @@ ICONS = {
 }
 
 
-def make_font():
-    """Writes the font atlas PNG and the C++ glyph table."""
+def read_font():
+    """The letters of GLYPH:STATE Micro: character -> rows of the 11-row line ("#" = lit), as wide as its advance less the gap."""
+    import re
     width, height, pixels = read_png(FONT_SHEET)
-    atlas = [[(255, 255, 255, 255) if p[3] > 128 and p[0] > 128 else (255, 255, 255, 0) for p in row] for row in pixels]
-    # The grid lines between cells are gray in the sheet: clear them.
-    for y in range(height):
-        for x in range(width):
-            if x % (CELL_WIDTH + 1) == 0 or y % (CELL_HEIGHT + 1) == 0:
-                atlas[y][x] = (255, 255, 255, 0)
+    letters = {}
+    with open(FONT_TABLE, encoding="utf-8") as handle:
+        for line in handle:
+            if not line.startswith("char "):
+                continue
+            entry = {key: int(value) for key, value in re.findall(r"(\w+)=(-?\d+)", line)}
+            code = entry["id"]
+            # The game's text is 16-bit: the emoji copies of the game symbols are left out (their private-use twins stay).
+            if code > 0xFFFF or code == 32:
+                continue
+            lit = []
+            for y in range(entry["height"]):
+                for x in range(entry["width"]):
+                    if pixels[entry["y"] + y][entry["x"] + x][3] > 128:
+                        lit.append((x + entry["xoffset"], y + entry["yoffset"]))
+            if not lit:
+                continue
+            shift = -min(0, min(x for x, _ in lit))
+            columns = max(entry["xadvance"] - 1, max(x for x, _ in lit) + 1 + shift)
+            rows = [["."] * columns for _ in range(LINE_ROWS)]
+            for x, y in lit:
+                if 0 <= y < LINE_ROWS:
+                    rows[y][x + shift] = "#"
+            letters[chr(code)] = ["".join(row) for row in rows]
+    return letters
 
-    # The Afterform edit: redrawn letters replace the original cells.
-    for letter, (top, rows) in GLYPH_OVERRIDES.items():
-        row_index = next(index for index, row in enumerate(FONT_GLYPHS) if letter in row)
-        x0 = 1 + FONT_GLYPHS[row_index].index(letter) * (CELL_WIDTH + 1)
-        y0 = 1 + row_index * (CELL_HEIGHT + 1)
-        for y in range(CELL_HEIGHT):
-            for x in range(CELL_WIDTH):
-                inside = top <= y < top + len(rows) and x < len(rows[y - top])
-                lit = inside and rows[y - top][x] == "#"
-                atlas[y0 + y][x0 + x] = (255, 255, 255, 255 if lit else 0)
-    write_png(os.path.join(OUTPUT, "T_PixelFont.png"), width, height, atlas)
 
+def make_font():
+    """Builds the font atlas T_PixelFont (GLYPH:STATE Micro plus the Russian letters) and the glyph table for the HUD."""
+    from PixelFontCyrillic import GLYPHS, TWINS
+    letters = read_font()
+    for letter, twin in TWINS.items():
+        letters[letter] = letters[twin]
+    for letter, (top, drawing) in GLYPHS.items():
+        columns = max(len(row) for row in drawing)
+        rows = ["." * columns for _ in range(LINE_ROWS)]
+        for index, row in enumerate(drawing):
+            rows[top + index] = row.ljust(columns, ".")
+        letters[letter] = rows
+
+    order = sorted(letters)
+    row_count = (len(order) + ATLAS_COLUMNS - 1) // ATLAS_COLUMNS
+    width = 1 + ATLAS_COLUMNS * (CELL_WIDTH + 1)
+    height = 1 + row_count * (CELL_HEIGHT + 1)
+    atlas = [[(255, 255, 255, 0)] * width for _ in range(height)]
     lines = [
-        "// Generated by Utilities/MakeUIArt.py from the Omegapixel glyph sheet. Do not edit by hand.",
-        "// Each entry: character, cell column, cell row, first lit column inside the cell, lit width.",
-        f"// Atlas {width}x{height}, cells {CELL_WIDTH}x{CELL_HEIGHT} with a 1 px grid.",
+        "// Generated by Utilities/MakeUIArt.py from GLYPH:STATE Micro and Utilities/PixelFontCyrillic.py. Do not edit by hand.",
+        "// Each entry: character, cell column, cell row, first column of the letter inside the cell, width of the letter.",
+        f"// Atlas {width}x{height}, cells {CELL_WIDTH}x{CELL_HEIGHT} with a 1 px grid; one font pixel is {FONT_ZOOM} texels.",
     ]
-    for row_index, row in enumerate(FONT_GLYPHS):
-        for column, letter in enumerate(row):
-            x0 = 1 + column * (CELL_WIDTH + 1)
-            y0 = 1 + row_index * (CELL_HEIGHT + 1)
-            lit = [x for x in range(CELL_WIDTH) if any(atlas[y0 + y][x0 + x][3] for y in range(CELL_HEIGHT))]
-            left = lit[0] if lit else 0
-            span = (lit[-1] - lit[0] + 1) if lit else 0
-            lines.append(f"{{ {ord(letter)}, {column}, {row_index}, {left}, {span} }},")
+    for index, letter in enumerate(order):
+        column, row_index = index % ATLAS_COLUMNS, index // ATLAS_COLUMNS
+        x0 = 1 + column * (CELL_WIDTH + 1)
+        y0 = 1 + row_index * (CELL_HEIGHT + 1)
+        rows = letters[letter]
+        for y, row in enumerate(rows):
+            for x, mark in enumerate(row):
+                if mark == "#":
+                    for zy in range(FONT_ZOOM):
+                        for zx in range(FONT_ZOOM):
+                            atlas[y0 + y * FONT_ZOOM + zy][x0 + x * FONT_ZOOM + zx] = (255, 255, 255, 255)
+        lines.append(f"{{ {ord(letter)}, {column}, {row_index}, 0, {len(rows[0]) * FONT_ZOOM} }},")
+    write_png(os.path.join(OUTPUT, "T_PixelFont.png"), width, height, atlas)
     with open(GLYPH_TABLE, "w", encoding="utf-8", newline="\n") as handle:
         handle.write("\n".join(lines) + "\n")
+    make_font_preview(letters)
+
+
+def make_font_preview(letters):
+    """A sheet of sample lines in both languages (Saved/UIFontPreview.png, 4x) to look the letters over."""
+    samples = [
+        "AFTERFORM 0123456789 The quick brown fox jumps over the lazy dog.",
+        "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ",
+        "абвгдеёжзийклмнопрстуфхцчшщъыьэюя",
+        "Съешь же ещё этих мягких французских булок, да выпей чаю.",
+        "Здоровье 420/500  Стойкость  Цель измерения: Надсмотрщик Кузни",
+        "Игрок 2  Игрок 3  ЧАТ  Способности  Ресурс  Бафы и дебафы",
+        "ПОРТАЛ НЕСТАБИЛЕН. Не хватает Эфира души. Союзник слишком далеко!",
+    ]
+    zoom = 4
+    width = 2 + max(sum(len(letters.get(c, ["..."])[0]) + 1 if c != " " else 3 for c in line) for line in samples)
+    height = 2 + len(samples) * (LINE_ROWS + 2)
+    sheet = [[(18, 16, 24, 255)] * (width * zoom) for _ in range(height * zoom)]
+    for index, line in enumerate(samples):
+        x = 2
+        for character in line:
+            if character == " ":
+                x += 3
+                continue
+            rows = letters.get(character, letters["?"])
+            for y, row in enumerate(rows):
+                for column, mark in enumerate(row):
+                    if mark == "#":
+                        for zy in range(zoom):
+                            for zx in range(zoom):
+                                sheet[(1 + index * (LINE_ROWS + 2) + y) * zoom + zy][(x + column) * zoom + zx] = (236, 226, 200, 255)
+            x += len(rows[0]) + 1
+    write_png(os.path.join(PROJECT, r"Saved\UIFontPreview.png"), width * zoom, height * zoom, sheet)
+
+
+def gray_icon(icon):
+    """
+    The icon as a two-tone picture for the hero-themed ability slots (owner, 2026-11-16): light parts white, dark parts
+    a middle gray, no outline. The HUD tints it with the hero's lightest tone and draws the outline itself in the
+    hero's darkest one, so one texture serves every hero's colors.
+    """
+    rows = []
+    for row in icon.pixels:
+        out = []
+        for mark in row:
+            if not mark or mark == "k":
+                out.append((0, 0, 0, 0))
+                continue
+            r, g, b, _ = PALETTE[mark]
+            light = (r * 0.3 + g * 0.59 + b * 0.11) / 255.0
+            value = 255 if light > 0.42 else 168
+            out.append((value, value, value, 255))
+        rows.append(out)
+    return rows
 
 
 def make_icons():
-    """Writes every icon PNG."""
+    """Writes every icon PNG (and its two-tone gray twin T_Icon_<Name>_Gray)."""
     for name, builder in ICONS.items():
         icon = builder()
         write_png(os.path.join(OUTPUT, f"T_Icon_{name}.png"), icon.size, icon.size, icon.outlined())
+        write_png(os.path.join(OUTPUT, f"T_Icon_{name}_Gray.png"), icon.size, icon.size, gray_icon(icon))
 
     # The health heart is the user's own sprite (Aseprite/Heart.png), copied as is.
     width, height, heart = read_png(os.path.join(ASSET, r"Source\Aseprite\Heart.png"))

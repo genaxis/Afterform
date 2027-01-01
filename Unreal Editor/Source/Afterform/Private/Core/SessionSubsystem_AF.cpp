@@ -380,7 +380,11 @@ void USessionSubsystem_AF::StopFollowing()
 void USessionSubsystem_AF::OnNetworkFailure(UWorld* World, UNetDriver* NetDriver, ENetworkFailure::Type Failure, const FString& Error)
 {
 	// A refused connection has no world of its own yet, so no world is as good as this game's world.
-	if ((World && World->GetGameInstance() != GetGameInstance()) || Failure != ENetworkFailure::PendingConnectionFailure)
+	// The host can refuse in several ways: its relay turns the guest away (PendingConnectionFailure), the host itself answers
+	// "not now" (FailureReceived), or nothing answers in time. While the guest follows its host, each of them means "try again".
+	const bool bRefused = Failure == ENetworkFailure::PendingConnectionFailure || Failure == ENetworkFailure::FailureReceived
+		|| Failure == ENetworkFailure::ConnectionTimeout || Failure == ENetworkFailure::ConnectionLost;
+	if ((World && World->GetGameInstance() != GetGameInstance()) || !bRefused)
 	{
 		return;
 	}
@@ -390,6 +394,7 @@ void USessionSubsystem_AF::OnNetworkFailure(UWorld* World, UNetDriver* NetDriver
 		return;
 	}
 	// The engine now opens the hub of this machine; the next try goes out from there.
+	++Refusals;
 	UE_LOG(LogAfterform, Display, TEXT("The host was not ready (%s): try %d of %d in %.1f s"), *Error, FollowTries + 1, FollowMaxTries, FollowDelay);
 	GetGameInstance()->GetTimerManager().SetTimer(FollowTimer, this, &USessionSubsystem_AF::FollowHost, FollowDelay, false);
 }
@@ -436,8 +441,16 @@ void USessionSubsystem_AF::TravelTo(const FString& Address, bool bLocal)
 	}
 }
 
+bool USessionSubsystem_AF::NoteTeamMember(const FString& PlayerKey)
+{
+	bool bKnown = false;
+	TeamKeys.Add(PlayerKey, &bKnown);
+	return !bKnown;
+}
+
 void USessionSubsystem_AF::EndSession()
 {
+	TeamKeys.Reset();
 	bAnnounceAfterLoad = false;
 	StopFollowing();
 	IOnlineSessionPtr Sessions = SessionKeys_AF::GetSessions(GetGameInstance());

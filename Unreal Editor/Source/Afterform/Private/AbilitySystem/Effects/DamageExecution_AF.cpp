@@ -1,5 +1,8 @@
 #include "AbilitySystem/Effects/DamageExecution_AF.h"
 
+#include "Data/ArtifactData_AF.h"
+#include "Data/EconomyData_AF.h"
+#include "Data/GameData_AF.h"
 #include "Characters/HeroCharacter_AF.h"
 #include "AbilitySystemComponent.h"
 #include "AbilitySystem/Attributes/CombatSet_AF.h"
@@ -294,13 +297,13 @@ void UDamageExecution_AF::Execute_Implementation(const FGameplayEffectCustomExec
 		const AActor* StruckActor = TargetAbilitySystem->GetAvatarActor();
 		if (AttackerPlayer->HasArtifact(EArtifact_AF::TornCrown) && Artifacts_AF::IsElite(Cast<AEnemyCharacter_AF>(StruckActor)))
 		{
-			FinalDamage *= Artifacts_AF::TornCrownDamage;
+			FinalDamage *= GameData_AF::GetArtifacts()->TornCrownDamage;
 		}
 		const bool bMarked = TargetAbilitySystem->HasMatchingGameplayTag(GameplayTags_AF::StateMarked) || TargetAbilitySystem->HasMatchingGameplayTag(GameplayTags_AF::StateCommandTarget)
 			|| TargetAbilitySystem->HasMatchingGameplayTag(GameplayTags_AF::StateToriaMark);
 		if (bMarked && AttackerPlayer->TakeSealStrike(StruckActor))
 		{
-			FinalPostureDamage *= Artifacts_AF::SealPostureDamage;
+			FinalPostureDamage *= GameData_AF::GetArtifacts()->SealPostureDamage;
 		}
 	}
 

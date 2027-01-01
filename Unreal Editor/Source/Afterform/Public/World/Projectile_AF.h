@@ -59,6 +59,22 @@ struct AFTERFORM_API FProjectileSettings_AF
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Projectile", meta = (ClampMin = "0"))
 	float MarkSeconds = 0.0f;
 
+	/** Personal resource the shooter gains on every successful hit (0 = none). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Projectile", meta = (ClampMin = "0"))
+	float ResourceOnHit = 0.0f;
+
+	/** Damage returned as health when this projectile reaches its shooter (0 = it disappears normally). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Projectile", meta = (ClampMin = "0"))
+	float ReturnHealingPerDamage = 0.0f;
+
+	/** Seconds spent seeking before a returning projectile turns back (0 = it does not return). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Projectile", meta = (ClampMin = "0"))
+	float ReturnAfterSeconds = 0.0f;
+
+	/** Speed multiplier while returning to the shooter. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Projectile", meta = (ClampMin = "1"))
+	float ReturnSpeedScale = 1.5f;
+
 	/** Color of the visual. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterform|Projectile")
 	FLinearColor Color = FLinearColor(1.0f, 0.35f, 0.05f);
@@ -111,6 +127,7 @@ public:
 
 protected:
 	virtual void BeginPlay() override;
+	virtual void Tick(float DeltaSeconds) override;
 
 	/** Server: the glitch - the shot turns once (Glitch Archer). */
 	void Glitch();
@@ -150,6 +167,21 @@ protected:
 
 	/** Characters already hit, so a piercing projectile never hits the same one twice (server). */
 	TArray<TWeakObjectPtr<AActor>> HitActors;
+
+	/** Server: switches a small anomaly to its return flight. */
+	void BeginReturn();
+
+	/** Server: heals the shooter after the anomaly reaches them. */
+	void FinishReturn();
+
+	/** True after a small anomaly stops seeking and flies back. */
+	bool bReturning = false;
+
+	/** Damage dealt before returning, used for the proportional healing. */
+	float DamageDealt = 0.0f;
+
+	/** Timer that makes a returning projectile turn back after its target dies or remains out of reach. */
+	FTimerHandle ReturnTimer;
 
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 };

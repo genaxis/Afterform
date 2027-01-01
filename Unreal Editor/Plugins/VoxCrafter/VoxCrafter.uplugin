@@ -1,0 +1,23 @@
+{
+	"FileVersion": 3,
+	"Version": 8,
+	"VersionName": "0.6.0",
+	"FriendlyName": "VoxCrafter",
+	"Description": "Standalone voxel asset editor with selection tools, layers, MagicaVoxel and JSON interchange, static and skeletal mesh baking.",
+	"Category": "Editor",
+	"CreatedBy": "",
+	"CreatedByURL": "",
+	"DocsURL": "",
+	"MarketplaceURL": "",
+	"SupportURL": "",
+	"EngineVersion": "5.9.0",
+	"CanContainContent": false,
+	"Installed": true,
+	"Modules": [
+		{
+			"Name": "VoxCrafter",
+			"Type": "Editor",
+			"LoadingPhase": "Default"
+		}
+	]
+}

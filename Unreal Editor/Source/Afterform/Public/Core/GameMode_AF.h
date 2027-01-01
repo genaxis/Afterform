@@ -4,6 +4,8 @@
 #include "GameFramework/GameModeBase.h"
 #include "GameMode_AF.generated.h"
 
+enum class ETeamEvent_AF : uint8;
+
 class AHeroCharacter_AF;
 class ASoulShell_AF;
 
@@ -54,11 +56,23 @@ public:
 	/** The team enters the Heart of the Rift (GDD 26.4): an attempt of its own. */
 	void BeginFinale();
 
+	/**
+	 * A guest asks to come in. The test tool Afterform.Net.RejectLogins turns the next guests away here, the way a host that
+	 * is still loading its map does over Steam: it proves that a guest follows its host through refusals.
+	 */
+	virtual void PreLogin(const FString& Options, const FString& Address, const FUniqueNetIdRepl& UniqueId, FString& ErrorMessage) override;
+
 	/** A player left: everyone is told the thread to them is severed (GDD 22.14); a player who comes back is greeted. */
 	virtual void Logout(AController* Exiting) override;
 
 	/** Sends a center-screen message to every player. */
 	void BroadcastMessage(const FText& Message, float Duration) const;
+
+	/**
+	 * Tells every player's team chat what happened to a player (Who); Other is the second player of the event, if any
+	 * (owner, 2026-11-16: the chat also carries the team's events). Nothing is said while the team is leaving the map.
+	 */
+	void TellTeam(ETeamEvent_AF Event, const APlayerState* Who, const APlayerState* Other = nullptr) const;
 
 	/** A player who chose a hero earlier spawns as that hero, on any map. */
 	virtual UClass* GetDefaultPawnClassForController_Implementation(AController* InController) override;

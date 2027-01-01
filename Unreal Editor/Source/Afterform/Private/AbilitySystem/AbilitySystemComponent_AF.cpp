@@ -174,8 +174,8 @@ namespace AbilityFeedbackRules_AF
 	/** Keys whose presses the HUD answers (the attack buttons are pressed too often to talk about each press). */
 	static FGameplayTag FindFeedbackInput(const FGameplayAbilitySpec& Spec)
 	{
-		const FGameplayTag Keys[] = { GameplayTags_AF::InputTagAbilityOne, GameplayTags_AF::InputTagAbilityTwo, GameplayTags_AF::InputTagAbilityThree,
-			GameplayTags_AF::InputTagSpecial, GameplayTags_AF::InputTagUltimate };
+		static const FGameplayTag Keys[] = { GameplayTags_AF::InputTagAbilityOne, GameplayTags_AF::InputTagAbilityTwo, GameplayTags_AF::InputTagAbilityThree,
+			GameplayTags_AF::InputTagSpecial, GameplayTags_AF::InputTagUltimate, GameplayTags_AF::InputTagZartAwakening };
 		for (const FGameplayTag& Tag : Keys)
 		{
 			if (Spec.GetDynamicSpecSourceTags().HasTagExact(Tag))
@@ -196,7 +196,9 @@ FText UAbilitySystemComponent_AF::FindRefusalReason(const FGameplayAbilitySpec& 
 		return FText::GetEmpty();
 	}
 	// In-world reasons (GDD 21.26), the most useful first.
-	if (Spec.GetDynamicSpecSourceTags().HasTagExact(GameplayTags_AF::InputTagUltimate) && Hero->GetMaxUltimateCharge() > 0.0f
+	const bool bAwakeningInput = Spec.GetDynamicSpecSourceTags().HasTagExact(GameplayTags_AF::InputTagUltimate)
+		|| Spec.GetDynamicSpecSourceTags().HasTagExact(GameplayTags_AF::InputTagZartAwakening);
+	if (bAwakeningInput && Hero->GetMaxUltimateCharge() > 0.0f
 		&& Hero->GetUltimateCharge() < Hero->GetMaxUltimateCharge() && !IsAwakened())
 	{
 		return FText::Format(NSLOCTEXT("Afterform", "UltimateCharging", "Awakening {0}%"),
@@ -250,7 +252,7 @@ void UAbilitySystemComponent_AF::NoteAbilityPress(const FGameplayAbilitySpec& Sp
 	// trusted (the server's answer comes later).
 	const bool bServerDecides = Ability->GetNetExecutionPolicy() == EGameplayAbilityNetExecutionPolicy::ServerOnly && !IsOwnerActorAuthoritative();
 	const bool bDidSomething = bStarted && (Spec.IsActive() || GetCooldownRemaining(Ability->GetCooldownTag()) > 0.0f || bServerDecides
-		|| (InputTag == GameplayTags_AF::InputTagUltimate && IsAwakened()));
+		|| ((InputTag == GameplayTags_AF::InputTagUltimate || InputTag == GameplayTags_AF::InputTagZartAwakening) && IsAwakened()));
 	if (bDidSomething)
 	{
 		// The dodge is used too often to name it each time; it only speaks when refused.

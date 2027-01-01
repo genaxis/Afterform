@@ -1,0 +1,360 @@
+<Solution>
+  <Configurations>
+    <BuildType Name="DebugGame" />
+    <BuildType Name="DebugGame Editor" />
+    <BuildType Name="Development" />
+    <BuildType Name="Development Editor" />
+    <BuildType Name="Shipping" />
+    <Platform Name="Win64" />
+    <Platform Name="Win64-arm64" />
+    <Platform Name="Win64-arm64ec" />
+  </Configurations>
+  <Folder Name="/Engine/">
+    <Project Path="Intermediate/ProjectFiles/UE5.vcxproj" Id="b39f181f-b779-38c8-9c3c-88fa8d06f4dc">
+      <BuildType Project="BuiltWithUnrealBuildTool" />
+      <Platform Project="Win64" />
+      <Build Project="false" />
+    </Project>
+  </Folder>
+  <Folder Name="/Games/">
+    <Project Path="Intermediate/ProjectFiles/Afterform.vcxproj" Id="c9c00e69-86c6-3e22-b145-b8f937990483">
+      <BuildType Solution="DebugGame Editor|Win64" Project="DebugGame_Editor" />
+      <BuildType Solution="DebugGame Editor|Win64-arm64" Project="Win64_arm64_DebugGame_Editor" />
+      <BuildType Solution="DebugGame Editor|Win64-arm64ec" Project="Win64_arm64ec_DebugGame_Editor" />
+      <BuildType Solution="DebugGame|Win64-arm64" Project="Win64_arm64_DebugGame" />
+      <BuildType Solution="DebugGame|Win64-arm64ec" Project="Win64_arm64ec_DebugGame" />
+      <BuildType Solution="Development Editor|Win64" Project="Development_Editor" />
+      <BuildType Solution="Development Editor|Win64-arm64" Project="Win64_arm64_Development_Editor" />
+      <BuildType Solution="Development Editor|Win64-arm64ec" Project="Win64_arm64ec_Development_Editor" />
+      <BuildType Solution="Development|Win64-arm64" Project="Win64_arm64_Development" />
+      <BuildType Solution="Development|Win64-arm64ec" Project="Win64_arm64ec_Development" />
+      <BuildType Solution="Shipping|Win64-arm64" Project="Win64_arm64_Shipping" />
+      <BuildType Solution="Shipping|Win64-arm64ec" Project="Win64_arm64ec_Shipping" />
+      <Platform Project="x64" />
+    </Project>
+  </Folder>
+  <Folder Name="/Programs/">
+    <Project Path="../../../../Programs/UE_5.9/Engine/Source/Programs/AutomationTool/AutomationTool/AutomationTool.csproj">
+      <BuildType Project="Development" />
+    </Project>
+    <Project Path="../../../../Programs/UE_5.9/Engine/Source/Programs/UnrealBuildTool/UnrealBuildTool.csproj">
+      <BuildType Project="Development" />
+    </Project>
+    <Project Path="Intermediate/ProjectFiles/DotNetPerforceLib.vcxproj" Id="66226c21-3828-3f97-bff3-5ff7c880c49c">
+      <BuildType Solution="DebugGame Editor|Win64" Project="DebugGame" />
+      <BuildType Solution="DebugGame Editor|Win64-arm64" Project="Win64_arm64_DebugGame" />
+      <BuildType Solution="DebugGame Editor|Win64-arm64ec" Project="Win64_arm64ec_DebugGame" />
+      <BuildType Solution="DebugGame|Win64-arm64" Project="Win64_arm64_DebugGame" />
+      <BuildType Solution="DebugGame|Win64-arm64ec" Project="Win64_arm64ec_DebugGame" />
+      <BuildType Solution="Development Editor|Win64" Project="Development" />
+      <BuildType Solution="Development Editor|Win64-arm64" Project="Win64_arm64_Development" />
+      <BuildType Solution="Development Editor|Win64-arm64ec" Project="Win64_arm64ec_Development" />
+      <BuildType Solution="Development|Win64-arm64" Project="Win64_arm64_Development" />
+      <BuildType Solution="Development|Win64-arm64ec" Project="Win64_arm64ec_Development" />
+      <BuildType Solution="Shipping|Win64-arm64" Project="Win64_arm64_Shipping" />
+      <BuildType Solution="Shipping|Win64-arm64ec" Project="Win64_arm64ec_Shipping" />
+      <Platform Project="x64" />
+    </Project>
+  </Folder>
+  <Folder Name="/Programs/Automation/">
+    <Project Path="../../../../Programs/UE_5.9/Engine/Platforms/VisionOS/Source/Programs/AutomationTool/VisionOS.Automation.csproj">
+      <BuildType Project="Development" />
+    </Project>
+    <Project Path="../../../../Programs/UE_5.9/Engine/Source/Programs/AutomationTool/Android/Android.Automation.csproj">
+      <BuildType Project="Development" />
+    </Project>
+    <Project Path="../../../../Programs/UE_5.9/Engine/Source/Programs/AutomationTool/Apple/Apple.Automation.csproj">
+      <BuildType Project="Development" />
+    </Project>
+    <Project Path="../../../../Programs/UE_5.9/Engine/Source/Programs/AutomationTool/AutomationUtils/AutomationUtils.Automation.csproj">
+      <BuildType Project="Development" />
+    </Project>
+    <Project Path="../../../../Programs/UE_5.9/Engine/Source/Programs/AutomationTool/BuildGraph/BuildGraph.Automation.csproj">
+      <BuildType Project="Development" />
+    </Project>
+    <Project Path="../../../../Programs/UE_5.9/Engine/Source/Programs/AutomationTool/CookedEditor/CookedEditor.Automation.csproj">
+      <BuildType Project="Development" />
+    </Project>
+    <Project Path="../../../../Programs/UE_5.9/Engine/Source/Programs/AutomationTool/CrowdinLocalization/CrowdinLocalization.Automation.csproj">
+      <BuildType Project="Development" />
+    </Project>
+    <Project Path="../../../../Programs/UE_5.9/Engine/Source/Programs/AutomationTool/Gauntlet/Gauntlet.Automation.csproj">
+      <BuildType Project="Development" />
+    </Project>
+    <Project Path="../../../../Programs/UE_5.9/Engine/Source/Programs/AutomationTool/Insights/Insights.Automation.csproj">
+      <BuildType Project="Development" />
+    </Project>
+    <Project Path="../../../../Programs/UE_5.9/Engine/Source/Programs/AutomationTool/IOS/IOS.Automation.csproj">
+      <BuildType Project="Development" />
+    </Project>
+    <Project Path="../../../../Programs/UE_5.9/Engine/Source/Programs/AutomationTool/Linux/Linux.Automation.csproj">
+      <BuildType Project="Development" />
+    </Project>
+    <Project Path="../../../../Programs/UE_5.9/Engine/Source/Programs/AutomationTool/LiveLinkHub/LiveLinkHub.Automation.csproj">
+      <BuildType Project="Development" />
+    </Project>
+    <Project Path="../../../../Programs/UE_5.9/Engine/Source/Programs/AutomationTool/Localization/Localization.Automation.csproj">
+      <BuildType Project="Development" />
+    </Project>
+    <Project Path="../../../../Programs/UE_5.9/Engine/Source/Programs/AutomationTool/LowLevelTests/LowLevelTests.Automation.csproj">
+      <BuildType Project="Development" />
+    </Project>
+    <Project Path="../../../../Programs/UE_5.9/Engine/Source/Programs/AutomationTool/Mac/Mac.Automation.csproj">
+      <BuildType Project="Development" />
+    </Project>
+    <Project Path="../../../../Programs/UE_5.9/Engine/Source/Programs/AutomationTool/Microsoft/Microsoft.Automation.csproj">
+      <BuildType Project="Development" />
+    </Project>
+    <Project Path="../../../../Programs/UE_5.9/Engine/Source/Programs/AutomationTool/Mutable/Mutable.Automation.csproj">
+      <BuildType Project="Development" />
+    </Project>
+    <Project Path="../../../../Programs/UE_5.9/Engine/Source/Programs/AutomationTool/Scripts/AutomationScripts.Automation.csproj">
+      <BuildType Project="Development" />
+    </Project>
+    <Project Path="../../../../Programs/UE_5.9/Engine/Source/Programs/AutomationTool/SmartlingLocalization/SmartlingLocalization.Automation.csproj">
+      <BuildType Project="Development" />
+    </Project>
+    <Project Path="../../../../Programs/UE_5.9/Engine/Source/Programs/AutomationTool/SteamDeck/SteamDeck.Automation.csproj">
+      <BuildType Project="Development" />
+    </Project>
+    <Project Path="../../../../Programs/UE_5.9/Engine/Source/Programs/AutomationTool/Turnkey/Turnkey.Automation.csproj">
+      <BuildType Project="Development" />
+    </Project>
+    <Project Path="../../../../Programs/UE_5.9/Engine/Source/Programs/AutomationTool/TVOS/TVOS.Automation.csproj">
+      <BuildType Project="Development" />
+    </Project>
+    <Project Path="../../../../Programs/UE_5.9/Engine/Source/Programs/AutomationTool/Win/Win.Automation.csproj">
+      <BuildType Project="Development" />
+    </Project>
+    <Project Path="../../../../Programs/UE_5.9/Engine/Source/Programs/AutomationTool/XLocLocalization/XLocLocalization.Automation.csproj">
+      <BuildType Project="Development" />
+    </Project>
+  </Folder>
+  <Folder Name="/Programs/LiveLink/">
+    <Project Path="Intermediate/ProjectFiles/LiveLinkHub.vcxproj" Id="38335dfa-4b44-3f90-822a-2f3209375b55">
+      <BuildType Solution="DebugGame Editor|Win64" Project="DebugGame_Editor" />
+      <BuildType Solution="DebugGame Editor|Win64-arm64" Project="Win64_arm64_DebugGame_Editor" />
+      <BuildType Solution="DebugGame Editor|Win64-arm64ec" Project="Win64_arm64ec_DebugGame_Editor" />
+      <BuildType Solution="DebugGame|*" Project="Invalid" />
+      <BuildType Solution="Development Editor|Win64" Project="Development_Editor" />
+      <BuildType Solution="Development Editor|Win64-arm64" Project="Win64_arm64_Development_Editor" />
+      <BuildType Solution="Development Editor|Win64-arm64ec" Project="Win64_arm64ec_Development_Editor" />
+      <BuildType Solution="Development|*" Project="Invalid" />
+      <BuildType Solution="Shipping|*" Project="Invalid" />
+      <Platform Project="x64" />
+      <Build Solution="DebugGame|*" Project="false" />
+      <Build Solution="Development|*" Project="false" />
+      <Build Solution="Shipping|*" Project="false" />
+    </Project>
+  </Folder>
+  <Folder Name="/Programs/LowLevelTests/">
+    <Project Path="Intermediate/ProjectFiles/ChaosTestHarness.vcxproj" Id="dffa8b2d-2193-3a50-8d8e-2d92d1a27a87">
+      <BuildType Solution="DebugGame Editor|Win64" Project="DebugGame" />
+      <BuildType Solution="DebugGame Editor|Win64-arm64" Project="Win64_arm64_DebugGame" />
+      <BuildType Solution="DebugGame Editor|Win64-arm64ec" Project="Win64_arm64ec_DebugGame" />
+      <BuildType Solution="DebugGame|Win64-arm64" Project="Win64_arm64_DebugGame" />
+      <BuildType Solution="DebugGame|Win64-arm64ec" Project="Win64_arm64ec_DebugGame" />
+      <BuildType Solution="Development Editor|Win64" Project="Development" />
+      <BuildType Solution="Development Editor|Win64-arm64" Project="Win64_arm64_Development" />
+      <BuildType Solution="Development Editor|Win64-arm64ec" Project="Win64_arm64ec_Development" />
+      <BuildType Solution="Development|Win64-arm64" Project="Win64_arm64_Development" />
+      <BuildType Solution="Development|Win64-arm64ec" Project="Win64_arm64ec_Development" />
+      <BuildType Solution="Shipping|Win64-arm64" Project="Win64_arm64_Shipping" />
+      <BuildType Solution="Shipping|Win64-arm64ec" Project="Win64_arm64ec_Shipping" />
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="Intermediate/ProjectFiles/EventLoopUnitTests.vcxproj" Id="bc57a1f7-3db8-3c76-a6d6-f7832db9157f">
+      <BuildType Solution="DebugGame Editor|Win64" Project="DebugGame" />
+      <BuildType Solution="DebugGame Editor|Win64-arm64" Project="Win64_arm64_DebugGame" />
+      <BuildType Solution="DebugGame Editor|Win64-arm64ec" Project="Win64_arm64ec_DebugGame" />
+      <BuildType Solution="DebugGame|Win64-arm64" Project="Win64_arm64_DebugGame" />
+      <BuildType Solution="DebugGame|Win64-arm64ec" Project="Win64_arm64ec_DebugGame" />
+      <BuildType Solution="Development Editor|Win64" Project="Development" />
+      <BuildType Solution="Development Editor|Win64-arm64" Project="Win64_arm64_Development" />
+      <BuildType Solution="Development Editor|Win64-arm64ec" Project="Win64_arm64ec_Development" />
+      <BuildType Solution="Development|Win64-arm64" Project="Win64_arm64_Development" />
+      <BuildType Solution="Development|Win64-arm64ec" Project="Win64_arm64ec_Development" />
+      <BuildType Solution="Shipping|Win64-arm64" Project="Win64_arm64_Shipping" />
+      <BuildType Solution="Shipping|Win64-arm64ec" Project="Win64_arm64ec_Shipping" />
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="Intermediate/ProjectFiles/IoStoreOnDemandTests.vcxproj" Id="5e7a0195-acc5-33a6-bc76-f01a224e1fa2">
+      <BuildType Solution="DebugGame Editor|Win64" Project="DebugGame" />
+      <BuildType Solution="DebugGame Editor|Win64-arm64" Project="Win64_arm64_DebugGame" />
+      <BuildType Solution="DebugGame Editor|Win64-arm64ec" Project="Win64_arm64ec_DebugGame" />
+      <BuildType Solution="DebugGame|Win64-arm64" Project="Win64_arm64_DebugGame" />
+      <BuildType Solution="DebugGame|Win64-arm64ec" Project="Win64_arm64ec_DebugGame" />
+      <BuildType Solution="Development Editor|Win64" Project="Development" />
+      <BuildType Solution="Development Editor|Win64-arm64" Project="Win64_arm64_Development" />
+      <BuildType Solution="Development Editor|Win64-arm64ec" Project="Win64_arm64ec_Development" />
+      <BuildType Solution="Development|Win64-arm64" Project="Win64_arm64_Development" />
+      <BuildType Solution="Development|Win64-arm64ec" Project="Win64_arm64ec_Development" />
+      <BuildType Solution="Shipping|Win64-arm64" Project="Win64_arm64_Shipping" />
+      <BuildType Solution="Shipping|Win64-arm64ec" Project="Win64_arm64ec_Shipping" />
+      <Platform Project="x64" />
+    </Project>
+  </Folder>
+  <Folder Name="/Programs/Shared/">
+    <Project Path="../../../../Programs/UE_5.9/Engine/Source/Programs/Shared/EpicGames.Analytics.Generators/EpicGames.Analytics.Generators.csproj">
+      <BuildType Project="Development" />
+    </Project>
+    <Project Path="../../../../Programs/UE_5.9/Engine/Source/Programs/Shared/EpicGames.Analytics.PerformanceTrends/EpicGames.Analytics.PerformanceTrends.csproj">
+      <BuildType Project="Development" />
+    </Project>
+    <Project Path="../../../../Programs/UE_5.9/Engine/Source/Programs/Shared/EpicGames.Analytics.Telemetry/EpicGames.Analytics.Telemetry.csproj">
+      <BuildType Project="Development" />
+    </Project>
+    <Project Path="../../../../Programs/UE_5.9/Engine/Source/Programs/Shared/EpicGames.AspNet/EpicGames.AspNet.csproj">
+      <BuildType Project="Development" />
+    </Project>
+    <Project Path="../../../../Programs/UE_5.9/Engine/Source/Programs/Shared/EpicGames.Benchmarks/EpicGames.Benchmarks.csproj">
+      <BuildType Project="Development" />
+    </Project>
+    <Project Path="../../../../Programs/UE_5.9/Engine/Source/Programs/Shared/EpicGames.Build.Tests/EpicGames.Build.Tests.csproj">
+      <BuildType Project="Development" />
+    </Project>
+    <Project Path="../../../../Programs/UE_5.9/Engine/Source/Programs/Shared/EpicGames.Build/EpicGames.Build.csproj">
+      <BuildType Project="Development" />
+    </Project>
+    <Project Path="../../../../Programs/UE_5.9/Engine/Source/Programs/Shared/EpicGames.BuildGraph.Tests/EpicGames.BuildGraph.Tests.csproj">
+      <BuildType Project="Development" />
+    </Project>
+    <Project Path="../../../../Programs/UE_5.9/Engine/Source/Programs/Shared/EpicGames.BuildGraph/EpicGames.BuildGraph.csproj">
+      <BuildType Project="Development" />
+    </Project>
+    <Project Path="../../../../Programs/UE_5.9/Engine/Source/Programs/Shared/EpicGames.Core.Tests/EpicGames.Core.Tests.csproj">
+      <BuildType Project="Development" />
+    </Project>
+    <Project Path="../../../../Programs/UE_5.9/Engine/Source/Programs/Shared/EpicGames.Core/EpicGames.Core.csproj">
+      <BuildType Project="Development" />
+    </Project>
+    <Project Path="../../../../Programs/UE_5.9/Engine/Source/Programs/Shared/EpicGames.Horde.Tests/EpicGames.Horde.Tests.csproj">
+      <BuildType Project="Development" />
+    </Project>
+    <Project Path="../../../../Programs/UE_5.9/Engine/Source/Programs/Shared/EpicGames.Horde/EpicGames.Horde.csproj">
+      <BuildType Project="Development" />
+    </Project>
+    <Project Path="../../../../Programs/UE_5.9/Engine/Source/Programs/Shared/EpicGames.IoHash.Tests/EpicGames.IoHash.Tests.csproj">
+      <BuildType Project="Development" />
+    </Project>
+    <Project Path="../../../../Programs/UE_5.9/Engine/Source/Programs/Shared/EpicGames.IoHash/EpicGames.IoHash.csproj">
+      <BuildType Project="Development" />
+    </Project>
+    <Project Path="../../../../Programs/UE_5.9/Engine/Source/Programs/Shared/EpicGames.IoStore/EpicGames.IoStore.csproj">
+      <BuildType Project="Development" />
+    </Project>
+    <Project Path="../../../../Programs/UE_5.9/Engine/Source/Programs/Shared/EpicGames.LogMatchers.Tests/EpicGames.LogMatchers.Tests.csproj">
+      <BuildType Project="Development" />
+    </Project>
+    <Project Path="../../../../Programs/UE_5.9/Engine/Source/Programs/Shared/EpicGames.LogMatchers/EpicGames.LogMatchers.csproj">
+      <BuildType Project="Development" />
+    </Project>
+    <Project Path="../../../../Programs/UE_5.9/Engine/Source/Programs/Shared/EpicGames.MongoDB/EpicGames.MongoDB.csproj">
+      <BuildType Project="Development" />
+    </Project>
+    <Project Path="../../../../Programs/UE_5.9/Engine/Source/Programs/Shared/EpicGames.MsBuild/EpicGames.MsBuild.csproj">
+      <BuildType Project="Development" />
+    </Project>
+    <Project Path="../../../../Programs/UE_5.9/Engine/Source/Programs/Shared/EpicGames.OIDC/EpicGames.OIDC.csproj">
+      <BuildType Project="Development" />
+    </Project>
+    <Project Path="../../../../Programs/UE_5.9/Engine/Source/Programs/Shared/EpicGames.Oodle/EpicGames.Oodle.csproj">
+      <BuildType Project="Development" />
+    </Project>
+    <Project Path="../../../../Programs/UE_5.9/Engine/Source/Programs/Shared/EpicGames.OpenTelemetry.Exporters.Tests/EpicGames.OpenTelemetry.Exporters.Tests.csproj">
+      <BuildType Project="Development" />
+    </Project>
+    <Project Path="../../../../Programs/UE_5.9/Engine/Source/Programs/Shared/EpicGames.OpenTelemetry.Exporters/EpicGames.OpenTelemetry.Exporters.csproj">
+      <BuildType Project="Development" />
+    </Project>
+    <Project Path="../../../../Programs/UE_5.9/Engine/Source/Programs/Shared/EpicGames.Perforce.Fixture/EpicGames.Perforce.Fixture.csproj">
+      <BuildType Project="Development" />
+    </Project>
+    <Project Path="../../../../Programs/UE_5.9/Engine/Source/Programs/Shared/EpicGames.Perforce.Managed.Tests/EpicGames.Perforce.Managed.Tests.csproj">
+      <BuildType Project="Development" />
+    </Project>
+    <Project Path="../../../../Programs/UE_5.9/Engine/Source/Programs/Shared/EpicGames.Perforce.Managed/EpicGames.Perforce.Managed.csproj">
+      <BuildType Project="Development" />
+    </Project>
+    <Project Path="../../../../Programs/UE_5.9/Engine/Source/Programs/Shared/EpicGames.Perforce.Tests/EpicGames.Perforce.Tests.csproj">
+      <BuildType Project="Development" />
+    </Project>
+    <Project Path="../../../../Programs/UE_5.9/Engine/Source/Programs/Shared/EpicGames.Perforce/EpicGames.Perforce.csproj">
+      <BuildType Project="Development" />
+    </Project>
+    <Project Path="../../../../Programs/UE_5.9/Engine/Source/Programs/Shared/EpicGames.ProjectStore/EpicGames.ProjectStore.csproj">
+      <BuildType Project="Development" />
+    </Project>
+    <Project Path="../../../../Programs/UE_5.9/Engine/Source/Programs/Shared/EpicGames.Redis.Tests/EpicGames.Redis.Tests.csproj">
+      <BuildType Project="Development" />
+    </Project>
+    <Project Path="../../../../Programs/UE_5.9/Engine/Source/Programs/Shared/EpicGames.Redis/EpicGames.Redis.csproj">
+      <BuildType Project="Development" />
+    </Project>
+    <Project Path="../../../../Programs/UE_5.9/Engine/Source/Programs/Shared/EpicGames.ScriptBuild/EpicGames.ScriptBuild.csproj">
+      <BuildType Project="Development" />
+    </Project>
+    <Project Path="../../../../Programs/UE_5.9/Engine/Source/Programs/Shared/EpicGames.Serialization.Tests/EpicGames.Serialization.Tests.csproj">
+      <BuildType Project="Development" />
+    </Project>
+    <Project Path="../../../../Programs/UE_5.9/Engine/Source/Programs/Shared/EpicGames.Serialization/EpicGames.Serialization.csproj">
+      <BuildType Project="Development" />
+    </Project>
+    <Project Path="../../../../Programs/UE_5.9/Engine/Source/Programs/Shared/EpicGames.Slack/EpicGames.Slack.csproj">
+      <BuildType Project="Development" />
+    </Project>
+    <Project Path="../../../../Programs/UE_5.9/Engine/Source/Programs/Shared/EpicGames.Tracing.Tests/EpicGames.Tracing.Tests.csproj">
+      <BuildType Project="Development" />
+    </Project>
+    <Project Path="../../../../Programs/UE_5.9/Engine/Source/Programs/Shared/EpicGames.Tracing/EpicGames.Tracing.csproj">
+      <BuildType Project="Development" />
+    </Project>
+    <Project Path="../../../../Programs/UE_5.9/Engine/Source/Programs/Shared/EpicGames.UBA/EpicGames.UBA.csproj">
+      <BuildType Project="Development" />
+    </Project>
+    <Project Path="../../../../Programs/UE_5.9/Engine/Source/Programs/Shared/EpicGames.UHT/EpicGames.UHT.csproj">
+      <BuildType Project="Development" />
+    </Project>
+  </Folder>
+  <Folder Name="/Programs/UnrealBuildTool.Plugins/">
+    <Project Path="../../../../Programs/UE_5.9/Engine/Plugins/ScriptPlugin/Source/ScriptGeneratorUbtPlugin/ScriptGeneratorUbtPlugin.ubtplugin.csproj">
+      <BuildType Project="Development" />
+    </Project>
+  </Folder>
+  <Folder Name="/Programs/UnrealCanvas/">
+    <Project Path="Intermediate/ProjectFiles/UnrealCanvasApp.vcxproj" Id="44565fa9-d2ef-33b2-b761-df9b37cc12bf">
+      <BuildType Solution="DebugGame Editor|Win64" Project="DebugGame_Editor" />
+      <BuildType Solution="DebugGame Editor|Win64-arm64" Project="Win64_arm64_DebugGame_Editor" />
+      <BuildType Solution="DebugGame Editor|Win64-arm64ec" Project="Win64_arm64ec_DebugGame_Editor" />
+      <BuildType Solution="DebugGame|*" Project="Invalid" />
+      <BuildType Solution="Development Editor|Win64" Project="Development_Editor" />
+      <BuildType Solution="Development Editor|Win64-arm64" Project="Win64_arm64_Development_Editor" />
+      <BuildType Solution="Development Editor|Win64-arm64ec" Project="Win64_arm64ec_Development_Editor" />
+      <BuildType Solution="Development|*" Project="Invalid" />
+      <BuildType Solution="Shipping|*" Project="Invalid" />
+      <Platform Project="x64" />
+      <Build Solution="DebugGame|*" Project="false" />
+      <Build Solution="Development|*" Project="false" />
+      <Build Solution="Shipping|*" Project="false" />
+    </Project>
+  </Folder>
+  <Folder Name="/Rules/">
+    <Project Path="../../../../Programs/UE_5.9/Engine/Intermediate/Build/BuildRulesProjects/UE5ProgramRules/UE5ProgramRules.csproj">
+      <BuildType Project="Development" />
+    </Project>
+    <Project Path="../../../../Programs/UE_5.9/Engine/Intermediate/Build/BuildRulesProjects/UE5Rules/UE5Rules.csproj">
+      <BuildType Project="Development" />
+    </Project>
+    <Project Path="Intermediate/Build/BuildRulesProjects/AfterformModuleRules/AfterformModuleRules.csproj">
+      <BuildType Project="Development" />
+    </Project>
+  </Folder>
+  <Folder Name="/Visualizers/">
+    <File Path="../../../../Programs/UE_5.9/Engine/Extras/VisualStudioDebugging/Unreal.natjmc" />
+    <File Path="../../../../Programs/UE_5.9/Engine/Extras/VisualStudioDebugging/Unreal.natstepfilter" />
+    <File Path="../../../../Programs/UE_5.9/Engine/Extras/VisualStudioDebugging/Unreal.natvis" />
+  </Folder>
+  <Properties Name="ddbf523f-7eb6-4887-bd51-85a714ff87eb">
+    <Property Name="AvailablePlatforms" Value="Win64" />
+  </Properties>
+</Solution>

@@ -51,25 +51,6 @@ namespace RangedHelpers_AF
 // Ranged base
 // ------------------------------------------------------------------------------------------------
 
-bool UAbilityRangedBase_AF::GetAimViewPoint(FVector& OutLocation, FRotator& OutRotation) const
-{
-	const ACharacterBase_AF* Character = GetELCharacter();
-	if (!Character)
-	{
-		return false;
-	}
-
-	// For a player this is the camera; on the server it is the camera position the client last reported.
-	if (const AController* Controller = Character->GetController())
-	{
-		Controller->GetPlayerViewPoint(OutLocation, OutRotation);
-		return true;
-	}
-
-	Character->GetActorEyesViewPoint(OutLocation, OutRotation);
-	return true;
-}
-
 void UAbilityRangedBase_AF::ComputeShot(float Range, FVector& OutMuzzle, FVector& OutDirection) const
 {
 	const ACharacterBase_AF* Character = GetELCharacter();
@@ -201,6 +182,9 @@ AProjectile_AF* UAbilityRangedBase_AF::FireShotAlong(const FShotParameters_AF& S
 	Settings.MaxTargets = Shot.MaxTargets;
 	Settings.bCanHitWeakPoints = true;
 	Settings.WeakPointResourceBonus = WeakPointResourceBonus;
+	Settings.ResourceOnHit = Shot.ResourceOnHit;
+	Settings.ReturnHealingPerDamage = Shot.ReturnHealingPerDamage;
+	Settings.ReturnAfterSeconds = Shot.ReturnAfterSeconds;
 	Settings.Color = Shot.Color;
 	Settings.VisualLength = Shot.VisualLength;
 	Settings.SlowSeconds = Shot.SlowSeconds;

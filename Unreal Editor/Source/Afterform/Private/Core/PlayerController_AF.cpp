@@ -9,7 +9,9 @@
 #include "Core/PlayerState_AF.h"
 #include "Core/SaveSubsystem_AF.h"
 #include "UI/ControlsReference_AF.h"
+#include "World/PingMarker_AF.h"
 #include "World/VoidMist_AF.h"
+#include "GameFramework/PlayerState.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
 #include "Core/SessionSubsystem_AF.h"
@@ -19,7 +21,9 @@
 #include "Kismet/GameplayStatics.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "Misc/CommandLine.h"
+#include "Afterform.h"
 #include "Misc/PackageName.h"
+#include "PipelineStateCache.h"
 
 const TCHAR* APlayerController_AF::HubMap = TEXT("/Game/Afterform/Maps/L_Interworld");
 
@@ -255,7 +259,14 @@ void APlayerController_AF::BeginPlay()
 	else if (MistRun && MistRun->bArriveInMist && PlayerCameraManager)
 	{
 		MistRun->bArriveInMist = false;
-		PlayerCameraManager->StartCameraFade(1.0f, 0.0f, 1.8f, GetMistColor(), false, false);
+		// The mist stays while the graphics card prepares what the new map draws (see UpdateArrivalMist): the work that used
+		// to stutter in the first fight is done behind the cover.
+		PlayerCameraManager->StartCameraFade(1.0f, 1.0f, 0.05f, GetMistColor(), false, true);
+		bWarmingUp = true;
+		WarmSeconds = 0.0f;
+		QuietSeconds = 0.0f;
+		StallSeconds = 0.0f;
+		WarmStartCount = -1;
 	}
 
 	if (ShouldShowTitle())
@@ -632,8 +643,104 @@ void APlayerController_AF::LeaveToTitle()
 	UGameplayStatics::OpenLevel(this, FName(HubMap));
 }
 
+bool APlayerController_AF::CanChat() const
+{
+	// Alone there is nobody to write to.
+	return GetNetMode() != NM_Standalone;
+}
+
+void APlayerController_AF::SetChatOpen(bool bOpen, bool bSend)
+{
+	if (!bOpen && bSend)
+	{
+		const FString Line = ChatDraft.TrimStartAndEnd();
+		if (!Line.IsEmpty())
+		{
+			ServerSayToTeam(Line);
+		}
+	}
+	bChatOpen = bOpen && CanChat();
+	ChatDraft.Reset();
+}
+
+void APlayerController_AF::ServerSayToTeam_Implementation(const FString& Text)
+{
+	// The server trusts no length: the line is cut here again.
+	const FString Line = Text.TrimStartAndEnd().Left(MaxChatLength);
+	if (Line.IsEmpty() || !PlayerState)
+	{
+		return;
+	}
+	for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
+	{
+		if (APlayerController_AF* Listener = Cast<APlayerController_AF>(It->Get()))
+		{
+			Listener->ClientHearTeam(PlayerState->GetPlayerName(), PlayerState->GetPlayerId(), Line);
+		}
+	}
+}
+
+void APlayerController_AF::ClientHearTeam_Implementation(const FString& Author, int32 AuthorId, const FString& Text)
+{
+	FChatLine_AF Line;
+	Line.Author = Author;
+	Line.Color = APingMarker_AF::GetPlayerColor(AuthorId);
+	Line.Text = Text;
+	Line.Time = FPlatformTime::Seconds();
+	ChatLines.Add(Line);
+	if (ChatLines.Num() > MaxChatLines)
+	{
+		ChatLines.RemoveAt(0);
+	}
+}
+
+void APlayerController_AF::ClientHearTeamEvent_Implementation(ETeamEvent_AF Event, const FString& Who, int32 WhoId, const FString& Other)
+{
+	const FText Name = FText::FromString(Who);
+	FText Text;
+	switch (Event)
+	{
+	case ETeamEvent_AF::Joined:
+		Text = FText::Format(NSLOCTEXT("Afterform", "TeamJoined", "{0}: joins the team"), Name);
+		break;
+	case ETeamEvent_AF::Left:
+		Text = FText::Format(NSLOCTEXT("Afterform", "TeamLeft", "{0}: the thread is severed, the hero waits for a rejoin"), Name);
+		break;
+	case ETeamEvent_AF::Returned:
+		Text = FText::Format(NSLOCTEXT("Afterform", "TeamReturned", "{0}: back, the thread holds again"), Name);
+		break;
+	case ETeamEvent_AF::Fell:
+		Text = FText::Format(NSLOCTEXT("Afterform", "TeamFell", "{0}: the hero has fallen, the soul waits at its shell"), Name);
+		break;
+	case ETeamEvent_AF::Restored:
+		Text = Other.IsEmpty() ? FText::Format(NSLOCTEXT("Afterform", "TeamRestoredAlone", "{0}: back in the shell"), Name)
+			: FText::Format(NSLOCTEXT("Afterform", "TeamRestored", "{0}: back in the shell, restored by {1}"), Name, FText::FromString(Other));
+		break;
+	}
+	FChatLine_AF Line;
+	Line.Author = Who;
+	Line.Color = APingMarker_AF::GetPlayerColor(WhoId);
+	Line.Text = Text.ToString();
+	Line.Time = FPlatformTime::Seconds();
+	Line.bEvent = true;
+	ChatLines.Add(Line);
+	if (ChatLines.Num() > MaxChatLines)
+	{
+		ChatLines.RemoveAt(0);
+	}
+}
+
 bool APlayerController_AF::HandleMenuChar(TCHAR Typed)
 {
+	// A line for the team: every printed character goes into it.
+	if (bChatOpen)
+	{
+		if (Typed >= 32 && ChatDraft.Len() < MaxChatLength)
+		{
+			ChatDraft.AppendChar(Typed);
+		}
+		return true;
+	}
 	if (!Menu.IsTypingName() || Typed < 32)
 	{
 		return false;
@@ -763,6 +870,28 @@ bool APlayerController_AF::HandleMenuKey(const FKey& Key)
 			if (Menu.TabBoxes[Tab].bIsValid && Menu.TabBoxes[Tab].IsInside(FVector2D(MouseX, MouseY)))
 			{
 				Menu.SetTab(Tab, this);
+				return true;
+			}
+		}
+		// The scroll bar of a long list: an arrow moves it by one line, a press on the track brings that part of the list.
+		if (Key == EKeys::LeftMouseButton)
+		{
+			const FVector2D Point(MouseX, MouseY);
+			if (Menu.ScrollUpBox.bIsValid && Menu.ScrollUpBox.IsInside(Point))
+			{
+				Menu.Scroll(-1);
+				return true;
+			}
+			if (Menu.ScrollDownBox.bIsValid && Menu.ScrollDownBox.IsInside(Point))
+			{
+				Menu.Scroll(1);
+				return true;
+			}
+			if (Menu.ScrollTrackBox.bIsValid && Menu.ScrollTrackBox.IsInside(Point))
+			{
+				const float Along = FMath::Clamp((MouseY - Menu.ScrollTrackBox.Min.Y) / FMath::Max(Menu.ScrollTrackBox.GetSize().Y, 1.0f), 0.0f, 1.0f);
+				const int32 Hidden = FMath::Max(Menu.GetItems().Num() - FMenu_AF::VisibleLines, 0);
+				Menu.Scroll(FMath::RoundToInt(Along * Hidden) - Menu.GetFirstVisible());
 				return true;
 			}
 		}
@@ -903,6 +1032,61 @@ void APlayerController_AF::SetFreeCursor(bool bShow)
 	}
 }
 
+namespace ArrivalMist_AF
+{
+	/** The mist never waits longer than this for the graphics card (seconds): a slow computer still gets into the game. */
+	static TAutoConsoleVariable<float> CVarMaxWarmSeconds(TEXT("Afterform.Warm.MaxSeconds"), 4.0f,
+		TEXT("Longest wait in the mist of an arrival while the graphics card prepares the new map (seconds; 0 = no wait)."));
+
+	/** The preparation counts as done when nothing has been waiting for this long (seconds): new work appears in bursts. */
+	static constexpr float QuietTime = 0.2f;
+
+	/**
+	 * The wait also ends when the queue has not grown shorter for this long (seconds). A place that keeps building itself
+	 * around the players (the far field of the Abyss) feeds the queue without end: waiting for it to empty gains nothing.
+	 */
+	static constexpr float StallTime = 0.8f;
+
+	/** Seconds the mist takes to clear. */
+	static constexpr float ClearTime = 1.8f;
+}
+
+void APlayerController_AF::UpdateArrivalMist(float DeltaTime)
+{
+	if (!bWarmingUp)
+	{
+		return;
+	}
+	// The engine prepares a pipeline state for everything a new map shows, in the background. Until one is ready its object
+	// is not drawn, and one made in the middle of a fight costs a stutter: so the map is looked at only when the queue is empty.
+	const int32 Waiting = int32(PipelineStateCache::NumActivePrecacheRequests());
+	WarmSeconds += DeltaTime;
+	QuietSeconds = Waiting == 0 ? QuietSeconds + DeltaTime : 0.0f;
+	if (WarmStartCount < 0)
+	{
+		WarmStartCount = Waiting;
+		WarmLowestCount = Waiting;
+	}
+	// The shortest queue seen so far: while it keeps getting shorter, the wait is worth it.
+	StallSeconds = Waiting < WarmLowestCount ? 0.0f : StallSeconds + DeltaTime;
+	WarmLowestCount = FMath::Min(WarmLowestCount, Waiting);
+
+	const bool bQuiet = QuietSeconds >= ArrivalMist_AF::QuietTime;
+	const bool bStalled = StallSeconds >= ArrivalMist_AF::StallTime;
+	const bool bLate = WarmSeconds >= ArrivalMist_AF::CVarMaxWarmSeconds.GetValueOnGameThread();
+	if (!bQuiet && !bStalled && !bLate)
+	{
+		return;
+	}
+	bWarmingUp = false;
+	UE_LOG(LogAfterform, Display, TEXT("Arrival: the mist waited %.1f s for the graphics card (%s; queue %d at first, %d at the least, %d now)"), WarmSeconds,
+		bQuiet ? TEXT("the queue is empty") : bStalled ? TEXT("the queue stopped getting shorter") : TEXT("the longest wait"), WarmStartCount, WarmLowestCount, Waiting);
+	if (PlayerCameraManager)
+	{
+		PlayerCameraManager->StartCameraFade(1.0f, 0.0f, ArrivalMist_AF::ClearTime, GetMistColor(), false, false);
+	}
+}
+
 void APlayerController_AF::PlayerTick(float DeltaTime)
 {
 	Super::PlayerTick(DeltaTime);
@@ -910,6 +1094,7 @@ void APlayerController_AF::PlayerTick(float DeltaTime)
 	{
 		return;
 	}
+	UpdateArrivalMist(DeltaTime);
 
 	// Left Alt by its real state (owner, 2026-11-09): a release lost to another window or to quick presses never leaves the
 	// cursor out; a pinned cursor (a short tap) stays until the next press, a menu keeps it out anyway.
@@ -1083,6 +1268,27 @@ bool APlayerController_AF::InputKey(const FInputKeyEventArgs& Params)
 		{
 			HandleControlsKey(Params.Key);
 		}
+		return true;
+	}
+
+	// The team chat: Enter starts a line and sends it, Esc drops it. While a line is typed, key presses go to it and
+	// never to the hero (letters arrive as characters, HandleMenuChar); the mouse and the gamepad keep playing.
+	const bool bTypingKey = !Params.Key.IsMouseButton() && !Params.Key.IsGamepadKey();
+	if (bChatOpen && bTypingKey && Params.Event != IE_Released)
+	{
+		if (Params.Event == IE_Pressed && (Params.Key == EKeys::Enter || bEscape))
+		{
+			SetChatOpen(false, Params.Key == EKeys::Enter);
+		}
+		else if (Params.Key == EKeys::BackSpace && !ChatDraft.IsEmpty())
+		{
+			ChatDraft.LeftChopInline(1);
+		}
+		return true;
+	}
+	if (Params.Event == IE_Pressed && Params.Key == EKeys::Enter && !Menu.IsOpen() && CanChat())
+	{
+		SetChatOpen(true);
 		return true;
 	}
 

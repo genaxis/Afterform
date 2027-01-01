@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Data/AchievementData_AF.h"
 
 class UProfileSave_AF;
 
@@ -30,20 +31,6 @@ enum class EStat_AF : uint8
 
 	/** Echoes were earned (Amount = how many). */
 	EchoesEarned
-};
-
-/** One achievement: what it is called, what it asks, and how much of its counter it needs. */
-struct FAchievement_AF
-{
-	/** Id kept in the profile (never renamed: profiles keep it). */
-	FName Id;
-
-	/** Name and what it asks, for the profile page. */
-	FText Name;
-	FText Description;
-
-	/** How much of its counter it needs. */
-	int32 Goal = 1;
 };
 
 /**

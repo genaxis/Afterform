@@ -23,9 +23,6 @@
 
 namespace InterworldTestUtils_AF
 {
-	/** Y of the far end of the bridge (cm): past it there is only the rift. */
-	static constexpr float BridgeEndY = 11500.0f;
-
 	/** Start of the walk: the middle of the Circle of Embodiment. */
 	static const FVector WalkStart(0.0f, -9500.0f, 320.0f);
 
@@ -64,7 +61,18 @@ bool FHubStep_AF::Update()
 	return true;
 }
 
-/** Holds "forward" (north, toward the Edge) until the hero has gone past the end of the bridge. */
+/** The Immersion Edge of the map: the Well and its seal. */
+static AImmersionEdge_AF* GetEdge()
+{
+	UWorld* World = GetPlayWorld();
+	for (TActorIterator<AImmersionEdge_AF> It(World); World && It; ++It)
+	{
+		return *It;
+	}
+	return nullptr;
+}
+
+/** Holds "forward" (north, toward the Well) until the hero stands near the middle of the seal of the Well. */
 DEFINE_LATENT_AUTOMATION_COMMAND_TWO_PARAMETER(FHubWalk_AF, FAutomationTestBase*, Test, double, StartTime);
 bool FHubWalk_AF::Update()
 {
@@ -79,23 +87,26 @@ bool FHubWalk_AF::Update()
 		// The world changed: the hero already went over the Edge.
 		return true;
 	}
-	if (Hero->GetActorLocation().Y > BridgeEndY)
+	const AImmersionEdge_AF* Edge = GetEdge();
+	if (Edge && Edge->IsOnSeal(Hero->GetActorLocation()) && FVector::Dist2D(Hero->GetActorLocation(), Edge->GetActorLocation()) < Edge->SealRadius * 0.5f)
 	{
-		Test->AddInfo(FString::Printf(TEXT("Reached the end of the bridge after %.1f s"), Walked));
-		Test->TestTrue(TEXT("The Edge is close to the Circle"), Walked < WalkLimit);
+		Test->AddInfo(FString::Printf(TEXT("Reached the seal of the Well after %.1f s"), Walked));
+		Test->TestTrue(TEXT("The Well is close to the Circle"), Walked < WalkLimit);
+		Test->TestFalse(TEXT("The seal holds a hero who only just stepped on it"), Edge->IsSealOpen());
+		Hero->GetCharacterMovement()->StopMovementImmediately();
 		return true;
 	}
 	if (Walked > WalkLimit)
 	{
-		Test->AddError(FString::Printf(TEXT("The walk stopped at %s: something blocks the way to the Edge"), *Hero->GetActorLocation().ToCompactString()));
+		Test->AddError(FString::Printf(TEXT("The walk stopped at %s: something blocks the way to the Well"), *Hero->GetActorLocation().ToCompactString()));
 		return true;
 	}
 	Hero->AddMovementInput(FVector(0.0f, 1.0f, 0.0f), 1.0f, true);
 	return false;
 }
 
-/** Keeps walking until the first player stands in the Abyss, the map the Edge leads to. */
-DEFINE_LATENT_AUTOMATION_COMMAND_TWO_PARAMETER(FHubDive_AF, FAutomationTestBase*, Test, double, StartTime);
+/** Stands on the seal until it opens and the first player stands in the Abyss, the map the Well leads to. */
+DEFINE_LATENT_AUTOMATION_COMMAND_FOUR_PARAMETER(FHubDive_AF, FAutomationTestBase*, Test, double, StartTime, bool, bSeenCount, bool, bSeenOpen);
 bool FHubDive_AF::Update()
 {
 	if (StartTime <= 0.0)
@@ -106,6 +117,8 @@ bool FHubDive_AF::Update()
 	AHeroCharacter_AF* Hero = GetHero();
 	if (World && Hero && World->GetMapName().Contains(TEXT("L_Abyss")) && World->HasBegunPlay())
 	{
+		Test->TestTrue(TEXT("The seal showed the count of the team before it opened"), bSeenCount);
+		Test->TestTrue(TEXT("The seal opened under the hero"), bSeenOpen);
 		return true;
 	}
 	if (FPlatformTime::Seconds() - StartTime > 20.0)
@@ -113,9 +126,15 @@ bool FHubDive_AF::Update()
 		Test->AddError(TEXT("The dive did not lead to the next map"));
 		return true;
 	}
-	if (Hero)
+	// The player only stands: the seal counts the hero, lights its one sector, holds for a moment and opens by itself.
+	if (const AImmersionEdge_AF* Edge = GetEdge())
 	{
-		Hero->AddMovementInput(FVector(0.0f, 1.0f, 0.0f), 1.0f, true);
+		if (!Edge->IsSealOpen() && !bSeenCount && Edge->GetSealReady() == 1 && Edge->GetSealTotal() == 1)
+		{
+			bSeenCount = true;
+			Test->AddInfo(TEXT("The seal counts the hero: 1 of 1"));
+		}
+		bSeenOpen |= Edge->IsSealOpen();
 	}
 	return false;
 }
@@ -228,9 +247,9 @@ bool FInterworldTest_AF::RunTest(const FString& Parameters)
 	}));
 	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.5f));
 
-	// On foot, from the Circle to the Edge, then over it.
+	// On foot, from the Circle onto the seal of the Well; there the hero stands until the seal opens.
 	ADD_LATENT_AUTOMATION_COMMAND(FHubWalk_AF(this, 0.0));
-	ADD_LATENT_AUTOMATION_COMMAND(FHubDive_AF(this, 0.0));
+	ADD_LATENT_AUTOMATION_COMMAND(FHubDive_AF(this, 0.0, false, false));
 	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(1.0f));
 	ADD_LATENT_AUTOMATION_COMMAND(FHubStep_AF([this]()
 	{
